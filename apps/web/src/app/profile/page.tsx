@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ButtonDnd } from "@/components/ui/ButtonDnd";
 import { CornerDecoration } from "@/components/ui/CornerDecoration";
 import { OrnateDivider } from "@/components/ui/OrnateDivider";
-import { xpForNextLevel } from "@moon-paati/game-core";
+import { DAILY_WEEKLY_MISSIONS, xpForNextLevel } from "@moon-paati/game-core";
 
 const SUIT_COLORS = ["#F4EFE6", "#BDD6E6", "#DE8435", "#38BDF8", "#A78BFA", "#4ADE80"];
 const VISOR_TINTS = ["#DE8435", "#38BDF8", "#E40712", "#FACC15"];
@@ -245,6 +245,24 @@ export default function ProfilePage() {
                 Cook a dish or complete Paati&apos;s mission to unlock your first badge.
               </p>
             )}
+          </div>
+
+          <div>
+            <h3 className="font-display text-xl font-bold text-[#F4EFE6]">Daily &amp; Weekly Orders</h3>
+            <div className="mt-3 space-y-2.5">
+              {DAILY_WEEKLY_MISSIONS.map((m) => (
+                <div key={m.id} className="bg-[#070B14] border border-[#BDD6E6]/20 p-3 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-[10px] font-condensed uppercase tracking-wider text-[#DE8435]">
+                      {m.cadence}
+                    </span>
+                    <p className="text-sm font-bold text-[#F4EFE6]">{m.title}</p>
+                    <p className="text-xs text-[#BDD6E6]/75">{m.description}</p>
+                  </div>
+                  <span className="text-xs font-mono text-[#FBBF24] shrink-0">+{m.rewardXp} XP</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

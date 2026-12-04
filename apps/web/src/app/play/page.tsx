@@ -509,7 +509,10 @@ export default function PlayPage() {
             🪙 {user?.lunarCoins ?? 50}
           </div>
           {mode === "duo" && activeRoomCode && (
-            <div className="bg-[#070B14]/85 border border-[#4ADE80]/50 px-3 py-1.5 rounded-full text-xs font-mono text-[#4ADE80]">
+            <div
+              data-testid="duo-room-badge"
+              className="bg-[#070B14]/85 border border-[#4ADE80]/50 px-3 py-1.5 rounded-full text-xs font-mono text-[#4ADE80]"
+            >
               {activeRoomCode} ({remotePlayers.length + 1})
             </div>
           )}

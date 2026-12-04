@@ -63,21 +63,12 @@ export function AstronautAvatar({
         </Suspense>
       </group>
 
-      {/* Hovering Companion Drone Bot (from Image 15) */}
+      {/* Hovering Companion Drone Bot (Blender GLB) */}
       {showCompanionDrone && (
         <group ref={droneRef} position={[-0.95, 1.65, -0.3]}>
-          <mesh castShadow>
-            <sphereGeometry args={[0.24, 20, 20]} />
-            <meshStandardMaterial color="#F8FAFC" roughness={0.25} metalness={0.3} />
-          </mesh>
-          <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.245, 0.02, 8, 24]} />
-            <meshStandardMaterial color="#F59E0B" metalness={0.8} roughness={0.2} />
-          </mesh>
-          <mesh position={[0, 0.02, 0.18]}>
-            <sphereGeometry args={[0.15, 16, 16]} />
-            <meshStandardMaterial color="#0F172A" emissive="#38BDF8" emissiveIntensity={0.7} />
-          </mesh>
+          <Suspense fallback={null}>
+            <GlbModel file="drone.glb" />
+          </Suspense>
           <mesh position={[0, -0.32, 0]} rotation={[Math.PI, 0, 0]}>
             <coneGeometry args={[0.09, 0.22, 12]} />
             <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.6} transparent opacity={0.85} />

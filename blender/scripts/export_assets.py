@@ -196,9 +196,70 @@ def build_lunar_rover():
     export_glb("lunar_rover.glb")
 
 
+def build_crew_and_drone():
+    # 1. Companion Drone Bot
+    clear_scene()
+    white = make_mat("DroneWhite", (0.96, 0.97, 0.98), metallic=0.25, roughness=0.25)
+    gold = make_mat("DroneGold", (0.94, 0.62, 0.12), metallic=0.8, roughness=0.2)
+    screen = make_mat("DroneScreen", (0.05, 0.08, 0.14), emission=(0.22, 0.74, 0.97), emission_strength=1.4)
+    add_sphere("DroneBody", (0, 0, 0), 0.24, white)
+    add_cyl("DroneRing", (0, 0, 0), 0.25, 0.04, gold, bevel=0.01)
+    add_sphere("DroneFace", (0, 0.17, 0.02), 0.15, screen)
+    export_glb("drone.glb")
+
+    # 2. Botanist Kavya
+    clear_scene()
+    green = make_mat("BotGreen", (0.30, 0.50, 0.10), roughness=0.45)
+    cream = make_mat("BotCream", (0.95, 0.92, 0.84), roughness=0.5)
+    skin = make_mat("BotSkin", (0.76, 0.50, 0.28), roughness=0.55)
+    hair = make_mat("BotHair", (0.08, 0.07, 0.09), roughness=0.6)
+    add_cyl("Torso", (0, 0, 1.0), 0.24, 0.75, green, bevel=0.04)
+    add_box("Vest", (0, 0.05, 1.05), (0.36, 0.26, 0.50), cream, bevel=0.03)
+    add_sphere("Head", (0, 0, 1.54), 0.20, skin)
+    add_sphere("Hair", (0, -0.05, 1.56), 0.21, hair)
+    add_cyl("LegL", (-0.12, 0, 0.35), 0.09, 0.58, green, bevel=0.03)
+    add_cyl("LegR", (0.12, 0, 0.35), 0.09, 0.58, green, bevel=0.03)
+    export_glb("botanist.glb")
+
+    # 3. Sous-Chef Mani
+    clear_scene()
+    apron = make_mat("ChefApron", (0.47, 0.22, 0.08), roughness=0.6)
+    shirt = make_mat("ChefShirt", (0.96, 0.96, 0.96), roughness=0.5)
+    skin = make_mat("ChefSkin", (0.76, 0.50, 0.28), roughness=0.55)
+    add_cyl("Body", (0, 0, 0.85), 0.32, 0.95, apron, bevel=0.05)
+    add_sphere("Head", (0, 0, 1.50), 0.22, skin)
+    add_cyl("Hat", (0, 0, 1.82), 0.22, 0.30, shirt, bevel=0.04)
+    export_glb("chef.glb")
+
+    # 4. Commander Vikram
+    clear_scene()
+    navy = make_mat("CmdNavy", (0.10, 0.20, 0.48), roughness=0.4)
+    gold = make_mat("CmdGold", (0.92, 0.65, 0.14), metallic=0.8, roughness=0.25)
+    skin = make_mat("CmdSkin", (0.70, 0.45, 0.25), roughness=0.55)
+    add_cyl("Torso", (0, 0, 1.0), 0.26, 0.82, navy, bevel=0.04)
+    add_box("Belt", (0, 0, 0.72), (0.54, 0.34, 0.12), gold, bevel=0.02)
+    add_sphere("Head", (0, 0, 1.56), 0.21, skin)
+    add_cyl("LegL", (-0.13, 0, 0.36), 0.10, 0.60, navy, bevel=0.03)
+    add_cyl("LegR", (0.13, 0, 0.36), 0.10, 0.60, navy, bevel=0.03)
+    export_glb("commander.glb")
+
+    # 5. Helper Robot Unit-7
+    clear_scene()
+    r_white = make_mat("RobotWhite", (0.96, 0.97, 0.98), metallic=0.25, roughness=0.25)
+    r_gold = make_mat("RobotGold", (0.94, 0.62, 0.12), metallic=0.8, roughness=0.2)
+    r_screen = make_mat("RobotScreen", (0.05, 0.08, 0.14), emission=(0.22, 0.74, 0.97), emission_strength=1.4)
+    add_box("Body", (0, 0, 0.80), (0.44, 0.30, 0.60), r_white, bevel=0.06)
+    add_box("Head", (0, 0, 1.32), (0.40, 0.28, 0.32), r_gold, bevel=0.05)
+    add_box("Visor", (0, 0.15, 1.32), (0.28, 0.03, 0.18), r_screen, bevel=0.01)
+    add_cyl("LegL", (-0.13, 0, 0.26), 0.09, 0.48, r_white, bevel=0.03)
+    add_cyl("LegR", (0.13, 0, 0.26), 0.09, 0.48, r_white, bevel=0.03)
+    export_glb("helper_robot.glb")
+
+
 if __name__ == "__main__":
     build_astronaut()
     build_paati()
     build_green_alien()
     build_lunar_rover()
+    build_crew_and_drone()
     print("[MOON PAATI BLENDER] All GLB assets generated successfully.")

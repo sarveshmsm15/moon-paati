@@ -99,6 +99,25 @@ export const MISSIONS: MissionDefinition[] = [
   },
 ];
 
+export const DAILY_WEEKLY_MISSIONS = [
+  {
+    id: "daily_spice_run",
+    cadence: "DAILY" as const,
+    title: "Daily Spice Run",
+    description: "Harvest 2 ingredients in the Lunar Greenhouse or win 1 Arcade game.",
+    rewardXp: 90,
+    rewardCoins: 35,
+  },
+  {
+    id: "weekly_alien_patrol",
+    cadence: "WEEKLY" as const,
+    title: "Weekly Crater Defense",
+    description: "Stun 3 mischievous aliens in the Crater Zone or complete 1 Duo Co-op feast.",
+    rewardXp: 280,
+    rewardCoins: 110,
+  },
+];
+
 export const THUNGLISH_DIALOGUE: DialogueLine[] = [
   {
     id: "greet_1",
