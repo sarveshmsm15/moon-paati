@@ -1,0 +1,333 @@
+import { WebSocketServer, WebSocket } from "ws";
+import type {
+  ClientToServerMessage,
+  RemotePlayerState,
+  ServerToClientMessage,
+  SharedWorldState,
+} from "@moon-paati/shared-types";
+import {
+  DEFAULT_CUSTOMIZATION,
+  generateRoomCode,
+  isValidRoomCode,
+} from "@moon-paati/game-core";
+
+interface ConnectedClient {
+  ws: WebSocket;
+  playerId: string;
+  roomCode: string | null;
+  lastChatAt: number;
+}
+
+interface Room {
+  code: string;
+  hostId: string;
+  players: Map<string, RemotePlayerState>;
+  clients: Map<string, ConnectedClient>;
+  world: SharedWorldState;
+  timerInterval?: ReturnType<typeof setInterval>;
+}
+
+function createInitialWorld(): SharedWorldState {
+  return {
+    oxygenRepaired: false,
+    greenhouseUnlocked: false,
+    collectedNodeIds: [],
+    kitchenPrepDone: false,
+    kitchenCookDone: false,
+    duoMissionActive: false,
+    duoMissionTimer: 120,
+    duoMissionCompleted: false,
+  };
+}
+
+export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4001)) {
+  const wss = new WebSocketServer({ port });
+  const rooms = new Map<string, Room>();
+  const clientMap = new Map<WebSocket, ConnectedClient>();
+
+  function send(ws: WebSocket, msg: ServerToClientMessage) {
+    if (ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify(msg));
+    }
+  }
+
+  function broadcast(room: Room, msg: ServerToClientMessage, excludePlayerId?: string) {
+    for (const [pid, client] of room.clients.entries()) {
+      if (pid !== excludePlayerId) {
+        send(client.ws, msg);
+      }
+    }
+  }
+
+  function cleanupClient(client: ConnectedClient) {
+    if (!client.roomCode) return;
+    const room = rooms.get(client.roomCode);
+    if (!room) return;
+
+    room.players.delete(client.playerId);
+    room.clients.delete(client.playerId);
+    client.roomCode = null;
+
+    if (room.players.size === 0) {
+      if (room.timerInterval) clearInterval(room.timerInterval);
+      rooms.delete(room.code);
+      return;
+    }
+
+    let newHostId: string | undefined;
+    if (room.hostId === client.playerId) {
+      const nextHost = room.players.keys().next().value;
+      if (nextHost) {
+        room.hostId = nextHost;
+        newHostId = nextHost;
+      }
+    }
+
+    broadcast(room, {
+      type: "player_left",
+      playerId: client.playerId,
+      newHostId,
+    });
+  }
+
+  wss.on("connection", (ws) => {
+    const client: ConnectedClient = {
+      ws,
+      playerId: "",
+      roomCode: null,
+      lastChatAt: 0,
+    };
+    clientMap.set(ws, client);
+
+    ws.on("message", (raw) => {
+      let msg: ClientToServerMessage;
+      try {
+        msg = JSON.parse(raw.toString()) as ClientToServerMessage;
+      } catch {
+        send(ws, { type: "error", code: "BAD_JSON", message: "Invalid JSON payload" });
+        return;
+      }
+
+      if (msg.type === "create_room") {
+        cleanupClient(client);
+        let code = generateRoomCode();
+        while (rooms.has(code)) {
+          code = generateRoomCode();
+        }
+        client.playerId = msg.playerId;
+        client.roomCode = code;
+
+        const playerState: RemotePlayerState = {
+          playerId: msg.playerId,
+          displayName: msg.displayName.slice(0, 24),
+          position: { x: 0, y: 0, z: 4 },
+          rotationY: 0,
+          animation: "idle",
+          customization: msg.customization ?? DEFAULT_CUSTOMIZATION,
+        };
+
+        const room: Room = {
+          code,
+          hostId: msg.playerId,
+          players: new Map([[msg.playerId, playerState]]),
+          clients: new Map([[msg.playerId, client]]),
+          world: createInitialWorld(),
+        };
+        rooms.set(code, room);
+
+        send(ws, {
+          type: "room_joined",
+          roomCode: code,
+          hostId: room.hostId,
+          players: Array.from(room.players.values()),
+          world: room.world,
+        });
+        return;
+      }
+
+      if (msg.type === "join_room") {
+        const normalized = msg.roomCode.trim().toUpperCase();
+        if (!isValidRoomCode(normalized)) {
+          send(ws, { type: "error", code: "INVALID_CODE", message: "Invalid room code format." });
+          return;
+        }
+        const room = rooms.get(normalized);
+        if (!room) {
+          send(ws, { type: "error", code: "ROOM_NOT_FOUND", message: "Room not found." });
+          return;
+        }
+        if (room.players.size >= 4 && !room.players.has(msg.playerId)) {
+          send(ws, { type: "error", code: "ROOM_FULL", message: "Room is full." });
+          return;
+        }
+
+        cleanupClient(client);
+        client.playerId = msg.playerId;
+        client.roomCode = normalized;
+
+        const playerState: RemotePlayerState = {
+          playerId: msg.playerId,
+          displayName: msg.displayName.slice(0, 24),
+          position: { x: 2, y: 0, z: 4 },
+          rotationY: 0,
+          animation: "idle",
+          customization: msg.customization ?? DEFAULT_CUSTOMIZATION,
+        };
+
+        room.players.set(msg.playerId, playerState);
+        room.clients.set(msg.playerId, client);
+
+        send(ws, {
+          type: "room_joined",
+          roomCode: normalized,
+          hostId: room.hostId,
+          players: Array.from(room.players.values()),
+          world: room.world,
+        });
+
+        broadcast(room, { type: "player_joined", player: playerState }, msg.playerId);
+        return;
+      }
+
+      if (!client.roomCode) return;
+      const room = rooms.get(client.roomCode);
+      if (!room) return;
+
+      if (msg.type === "player_update") {
+        const existing = room.players.get(client.playerId);
+        if (!existing) return;
+        existing.position = msg.position;
+        existing.rotationY = msg.rotationY;
+        existing.animation = msg.animation;
+        existing.carryingItem = msg.carryingItem ?? null;
+        broadcast(room, { type: "player_state", player: existing }, client.playerId);
+        return;
+      }
+
+      if (msg.type === "world_interact") {
+        const actor = room.players.get(client.playerId);
+        const actorName = actor?.displayName ?? "Astronaut";
+        let eventText = "";
+
+        if (msg.action === "start_duo_mission") {
+          room.world = {
+            ...createInitialWorld(),
+            duoMissionActive: true,
+            duoMissionTimer: 120,
+          };
+          eventText = `${actorName} started Duo Co-op: Oxygen & Masala Dosa Rescue!`;
+          if (room.timerInterval) clearInterval(room.timerInterval);
+          room.timerInterval = setInterval(() => {
+            if (!room.world.duoMissionActive || room.world.duoMissionCompleted) return;
+            room.world.duoMissionTimer -= 1;
+            if (room.world.duoMissionTimer <= 0) {
+              room.world.duoMissionActive = false;
+              if (room.timerInterval) clearInterval(room.timerInterval);
+              broadcast(room, {
+                type: "duo_mission_result",
+                success: false,
+                rewardXp: 0,
+                rewardCoins: 0,
+                message: "Time ran out! Paati says: 'Dei, next time rocket speed-la samayal pannunga!'",
+              });
+            }
+          }, 1000);
+        } else if (msg.action === "repair_oxygen") {
+          room.world.oxygenRepaired = true;
+          room.world.greenhouseUnlocked = true;
+          eventText = `${actorName} repaired the Oxygen Console! Greenhouse storage unlocked!`;
+        } else if (msg.action === "collect_node" && msg.targetId) {
+          if (!room.world.collectedNodeIds.includes(msg.targetId)) {
+            room.world.collectedNodeIds.push(msg.targetId);
+            eventText = `${actorName} collected ${msg.targetId}!`;
+          }
+        } else if (msg.action === "prep_kitchen") {
+          room.world.kitchenPrepDone = true;
+          eventText = `${actorName} prepped spices & batter in Paati's Kitchen!`;
+        } else if (msg.action === "cook_kitchen") {
+          if (room.world.oxygenRepaired && room.world.kitchenPrepDone) {
+            room.world.kitchenCookDone = true;
+            room.world.duoMissionCompleted = true;
+            room.world.duoMissionActive = false;
+            if (room.timerInterval) clearInterval(room.timerInterval);
+            eventText = `${actorName} finished cooking the Duo Lunar Feast!`;
+            broadcast(room, {
+              type: "world_state",
+              world: room.world,
+              actorName,
+              eventText,
+            });
+            broadcast(room, {
+              type: "duo_mission_result",
+              success: true,
+              rewardXp: 300,
+              rewardCoins: 125,
+              message: "Super duo teamwork! Paati awarded 300 XP & 125 Lunar Coins!",
+            });
+            return;
+          } else {
+            send(ws, {
+              type: "error",
+              code: "PREREQ_MISSING",
+              message: "Need Oxygen repaired and Kitchen Prep done before cooking!",
+            });
+            return;
+          }
+        }
+
+        broadcast(room, { type: "world_state", world: room.world, actorName, eventText });
+        return;
+      }
+
+      if (msg.type === "chat_message") {
+        const now = Date.now();
+        if (now - client.lastChatAt < 500) {
+          send(ws, { type: "error", code: "RATE_LIMIT", message: "Slow down! Chat rate limit." });
+          return;
+        }
+        client.lastChatAt = now;
+        const sender = room.players.get(client.playerId);
+        const cleanText = msg.text.trim().slice(0, 160);
+        if (!cleanText && !msg.emote) return;
+
+        broadcast(room, {
+          type: "chat_broadcast",
+          id: `${now}-${Math.random().toString(36).slice(2, 7)}`,
+          senderId: client.playerId,
+          senderName: sender?.displayName ?? "Astronaut",
+          text: cleanText,
+          emote: msg.emote,
+          timestamp: now,
+        });
+        return;
+      }
+
+      if (msg.type === "leave_room") {
+        cleanupClient(client);
+      }
+    });
+
+    ws.on("close", () => {
+      cleanupClient(client);
+      clientMap.delete(ws);
+    });
+  });
+
+  return {
+    wss,
+    rooms,
+    close: () =>
+      new Promise<void>((resolve) => {
+        for (const room of rooms.values()) {
+          if (room.timerInterval) clearInterval(room.timerInterval);
+        }
+        wss.close(() => resolve());
+      }),
+  };
+}
+
+if (process.argv[1]?.endsWith("index.ts") || process.argv[1]?.endsWith("index.js")) {
+  const port = Number(process.env.GAME_SERVER_PORT || 4001);
+  createGameServer(port);
+  console.log(`[MOON PAATI] Authoritative Game Server listening on ws://localhost:${port}`);
+}

@@ -1,0 +1,31 @@
+{
+  "name": "moon-paati",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MOON PAATI — Browser-Based 3D Multiplayer Lunar Cooking & Adventure Game",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  },
+  "overrides": {
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/web",
+    "dev:server": "npm run dev --workspace=apps/game-server",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:push": "npm run db:push --workspace=apps/web",
+    "db:seed": "npm run db:seed --workspace=apps/web"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

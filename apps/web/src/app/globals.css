@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --space-navy: #070B14;
+  --lunar-charcoal: #111726;
+  --warm-ivory: #F4EFE6;
+  --lunar-silver: #BDD6E6;
+  --lunar-amber: #DE8435;
+  --lunar-crimson: #E40712;
+}
+
+html,
+body {
+  background-color: var(--space-navy);
+  color: var(--warm-ivory);
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* Ornate ButtonDnd SVG path-draw hover animation */
+.btn-dnd-frame-dash {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-dnd:hover .btn-dnd-frame-dash,
+.btn-dnd:focus-visible .btn-dnd-frame-dash {
+  stroke-dashoffset: 0;
+}
+
+/* Hero Scroll Indicator staggered dots */
+@keyframes scrollDotPulse {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(3px); }
+}
+
+.scroll-dot-1 { animation: scrollDotPulse 1.8s ease-in-out infinite 0s; }
+.scroll-dot-2 { animation: scrollDotPulse 1.8s ease-in-out infinite 0.25s; }
+.scroll-dot-3 { animation: scrollDotPulse 1.8s ease-in-out infinite 0.5s; }
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #070B14;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(189, 214, 230, 0.25);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(222, 132, 53, 0.6);
+}

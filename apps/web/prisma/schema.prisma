@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  username     String   @unique
+  displayName  String
+  passwordHash String
+  role         String   @default("PLAYER")
+  xp           Int      @default(0)
+  level        Int      @default(1)
+  lunarCoins   Int      @default(50)
+  suitColor    String   @default("#F4EFE6")
+  visorTint    String   @default("#DE8435")
+  accentColor  String   @default("#E40712")
+  badge        String   @default("DOSA-1")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  inventory    InventoryItem[]
+  missions     MissionProgress[]
+  achievements AchievementUnlock[]
+  scores       MiniGameScore[]
+}
+
+model InventoryItem {
+  id       String @id @default(cuid())
+  userId   String
+  itemId   String
+  name     String
+  category String
+  quantity Int    @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemId])
+}
+
+model MissionProgress {
+  id          String    @id @default(cuid())
+  userId      String
+  missionId   String
+  status      String    @default("ACTIVE")
+  progressJson String   @default("{}")
+  completedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, missionId])
+}
+
+model AchievementUnlock {
+  id            String   @id @default(cuid())
+  userId        String
+  achievementId String
+  title         String
+  unlockedAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+}
+
+model MiniGameScore {
+  id        String   @id @default(cuid())
+  userId    String
+  gameId    String
+  score     Int
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

@@ -1,0 +1,110 @@
+export type GameMode = "solo" | "duo" | "arcade";
+
+export type AnimationState = "idle" | "walk" | "run" | "jump" | "cook" | "interact" | "wave";
+
+export interface Vector3Tuple {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface AstronautCustomization {
+  suitColor: string;
+  visorTint: string;
+  accentColor: string;
+  badge: string;
+}
+
+export interface PlayerProfile {
+  id: string;
+  email: string;
+  username: string;
+  displayName: string;
+  role: "PLAYER" | "MODERATOR" | "ADMIN";
+  xp: number;
+  level: number;
+  lunarCoins: number;
+  customization: AstronautCustomization;
+}
+
+export interface InventoryItem {
+  itemId: string;
+  name: string;
+  category: "ingredient" | "dish" | "cosmetic" | "tool";
+  quantity: number;
+}
+
+export interface RecipeDefinition {
+  id: string;
+  name: string;
+  description: string;
+  ingredients: Record<string, number>;
+  rewardXp: number;
+  rewardCoins: number;
+  cookTimeSeconds: number;
+}
+
+export interface MissionObjective {
+  id: string;
+  description: string;
+  type: "talk" | "collect" | "repair" | "cook";
+  targetId: string;
+  requiredCount: number;
+}
+
+export interface MissionDefinition {
+  id: string;
+  title: string;
+  thunglishIntro: string;
+  englishIntro: string;
+  mode: "solo" | "duo";
+  objectives: MissionObjective[];
+  rewardXp: number;
+  rewardCoins: number;
+}
+
+export interface DialogueLine {
+  id: string;
+  context: "greeting" | "mission_start" | "collect" | "cook_success" | "cook_chaos" | "duo_banter" | "repair";
+  thunglish: string;
+  english: string;
+}
+
+export interface RemotePlayerState {
+  playerId: string;
+  displayName: string;
+  position: Vector3Tuple;
+  rotationY: number;
+  animation: AnimationState;
+  customization: AstronautCustomization;
+  carryingItem?: string | null;
+}
+
+export interface SharedWorldState {
+  oxygenRepaired: boolean;
+  greenhouseUnlocked: boolean;
+  collectedNodeIds: string[];
+  kitchenPrepDone: boolean;
+  kitchenCookDone: boolean;
+  duoMissionActive: boolean;
+  duoMissionTimer: number;
+  duoMissionCompleted: boolean;
+}
+
+export type ClientToServerMessage =
+  | { type: "create_room"; playerId: string; displayName: string; customization: AstronautCustomization }
+  | { type: "join_room"; roomCode: string; playerId: string; displayName: string; customization: AstronautCustomization }
+  | { type: "player_update"; position: Vector3Tuple; rotationY: number; animation: AnimationState; carryingItem?: string | null }
+  | { type: "world_interact"; action: "repair_oxygen" | "collect_node" | "prep_kitchen" | "cook_kitchen" | "start_duo_mission"; targetId?: string }
+  | { type: "chat_message"; text: string; emote?: string }
+  | { type: "leave_room" };
+
+export type ServerToClientMessage =
+  | { type: "room_joined"; roomCode: string; hostId: string; players: RemotePlayerState[]; world: SharedWorldState }
+  | { type: "player_joined"; player: RemotePlayerState }
+  | { type: "player_left"; playerId: string; newHostId?: string }
+  | { type: "player_state"; player: RemotePlayerState }
+  | { type: "world_state"; world: SharedWorldState; actorName?: string; eventText?: string }
+  | { type: "chat_broadcast"; id: string; senderId: string; senderName: string; text: string; emote?: string; timestamp: number }
+  | { type: "duo_mission_result"; success: boolean; rewardXp: number; rewardCoins: number; message: string }
+  | { type: "error"; code: string; message: string };
