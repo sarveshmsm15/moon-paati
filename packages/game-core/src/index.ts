@@ -1,8 +1,10 @@
 import type {
+  AlienEnemyState,
   DialogueLine,
   MissionDefinition,
   RecipeDefinition,
   AstronautCustomization,
+  WorldZoneId,
 } from "@moon-paati/shared-types";
 
 export const DEFAULT_CUSTOMIZATION: AstronautCustomization = {
@@ -12,13 +14,16 @@ export const DEFAULT_CUSTOMIZATION: AstronautCustomization = {
   badge: "DOSA-1",
 };
 
-export const INGREDIENT_CATALOG: Record<string, { id: string; name: string; zone: string; color: string }> = {
-  starlight_rice: { id: "starlight_rice", name: "Starlight Rice", zone: "Greenhouse", color: "#F4EFE6" },
-  moon_curry_leaves: { id: "moon_curry_leaves", name: "Moon Curry Leaves", zone: "Greenhouse", color: "#4ADE80" },
-  crater_onion: { id: "crater_onion", name: "Crater Onion", zone: "Lunar Crater", color: "#C084FC" },
-  crater_tomato: { id: "crater_tomato", name: "Crater Tomato", zone: "Greenhouse", color: "#F87171" },
-  cosmic_pepper: { id: "cosmic_pepper", name: "Cosmic Pepper", zone: "Lunar Crater", color: "#FBBF24" },
-  roasted_moon_beans: { id: "roasted_moon_beans", name: "Roasted Moon Beans", zone: "Research Station", color: "#A16207" },
+export const INGREDIENT_CATALOG: Record<string, { id: string; name: string; zone: string; color: string; icon: string }> = {
+  starlight_rice: { id: "starlight_rice", name: "Starlight Rice", zone: "Greenhouse", color: "#F4EFE6", icon: "🌾" },
+  moon_curry_leaves: { id: "moon_curry_leaves", name: "Moon Curry Leaves", zone: "Greenhouse", color: "#4ADE80", icon: "🌿" },
+  crater_onion: { id: "crater_onion", name: "Crater Onion", zone: "Crater Zone", color: "#C084FC", icon: "🧅" },
+  crater_tomato: { id: "crater_tomato", name: "Crater Tomato", zone: "Greenhouse", color: "#F87171", icon: "🍅" },
+  green_chili: { id: "green_chili", name: "Green Chili", zone: "Greenhouse", color: "#22C55E", icon: "🌶️" },
+  cooking_oil: { id: "cooking_oil", name: "Lunar Cooking Oil", zone: "Supply Station", color: "#FACC15", icon: "🫗" },
+  cosmic_pepper: { id: "cosmic_pepper", name: "Cosmic Pepper", zone: "Alien Territory", color: "#FBBF24", icon: "✨" },
+  roasted_moon_beans: { id: "roasted_moon_beans", name: "Roasted Moon Beans", zone: "Supply Station", color: "#A16207", icon: "🫘" },
+  health_kit: { id: "health_kit", name: "Space Health Kit", zone: "Supply Station", color: "#EF4444", icon: "🩹" },
 };
 
 export const RECIPES: RecipeDefinition[] = [
@@ -176,4 +181,106 @@ export function generateRoomCode(randomBytesFn?: (len: number) => Uint8Array): s
 
 export function isValidRoomCode(code: string): boolean {
   return /^MP-[A-HJ-NP-Z2-9]{6}$/.test(code);
+}
+
+export function getZoneAtPosition(x: number, z: number): { id: WorldZoneId; label: string } {
+  if (Math.hypot(x - 0, z - -7) < 7) return { id: "kitchen", label: "Paati's Kitchen" };
+  if (Math.hypot(x - 18, z - -4) < 8.5) return { id: "greenhouse", label: "Lunar Greenhouse" };
+  if (Math.hypot(x - -18, z - -4) < 8.5) return { id: "supply_station", label: "Supply Station" };
+  if (Math.hypot(x - 18, z - 18) < 9.5) return { id: "alien_territory", label: "Alien Territory" };
+  return { id: "crater", label: "Crater Exploration Zone" };
+}
+
+export function createInitialAliens(): AlienEnemyState[] {
+  return [
+    {
+      id: "alien_green_1",
+      type: "green_patrol",
+      name: "Helmeted Zorg",
+      position: { x: -4, y: 0, z: 14 },
+      homePosition: { x: -4, y: 0, z: 14 },
+      rotationY: 0,
+      hp: 60,
+      maxHp: 60,
+      speed: 2.3,
+      damage: 10,
+      detectRange: 8.5,
+      attackRange: 1.9,
+      stunnedUntil: 0,
+      defeatedUntil: 0,
+      discovered: false,
+      dropsItemId: "crater_onion",
+    },
+    {
+      id: "alien_purple_1",
+      type: "purple_crater",
+      name: "Zoomy Blip",
+      position: { x: 5, y: 0, z: 19 },
+      homePosition: { x: 5, y: 0, z: 19 },
+      rotationY: 0,
+      hp: 50,
+      maxHp: 50,
+      speed: 3.6,
+      damage: 12,
+      detectRange: 9.5,
+      attackRange: 1.8,
+      stunnedUntil: 0,
+      defeatedUntil: 0,
+      discovered: false,
+      dropsItemId: "green_chili",
+    },
+    {
+      id: "alien_rock_1",
+      type: "armored_rock",
+      name: "Crater Bouncer",
+      position: { x: -15, y: 0, z: 3 },
+      homePosition: { x: -15, y: 0, z: 3 },
+      rotationY: 0,
+      hp: 100,
+      maxHp: 100,
+      speed: 1.7,
+      damage: 16,
+      detectRange: 7.5,
+      attackRange: 2.1,
+      stunnedUntil: 0,
+      defeatedUntil: 0,
+      discovered: false,
+      dropsItemId: "cooking_oil",
+    },
+    {
+      id: "alien_scout_1",
+      type: "flying_scout",
+      name: "Beeper Drone",
+      position: { x: 12, y: 1.4, z: 12 },
+      homePosition: { x: 12, y: 1.4, z: 12 },
+      rotationY: 0,
+      hp: 45,
+      maxHp: 45,
+      speed: 3.2,
+      damage: 9,
+      detectRange: 11,
+      attackRange: 2.0,
+      stunnedUntil: 0,
+      defeatedUntil: 0,
+      discovered: false,
+    },
+    {
+      id: "alien_guardian_1",
+      type: "alien_guardian",
+      name: "Chief Masala Boss",
+      position: { x: 19, y: 0, z: 19 },
+      homePosition: { x: 19, y: 0, z: 19 },
+      rotationY: 0,
+      hp: 140,
+      maxHp: 140,
+      speed: 2.1,
+      damage: 18,
+      detectRange: 10,
+      attackRange: 2.4,
+      stunnedUntil: 0,
+      defeatedUntil: 0,
+      discovered: false,
+      dropsItemId: "cosmic_pepper",
+    },
+  ];
 }

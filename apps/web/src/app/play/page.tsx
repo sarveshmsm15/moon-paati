@@ -6,26 +6,44 @@ import dynamic from "next/dynamic";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   DEFAULT_CUSTOMIZATION,
+  INGREDIENT_CATALOG,
   MISSIONS,
   RECIPES,
   THUNGLISH_DIALOGUE,
   canCookRecipe,
+  createInitialAliens,
 } from "@moon-paati/game-core";
 import type {
+  AlienEnemyState,
   AnimationState,
   RemotePlayerState,
   ServerToClientMessage,
   SharedWorldState,
   Vector3Tuple,
 } from "@moon-paati/shared-types";
-import type { InteractableTarget } from "@/components/game/LunarSettlementScene";
+import {
+  WORLD_INTERACTABLES,
+  type InteractableTarget,
+} from "@/components/game/LunarSettlementScene";
+import { Minimap } from "@/components/game/Minimap";
+import { ButtonDnd } from "@/components/ui/ButtonDnd";
+import { playSfx } from "@/lib/audio";
+import {
+  Users,
+  MessageSquare,
+  LogOut,
+  Flame,
+  CheckCircle2,
+  Sparkles,
+  ChevronDown,
+  ChevronUp,
+  Zap,
+  Heart,
+} from "lucide-react";
 
 const PlayCanvasWrapper = dynamic(() => import("@/components/game/PlayCanvasWrapper"), {
   ssr: false,
 });
-import { ButtonDnd } from "@/components/ui/ButtonDnd";
-import { playSfx } from "@/lib/audio";
-import { Users, MessageSquare, LogOut, Flame, CheckCircle2, Sparkles } from "lucide-react";
 
 export default function PlayPage() {
   const queryClient = useQueryClient();
@@ -54,19 +72,69 @@ export default function PlayPage() {
   const [wsError, setWsError] = useState("");
   const wsRef = useRef<WebSocket | null>(null);
 
-  // Gameplay HUD & Modals
+  // Player Combat, Position & World State
+  const [playerHp, setPlayerHp] = useState(100);
+  const [playerEnergy, setPlayerEnergy] = useState(100);
+  const [playerPos, setPlayerPos] = useState<Vector3Tuple>({ x: 0, y: 0, z: 2 });
+  const [playerRotY, setPlayerRotY] = useState(Math.PI);
+  const [aliens, setAliens] = useState<AlienEnemyState[]>(() => createInitialAliens());
+  const [stunSeq, setStunSeq] = useState(0);
+  const [guestInventory, setGuestInventory] = useState<Record<string, number>>({ health_kit: 1 });
+  const [selectedSlot, setSelectedSlot] = useState(0);
+
+  // HUD Controls & Modals
+  const [mapExpanded, setMapExpanded] = useState(false);
+  const [trackerCollapsed, setTrackerCollapsed] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [nearTarget, setNearTarget] = useState<InteractableTarget | null>(null);
   const [dialogueIdx, setDialogueIdx] = useState<number | null>(null);
   const [showCookingModal, setShowCookingModal] = useState(false);
   const [toast, setToast] = useState("");
+  const [irrigationDone, setIrrigationDone] = useState(false);
   const [repairedLocal, setRepairedLocal] = useState(false);
+  const [missionCooked, setMissionCooked] = useState(false);
   const [touchMove, setTouchMove] = useState({ x: 0, z: 0 });
   const [touchJump, setTouchJump] = useState(false);
+  const [touchSprint, setTouchSprint] = useState(false);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast((prev) => (prev === msg ? "" : prev)), 4000);
+    setTimeout(() => setToast((prev) => (prev === msg ? "" : prev)), 3800);
   }, []);
+
+  // Build unified inventory map (DB if logged in, local state if guest/static)
+  const invMap: Record<string, number> = { ...guestInventory };
+  if (user?.inventory) {
+    for (const item of user.inventory) {
+      invMap[item.itemId] = Math.max(invMap[item.itemId] ?? 0, item.quantity);
+    }
+  }
+
+  // Compute current active mission objective & 3D waypoint
+  const hasRice = (invMap["starlight_rice"] ?? 0) >= 1;
+  const hasCurry = (invMap["moon_curry_leaves"] ?? 0) >= 1;
+  const hasOnion = (invMap["crater_onion"] ?? 0) >= 1;
+  const allCollected = hasRice && hasCurry && hasOnion;
+
+  let activeWaypoint: [number, number, number] | null = [0, 0, -6.5];
+  if (!hasRice) activeWaypoint = WORLD_INTERACTABLES.find((t) => t.itemId === "starlight_rice")!.position;
+  else if (!hasCurry) activeWaypoint = WORLD_INTERACTABLES.find((t) => t.itemId === "moon_curry_leaves")!.position;
+  else if (!hasOnion) activeWaypoint = WORLD_INTERACTABLES.find((t) => t.itemId === "crater_onion")!.position;
+  else if (!missionCooked) activeWaypoint = [1.8, 0, -7.2];
+
+  // Keyboard shortcuts: M (map), Q (inventory slot), Esc (pause)
+  useEffect(() => {
+    if (!gameStarted) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const k = e.key.toLowerCase();
+      if (k === "m") setMapExpanded((v) => !v);
+      if (k === "q") setSelectedSlot((s) => (s + 1) % 5);
+      if (e.key === "Escape") setPaused((p) => !p);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [gameStarted]);
 
   // Connect to authoritative game server for Duo Co-op
   const connectWs = useCallback(
@@ -75,7 +143,6 @@ export default function PlayPage() {
       const url = process.env.NEXT_PUBLIC_GAME_SERVER_URL || "ws://localhost:4001";
       const ws = new WebSocket(url);
       wsRef.current = ws;
-
       const playerId = user?.id || `guest_${Math.random().toString(36).slice(2, 8)}`;
 
       ws.onopen = () => {
@@ -124,13 +191,6 @@ export default function PlayPage() {
         } else if (msg.type === "duo_mission_result") {
           playSfx(msg.success ? "success" : "error");
           showToast(msg.message);
-          if (msg.success && user) {
-            fetch("/api/game/mission", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ isDuo: true }),
-            }).then(() => queryClient.invalidateQueries({ queryKey: ["auth-me"] }));
-          }
         } else if (msg.type === "error") {
           setWsError(msg.message);
           showToast(msg.message);
@@ -141,7 +201,7 @@ export default function PlayPage() {
         setWsError("Could not reach multiplayer server (ws://localhost:4001). Start it with `npm run dev:server`.");
       };
     },
-    [customization, displayName, queryClient, roomCodeInput, showToast, user]
+    [customization, displayName, roomCodeInput, showToast, user]
   );
 
   useEffect(() => {
@@ -152,19 +212,68 @@ export default function PlayPage() {
 
   const handlePlayerMoveSync = useCallback(
     (position: Vector3Tuple, rotationY: number, animation: AnimationState) => {
+      setPlayerPos(position);
+      setPlayerRotY(rotationY);
       if (wsRef.current?.readyState === WebSocket.OPEN && activeRoomCode) {
-        wsRef.current.send(
-          JSON.stringify({ type: "player_update", position, rotationY, animation })
-        );
+        wsRef.current.send(JSON.stringify({ type: "player_update", position, rotationY, animation }));
       }
     },
     [activeRoomCode]
   );
 
+  const handlePlayerDamage = useCallback(
+    (amount: number) => {
+      playSfx("error");
+      setPlayerHp((hp) => {
+        const next = Math.max(0, hp - amount);
+        if (next === 0) {
+          showToast("Suit shield depleted! Paati revived you with hot Rasam!");
+          return 100;
+        }
+        return next;
+      });
+    },
+    [showToast]
+  );
+
+  const handleEnemyDefeated = useCallback(
+    (alien: AlienEnemyState) => {
+      playSfx("success");
+      showToast(`Stunned ${alien.name}! +30 XP`);
+      if (alien.dropsItemId) {
+        setGuestInventory((prev) => ({
+          ...prev,
+          [alien.dropsItemId!]: (prev[alien.dropsItemId!] ?? 0) + 1,
+        }));
+      }
+    },
+    [showToast]
+  );
+
+  const triggerStun = useCallback(() => {
+    if (playerEnergy < 15) {
+      showToast("Recharging Stun Blaster...");
+      return;
+    }
+    playSfx("jump");
+    setPlayerEnergy((e) => Math.max(0, e - 15));
+    setStunSeq((s) => s + 1);
+  }, [playerEnergy, showToast]);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setPlayerEnergy((e) => Math.min(100, e + 5));
+    }, 600);
+    return () => clearInterval(id);
+  }, []);
+
   const handleInteract = useCallback(
     async (target: InteractableTarget) => {
       if (target.kind === "paati") {
         playSfx("click");
+        if (allCollected && !missionCooked) {
+          showToast("Paati: 'Dei, ellaa ingredients-um kondu vandhutiya? Ippo dosa super-a varanum!'");
+        }
         setDialogueIdx((prev) => (prev === null ? 0 : (prev + 1) % THUNGLISH_DIALOGUE.length));
         return;
       }
@@ -173,74 +282,85 @@ export default function PlayPage() {
         setShowCookingModal(true);
         return;
       }
+      if (target.kind === "irrigation") {
+        playSfx("success");
+        setIrrigationDone(true);
+        showToast("Greenhouse Irrigation activated! Crops are ready to harvest!");
+        return;
+      }
       if (target.kind === "oxygen") {
         playSfx("success");
         setRepairedLocal(true);
         if (wsRef.current?.readyState === WebSocket.OPEN && activeRoomCode) {
           wsRef.current.send(JSON.stringify({ type: "world_interact", action: "repair_oxygen" }));
         } else {
-          showToast("Oxygen Console repaired! Paati says: 'Super da, valve fix aayiduchu!'");
+          showToast("Oxygen & Supply Lock repaired! Bonus supplies unlocked!");
         }
         return;
       }
       if (target.kind === "ingredient" && target.itemId) {
-        if (!user) {
-          playSfx("collect");
-          showToast(`Collected ${target.itemId}! (Log in to save to your pantry)`);
-          return;
-        }
-        const res = await fetch("/api/game/collect", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ itemId: target.itemId, amount: 1 }),
-        });
-        if (res.ok) {
-          playSfx("collect");
-          showToast(`Collected ${target.label.replace("Harvest ", "").replace("Collect ", "")}!`);
+        playSfx("collect");
+        setGuestInventory((prev) => ({
+          ...prev,
+          [target.itemId!]: (prev[target.itemId!] ?? 0) + 1,
+        }));
+        const itemName = INGREDIENT_CATALOG[target.itemId]?.name ?? target.itemId;
+        showToast(`Collected ${itemName}!`);
+
+        if (user) {
+          await fetch("/api/game/collect", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ itemId: target.itemId, amount: 1 }),
+          }).catch(() => {});
           queryClient.invalidateQueries({ queryKey: ["auth-me"] });
         }
       }
     },
-    [activeRoomCode, queryClient, showToast, user]
+    [activeRoomCode, allCollected, missionCooked, queryClient, showToast, user]
   );
 
   async function handleCookRecipe(recipeId: string) {
-    if (!user) {
-      showToast("Please log in to cook and save progress!");
-      return;
-    }
-    const res = await fetch("/api/game/cook", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ recipeId }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
+    const recipe = RECIPES.find((r) => r.id === recipeId);
+    if (!recipe) return;
+    const check = canCookRecipe(recipe, invMap);
+    if (!check.ok) {
       playSfx("error");
-      showToast(data.error || "Cannot cook yet!");
+      showToast(`Missing: ${check.missing.join(", ")}`);
       return;
     }
+
     playSfx("cook");
     setTimeout(() => playSfx("success"), 300);
-    showToast(`Cooked ${data.cooked}! +${data.rewardXp} XP & +${data.rewardCoins} Coins!`);
 
-    if (recipeId === "lunar_masala_dosa") {
-      await fetch("/api/game/mission", {
+    if (user) {
+      const res = await fetch("/api/game/cook", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ missionId: "mission_01_first_dosa" }),
-      });
+        body: JSON.stringify({ recipeId }),
+      }).catch(() => null);
+      if (res?.ok && recipeId === "lunar_masala_dosa") {
+        await fetch("/api/game/mission", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ missionId: "mission_01_first_dosa" }),
+        }).catch(() => {});
+      }
+      queryClient.invalidateQueries({ queryKey: ["auth-me"] });
     }
-    queryClient.invalidateQueries({ queryKey: ["auth-me"] });
+
+    setMissionCooked(true);
+    showToast(`Cooked ${recipe.name}! Mission Complete! +${recipe.rewardXp} XP`);
     setShowCookingModal(false);
   }
 
-  const invMap: Record<string, number> = {};
-  if (user?.inventory) {
-    for (const item of user.inventory) {
-      invMap[item.itemId] = item.quantity;
-    }
-  }
+  const inventoryBarItems = [
+    { id: "starlight_rice", label: "Rice", icon: "🌾" },
+    { id: "moon_curry_leaves", label: "Curry", icon: "🌿" },
+    { id: "crater_onion", label: "Onion", icon: "🧅" },
+    { id: "crater_tomato", label: "Tomato", icon: "🍅" },
+    { id: "health_kit", label: "Heal", icon: "🩹" },
+  ];
 
   if (!gameStarted) {
     return (
@@ -280,8 +400,8 @@ export default function PlayPage() {
               <Sparkles className="w-7 h-7 text-[#DE8435]" />
               <h2 className="font-display text-xl font-bold text-[#F4EFE6]">Solo Adventure</h2>
               <p className="text-xs text-[#BDD6E6]/80 leading-relaxed">
-                Explore Paati&apos;s Lunar Kitchen, Greenhouse, and Crater. Forage ingredients and
-                complete Paati&apos;s Masala Dosa mission.
+                Explore the 4 lunar zones with your GTA-style minimap, stun mischievous aliens,
+                collect ingredients, and cook with Paati.
               </p>
               <ButtonDnd
                 label="Start Solo"
@@ -337,129 +457,179 @@ export default function PlayPage() {
         displayName={displayName}
         remotePlayers={remotePlayers}
         worldState={worldState}
+        aliens={aliens}
+        activeWaypoint={activeWaypoint}
         touchMove={touchMove}
         touchJump={touchJump}
+        touchSprint={touchSprint}
+        stunTriggerSeq={stunSeq}
+        onAliensUpdate={setAliens}
+        onPlayerDamage={handlePlayerDamage}
         onNearTargetChange={setNearTarget}
         onInteract={handleInteract}
         onPlayerMoveSync={handlePlayerMoveSync}
+        onEnemyDefeated={handleEnemyDefeated}
       />
 
-      {/* TOP HUD */}
-      <div className="pointer-events-none fixed top-4 left-4 right-4 flex flex-wrap items-start justify-between gap-4 z-20">
-        <div className="pointer-events-auto bg-[#070B14]/85 border border-[#BDD6E6]/25 px-4 py-2.5 backdrop-blur-md">
-          <div className="flex items-center gap-3">
-            <span className="font-display font-bold text-[#DE8435]">{displayName}</span>
-            {user && (
-              <span className="font-condensed text-xs text-[#BDD6E6]">
-                Lv.{user.level} • {user.xp} XP • {user.lunarCoins} Coins
-              </span>
-            )}
+      {/* TOP-LEFT: GTA-STYLE MINIMAP + PLAYER PORTRAIT / HP / ENERGY */}
+      <div className="pointer-events-none fixed top-3 left-3 flex items-start gap-3 z-20">
+        <Minimap
+          playerPos={playerPos}
+          playerRotY={playerRotY}
+          aliens={aliens}
+          activeWaypoint={activeWaypoint}
+          inventoryMap={invMap}
+          expanded={mapExpanded}
+          onToggleExpand={() => setMapExpanded((v) => !v)}
+        />
+
+        <div className="pointer-events-auto hidden sm:flex items-center gap-3 bg-[#070B14]/85 border border-[#BDD6E6]/30 px-3.5 py-2 rounded-lg backdrop-blur-md">
+          <div className="w-10 h-10 rounded-full border-2 border-[#38BDF8] bg-[#111726] flex items-center justify-center font-display font-bold text-[#DE8435]">
+            {displayName[0]}
+          </div>
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="font-display text-xs font-bold text-[#F4EFE6]">{displayName}</span>
+              <span className="text-[11px] font-condensed text-[#DE8435]">Lv.{user?.level ?? 1}</span>
+            </div>
+            <div className="w-32 h-2 bg-black/70 rounded-full overflow-hidden border border-white/15">
+              <div className="h-full bg-[#22C55E] transition-all" style={{ width: `${playerHp}%` }} />
+            </div>
+            <div className="w-28 h-1.5 bg-black/70 rounded-full overflow-hidden border border-white/15">
+              <div className="h-full bg-[#38BDF8] transition-all" style={{ width: `${playerEnergy}%` }} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* TOP-RIGHT: COINS, EXIT & COLLAPSIBLE MISSION TRACKER */}
+      <div className="pointer-events-none fixed top-3 right-3 flex flex-col items-end gap-2 z-20">
+        <div className="pointer-events-auto flex items-center gap-2">
+          <div className="bg-[#070B14]/85 border border-[#BDD6E6]/30 px-3 py-1.5 rounded-full text-xs font-condensed text-[#FBBF24]">
+            🪙 {user?.lunarCoins ?? 50}
           </div>
           {mode === "duo" && activeRoomCode && (
-            <div className="mt-1 flex items-center gap-3 text-xs font-mono text-[#4ADE80]">
-              <span>ROOM: {activeRoomCode}</span>
-              <span>Crew: {remotePlayers.length + 1}</span>
-              {worldState?.duoMissionActive && (
-                <span className="text-[#DE8435]">⏱ {worldState.duoMissionTimer}s</span>
-              )}
+            <div className="bg-[#070B14]/85 border border-[#4ADE80]/50 px-3 py-1.5 rounded-full text-xs font-mono text-[#4ADE80]">
+              {activeRoomCode} ({remotePlayers.length + 1})
             </div>
           )}
-        </div>
-
-        {/* Mission Tracker */}
-        <div className="pointer-events-auto bg-[#070B14]/85 border border-[#BDD6E6]/25 px-4 py-2.5 max-w-xs backdrop-blur-md">
-          <p className="font-condensed uppercase tracking-wider text-[11px] text-[#DE8435]">
-            Active Mission: {MISSIONS[0].title}
-          </p>
-          <ul className="mt-1 space-y-0.5 text-[11px] text-[#BDD6E6]">
-            <li>• Rice: {invMap["starlight_rice"] ?? 0}/1 | Curry: {invMap["moon_curry_leaves"] ?? 0}/1</li>
-            <li>• Crater Onion: {invMap["crater_onion"] ?? 0}/1 | Stove: Cook Dosa</li>
-            {repairedLocal && <li className="text-[#4ADE80]">✓ Oxygen Console Repaired</li>}
-          </ul>
-          {mode === "duo" && (
-            <div className="mt-2 flex gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  wsRef.current?.send(JSON.stringify({ type: "world_interact", action: "start_duo_mission" }))
-                }
-                className="px-2 py-1 bg-[#DE8435] text-[#070B14] text-[10px] font-bold uppercase"
-              >
-                Start Duo Rescue
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  wsRef.current?.send(JSON.stringify({ type: "world_interact", action: "prep_kitchen" }))
-                }
-                className="px-2 py-1 border border-[#BDD6E6]/40 text-[#F4EFE6] text-[10px] uppercase"
-              >
-                Prep Kitchen
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  wsRef.current?.send(JSON.stringify({ type: "world_interact", action: "cook_kitchen" }))
-                }
-                className="px-2 py-1 bg-[#4ADE80] text-[#070B14] text-[10px] font-bold uppercase"
-              >
-                Finish Duo Cook
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Exit */}
-        <div className="pointer-events-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={triggerStun}
+            className="hidden sm:flex items-center gap-1 px-3 py-1.5 bg-[#38BDF8]/20 border border-[#38BDF8] rounded-full text-xs font-condensed uppercase text-[#38BDF8] hover:bg-[#38BDF8] hover:text-[#070B14]"
+          >
+            <Zap className="w-3.5 h-3.5" /> Stun
+          </button>
           <Link
             href="/profile"
-            className="px-3 py-2 bg-[#111726]/90 border border-[#BDD6E6]/30 text-xs font-condensed uppercase text-[#F4EFE6] hover:border-[#DE8435] flex items-center gap-1.5"
+            className="px-3 py-1.5 bg-[#111726]/90 border border-[#BDD6E6]/30 rounded-full text-xs font-condensed uppercase text-[#F4EFE6] hover:border-[#DE8435] flex items-center gap-1"
           >
             <LogOut className="w-3.5 h-3.5" /> Exit
           </Link>
         </div>
+
+        {/* Mission Tracker */}
+        <div className="pointer-events-auto bg-[#070B14]/88 border border-[#38BDF8]/40 rounded-lg p-3 w-64 backdrop-blur-md shadow-xl">
+          <button
+            type="button"
+            onClick={() => setTrackerCollapsed((c) => !c)}
+            className="w-full flex items-center justify-between text-left"
+          >
+            <span className="font-condensed uppercase tracking-wider text-xs font-bold text-[#FBBF24]">
+              🌙 {MISSIONS[0].title}
+            </span>
+            {trackerCollapsed ? (
+              <ChevronDown className="w-4 h-4 text-[#BDD6E6]" />
+            ) : (
+              <ChevronUp className="w-4 h-4 text-[#BDD6E6]" />
+            )}
+          </button>
+
+          {!trackerCollapsed && (
+            <ul className="mt-2 space-y-1 text-xs">
+              <li className={hasRice ? "text-[#4ADE80] line-through" : "text-[#F4EFE6]"}>
+                • Collect Rice: {hasRice ? "1/1" : "0/1"}
+              </li>
+              <li className={hasCurry ? "text-[#4ADE80] line-through" : "text-[#F4EFE6]"}>
+                • Collect Curry: {hasCurry ? "1/1" : "0/1"}
+              </li>
+              <li className={hasOnion ? "text-[#4ADE80] line-through" : "text-[#F4EFE6]"}>
+                • Collect Crater Onion: {hasOnion ? "1/1" : "0/1"}
+              </li>
+              <li className={allCollected ? "text-[#FBBF24] font-bold" : "text-[#BDD6E6]/60"}>
+                ▸ {missionCooked ? "✓ Cooked Dosa!" : allCollected ? "Return to Paati & Cook Dosa!" : "Return to Paati"}
+              </li>
+              {irrigationDone && <li className="text-[#4ADE80] text-[10px]">✓ Greenhouse Irrigation Active</li>}
+              {repairedLocal && <li className="text-[#4ADE80] text-[10px]">✓ Oxygen &amp; Supply Repaired</li>}
+            </ul>
+          )}
+        </div>
       </div>
 
-      {/* TOAST */}
+      {/* TOAST NOTIFICATION */}
       {toast && (
-        <div className="fixed top-24 left-1/2 -translate-x-1/2 z-30 bg-[#111726]/95 border border-[#DE8435] px-5 py-2.5 text-sm text-[#F4EFE6] shadow-2xl">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-30 bg-[#111726]/95 border border-[#DE8435] px-5 py-2 text-sm text-[#F4EFE6] shadow-2xl rounded-lg">
           {toast}
         </div>
       )}
 
       {/* PROXIMITY INTERACTION PROMPT */}
       {nearTarget && (
-        <div className="fixed bottom-28 left-1/2 -translate-x-1/2 z-20">
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-20">
           <button
             type="button"
             onClick={() => handleInteract(nearTarget)}
-            className="px-5 py-2.5 bg-[#111726]/95 border border-[#DE8435] text-sm font-condensed uppercase tracking-widest text-[#F4EFE6] shadow-[0_0_20px_rgba(222,132,53,0.4)] hover:bg-[#DE8435] hover:text-[#070B14] transition-colors"
+            className="px-5 py-2.5 bg-[#111726]/95 border-2 border-[#DE8435] rounded-full text-sm font-condensed uppercase tracking-widest text-[#F4EFE6] shadow-[0_0_24px_rgba(222,132,53,0.45)] hover:bg-[#DE8435] hover:text-[#070B14] transition-colors"
           >
-            [E] {nearTarget.label}
+            PRESS E • {nearTarget.label}
           </button>
         </div>
       )}
 
+      {/* BOTTOM-CENTER: INVENTORY HUD BAR */}
+      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-[#070B14]/88 border border-[#BDD6E6]/30 px-3 py-2 rounded-xl backdrop-blur-md">
+        {inventoryBarItems.map((slot, idx) => {
+          const qty = invMap[slot.id] ?? 0;
+          const isSelected = selectedSlot === idx;
+          return (
+            <button
+              key={slot.id}
+              type="button"
+              onClick={() => {
+                setSelectedSlot(idx);
+                if (slot.id === "health_kit" && qty > 0 && playerHp < 100) {
+                  setGuestInventory((prev) => ({ ...prev, health_kit: Math.max(0, (prev.health_kit ?? 1) - 1) }));
+                  setPlayerHp((h) => Math.min(100, h + 45));
+                  playSfx("success");
+                  showToast("Used Space Health Kit! +45 HP");
+                }
+              }}
+              className={`relative w-12 h-12 rounded-lg border flex flex-col items-center justify-center transition-all ${
+                isSelected ? "border-[#DE8435] bg-[#DE8435]/15 scale-105" : "border-[#BDD6E6]/20 bg-[#111726]"
+              }`}
+            >
+              <span className="text-lg">{slot.icon}</span>
+              <span className="text-[9px] font-condensed uppercase text-[#BDD6E6]">{slot.label}</span>
+              <span className="absolute -top-1.5 -right-1.5 px-1.5 rounded-full bg-[#070B14] border border-[#BDD6E6]/40 text-[10px] font-mono text-[#F4EFE6]">
+                {qty}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* PAATI THUNGLISH DIALOGUE MODAL */}
       {dialogueIdx !== null && (
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 w-[92%] max-w-xl bg-[#111726]/95 border border-[#DE8435] p-5 z-30 shadow-2xl">
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 w-[92%] max-w-xl bg-[#111726]/95 border border-[#DE8435] p-5 z-30 shadow-2xl rounded-lg">
           <div className="flex justify-between items-center mb-2">
             <span className="font-display font-bold text-[#DE8435]">PAATI</span>
-            <button
-              type="button"
-              onClick={() => setDialogueIdx(null)}
-              className="text-xs text-[#BDD6E6] hover:text-white"
-            >
+            <button type="button" onClick={() => setDialogueIdx(null)} className="text-xs text-[#BDD6E6] hover:text-white">
               Close [X]
             </button>
           </div>
-          <p className="text-base text-[#F4EFE6] font-medium">
-            {THUNGLISH_DIALOGUE[dialogueIdx].thunglish}
-          </p>
-          <p className="text-xs text-[#BDD6E6]/75 mt-1 italic">
-            ({THUNGLISH_DIALOGUE[dialogueIdx].english})
-          </p>
-          <div className="mt-3 flex justify-end gap-2">
+          <p className="text-base text-[#F4EFE6] font-medium">{THUNGLISH_DIALOGUE[dialogueIdx].thunglish}</p>
+          <p className="text-xs text-[#BDD6E6]/75 mt-1 italic">({THUNGLISH_DIALOGUE[dialogueIdx].english})</p>
+          <div className="mt-3 flex justify-end">
             <button
               type="button"
               onClick={() => setDialogueIdx((dialogueIdx + 1) % THUNGLISH_DIALOGUE.length)}
@@ -474,16 +644,12 @@ export default function PlayPage() {
       {/* COOKING MODAL */}
       {showCookingModal && (
         <div className="fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-4">
-          <div className="bg-[#111726] border border-[#DE8435] max-w-lg w-full p-6 space-y-4">
+          <div className="bg-[#111726] border border-[#DE8435] max-w-lg w-full p-6 space-y-4 rounded-lg">
             <div className="flex justify-between items-center">
               <h2 className="font-display text-2xl font-bold text-[#F4EFE6] flex items-center gap-2">
                 <Flame className="w-5 h-5 text-[#DE8435]" /> Paati&apos;s Lunar Stove
               </h2>
-              <button
-                type="button"
-                onClick={() => setShowCookingModal(false)}
-                className="text-xs text-[#BDD6E6]"
-              >
+              <button type="button" onClick={() => setShowCookingModal(false)} className="text-xs text-[#BDD6E6]">
                 Close
               </button>
             </div>
@@ -522,13 +688,35 @@ export default function PlayPage() {
         </div>
       )}
 
+      {/* PAUSE MODAL */}
+      {paused && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div className="bg-[#111726] border border-[#DE8435] max-w-sm w-full p-6 text-center space-y-4">
+            <h2 className="font-display text-2xl font-bold text-[#F4EFE6]">Game Paused</h2>
+            <p className="text-xs text-[#BDD6E6]">WASD: Move | Space: Jump | E: Interact | M: Map | Q: Inventory</p>
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={() => setPaused(false)}
+                className="py-2 bg-[#DE8435] text-[#070B14] font-condensed uppercase font-bold text-sm"
+              >
+                Resume
+              </button>
+              <Link href="/profile" className="py-2 border border-[#BDD6E6]/30 text-xs font-condensed uppercase text-[#F4EFE6]">
+                Exit to Profile
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* DUO CHAT BOX */}
       {mode === "duo" && (
-        <div className="fixed bottom-4 left-4 w-72 bg-[#070B14]/85 border border-[#BDD6E6]/25 p-3 z-20 hidden sm:block">
-          <div className="flex items-center gap-1.5 text-[11px] font-condensed uppercase text-[#DE8435] mb-1.5">
-            <MessageSquare className="w-3.5 h-3.5" /> Crew Comms
+        <div className="fixed bottom-20 left-3 w-64 bg-[#070B14]/85 border border-[#BDD6E6]/25 p-2.5 z-20 hidden md:block rounded-lg">
+          <div className="flex items-center gap-1.5 text-[10px] font-condensed uppercase text-[#DE8435] mb-1">
+            <MessageSquare className="w-3 h-3" /> Crew Comms
           </div>
-          <div className="h-24 overflow-y-auto space-y-1 text-xs mb-2">
+          <div className="h-20 overflow-y-auto space-y-1 text-xs mb-1.5">
             {chatMessages.map((m) => (
               <div key={m.id}>
                 <span className="text-[#DE8435] font-semibold">{m.senderName}: </span>
@@ -543,30 +731,30 @@ export default function PlayPage() {
               wsRef.current.send(JSON.stringify({ type: "chat_message", text: chatInput }));
               setChatInput("");
             }}
-            className="flex gap-1.5"
+            className="flex gap-1"
           >
             <input
               type="text"
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Say something..."
+              placeholder="Say..."
               className="flex-1 bg-[#111726] border border-[#BDD6E6]/20 px-2 py-1 text-xs text-[#F4EFE6]"
             />
-            <button type="submit" className="px-2.5 py-1 bg-[#DE8435] text-[#070B14] text-xs font-bold">
+            <button type="submit" className="px-2 py-1 bg-[#DE8435] text-[#070B14] text-xs font-bold">
               Send
             </button>
           </form>
         </div>
       )}
 
-      {/* MOBILE TOUCH CONTROLS */}
-      <div className="fixed bottom-5 left-5 z-20 sm:hidden grid grid-cols-3 gap-1 w-28 h-28">
+      {/* MOBILE TOUCH JOYSTICK & COMBAT/JUMP/SPRINT BUTTONS */}
+      <div className="fixed bottom-16 left-4 z-20 sm:hidden grid grid-cols-3 gap-1 w-28 h-28">
         <div />
         <button
           type="button"
           onTouchStart={() => setTouchMove({ x: 0, z: -1 })}
           onTouchEnd={() => setTouchMove({ x: 0, z: 0 })}
-          className="bg-[#111726]/80 border border-[#BDD6E6]/30 text-white text-xs"
+          className="bg-[#111726]/80 border border-[#BDD6E6]/35 rounded text-white text-xs"
         >
           ▲
         </button>
@@ -575,16 +763,16 @@ export default function PlayPage() {
           type="button"
           onTouchStart={() => setTouchMove({ x: -1, z: 0 })}
           onTouchEnd={() => setTouchMove({ x: 0, z: 0 })}
-          className="bg-[#111726]/80 border border-[#BDD6E6]/30 text-white text-xs"
+          className="bg-[#111726]/80 border border-[#BDD6E6]/35 rounded text-white text-xs"
         >
           ◀
         </button>
-        <div />
+        <div className="bg-[#38BDF8]/20 rounded-full border border-[#38BDF8]/40" />
         <button
           type="button"
           onTouchStart={() => setTouchMove({ x: 1, z: 0 })}
           onTouchEnd={() => setTouchMove({ x: 0, z: 0 })}
-          className="bg-[#111726]/80 border border-[#BDD6E6]/30 text-white text-xs"
+          className="bg-[#111726]/80 border border-[#BDD6E6]/35 rounded text-white text-xs"
         >
           ▶
         </button>
@@ -593,21 +781,47 @@ export default function PlayPage() {
           type="button"
           onTouchStart={() => setTouchMove({ x: 0, z: 1 })}
           onTouchEnd={() => setTouchMove({ x: 0, z: 0 })}
-          className="bg-[#111726]/80 border border-[#BDD6E6]/30 text-white text-xs"
+          className="bg-[#111726]/80 border border-[#BDD6E6]/35 rounded text-white text-xs"
         >
           ▼
         </button>
         <div />
       </div>
 
-      <div className="fixed bottom-6 right-5 z-20 sm:hidden flex gap-2">
+      <div className="fixed bottom-16 right-4 z-20 sm:hidden flex items-center gap-2">
+        <button
+          type="button"
+          onClick={triggerStun}
+          className="w-12 h-12 rounded-full bg-[#38BDF8]/25 border border-[#38BDF8] text-[#38BDF8] flex items-center justify-center"
+        >
+          <Zap className="w-5 h-5" />
+        </button>
+        <button
+          type="button"
+          onTouchStart={() => setTouchSprint(true)}
+          onTouchEnd={() => setTouchSprint(false)}
+          className="px-3 py-3 rounded-full bg-[#111726]/85 border border-[#DE8435]/60 text-[10px] font-condensed uppercase text-[#DE8435]"
+        >
+          Sprint
+        </button>
         <button
           type="button"
           onTouchStart={() => setTouchJump(true)}
           onTouchEnd={() => setTouchJump(false)}
-          className="px-4 py-3 bg-[#111726]/85 border border-[#BDD6E6]/40 text-xs font-condensed uppercase text-white"
+          className="px-3.5 py-3 rounded-full bg-[#111726]/85 border border-[#BDD6E6]/50 text-[10px] font-condensed uppercase text-white"
         >
           Jump
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (playerHp < 100 && (invMap["health_kit"] ?? 0) > 0) {
+              setPlayerHp((h) => Math.min(100, h + 45));
+            }
+          }}
+          className="w-10 h-10 rounded-full bg-[#22C55E]/20 border border-[#22C55E] text-[#22C55E] flex items-center justify-center"
+        >
+          <Heart className="w-4 h-4" />
         </button>
       </div>
     </div>

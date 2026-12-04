@@ -1,0 +1,174 @@
+"use client";
+
+import React, { useState } from "react";
+import type { AlienEnemyState, Vector3Tuple } from "@moon-paati/shared-types";
+import { getZoneAtPosition } from "@moon-paati/game-core";
+import { WORLD_INTERACTABLES } from "./LunarSettlementScene";
+import { Maximize2, Minimize2, Plus, Minus } from "lucide-react";
+
+interface MinimapProps {
+  playerPos: Vector3Tuple;
+  playerRotY: number;
+  aliens: AlienEnemyState[];
+  activeWaypoint: [number, number, number] | null;
+  inventoryMap: Record<string, number>;
+  expanded: boolean;
+  onToggleExpand: () => void;
+}
+
+export function Minimap({
+  playerPos,
+  playerRotY,
+  aliens,
+  activeWaypoint,
+  inventoryMap,
+  expanded,
+  onToggleExpand,
+}: MinimapProps) {
+  const [zoom, setZoom] = useState(1);
+  const size = expanded ? 300 : 204;
+  const scale = (expanded ? 4.2 : 3.0) * zoom;
+
+  const toMap = (wx: number, wz: number) => {
+    const cx = size / 2 + (wx - playerPos.x) * scale;
+    const cy = size / 2 + (wz - playerPos.z) * scale;
+    return { x: cx, y: cy };
+  };
+
+  const zone = getZoneAtPosition(playerPos.x, playerPos.z);
+  const now = Date.now();
+
+  const kitchen = toMap(0, -7);
+  const greenhouse = toMap(18, -4);
+  const supply = toMap(-18, -4);
+  const rover = toMap(-6, 13);
+  const alienZone = toMap(18, 18);
+  const wp = activeWaypoint ? toMap(activeWaypoint[0], activeWaypoint[2]) : null;
+
+  return (
+    <div className="pointer-events-auto select-none flex flex-col gap-1">
+      <div
+        className="relative rounded-xl overflow-hidden border-2 border-[#BDD6E6]/45 bg-[#070B14]/88 backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.75)] transition-all duration-200"
+        style={{ width: size, height: size }}
+      >
+        {/* North Badge */}
+        <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-10 px-1.5 py-0.2 bg-[#070B14]/90 border border-[#BDD6E6]/35 rounded text-[10px] font-display font-bold text-[#F4EFE6]">
+          N
+        </div>
+
+        {/* Map Controls */}
+        <div className="absolute top-1.5 right-1.5 z-10 flex flex-col gap-1">
+          <button
+            type="button"
+            aria-label="Toggle map size"
+            onClick={onToggleExpand}
+            className="w-6 h-6 rounded bg-[#111726]/90 border border-[#BDD6E6]/30 flex items-center justify-center text-[#BDD6E6] hover:text-[#DE8435]"
+          >
+            {expanded ? <Minimize2 className="w-3 h-3" /> : <Maximize2 className="w-3 h-3" />}
+          </button>
+          <button
+            type="button"
+            aria-label="Zoom in"
+            onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.25).toFixed(2)))}
+            className="w-6 h-6 rounded bg-[#111726]/90 border border-[#BDD6E6]/30 flex items-center justify-center text-[#BDD6E6] hover:text-[#DE8435]"
+          >
+            <Plus className="w-3 h-3" />
+          </button>
+          <button
+            type="button"
+            aria-label="Zoom out"
+            onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.25).toFixed(2)))}
+            className="w-6 h-6 rounded bg-[#111726]/90 border border-[#BDD6E6]/30 flex items-center justify-center text-[#BDD6E6] hover:text-[#DE8435]"
+          >
+            <Minus className="w-3 h-3" />
+          </button>
+        </div>
+
+        <svg width={size} height={size} className="block">
+          {/* Lunar Grid & Roads */}
+          <line x1={toMap(-28, -4).x} y1={toMap(-28, -4).y} x2={toMap(28, -4).x} y2={toMap(28, -4).y} stroke="#1E293B" strokeWidth={5 * zoom} />
+          <line x1={toMap(0, -14).x} y1={toMap(0, -14).y} x2={toMap(0, 24).x} y2={toMap(0, 24).y} stroke="#1E293B" strokeWidth={5 * zoom} />
+
+          {/* Zone Circles */}
+          <circle cx={kitchen.x} cy={kitchen.y} r={5 * scale} fill="rgba(222,132,53,0.16)" stroke="#DE8435" strokeWidth="1" />
+          <circle cx={greenhouse.x} cy={greenhouse.y} r={5.4 * scale} fill="rgba(74,222,128,0.16)" stroke="#4ADE80" strokeWidth="1" />
+          <circle cx={supply.x} cy={supply.y} r={5 * scale} fill="rgba(56,189,248,0.16)" stroke="#38BDF8" strokeWidth="1" />
+          <circle cx={alienZone.x} cy={alienZone.y} r={6 * scale} fill="rgba(168,85,247,0.18)" stroke="#A855F7" strokeWidth="1" />
+
+          {/* Route Guidance Line to Active Waypoint */}
+          {wp && (
+            <line
+              x1={size / 2}
+              y1={size / 2}
+              x2={wp.x}
+              y2={wp.y}
+              stroke="#FBBF24"
+              strokeWidth="2"
+              strokeDasharray="5 4"
+            />
+          )}
+
+          {/* Settlement Landmarks */}
+          <g transform={`translate(${kitchen.x}, ${kitchen.y})`}>
+            <circle r="6" fill="#22C55E" stroke="#fff" strokeWidth="1.2" />
+            <text y="3" textAnchor="middle" fontSize="8" fill="#070B14" fontWeight="bold">K</text>
+          </g>
+          <g transform={`translate(${greenhouse.x}, ${greenhouse.y})`}>
+            <circle r="5.5" fill="#4ADE80" stroke="#070B14" strokeWidth="1" />
+            <text y="3" textAnchor="middle" fontSize="7" fill="#070B14" fontWeight="bold">G</text>
+          </g>
+          <g transform={`translate(${supply.x}, ${supply.y})`}>
+            <circle r="5.5" fill="#38BDF8" stroke="#070B14" strokeWidth="1" />
+            <text y="3" textAnchor="middle" fontSize="7" fill="#070B14" fontWeight="bold">S</text>
+          </g>
+          <rect x={rover.x - 3} y={rover.y - 3} width="6" height="6" fill="#F4EFE6" />
+
+          {/* Ingredient ? Markers */}
+          {WORLD_INTERACTABLES.filter((t) => t.kind === "ingredient" && t.itemId).map((node) => {
+            const pt = toMap(node.position[0], node.position[2]);
+            const collected = (inventoryMap[node.itemId!] ?? 0) > 0;
+            if (collected) return null;
+            return (
+              <g key={node.id} transform={`translate(${pt.x}, ${pt.y})`}>
+                <circle r="5.5" fill="#FBBF24" stroke="#070B14" strokeWidth="1" />
+                <text y="3" textAnchor="middle" fontSize="8" fill="#070B14" fontWeight="bold">?</text>
+              </g>
+            );
+          })}
+
+          {/* Discovered Alien Enemy Red Blips */}
+          {aliens.map((a) => {
+            if (!a.discovered || a.defeatedUntil > now) return null;
+            const pt = toMap(a.position.x, a.position.z);
+            return (
+              <circle
+                key={a.id}
+                cx={pt.x}
+                cy={pt.y}
+                r="4.2"
+                fill="#E40712"
+                stroke="#fff"
+                strokeWidth="1"
+              />
+            );
+          })}
+
+          {/* Active Waypoint Ring */}
+          {wp && (
+            <circle cx={wp.x} cy={wp.y} r="8" fill="none" stroke="#FBBF24" strokeWidth="1.8" />
+          )}
+
+          {/* Live Player Direction Chevron */}
+          <g transform={`translate(${size / 2}, ${size / 2}) rotate(${(-playerRotY * 180) / Math.PI + 180})`}>
+            <polygon points="0,-7 5,6 0,3 -5,6" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="1.2" />
+          </g>
+        </svg>
+
+        {/* Current Location Footer */}
+        <div className="absolute bottom-0 left-0 right-0 bg-[#070B14]/85 px-2 py-1 text-[10px] font-condensed uppercase tracking-wider text-[#BDD6E6] text-center border-t border-[#BDD6E6]/20">
+          {zone.label}
+        </div>
+      </div>
+    </div>
+  );
+}

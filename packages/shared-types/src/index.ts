@@ -1,6 +1,39 @@
 export type GameMode = "solo" | "duo" | "arcade";
 
-export type AnimationState = "idle" | "walk" | "run" | "jump" | "cook" | "interact" | "wave";
+export type AnimationState = "idle" | "walk" | "run" | "jump" | "cook" | "interact" | "wave" | "stun";
+
+export type AlienType =
+  | "green_patrol"
+  | "purple_crater"
+  | "armored_rock"
+  | "flying_scout"
+  | "alien_guardian";
+
+export type WorldZoneId =
+  | "kitchen"
+  | "greenhouse"
+  | "supply_station"
+  | "crater"
+  | "alien_territory";
+
+export interface AlienEnemyState {
+  id: string;
+  type: AlienType;
+  name: string;
+  position: Vector3Tuple;
+  homePosition: Vector3Tuple;
+  rotationY: number;
+  hp: number;
+  maxHp: number;
+  speed: number;
+  damage: number;
+  detectRange: number;
+  attackRange: number;
+  stunnedUntil: number;
+  defeatedUntil: number;
+  discovered: boolean;
+  dropsItemId?: string;
+}
 
 export interface Vector3Tuple {
   x: number;

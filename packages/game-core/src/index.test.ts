@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   calculateLevelFromXp,
   canCookRecipe,
+  createInitialAliens,
   generateRoomCode,
+  getZoneAtPosition,
   isValidRoomCode,
   RECIPES,
 } from "./index";
@@ -29,5 +31,17 @@ describe("game-core", () => {
     expect(isValidRoomCode(code)).toBe(true);
     expect(isValidRoomCode("MP-12345")).toBe(false);
     expect(isValidRoomCode("INVALID")).toBe(false);
+  });
+
+  it("resolves lunar world zones and initializes 5 alien types", () => {
+    expect(getZoneAtPosition(0, -7).id).toBe("kitchen");
+    expect(getZoneAtPosition(18, -4).id).toBe("greenhouse");
+    expect(getZoneAtPosition(-18, -4).id).toBe("supply_station");
+    expect(getZoneAtPosition(18, 18).id).toBe("alien_territory");
+    expect(getZoneAtPosition(0, 18).id).toBe("crater");
+
+    const aliens = createInitialAliens();
+    expect(aliens.length).toBe(5);
+    expect(new Set(aliens.map((a) => a.type)).size).toBe(5);
   });
 });

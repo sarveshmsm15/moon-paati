@@ -3,6 +3,7 @@
 import React, { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 import type {
+  AlienEnemyState,
   AnimationState,
   AstronautCustomization,
   RemotePlayerState,
@@ -19,11 +20,18 @@ interface PlayCanvasWrapperProps {
   displayName: string;
   remotePlayers: RemotePlayerState[];
   worldState: SharedWorldState | null;
+  aliens: AlienEnemyState[];
+  activeWaypoint: [number, number, number] | null;
   touchMove: { x: number; z: number };
   touchJump: boolean;
+  touchSprint: boolean;
+  stunTriggerSeq: number;
+  onAliensUpdate: (aliens: AlienEnemyState[]) => void;
+  onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
   onInteract: (target: InteractableTarget) => void;
   onPlayerMoveSync: (pos: Vector3Tuple, rotY: number, anim: AnimationState) => void;
+  onEnemyDefeated?: (alien: AlienEnemyState) => void;
 }
 
 export default function PlayCanvasWrapper(props: PlayCanvasWrapperProps) {
