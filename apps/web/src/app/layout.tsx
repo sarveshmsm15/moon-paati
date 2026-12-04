@@ -1,37 +1,33 @@
 import type { Metadata } from "next";
-import { Cinzel, Barlow_Condensed, Inter } from "next/font/google";
+import { Orbitron, Roboto } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/Header";
+import { Ev2SvgDefs } from "@/components/ui/Ev2SvgDefs";
 
-const cinzel = Cinzel({
+const orbitron = Orbitron({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-display",
+  variable: "--font-orbitron",
 });
 
-const barlowCondensed = Barlow_Condensed({
+const roboto = Roboto({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-condensed",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
+  weight: ["400", "500", "700"],
+  variable: "--font-roboto",
 });
 
 export const metadata: Metadata = {
-  title: "MOON PAATI | Official 3D Lunar Adventure & Co-op Cooking Game",
+  title: "MOON PAATI | Official 3D Lunar Adventure",
   description:
-    "Explore the lunar settlement, forage cosmic ingredients, cook traditional South Indian dishes with Paati, and team up in 2-player co-op.",
+    "Suit up and feed the Moon! Explore the South Pole lunar base, harvest hydroponic crops, dodge alien patrols, and cook with Paati in 3D.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cinzel.variable} ${barlowCondensed.variable} ${inter.variable}`}>
-      <body className="font-sans antialiased bg-[#070B14] text-[#F4EFE6] min-h-screen">
+    <html lang="en" className={`${orbitron.variable} ${roboto.variable} loaded`}>
+      <body className="font-sans antialiased bg-[#000015] text-white min-h-screen overflow-x-hidden">
         <Providers>
+          <Ev2SvgDefs />
           <Header />
           {children}
         </Providers>

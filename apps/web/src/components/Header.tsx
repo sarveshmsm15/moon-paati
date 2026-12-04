@@ -4,14 +4,13 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { OrnateDivider } from "./ui/OrnateDivider";
 import { Volume2, VolumeX, Menu, X } from "lucide-react";
-import { audioEngine } from "@/lib/audio";
+import { audioEngine, playSfx } from "@/lib/audio";
 
 export function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [muted, setMuted] = useState(false);
 
   const { data } = useQuery({
@@ -37,157 +36,190 @@ export function Header() {
   const user = data?.user;
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-[#070B14]/90 backdrop-blur-md py-3" : "bg-gradient-to-b from-[#070B14]/90 to-transparent py-5"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-9 h-9 rounded-full border border-[#DE8435]/70 bg-[#111726] flex items-center justify-center shadow-[0_0_15px_rgba(222,132,53,0.3)] group-hover:border-[#DE8435] transition-colors">
-            <span className="font-display text-sm font-bold text-[#DE8435]">MP</span>
-          </div>
-          <div>
-            <span className="font-display text-lg tracking-[0.18em] text-[#F4EFE6] font-bold">
-              MOON PAATI
-            </span>
-            <span className="block font-condensed text-[10px] tracking-[0.25em] text-[#BDD6E6]/70 uppercase">
-              Lunar Kitchen &amp; Co-op
-            </span>
-          </div>
-        </Link>
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-40 h-[80px] flex items-center transition-all duration-300 ${
+          scrolled
+            ? "bg-[#100F2C]/85 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,15,0.65)]"
+            : "bg-gradient-to-b from-[#000015]/80 to-transparent"
+        }`}
+      >
+        <div className="w-full max-w-[1920px] mx-auto px-5 sm:px-10 lg:px-14 flex items-center justify-between gap-4">
+          {/* Left: EV2-style Geometric MP Emblem + Burger Trigger */}
+          <div className="flex items-center gap-6">
+            <Link
+              href="/"
+              className="flex items-center gap-3 group"
+              onMouseEnter={() => playSfx("hover")}
+              onClick={() => playSfx("click")}
+            >
+              <svg
+                viewBox="0 0 69 39"
+                className="w-12 h-7 shrink-0 transition-transform duration-300 group-hover:scale-105"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M11 0H31L22 17H36L45 0H65L69 7L57 27H43L49 15H38L27 39L19 20H5L0 11L11 0Z"
+                  className="fill-white group-hover:fill-[#D91F40] transition-colors duration-300"
+                />
+              </svg>
+              <span className="font-orbitron text-sm sm:text-base font-extrabold tracking-[0.2em] text-white group-hover:text-[#D91F40] transition-colors">
+                MOON PAATI
+              </span>
+            </Link>
 
-        <nav className="hidden md:flex items-center gap-8 font-condensed uppercase tracking-[0.16em] text-sm text-[#F4EFE6]/85">
-          <Link href="/#discover" className="hover:text-[#DE8435] transition-colors">
-            Discover
-          </Link>
-          <div className="relative group py-2">
-            <span className="cursor-pointer hover:text-[#DE8435] transition-colors">Play Modes</span>
-            <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 absolute left-1/2 -translate-x-1/2 top-full pt-2 w-56">
-              <div className="bg-[#111726]/95 border border-[#BDD6E6]/25 p-3 shadow-2xl">
-                <Link href="/play?mode=solo" className="block py-2 px-3 hover:text-[#DE8435] text-xs">
-                  Solo Adventure
+            <button
+              type="button"
+              onClick={() => {
+                playSfx("click");
+                setMenuOpen(true);
+              }}
+              className="hidden sm:inline-flex items-center gap-2.5 font-orbitron text-xs font-bold uppercase tracking-[0.14em] text-white/90 hover:text-[#D91F40] transition-colors"
+            >
+              <span className="w-8 h-7 btn-clip-icon dark flex items-center justify-center">
+                <Menu className="w-3.5 h-3.5 text-white" />
+              </span>
+              <span>MENU</span>
+            </button>
+          </div>
+
+          {/* Center Nav Links */}
+          <nav className="hidden lg:flex items-center gap-8 font-orbitron text-[13px] font-bold uppercase tracking-[0.14em] text-white/85">
+            <Link href="/#about" className="hover:text-[#D91F40] transition-colors">
+              About
+            </Link>
+            <Link href="/#roadmap" className="hover:text-[#D91F40] transition-colors">
+              Roadmap
+            </Link>
+            <Link href="/#suits" className="hover:text-[#D91F40] transition-colors">
+              Crew
+            </Link>
+            <Link href="/arcade" className="hover:text-[#D91F40] transition-colors">
+              Arcade
+            </Link>
+            <Link href="/leaderboard" className="hover:text-[#D91F40] transition-colors">
+              Leaderboard
+            </Link>
+            <Link href="/help" className="hover:text-[#D91F40] transition-colors">
+              Controls
+            </Link>
+          </nav>
+
+          {/* Right CTAs */}
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              aria-label={muted ? "Unmute audio" : "Mute audio"}
+              onClick={() => {
+                audioEngine.muted = !muted;
+                setMuted(!muted);
+              }}
+              className="p-2 text-white/75 hover:text-[#D91F40] transition-colors"
+            >
+              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            </button>
+
+            <span className="hidden md:block h-5 w-px bg-white/30" aria-hidden="true" />
+
+            {user ? (
+              <div className="hidden md:flex items-center gap-3">
+                <Link
+                  href="/profile"
+                  className="font-orbitron uppercase tracking-[0.12em] text-xs px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+                >
+                  {user.displayName} • Lv.{user.level}
                 </Link>
-                <OrnateDivider />
-                <Link href="/play?mode=duo" className="block py-2 px-3 hover:text-[#DE8435] text-xs">
-                  Duo Co-op (Room Code)
-                </Link>
-                <OrnateDivider />
-                <Link href="/arcade" className="block py-2 px-3 hover:text-[#DE8435] text-xs">
-                  Mini-Game Arcade
+                <Link
+                  href="/play?mode=solo"
+                  onClick={() => playSfx("click")}
+                  className="ev2-custom red !py-2.5 !px-5 !text-xs"
+                >
+                  Play Now
                 </Link>
               </div>
-            </div>
+            ) : (
+              <div className="hidden md:flex items-center gap-4">
+                <Link
+                  href="/login"
+                  className="font-orbitron uppercase tracking-[0.14em] text-xs font-bold text-white/90 hover:text-[#D91F40] transition-colors"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/play?mode=solo"
+                  onClick={() => playSfx("click")}
+                  className="ev2-custom red !py-2.5 !px-5 !text-xs"
+                >
+                  Play Now
+                </Link>
+              </div>
+            )}
+
+            <button
+              type="button"
+              className="lg:hidden text-white p-2 hover:text-[#D91F40] transition-colors"
+              aria-label="Toggle menu"
+              onClick={() => setMenuOpen(true)}
+            >
+              <Menu className="w-6 h-6" />
+            </button>
           </div>
-          <Link href="/leaderboard" className="hover:text-[#DE8435] transition-colors">
-            Leaderboard
-          </Link>
-          <Link href="/help" className="hover:text-[#DE8435] transition-colors">
-            Controls
-          </Link>
-        </nav>
-
-        <div className="hidden md:flex items-center gap-4">
-          <button
-            type="button"
-            aria-label={muted ? "Unmute audio" : "Mute audio"}
-            onClick={() => {
-              audioEngine.muted = !muted;
-              setMuted(!muted);
-            }}
-            className="p-2 text-[#BDD6E6]/80 hover:text-[#DE8435] transition-colors"
-          >
-            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-          </button>
-
-          {user ? (
-            <div className="flex items-center gap-3">
-              <Link
-                href="/profile"
-                className="font-condensed uppercase tracking-[0.14em] text-xs px-3 py-1.5 border border-[#BDD6E6]/30 hover:border-[#DE8435] text-[#F4EFE6] transition-colors"
-              >
-                {user.displayName} • Lv.{user.level}
-              </Link>
-              <Link
-                href="/play"
-                className="font-condensed uppercase tracking-[0.18em] text-xs font-bold px-5 py-2 bg-[#E40712] hover:bg-[#c50610] text-white transition-colors"
-              >
-                Play Now
-              </Link>
-            </div>
-          ) : (
-            <div className="flex items-center gap-3">
-              <Link
-                href="/login"
-                className="font-condensed uppercase tracking-[0.16em] text-xs text-[#BDD6E6] hover:text-white px-3 py-2"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                className="font-condensed uppercase tracking-[0.18em] text-xs font-bold px-5 py-2 border border-[#DE8435] text-[#DE8435] hover:bg-[#DE8435] hover:text-[#070B14] transition-colors"
-              >
-                Join Settlement
-              </Link>
-            </div>
-          )}
         </div>
+      </header>
 
-        <button
-          type="button"
-          className="md:hidden text-[#F4EFE6] p-2"
-          aria-label="Toggle menu"
-          onClick={() => setMobileOpen(!mobileOpen)}
-        >
-          {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
-      </div>
+      {/* EV2 Full-Screen Overlay Menu Drawer */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-50 bg-[#000015]/95 backdrop-blur-xl flex flex-col justify-between p-6 sm:p-12">
+          <div className="flex items-center justify-between max-w-[1920px] w-full mx-auto">
+            <span className="font-orbitron text-lg font-extrabold tracking-[0.2em] text-white">
+              MOON PAATI
+            </span>
+            <button
+              type="button"
+              aria-label="Close menu"
+              onClick={() => setMenuOpen(false)}
+              className="btn-clip-icon red sm flex items-center justify-center"
+            >
+              <X className="w-5 h-5 text-white" />
+            </button>
+          </div>
 
-      {/* Hairline frost-blue gradient stroke matching D&D header */}
-      <div aria-hidden="true" className="w-full h-[1px] mt-3">
-        <svg className="w-full h-full" preserveAspectRatio="none" viewBox="0 0 1264 1">
-          <path d="M1263.75 0.5H0.25" stroke="url(#hdr_stroke)" strokeOpacity="0.65" />
-          <defs>
-            <linearGradient id="hdr_stroke" x1="0" y1="0.5" x2="1264" y2="0.5" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#BDD6E6" stopOpacity="0" />
-              <stop offset="0.5" stopColor="#BDD6E6" />
-              <stop offset="1" stopColor="#BDD6E6" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-        </svg>
-      </div>
-
-      {mobileOpen && (
-        <div className="md:hidden bg-[#070B14]/98 border-b border-[#BDD6E6]/20 px-6 py-6 space-y-4 font-condensed uppercase tracking-[0.16em]">
-          <Link href="/play" onClick={() => setMobileOpen(false)} className="block text-[#DE8435] font-bold">
-            Play Now
-          </Link>
-          <Link href="/arcade" onClick={() => setMobileOpen(false)} className="block text-[#F4EFE6]">
-            Mini-Game Arcade
-          </Link>
-          <Link href="/leaderboard" onClick={() => setMobileOpen(false)} className="block text-[#F4EFE6]">
-            Leaderboard
-          </Link>
-          <Link href="/help" onClick={() => setMobileOpen(false)} className="block text-[#F4EFE6]">
-            Controls &amp; Help
-          </Link>
-          <OrnateDivider />
-          {user ? (
-            <Link href="/profile" onClick={() => setMobileOpen(false)} className="block text-[#BDD6E6]">
-              Profile ({user.displayName})
-            </Link>
-          ) : (
-            <div className="flex gap-4">
-              <Link href="/login" onClick={() => setMobileOpen(false)} className="text-[#BDD6E6]">
-                Login
+          <nav className="max-w-4xl mx-auto w-full grid sm:grid-cols-2 gap-6 font-orbitron uppercase">
+            {[
+              { label: "Solo Adventure (3D)", href: "/play?mode=solo", accent: true },
+              { label: "Mini-Game Arcade", href: "/arcade" },
+              { label: "Lunar Crew & Suits", href: "/#suits" },
+              { label: "Journey Roadmap", href: "/#roadmap" },
+              { label: "Global Leaderboard", href: "/leaderboard" },
+              { label: "Controls & Intel", href: "/help" },
+              { label: user ? `Profile (${user.displayName})` : "Login", href: user ? "/profile" : "/login" },
+              { label: "Join Settlement", href: "/register" },
+            ].map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                onClick={() => {
+                  playSfx("click");
+                  setMenuOpen(false);
+                }}
+                className={`text-xl sm:text-2xl font-bold tracking-wide py-3 border-b border-white/10 transition-colors ${
+                  item.accent
+                    ? "text-[#D91F40] hover:text-white"
+                    : "text-white/90 hover:text-[#D91F40]"
+                }`}
+              >
+                {item.label}
               </Link>
-              <Link href="/register" onClick={() => setMobileOpen(false)} className="text-[#DE8435]">
-                Register
-              </Link>
-            </div>
-          )}
+            ))}
+          </nav>
+
+          <div className="max-w-[1920px] w-full mx-auto flex flex-wrap items-center justify-between gap-4 text-xs font-roboto text-[#7F7A85]">
+            <span>MOON PAATI • SOUTH POLE LUNAR BASE</span>
+            <span>SOLO ADVENTURE LIVE • DUO CO-OP COMING SOON</span>
+          </div>
         </div>
       )}
-    </header>
+    </>
   );
 }

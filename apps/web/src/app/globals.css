@@ -3,27 +3,311 @@
 @tailwind utilities;
 
 :root {
-  --space-navy: #070B14;
-  --lunar-charcoal: #111726;
-  --warm-ivory: #F4EFE6;
-  --lunar-silver: #BDD6E6;
-  --lunar-amber: #DE8435;
-  --lunar-crimson: #E40712;
+  --white: #ffffff;
+  --dark: #100f2c;
+  --black: #000000;
+  --abyss: #000015;
+  --gray: #eae8ed;
+  --dark-gray: #7f7a85;
+  --dark-grey2: #353c45;
+  --red: #d91f40;
+  --red-hover: #a31730;
+  --14-transparent: rgba(255, 255, 255, 0.1);
+  --30-transparent: rgba(255, 255, 255, 0.3);
+  --6-transparent: rgba(255, 255, 255, 0.06);
+  --6-color: #231e33;
+  --Secondary: #8840e6;
+  --Primary: #1de29b;
+  --Background1: #0c071d;
+  --Background2: #151026;
+  --button-gr_1: linear-gradient(108deg, #2a0f6e 8.61%, #d91f40 70.34%, #fcd052 123.34%);
+  --transition: 0.3s ease;
+  --transition-medium: 0.45s ease-in-out;
+  --transition-slow: 5s cubic-bezier(0.25, 1, 0.5, 1);
+  --orbitron-b: var(--font-orbitron), "Orbitron", sans-serif;
+  --roboto-m: var(--font-roboto), "Roboto", sans-serif;
+  --roboto-r: var(--font-roboto), "Roboto", sans-serif;
+  --space-navy: #000015;
+  --lunar-charcoal: #100f2c;
+  --warm-ivory: #ffffff;
+  --lunar-silver: #eae8ed;
+  --lunar-amber: #fcd052;
+  --lunar-crimson: #d91f40;
 }
 
 html,
 body {
-  background-color: var(--space-navy);
-  color: var(--warm-ivory);
+  background-color: var(--abyss);
+  color: var(--white);
   overflow-x: hidden;
   scroll-behavior: smooth;
 }
 
-/* Ornate ButtonDnd SVG path-draw hover animation */
+/* EV2 Typography Classes */
+.section-title {
+  font-family: var(--orbitron-b);
+  font-weight: 700;
+  line-height: 100%;
+  letter-spacing: normal;
+  text-transform: uppercase;
+}
+
+.section-title--large {
+  font-size: clamp(34px, 3.02vw, 58px);
+}
+
+.section-title--small {
+  font-size: clamp(26px, 1.77vw, 34px);
+}
+
+.orbitro-30 {
+  font-family: var(--orbitron-b);
+  font-size: clamp(22px, 1.56vw, 30px);
+  font-weight: 700;
+  line-height: 100%;
+}
+
+.orbitro-24 {
+  font-family: var(--orbitron-b);
+  font-size: clamp(16px, 1.25vw, 24px);
+  font-weight: 700;
+  line-height: 140%;
+}
+
+.orbitro-18 {
+  font-family: var(--orbitron-b);
+  font-size: clamp(15px, 0.94vw, 18px);
+  font-weight: 700;
+  line-height: 140%;
+}
+
+.orbitro-14 {
+  font-family: var(--orbitron-b);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 140%;
+}
+
+.roboto-16 {
+  font-family: var(--roboto-m);
+  font-size: clamp(14px, 0.83vw, 16px);
+  font-weight: 500;
+  line-height: 150%;
+  letter-spacing: 0.4px;
+}
+
+/* EV2 Clipped Hexagonal Buttons */
+.btn-clip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 0.52vw, 10px);
+  position: relative;
+  cursor: pointer;
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.btn-clip-icon {
+  aspect-ratio: 72 / 62;
+  clip-path: url(#clipButton);
+  width: clamp(50px, 3.75vw, 72px);
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-clip-icon.sm {
+  width: clamp(42px, 3.75vw, 58px);
+}
+
+.btn-clip-icon.md {
+  width: clamp(56px, 3.75vw, 72px);
+}
+
+.btn-clip-icon.lg {
+  width: clamp(96px, 6.77vw, 130px);
+}
+
+.btn-clip-icon.red {
+  background-color: var(--red);
+}
+
+.btn-clip-icon.dark {
+  background-color: var(--dark);
+}
+
+.btn-clip-icon.gradient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--button-gr_1);
+  transition: var(--transition);
+  transform-origin: right;
+}
+
+.btn-clip:hover .btn-clip-icon.red {
+  background-color: var(--red-hover);
+}
+
+.btn-clip:hover .btn-clip-icon.dark {
+  background-color: var(--red);
+}
+
+.btn-clip:hover .btn-clip-icon.gradient::before {
+  transform: scale(1.4);
+}
+
+/* EV2 Rounded Pill/Rect Custom Buttons (for Header & Forms) */
+.ev2-custom {
+  --before-bg: #2a2946;
+  --before-bg-hover: #2b0f6e;
+  padding: 12px 28px;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+  color: var(--white);
+  text-align: center;
+  font-family: var(--orbitron-b);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 140%;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  transition: opacity var(--transition), color var(--transition);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ev2-custom::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--before-bg);
+  transition: var(--transition);
+  pointer-events: none;
+  transform-origin: right bottom;
+}
+
+.ev2-custom.red {
+  --before-bg: var(--red);
+  --before-bg-hover: var(--red-hover);
+}
+
+.ev2-custom.gradient::before {
+  background: var(--button-gr_1);
+}
+
+.ev2-custom:hover::before {
+  background: var(--before-bg-hover);
+}
+
+.ev2-custom.gradient:hover::before {
+  transform: scale(1.25, 1.8);
+}
+
+.ev2-custom.stroke {
+  --before-bg: var(--Background2);
+  --before-bg-hover: transparent;
+}
+
+.ev2-custom.stroke::before {
+  inset: 2px;
+  border-radius: 12px;
+}
+
+.ev2-custom.stroke::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--button-gr_1);
+  z-index: -2;
+  pointer-events: none;
+  transition: var(--transition);
+}
+
+/* EV2 Video & Card Clip-Paths */
+.ev2-video-clip {
+  clip-path: url(#videoClip);
+}
+
+.ev2-card-clip {
+  clip-path: url(#clipSVG);
+}
+
+.ev2-planet-mask-1 {
+  clip-path: url(#planetMask1);
+}
+
+.ev2-planet-mask-2 {
+  clip-path: url(#planetMask2);
+}
+
+/* Meteor & Cosmic Particle Animations */
+@keyframes ev2-meteor-fall {
+  0% {
+    transform: translate3d(120px, -120px, 0) rotate(-35deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(-420px, 420px, 0) rotate(-35deg);
+    opacity: 0;
+  }
+}
+
+.ev2-meteor {
+  animation: ev2-meteor-fall 4.5s linear infinite;
+}
+
+@keyframes ev2-float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.ev2-float {
+  animation: ev2-float-slow 5s ease-in-out infinite;
+}
+
+@keyframes ev2-pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+.ev2-pulse-ring {
+  animation: ev2-pulse-ring 2.4s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+
+/* Legacy compatibility for any subpage using btn-dnd */
 .btn-dnd-frame-dash {
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
-  transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn-dnd:hover .btn-dnd-frame-dash,
@@ -31,27 +315,16 @@ body {
   stroke-dashoffset: 0;
 }
 
-/* Hero Scroll Indicator staggered dots */
-@keyframes scrollDotPulse {
-  0%, 100% { opacity: 0.25; transform: translateY(0); }
-  50% { opacity: 1; transform: translateY(3px); }
-}
-
-.scroll-dot-1 { animation: scrollDotPulse 1.8s ease-in-out infinite 0s; }
-.scroll-dot-2 { animation: scrollDotPulse 1.8s ease-in-out infinite 0.25s; }
-.scroll-dot-3 { animation: scrollDotPulse 1.8s ease-in-out infinite 0.5s; }
-
-/* Custom subtle scrollbar */
+/* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 6px;
 }
+
 ::-webkit-scrollbar-track {
-  background: #070B14;
+  background: #000015;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: rgba(189, 214, 230, 0.25);
+  background: #d91f40;
   border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(222, 132, 53, 0.6);
 }
