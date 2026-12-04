@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import { Html } from "@react-three/drei";
 import type { AlienEnemyState } from "@moon-paati/shared-types";
+import { GlbModel } from "./GlbModel";
 
 export function AlienEnemies({ aliens }: { aliens: AlienEnemyState[] }) {
   const now = Date.now();
@@ -49,60 +50,54 @@ export function AlienEnemies({ aliens }: { aliens: AlienEnemyState[] }) {
               </div>
             </Html>
 
-            {/* Body */}
-            <mesh position={[0, 0.72, 0]} castShadow>
-              <sphereGeometry args={[0.42, 18, 18]} />
-              <meshStandardMaterial
-                color={isStunned ? "#FACC15" : bodyColor}
-                roughness={0.45}
-                emissive={isStunned ? "#FACC15" : "#000000"}
-                emissiveIntensity={isStunned ? 0.35 : 0}
-              />
-            </mesh>
-
-            {/* Helmet / Armor / Crown depending on type */}
-            {alien.type === "green_patrol" && (
-              <mesh position={[0, 0.96, 0]}>
-                <sphereGeometry args={[0.38, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-                <meshStandardMaterial color="#0E7490" metalness={0.4} roughness={0.3} />
-              </mesh>
-            )}
-            {alien.type === "alien_guardian" && (
-              <mesh position={[0, 1.22, 0]}>
-                <octahedronGeometry args={[0.2, 0]} />
-                <meshStandardMaterial color="#C084FC" emissive="#9333EA" emissiveIntensity={1.2} />
-              </mesh>
-            )}
-
-            {/* Funny Big Eye(s) */}
-            <mesh position={[0, 0.82, 0.36]}>
-              <sphereGeometry args={[0.14, 14, 14]} />
-              <meshStandardMaterial color="#FFFFFF" />
-            </mesh>
-            <mesh position={[0, 0.82, 0.48]}>
-              <sphereGeometry args={[0.06, 10, 10]} />
-              <meshStandardMaterial color="#0F172A" />
-            </mesh>
-
-            {/* Blue Boots (Image 5) */}
-            {alien.type !== "flying_scout" && (
+            {/* Body — Blender GLB for green_patrol, stylized PBR meshes for other classes */}
+            {alien.type === "green_patrol" ? (
+              <Suspense fallback={null}>
+                <GlbModel file="green_alien.glb" />
+              </Suspense>
+            ) : (
               <>
-                <mesh position={[-0.18, 0.16, 0.04]}>
-                  <boxGeometry args={[0.18, 0.24, 0.28]} />
-                  <meshStandardMaterial color="#0284C7" />
+                <mesh position={[0, 0.72, 0]} castShadow>
+                  <sphereGeometry args={[0.42, 18, 18]} />
+                  <meshStandardMaterial
+                    color={isStunned ? "#FACC15" : bodyColor}
+                    roughness={0.45}
+                    emissive={isStunned ? "#FACC15" : "#000000"}
+                    emissiveIntensity={isStunned ? 0.35 : 0}
+                  />
                 </mesh>
-                <mesh position={[0.18, 0.16, 0.04]}>
-                  <boxGeometry args={[0.18, 0.24, 0.28]} />
-                  <meshStandardMaterial color="#0284C7" />
+                {alien.type === "alien_guardian" && (
+                  <mesh position={[0, 1.22, 0]}>
+                    <octahedronGeometry args={[0.2, 0]} />
+                    <meshStandardMaterial color="#C084FC" emissive="#9333EA" emissiveIntensity={1.2} />
+                  </mesh>
+                )}
+                <mesh position={[0, 0.82, 0.36]}>
+                  <sphereGeometry args={[0.14, 14, 14]} />
+                  <meshStandardMaterial color="#FFFFFF" />
+                </mesh>
+                <mesh position={[0, 0.82, 0.48]}>
+                  <sphereGeometry args={[0.06, 10, 10]} />
+                  <meshStandardMaterial color="#0F172A" />
+                </mesh>
+                {alien.type !== "flying_scout" && (
+                  <>
+                    <mesh position={[-0.18, 0.16, 0.04]}>
+                      <boxGeometry args={[0.18, 0.24, 0.28]} />
+                      <meshStandardMaterial color="#0284C7" />
+                    </mesh>
+                    <mesh position={[0.18, 0.16, 0.04]}>
+                      <boxGeometry args={[0.18, 0.24, 0.28]} />
+                      <meshStandardMaterial color="#0284C7" />
+                    </mesh>
+                  </>
+                )}
+                <mesh position={[0.45, 0.68, 0.22]} rotation={[Math.PI / 2, 0, 0]}>
+                  <cylinderGeometry args={[0.05, 0.08, 0.32, 10]} />
+                  <meshStandardMaterial color="#E2E8F0" />
                 </mesh>
               </>
             )}
-
-            {/* Blaster */}
-            <mesh position={[0.45, 0.68, 0.22]} rotation={[Math.PI / 2, 0, 0]}>
-              <cylinderGeometry args={[0.05, 0.08, 0.32, 10]} />
-              <meshStandardMaterial color="#E2E8F0" />
-            </mesh>
           </group>
         );
       })}

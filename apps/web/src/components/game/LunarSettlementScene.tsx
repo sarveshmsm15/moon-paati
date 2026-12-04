@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Stars, Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -8,6 +8,7 @@ import { AstronautAvatar } from "./AstronautAvatar";
 import { PaatiNpc } from "./PaatiNpc";
 import { SettlementCrewNpcs } from "./SettlementCrewNpcs";
 import { AlienEnemies } from "./AlienEnemies";
+import { GlbModel } from "./GlbModel";
 import { INGREDIENT_CATALOG } from "@moon-paati/game-core";
 import type {
   AlienEnemyState,
@@ -453,16 +454,11 @@ export function LunarSettlementScene({
           <ringGeometry args={[3.5, 5.0, 32]} />
           <meshStandardMaterial color="#3B4254" roughness={0.95} />
         </mesh>
-        {/* Lunar Rover */}
-        <group position={[-6, 0.45, -5]}>
-          <mesh castShadow>
-            <boxGeometry args={[1.8, 0.7, 2.6]} />
-            <meshStandardMaterial color="#F8FAFC" metalness={0.4} />
-          </mesh>
-          <mesh position={[0, 0.5, 0.4]}>
-            <boxGeometry args={[1.3, 0.5, 1.0]} />
-            <meshStandardMaterial color="#DE8435" metalness={0.6} />
-          </mesh>
+        {/* Blender-Exported Lunar Rover */}
+        <group position={[-6, 0, -5]}>
+          <Suspense fallback={null}>
+            <GlbModel file="lunar_rover.glb" />
+          </Suspense>
         </group>
         <Html position={[0, 2.8, 0]} center distanceFactor={20}>
           <div className="px-3 py-1 bg-[#111726]/90 border border-[#BDD6E6]/60 text-xs font-display text-[#BDD6E6] whitespace-nowrap">
