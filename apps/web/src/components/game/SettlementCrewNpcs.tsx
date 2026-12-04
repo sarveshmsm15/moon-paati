@@ -50,14 +50,10 @@ export function SettlementCrewNpcs() {
             Dr. Meera &amp; Unit-7
           </div>
         </Html>
-        <mesh position={[0, 0.85, 0]} castShadow>
-          <capsuleGeometry args={[0.21, 0.68, 8, 12]} />
-          <meshStandardMaterial color="#F8FAFC" roughness={0.4} />
-        </mesh>
-        <mesh position={[0, 1.48, 0]}>
-          <sphereGeometry args={[0.19, 16, 16]} />
-          <meshStandardMaterial color="#C68642" />
-        </mesh>
+        {/* Dr. Meera (Blender GLB) */}
+        <Suspense fallback={null}>
+          <GlbModel file="scientist.glb" />
+        </Suspense>
         <group position={[1.1, 0, 0]}>
           <Suspense fallback={null}>
             <GlbModel file="helper_robot.glb" />

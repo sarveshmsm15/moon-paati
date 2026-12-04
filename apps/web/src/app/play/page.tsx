@@ -58,7 +58,9 @@ export default function PlayPage() {
 
   const user = meData?.user;
   const customization = user?.customization ?? DEFAULT_CUSTOMIZATION;
-  const displayName = user?.displayName ?? "Guest Astronaut";
+  const [heroChoice, setHeroChoice] = useState<"arjun" | "ananya">("arjun");
+  const displayName = user?.displayName ?? (heroChoice === "arjun" ? "Astronaut Arjun" : "Astronaut Ananya");
+  const effectiveDisplayName = displayName;
 
   // Game Mode & Lobby State
   const [gameStarted, setGameStarted] = useState(false);
@@ -396,15 +398,44 @@ export default function PlayPage() {
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-[#070B14] border border-[#BDD6E6]/20 p-6 space-y-4">
-              <Sparkles className="w-7 h-7 text-[#DE8435]" />
+            <div className="bg-[#070B14] border-2 border-[#DE8435] p-6 space-y-4 shadow-[0_0_24px_rgba(222,132,53,0.18)]">
+              <div className="flex items-center justify-between">
+                <Sparkles className="w-7 h-7 text-[#DE8435]" />
+                <span className="px-2.5 py-0.5 bg-[#DE8435]/20 border border-[#DE8435] text-[10px] font-condensed uppercase tracking-widest text-[#DE8435]">
+                  Featured Mode
+                </span>
+              </div>
               <h2 className="font-display text-xl font-bold text-[#F4EFE6]">Solo Adventure</h2>
               <p className="text-xs text-[#BDD6E6]/80 leading-relaxed">
                 Explore the 4 lunar zones with your GTA-style minimap, stun mischievous aliens,
                 collect ingredients, and cook with Paati.
               </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setHeroChoice("arjun")}
+                  className={`flex-1 py-1.5 text-xs font-condensed uppercase border ${
+                    heroChoice === "arjun"
+                      ? "border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8]"
+                      : "border-[#BDD6E6]/20 text-[#BDD6E6]/70"
+                  }`}
+                >
+                  👨‍🚀 Arjun
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHeroChoice("ananya")}
+                  className={`flex-1 py-1.5 text-xs font-condensed uppercase border ${
+                    heroChoice === "ananya"
+                      ? "border-[#DE8435] bg-[#DE8435]/15 text-[#DE8435]"
+                      : "border-[#BDD6E6]/20 text-[#BDD6E6]/70"
+                  }`}
+                >
+                  👩‍🚀 Ananya
+                </button>
+              </div>
               <ButtonDnd
-                label="Start Solo"
+                label="Start Solo Adventure"
                 onClick={() => {
                   setMode("solo");
                   setGameStarted(true);
@@ -412,36 +443,25 @@ export default function PlayPage() {
               />
             </div>
 
-            <div className="bg-[#070B14] border border-[#BDD6E6]/20 p-6 space-y-4">
-              <Users className="w-7 h-7 text-[#38BDF8]" />
+            <div className="relative bg-[#070B14]/70 border border-[#BDD6E6]/15 p-6 space-y-4 opacity-80">
+              <div className="flex items-center justify-between">
+                <Users className="w-7 h-7 text-[#38BDF8]/70" />
+                <span className="px-2.5 py-0.5 bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[10px] font-condensed uppercase tracking-widest text-[#38BDF8]">
+                  Coming Soon
+                </span>
+              </div>
               <h2 className="font-display text-xl font-bold text-[#F4EFE6]">Duo Co-op Room</h2>
-              <p className="text-xs text-[#BDD6E6]/80 leading-relaxed">
-                Create an authoritative MP-XXXXXX room or join a friend&apos;s code for synchronized
-                co-op cooking &amp; repairs.
+              <p className="text-xs text-[#BDD6E6]/70 leading-relaxed">
+                Two-player synchronized co-op rooms (`MP-XXXXXX`) are in development and will unlock
+                after Solo Adventure.
               </p>
               <button
                 type="button"
-                onClick={() => connectWs("create")}
-                className="w-full py-2.5 bg-[#DE8435] text-[#070B14] font-condensed uppercase font-bold tracking-widest text-xs"
+                disabled
+                className="w-full py-2.5 bg-slate-800 text-slate-400 border border-slate-700 font-condensed uppercase font-bold tracking-widest text-xs cursor-not-allowed"
               >
-                Create Duo Room
+                Duo Co-op — Coming Soon
               </button>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="MP-7K9Q2X"
-                  value={roomCodeInput}
-                  onChange={(e) => setRoomCodeInput(e.target.value.toUpperCase())}
-                  className="flex-1 bg-[#111726] border border-[#BDD6E6]/25 px-3 py-2 text-xs text-[#F4EFE6] uppercase"
-                />
-                <button
-                  type="button"
-                  onClick={() => connectWs("join")}
-                  className="px-4 py-2 border border-[#BDD6E6]/35 text-xs font-condensed uppercase text-[#F4EFE6] hover:border-[#DE8435]"
-                >
-                  Join
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -454,7 +474,7 @@ export default function PlayPage() {
       {/* 3D R3F GAME CANVAS */}
       <PlayCanvasWrapper
         customization={customization}
-        displayName={displayName}
+        displayName={effectiveDisplayName}
         remotePlayers={remotePlayers}
         worldState={worldState}
         aliens={aliens}
@@ -485,11 +505,11 @@ export default function PlayPage() {
 
         <div className="pointer-events-auto hidden sm:flex items-center gap-3 bg-[#070B14]/85 border border-[#BDD6E6]/30 px-3.5 py-2 rounded-lg backdrop-blur-md">
           <div className="w-10 h-10 rounded-full border-2 border-[#38BDF8] bg-[#111726] flex items-center justify-center font-display font-bold text-[#DE8435]">
-            {displayName[0]}
+            {effectiveDisplayName[0]}
           </div>
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="font-display text-xs font-bold text-[#F4EFE6]">{displayName}</span>
+              <span className="font-display text-xs font-bold text-[#F4EFE6]">{effectiveDisplayName}</span>
               <span className="text-[11px] font-condensed text-[#DE8435]">Lv.{user?.level ?? 1}</span>
             </div>
             <div className="w-32 h-2 bg-black/70 rounded-full overflow-hidden border border-white/15">
@@ -506,7 +526,10 @@ export default function PlayPage() {
       <div className="pointer-events-none fixed top-3 right-3 flex flex-col items-end gap-2 z-20">
         <div className="pointer-events-auto flex items-center gap-2">
           <div className="bg-[#070B14]/85 border border-[#BDD6E6]/30 px-3 py-1.5 rounded-full text-xs font-condensed text-[#FBBF24]">
-            🪙 {user?.lunarCoins ?? 50}
+            🪙 {user?.lunarCoins ?? 1250}
+          </div>
+          <div className="bg-[#070B14]/85 border border-[#38BDF8]/35 px-3 py-1.5 rounded-full text-xs font-condensed text-[#38BDF8]">
+            💎 50
           </div>
           {mode === "duo" && activeRoomCode && (
             <div

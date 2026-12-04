@@ -340,6 +340,33 @@ export function LunarSettlementScene({
         <meshStandardMaterial color="#2563EB" emissive="#1D4ED8" emissiveIntensity={0.45} roughness={0.6} />
       </mesh>
 
+      {/* Blender-Exported Lunar Lander Shuttle & Indian Flag (Images 1 & 2) */}
+      <group position={[-10, 0, -11]} rotation={[0, 0.5, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="lander.glb" />
+        </Suspense>
+      </group>
+      <group position={[11, 0, -10]} rotation={[0, -0.3, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="indian_flag.glb" />
+        </Suspense>
+      </group>
+
+      {/* Glowing Gold Coins along the Settlement Path (Image 1) */}
+      {[
+        [4, 0, -2],
+        [7, 0, -2.5],
+        [10, 0, -3],
+        [0, 0, 7],
+        [0, 0, 11],
+      ].map(([cx, cy, cz], idx) => (
+        <group key={idx} position={[cx, cy, cz]}>
+          <Suspense fallback={null}>
+            <GlbModel file="coin.glb" />
+          </Suspense>
+        </group>
+      ))}
+
       {/* Expanded Lunar Terrain */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[46, 64]} />
@@ -467,17 +494,19 @@ export function LunarSettlementScene({
         </Html>
       </group>
 
-      {/* LOCATION D: ALIEN TERRITORY (Glowing Crystals & Alien Mushrooms) */}
+      {/* LOCATION D: ALIEN TERRITORY (Blender Glowing Crystals & Alien Mushrooms) */}
       <group position={[18, 0, 18]}>
         <pointLight position={[0, 3.0, 0]} intensity={2.2} distance={15} color="#A855F7" />
-        <mesh position={[-2.5, 0.9, -1.5]} rotation={[0.2, 0.4, 0]}>
-          <octahedronGeometry args={[1.1, 0]} />
-          <meshStandardMaterial color="#A855F7" emissive="#9333EA" emissiveIntensity={1.1} />
-        </mesh>
-        <mesh position={[2.2, 0.7, 1.8]} rotation={[-0.2, 0.8, 0.1]}>
-          <octahedronGeometry args={[0.9, 0]} />
-          <meshStandardMaterial color="#22C55E" emissive="#16A34A" emissiveIntensity={1.0} />
-        </mesh>
+        <group position={[-2.5, 0, -1.5]}>
+          <Suspense fallback={null}>
+            <GlbModel file="crystal.glb" />
+          </Suspense>
+        </group>
+        <group position={[2.8, 0, 1.8]} rotation={[0, 1.2, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="crystal.glb" scale={0.85} />
+          </Suspense>
+        </group>
         <Html position={[0, 3.4, 0]} center distanceFactor={20}>
           <div className="px-3 py-1 bg-[#111726]/90 border border-[#A855F7] text-xs font-display text-[#C084FC] whitespace-nowrap">
             ALIEN TERRITORY
