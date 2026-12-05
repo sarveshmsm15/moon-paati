@@ -366,47 +366,60 @@ export default function PlayPage() {
 
   if (!gameStarted) {
     return (
-      <main className="min-h-screen bg-[#070B14] pt-24 pb-16 px-6 flex items-center justify-center">
-        <div className="max-w-3xl w-full bg-[#111726] border border-[#BDD6E6]/25 p-8 space-y-6 shadow-2xl">
-          <div className="flex items-center justify-between">
+      <main className="min-h-screen bg-[#000015] text-white pt-24 pb-16 px-6 flex items-center justify-center relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 35%, rgba(217,31,64,0.16) 0%, rgba(16,15,44,0.65) 45%, #000015 80%)",
+          }}
+        />
+        <div className="relative z-10 max-w-3xl w-full bg-[#151026]/95 border border-white/10 rounded-3xl p-8 space-y-6 shadow-[0_25px_80px_rgba(0,0,0,0.7)]">
+          <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="font-condensed uppercase tracking-[0.24em] text-xs text-[#DE8435]">
+              <p className="font-orbitron uppercase tracking-[0.24em] text-[11px] font-bold text-[#D91F40]">
                 Sector 7 Airlock
               </p>
-              <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#F4EFE6]">
+              <h1 className="font-orbitron text-2xl sm:text-4xl font-extrabold uppercase text-white mt-1">
                 Launch MOON PAATI
               </h1>
             </div>
-            <Link href="/" className="text-xs font-condensed uppercase text-[#BDD6E6] hover:text-[#DE8435]">
+            <Link
+              href="/"
+              className="text-xs font-orbitron font-bold uppercase tracking-wider text-white/70 hover:text-[#D91F40] transition-colors"
+            >
               Back to Home
             </Link>
           </div>
 
           {!meLoading && !user && (
-            <div className="p-4 bg-[#DE8435]/10 border border-[#DE8435]/40 text-sm text-[#F4EFE6] flex flex-wrap items-center justify-between gap-3">
+            <div className="p-4 rounded-2xl bg-[#D91F40]/10 border border-[#D91F40]/35 text-sm text-white/90 flex flex-wrap items-center justify-between gap-3">
               <span>Playing as Guest. Log in to save inventory, XP, and mission rewards!</span>
-              <Link href="/login" className="text-[#DE8435] font-bold underline">
+              <Link href="/login" className="text-[#D91F40] font-orbitron text-xs font-bold uppercase underline">
                 Login / Register
               </Link>
             </div>
           )}
 
           {wsError && (
-            <div className="p-3 bg-[#E40712]/15 border border-[#E40712]/50 text-xs text-[#F4EFE6]">
+            <div className="p-3 rounded-xl bg-[#D91F40]/15 border border-[#D91F40]/50 text-xs text-white">
               {wsError}
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-[#070B14] border-2 border-[#DE8435] p-6 space-y-4 shadow-[0_0_24px_rgba(222,132,53,0.18)]">
+            <div className="bg-[#000015]/80 border-2 border-[#D91F40] rounded-2xl p-6 space-y-4 shadow-[0_0_30px_rgba(217,31,64,0.2)]">
               <div className="flex items-center justify-between">
-                <Sparkles className="w-7 h-7 text-[#DE8435]" />
-                <span className="px-2.5 py-0.5 bg-[#DE8435]/20 border border-[#DE8435] text-[10px] font-condensed uppercase tracking-widest text-[#DE8435]">
+                <Sparkles className="w-7 h-7 text-[#D91F40]" />
+                <span className="px-2.5 py-0.5 rounded-full bg-[#1DE29B]/15 border border-[#1DE29B]/40 text-[10px] font-orbitron font-bold uppercase tracking-widest text-[#1DE29B]">
                   Featured Mode
                 </span>
               </div>
-              <h2 className="font-display text-xl font-bold text-[#F4EFE6]">Solo Adventure</h2>
-              <p className="text-xs text-[#BDD6E6]/80 leading-relaxed">
+              <h2 className="font-orbitron text-xl font-bold uppercase text-white">
+                Solo Adventure
+              </h2>
+              <p className="text-xs text-white/75 leading-relaxed font-roboto">
                 Explore the 4 lunar zones with your GTA-style minimap, stun mischievous aliens,
                 collect ingredients, and cook with Paati.
               </p>
@@ -414,10 +427,10 @@ export default function PlayPage() {
                 <button
                   type="button"
                   onClick={() => setHeroChoice("arjun")}
-                  className={`flex-1 py-1.5 text-xs font-condensed uppercase border ${
+                  className={`flex-1 py-2 rounded-xl text-xs font-orbitron font-bold uppercase border transition-colors ${
                     heroChoice === "arjun"
-                      ? "border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8]"
-                      : "border-[#BDD6E6]/20 text-[#BDD6E6]/70"
+                      ? "border-[#1DE29B] bg-[#1DE29B]/15 text-[#1DE29B]"
+                      : "border-white/15 text-white/60 hover:border-white/30"
                   }`}
                 >
                   👨‍🚀 Arjun
@@ -425,16 +438,17 @@ export default function PlayPage() {
                 <button
                   type="button"
                   onClick={() => setHeroChoice("ananya")}
-                  className={`flex-1 py-1.5 text-xs font-condensed uppercase border ${
+                  className={`flex-1 py-2 rounded-xl text-xs font-orbitron font-bold uppercase border transition-colors ${
                     heroChoice === "ananya"
-                      ? "border-[#DE8435] bg-[#DE8435]/15 text-[#DE8435]"
-                      : "border-[#BDD6E6]/20 text-[#BDD6E6]/70"
+                      ? "border-[#D91F40] bg-[#D91F40]/15 text-[#D91F40]"
+                      : "border-white/15 text-white/60 hover:border-white/30"
                   }`}
                 >
                   👩‍🚀 Ananya
                 </button>
               </div>
               <ButtonDnd
+                variant="crimson"
                 label="Start Solo Adventure"
                 onClick={() => {
                   setMode("solo");
@@ -443,22 +457,24 @@ export default function PlayPage() {
               />
             </div>
 
-            <div className="relative bg-[#070B14]/70 border border-[#BDD6E6]/15 p-6 space-y-4 opacity-80">
+            <div className="relative bg-[#000015]/60 border border-white/10 rounded-2xl p-6 space-y-4 opacity-80">
               <div className="flex items-center justify-between">
-                <Users className="w-7 h-7 text-[#38BDF8]/70" />
-                <span className="px-2.5 py-0.5 bg-[#38BDF8]/15 border border-[#38BDF8]/40 text-[10px] font-condensed uppercase tracking-widest text-[#38BDF8]">
+                <Users className="w-7 h-7 text-[#8840E6]" />
+                <span className="px-2.5 py-0.5 rounded-full bg-[#8840E6]/20 border border-[#8840E6]/45 text-[10px] font-orbitron font-bold uppercase tracking-widest text-[#FCD052]">
                   Coming Soon
                 </span>
               </div>
-              <h2 className="font-display text-xl font-bold text-[#F4EFE6]">Duo Co-op Room</h2>
-              <p className="text-xs text-[#BDD6E6]/70 leading-relaxed">
+              <h2 className="font-orbitron text-xl font-bold uppercase text-white">
+                Duo Co-op Room
+              </h2>
+              <p className="text-xs text-white/65 leading-relaxed font-roboto">
                 Two-player synchronized co-op rooms (`MP-XXXXXX`) are in development and will unlock
                 after Solo Adventure.
               </p>
               <button
                 type="button"
                 disabled
-                className="w-full py-2.5 bg-slate-800 text-slate-400 border border-slate-700 font-condensed uppercase font-bold tracking-widest text-xs cursor-not-allowed"
+                className="w-full py-3 rounded-xl bg-white/5 text-white/40 border border-white/10 font-orbitron uppercase font-bold tracking-widest text-xs cursor-not-allowed"
               >
                 Duo Co-op — Coming Soon
               </button>

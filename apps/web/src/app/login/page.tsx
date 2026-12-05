@@ -40,23 +40,32 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen pt-32 pb-16 px-6 flex items-center justify-center bg-[#070B14]">
-      <div className="relative w-full max-w-md bg-[#111726] border border-[#BDD6E6]/25 p-8 shadow-2xl">
-        <CornerDecoration position="top-right" color="#DE8435" />
-        <p className="font-condensed uppercase tracking-[0.24em] text-xs text-[#DE8435] mb-1">
+    <main className="min-h-screen pt-32 pb-16 px-6 flex items-center justify-center bg-[#000015] relative overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 35%, rgba(217,31,64,0.16) 0%, rgba(16,15,44,0.6) 45%, #000015 80%)",
+        }}
+      />
+      <div className="relative z-10 w-full max-w-md bg-[#151026]/90 border border-white/10 rounded-3xl p-8 shadow-[0_25px_70px_rgba(0,0,0,0.65)]">
+        <p className="font-orbitron uppercase tracking-[0.24em] text-[11px] font-bold text-[#D91F40] mb-1">
           Lunar Airlock Access
         </p>
-        <h1 className="font-display text-3xl font-bold text-[#F4EFE6] mb-6">Astronaut Login</h1>
+        <h1 className="font-orbitron text-2xl sm:text-3xl font-extrabold uppercase text-white mb-6">
+          Astronaut Login
+        </h1>
 
         {error && (
-          <div className="mb-4 p-3 bg-[#E40712]/15 border border-[#E40712]/50 text-sm text-[#F4EFE6]">
+          <div className="mb-4 p-3 rounded-xl bg-[#D91F40]/15 border border-[#D91F40]/50 text-sm text-white">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block font-condensed uppercase tracking-[0.14em] text-xs text-[#BDD6E6] mb-1.5">
+            <label className="block font-orbitron uppercase tracking-[0.14em] text-[11px] font-bold text-white/70 mb-1.5">
               Email or Username
             </label>
             <input
@@ -64,13 +73,13 @@ export default function LoginPage() {
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              className="w-full bg-[#070B14] border border-[#BDD6E6]/25 px-3.5 py-2.5 text-sm text-[#F4EFE6] focus:outline-none focus:border-[#DE8435]"
+              className="w-full bg-[#000015]/80 border border-white/15 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#D91F40] transition-colors"
               placeholder="astronaut@moonpaati.com"
             />
           </div>
 
           <div>
-            <label className="block font-condensed uppercase tracking-[0.14em] text-xs text-[#BDD6E6] mb-1.5">
+            <label className="block font-orbitron uppercase tracking-[0.14em] text-[11px] font-bold text-white/70 mb-1.5">
               Password
             </label>
             <input
@@ -78,7 +87,7 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-[#070B14] border border-[#BDD6E6]/25 px-3.5 py-2.5 text-sm text-[#F4EFE6] focus:outline-none focus:border-[#DE8435]"
+              className="w-full bg-[#000015]/80 border border-white/15 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#D91F40] transition-colors"
               placeholder="••••••••"
             />
           </div>
@@ -86,6 +95,7 @@ export default function LoginPage() {
           <div className="pt-2">
             <ButtonDnd
               type="submit"
+              variant="crimson"
               disabled={loading}
               label={loading ? "Docking..." : "Enter Settlement"}
               className="w-full text-center"
@@ -93,9 +103,9 @@ export default function LoginPage() {
           </div>
         </form>
 
-        <p className="mt-6 text-center text-xs text-[#BDD6E6]/75">
+        <p className="mt-6 text-center text-xs text-white/60">
           New to Sector 7?{" "}
-          <Link href="/register" className="text-[#DE8435] hover:underline">
+          <Link href="/register" className="text-[#D91F40] font-bold hover:underline">
             Register an Astronaut Account
           </Link>
         </p>

@@ -176,234 +176,235 @@ export default function ArcadePage() {
   }
 
   return (
-    <main className="min-h-screen pt-28 pb-16 px-6 max-w-5xl mx-auto space-y-8">
-      <div className="text-center">
-        <p className="font-condensed uppercase tracking-[0.26em] text-xs text-[#DE8435]">
-          Playable Challenges • Server-Validated Rewards
-        </p>
-        <h1 className="font-display text-4xl font-bold text-[#F4EFE6] mt-1">Mini-Game Arcade</h1>
-        <OrnateDivider />
-      </div>
-
-      <div className="flex flex-wrap justify-center gap-3">
-        {[
-          { id: "crush", label: "Ingredient Crush" },
-          { id: "sorting", label: "Spice Sorting" },
-          { id: "memory", label: "Ingredient Memory" },
-          { id: "zerog", label: "Zero-G Kitchen" },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => {
-              setActiveGame(tab.id as typeof activeGame);
-              setStatusMsg("");
-            }}
-            className={`font-condensed uppercase tracking-[0.16em] text-sm px-5 py-2.5 border ${
-              activeGame === tab.id
-                ? "border-[#DE8435] bg-[#DE8435]/15 text-[#DE8435]"
-                : "border-[#BDD6E6]/25 text-[#BDD6E6]"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {statusMsg && (
-        <div className="text-center text-sm text-[#4ADE80] bg-[#111726] border border-[#4ADE80]/30 py-2.5 px-4 max-w-md mx-auto">
-          {statusMsg}
+    <main className="min-h-screen pt-28 pb-16 px-6 bg-[#000015] text-white">
+      <div className="max-w-5xl mx-auto space-y-8">
+        <div className="text-center">
+          <p className="font-orbitron uppercase tracking-[0.26em] text-xs font-bold text-[#D91F40]">
+            Playable Challenges • Server-Validated Rewards
+          </p>
+          <h1 className="section-title section-title--large text-white mt-2">
+            Mini-Game Arcade
+          </h1>
         </div>
-      )}
 
-      {activeGame === "crush" && (
-        <div className="relative max-w-md mx-auto bg-[#111726] border border-[#BDD6E6]/25 p-6">
-          <CornerDecoration position="top-right" color="#DE8435" />
-          <div className="flex justify-between items-center mb-4 font-condensed uppercase text-sm">
-            <span className="text-[#DE8435]">Score: {crushScore}</span>
-            <span className="text-[#BDD6E6]">Moves Left: {crushMoves}</span>
-          </div>
-          <div className="grid grid-cols-5 gap-2 mb-5">
-            {grid.map((spIdx, idx) => {
-              const sp = SPICES[spIdx];
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleTileClick(idx)}
-                  className={`h-14 flex items-center justify-center text-2xl border transition-transform ${
-                    selected === idx ? "border-white scale-105 bg-white/10" : "border-[#BDD6E6]/20 bg-[#070B14]"
-                  }`}
-                  style={{ boxShadow: `inset 0 0 10px ${sp.color}33` }}
-                >
-                  {sp.emoji}
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex justify-between gap-3">
+        <div className="flex flex-wrap justify-center gap-3">
+          {[
+            { id: "crush", label: "Ingredient Crush" },
+            { id: "sorting", label: "Spice Sorting" },
+            { id: "memory", label: "Ingredient Memory" },
+            { id: "zerog", label: "Zero-G Kitchen" },
+          ].map((tab) => (
             <button
+              key={tab.id}
               type="button"
               onClick={() => {
-                setGrid(Array.from({ length: 25 }, () => Math.floor(Math.random() * 4)));
-                setCrushScore(0);
-                setCrushMoves(12);
+                setActiveGame(tab.id as typeof activeGame);
                 setStatusMsg("");
               }}
-              className="flex-1 py-2 border border-[#BDD6E6]/30 text-xs font-condensed uppercase tracking-wider text-[#BDD6E6]"
+              className={`font-orbitron uppercase tracking-[0.14em] text-xs font-bold px-5 py-3 rounded-xl border transition-all ${
+                activeGame === tab.id
+                  ? "border-[#D91F40] bg-[#D91F40] text-white shadow-[0_0_24px_rgba(217,31,64,0.35)]"
+                  : "border-white/15 bg-[#151026] text-white/75 hover:border-white/35"
+              }`}
             >
-              Reset Board
+              {tab.label}
             </button>
-            <button
-              type="button"
-              onClick={() => submitScore("ingredient_crush", crushScore)}
-              className="flex-1 py-2 bg-[#DE8435] text-[#070B14] font-bold text-xs font-condensed uppercase tracking-wider"
-            >
-              Claim Reward
-            </button>
-          </div>
+          ))}
         </div>
-      )}
 
-      {activeGame === "sorting" && (
-        <div className="relative max-w-md mx-auto bg-[#111726] border border-[#BDD6E6]/25 p-6 text-center space-y-5">
-          <CornerDecoration position="top-right" color="#DE8435" />
-          <div className="flex justify-between font-condensed uppercase text-sm">
-            <span className="text-[#DE8435]">Score: {sortScore}</span>
-            <span className="text-[#BDD6E6]">Time: {sortTime}s</span>
+        {statusMsg && (
+          <div className="text-center text-sm text-[#1DE29B] bg-[#151026] border border-[#1DE29B]/40 rounded-xl py-2.5 px-4 max-w-md mx-auto">
+            {statusMsg}
           </div>
-          <div className="py-6 bg-[#070B14] border border-[#BDD6E6]/20">
-            <p className="text-xs font-condensed uppercase text-[#BDD6E6]/70 mb-1">Paati asks for:</p>
-            <p className="text-3xl mb-1">{SPICES[targetSpice].emoji}</p>
-            <p className="font-display text-xl text-[#F4EFE6]">{SPICES[targetSpice].label}</p>
-          </div>
-          {!sortRunning ? (
-            <button
-              type="button"
-              onClick={() => {
-                setSortScore(0);
-                setSortTime(20);
-                setSortRunning(true);
-                setStatusMsg("");
-              }}
-              className="w-full py-3 bg-[#DE8435] text-[#070B14] font-bold font-condensed uppercase tracking-widest text-sm"
-            >
-              Start 20s Spice Blitz
-            </button>
-          ) : (
-            <div className="grid grid-cols-2 gap-3">
-              {SPICES.map((sp, i) => (
-                <button
-                  key={sp.id}
-                  type="button"
-                  onClick={() => {
-                    if (i === targetSpice) {
-                      playSfx("collect");
-                      setSortScore((s) => s + 50);
-                      setTargetSpice(Math.floor(Math.random() * 4));
-                    } else {
-                      playSfx("error");
-                      setSortScore((s) => Math.max(0, s - 20));
-                    }
-                  }}
-                  className="py-3 bg-[#070B14] border border-[#BDD6E6]/25 hover:border-[#DE8435] text-sm font-condensed uppercase tracking-wider"
-                >
-                  {sp.emoji} {sp.label}
-                </button>
-              ))}
+        )}
+
+        {activeGame === "crush" && (
+          <div className="relative max-w-md mx-auto bg-[#151026] border border-white/10 rounded-3xl p-6 shadow-2xl">
+            <div className="flex justify-between items-center mb-4 font-orbitron uppercase text-xs font-bold">
+              <span className="text-[#FCD052]">Score: {crushScore}</span>
+              <span className="text-white/75">Moves Left: {crushMoves}</span>
             </div>
-          )}
-        </div>
-      )}
-
-      {activeGame === "memory" && (
-        <div className="relative max-w-md mx-auto bg-[#111726] border border-[#BDD6E6]/25 p-6 space-y-4">
-          <CornerDecoration position="top-right" color="#DE8435" />
-          <div className="flex justify-between font-condensed uppercase text-sm">
-            <span className="text-[#DE8435]">Matched: {matchedMem.length / 2}/6</span>
-            <span className="text-[#BDD6E6]">Moves: {memMoves}</span>
-          </div>
-          <div className="grid grid-cols-4 gap-2.5">
-            {memDeck.map((emoji, i) => {
-              const isOpen = flipped.includes(i) || matchedMem.includes(i);
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => handleFlip(i)}
-                  className={`h-16 text-2xl border transition-all ${
-                    isOpen ? "bg-[#1B2336] border-[#DE8435]" : "bg-[#070B14] border-[#BDD6E6]/20"
-                  }`}
-                >
-                  {isOpen ? emoji : "?"}
-                </button>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setMemDeck([...MEMORY_CARDS].sort(() => Math.random() - 0.5));
-              setFlipped([]);
-              setMatchedMem([]);
-              setMemMoves(0);
-              setStatusMsg("");
-            }}
-            className="w-full py-2 border border-[#BDD6E6]/30 text-xs font-condensed uppercase text-[#BDD6E6]"
-          >
-            Shuffle New Deck
-          </button>
-        </div>
-      )}
-
-      {activeGame === "zerog" && (
-        <div className="relative max-w-md mx-auto bg-[#111726] border border-[#BDD6E6]/25 p-6 space-y-4">
-          <CornerDecoration position="top-right" color="#DE8435" />
-          <div className="flex justify-between font-condensed uppercase text-sm">
-            <span className="text-[#DE8435]">Caught: {zgScore}</span>
-            <span className="text-[#BDD6E6]">Time: {zgTime}s</span>
-          </div>
-          <div className="relative h-64 bg-[#070B14] border border-[#BDD6E6]/20 overflow-hidden">
-            {zgRunning ? (
+            <div className="grid grid-cols-5 gap-2 mb-5">
+              {grid.map((spIdx, idx) => {
+                const sp = SPICES[spIdx];
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleTileClick(idx)}
+                    className={`h-14 rounded-xl flex items-center justify-center text-2xl border transition-transform ${
+                      selected === idx
+                        ? "border-[#D91F40] scale-105 bg-white/10"
+                        : "border-white/10 bg-[#000015]/80"
+                    }`}
+                    style={{ boxShadow: `inset 0 0 10px ${sp.color}33` }}
+                  >
+                    {sp.emoji}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex justify-between gap-3">
               <button
                 type="button"
                 onClick={() => {
-                  playSfx("collect");
-                  setZgScore((s) => s + 40);
-                  const icons = ["🍛", "🌶️", "🌿", "☕", "🍅"];
-                  setZgOrb({
-                    x: 10 + Math.random() * 75,
-                    y: 12 + Math.random() * 72,
-                    emoji: icons[Math.floor(Math.random() * icons.length)],
-                  });
+                  setGrid(Array.from({ length: 25 }, () => Math.floor(Math.random() * 4)));
+                  setCrushScore(0);
+                  setCrushMoves(12);
+                  setStatusMsg("");
                 }}
-                style={{ left: `${zgOrb.x}%`, top: `${zgOrb.y}%` }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-[#DE8435]/20 border border-[#DE8435] text-2xl flex items-center justify-center hover:scale-110 transition-transform"
+                className="flex-1 py-2.5 rounded-xl border border-white/20 text-xs font-orbitron uppercase tracking-wider text-white/80 hover:border-white/40"
               >
-                {zgOrb.emoji}
+                Reset Board
+              </button>
+              <button
+                type="button"
+                onClick={() => submitScore("ingredient_crush", crushScore)}
+                className="flex-1 py-2.5 rounded-xl bg-[#D91F40] hover:bg-[#A31730] text-white font-bold text-xs font-orbitron uppercase tracking-wider transition-colors"
+              >
+                Claim Reward
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeGame === "sorting" && (
+          <div className="relative max-w-md mx-auto bg-[#151026] border border-white/10 rounded-3xl p-6 text-center space-y-5 shadow-2xl">
+            <div className="flex justify-between font-orbitron uppercase text-xs font-bold">
+              <span className="text-[#FCD052]">Score: {sortScore}</span>
+              <span className="text-white/75">Time: {sortTime}s</span>
+            </div>
+            <div className="py-6 rounded-2xl bg-[#000015]/80 border border-white/10">
+              <p className="text-[11px] font-orbitron uppercase text-white/60 mb-1">Paati asks for:</p>
+              <p className="text-3xl mb-1">{SPICES[targetSpice].emoji}</p>
+              <p className="font-orbitron text-xl font-bold text-white">{SPICES[targetSpice].label}</p>
+            </div>
+            {!sortRunning ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSortScore(0);
+                  setSortTime(20);
+                  setSortRunning(true);
+                  setStatusMsg("");
+                }}
+                className="w-full py-3 rounded-xl bg-[#D91F40] hover:bg-[#A31730] text-white font-bold font-orbitron uppercase tracking-widest text-xs transition-colors"
+              >
+                Start 20s Spice Blitz
               </button>
             ) : (
-              <div className="h-full flex items-center justify-center text-xs text-[#BDD6E6]/75 px-6 text-center">
-                Catch floating zero-gravity dishes before they drift out of Paati&apos;s dome!
+              <div className="grid grid-cols-2 gap-3">
+                {SPICES.map((sp, i) => (
+                  <button
+                    key={sp.id}
+                    type="button"
+                    onClick={() => {
+                      if (i === targetSpice) {
+                        playSfx("collect");
+                        setSortScore((s) => s + 50);
+                        setTargetSpice(Math.floor(Math.random() * 4));
+                      } else {
+                        playSfx("error");
+                        setSortScore((s) => Math.max(0, s - 20));
+                      }
+                    }}
+                    className="py-3 rounded-xl bg-[#000015]/80 border border-white/15 hover:border-[#D91F40] text-xs font-orbitron uppercase tracking-wider transition-colors"
+                  >
+                    {sp.emoji} {sp.label}
+                  </button>
+                ))}
               </div>
             )}
           </div>
-          {!zgRunning && (
+        )}
+
+        {activeGame === "memory" && (
+          <div className="relative max-w-md mx-auto bg-[#151026] border border-white/10 rounded-3xl p-6 space-y-4 shadow-2xl">
+            <div className="flex justify-between font-orbitron uppercase text-xs font-bold">
+              <span className="text-[#1DE29B]">Matched: {matchedMem.length / 2}/6</span>
+              <span className="text-white/75">Moves: {memMoves}</span>
+            </div>
+            <div className="grid grid-cols-4 gap-2.5">
+              {memDeck.map((emoji, i) => {
+                const isOpen = flipped.includes(i) || matchedMem.includes(i);
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => handleFlip(i)}
+                    className={`h-16 rounded-xl text-2xl border transition-all ${
+                      isOpen ? "bg-[#100F2C] border-[#D91F40]" : "bg-[#000015]/80 border-white/15"
+                    }`}
+                  >
+                    {isOpen ? emoji : "?"}
+                  </button>
+                );
+              })}
+            </div>
             <button
               type="button"
               onClick={() => {
-                setZgScore(0);
-                setZgTime(15);
-                setZgRunning(true);
+                setMemDeck([...MEMORY_CARDS].sort(() => Math.random() - 0.5));
+                setFlipped([]);
+                setMatchedMem([]);
+                setMemMoves(0);
                 setStatusMsg("");
               }}
-              className="w-full py-3 bg-[#DE8435] text-[#070B14] font-bold font-condensed uppercase tracking-widest text-sm"
+              className="w-full py-2.5 rounded-xl border border-white/20 text-xs font-orbitron uppercase text-white/80 hover:border-white/40"
             >
-              Start Zero-G Catch (15s)
+              Shuffle New Deck
             </button>
-          )}
-        </div>
-      )}
+          </div>
+        )}
+
+        {activeGame === "zerog" && (
+          <div className="relative max-w-md mx-auto bg-[#151026] border border-white/10 rounded-3xl p-6 space-y-4 shadow-2xl">
+            <div className="flex justify-between font-orbitron uppercase text-xs font-bold">
+              <span className="text-[#FCD052]">Caught: {zgScore}</span>
+              <span className="text-white/75">Time: {zgTime}s</span>
+            </div>
+            <div className="relative h-64 rounded-2xl bg-[#000015]/80 border border-white/10 overflow-hidden">
+              {zgRunning ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playSfx("collect");
+                    setZgScore((s) => s + 40);
+                    const icons = ["🍛", "🌶️", "🌿", "☕", "🍅"];
+                    setZgOrb({
+                      x: 10 + Math.random() * 75,
+                      y: 12 + Math.random() * 72,
+                      emoji: icons[Math.floor(Math.random() * icons.length)],
+                    });
+                  }}
+                  style={{ left: `${zgOrb.x}%`, top: `${zgOrb.y}%` }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-[#D91F40]/25 border border-[#D91F40] text-2xl flex items-center justify-center hover:scale-110 transition-transform"
+                >
+                  {zgOrb.emoji}
+                </button>
+              ) : (
+                <div className="h-full flex items-center justify-center text-xs text-white/60 px-6 text-center font-roboto">
+                  Catch floating zero-gravity dishes before they drift out of Paati&apos;s dome!
+                </div>
+              )}
+            </div>
+            {!zgRunning && (
+              <button
+                type="button"
+                onClick={() => {
+                  setZgScore(0);
+                  setZgTime(15);
+                  setZgRunning(true);
+                  setStatusMsg("");
+                }}
+                className="w-full py-3 rounded-xl bg-[#D91F40] hover:bg-[#A31730] text-white font-bold font-orbitron uppercase tracking-widest text-xs transition-colors"
+              >
+                Start Zero-G Catch (15s)
+              </button>
+            )}
+          </div>
+        )}
+      </div>
     </main>
   );
 }
