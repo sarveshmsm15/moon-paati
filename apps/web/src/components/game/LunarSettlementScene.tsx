@@ -9,6 +9,7 @@ import { PaatiNpc } from "./PaatiNpc";
 import { SettlementCrewNpcs } from "./SettlementCrewNpcs";
 import { AlienEnemies } from "./AlienEnemies";
 import { GlbModel } from "./GlbModel";
+import { getAssetPath } from "@/lib/assetPath";
 import { INGREDIENT_CATALOG } from "@moon-paati/game-core";
 import type {
   AlienEnemyState,
@@ -142,6 +143,24 @@ export function LunarSettlementScene({
       onAliensUpdate(nextAliens);
     }
   }, [onAliensUpdate, onEnemyDefeated]);
+
+  const [surfaceTex, setSurfaceTex] = useState<THREE.Texture | null>(null);
+  const [skyMoonTex, setSkyMoonTex] = useState<THREE.Texture | null>(null);
+
+  useEffect(() => {
+    const loader = new THREE.TextureLoader();
+    loader.load(getAssetPath("/images/moon-surface.jpg"), (tex) => {
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(7, 7);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      setSurfaceTex(tex);
+    });
+    loader.load(getAssetPath("/images/moon-globe.jpg"), (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      setSkyMoonTex(tex);
+    });
+  }, []);
 
   useEffect(() => {
     if (stunTriggerSeq > 0) {
@@ -367,10 +386,28 @@ export function LunarSettlementScene({
         </group>
       ))}
 
+      {/* Orbital Moon in the Lunar Sky */}
+      <mesh position={[-28, 22, -48]}>
+        <sphereGeometry args={[7.5, 48, 48]} />
+        <meshStandardMaterial
+          map={skyMoonTex}
+          color={skyMoonTex ? "#FFFFFF" : "#A0AABB"}
+          roughness={0.9}
+          emissive="#101524"
+          emissiveIntensity={0.35}
+        />
+      </mesh>
+
       {/* Expanded Lunar Terrain */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[46, 64]} />
-        <meshStandardMaterial color="#262D3D" roughness={0.95} />
+        <meshStandardMaterial
+          map={surfaceTex}
+          bumpMap={surfaceTex}
+          bumpScale={0.28}
+          color={surfaceTex ? "#9AA3B5" : "#262D3D"}
+          roughness={0.95}
+        />
       </mesh>
 
       {/* Settlement Roads */}

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Ev2HexButton } from "@/components/ui/Ev2Button";
 import { playSfx } from "@/lib/audio";
+import { getAssetPath } from "@/lib/assetPath";
 
 const SpaceBackdropCanvas = dynamic(
   () => import("@/components/SpaceBackdropCanvas").then((m) => m.SpaceBackdropCanvas),
@@ -149,6 +150,14 @@ export default function HomePage() {
       <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-[#000015] pt-20 pb-16">
         <SpaceBackdropCanvas />
 
+        {/* Uploaded Moon Globe Atmospheric Backdrop */}
+        <img
+          src={getAssetPath("/images/moon-globe.jpg")}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-25 mix-blend-screen z-[1]"
+        />
+
         {/* EV2 Cosmic Radial Glow */}
         <div
           aria-hidden="true"
@@ -225,6 +234,12 @@ export default function HomePage() {
         id="about"
         className="relative bg-[#0C071D] text-white pt-24 pb-36 sm:pb-48 overflow-hidden"
       >
+        <img
+          src={getAssetPath("/images/moon-surface.jpg")}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-30 mix-blend-luminosity"
+        />
         {/* Animated Diagonal Meteors */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="ev2-meteor absolute top-8 right-[18%] w-40 h-[2px] bg-gradient-to-l from-white via-[#D91F40] to-transparent opacity-70" />
@@ -648,12 +663,18 @@ export default function HomePage() {
       <section className="relative bg-white">
         {/* Planet 1 — Solo Adventure */}
         <div className="ev2-planet-mask-1 relative bg-[#100F2C] text-white py-28 sm:py-40">
+          <img
+            src={getAssetPath("/images/moon-surface.jpg")}
+            alt="Lunar Crater Surface"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-55"
+          />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(circle at 80% 45%, rgba(217,31,64,0.32) 0%, rgba(16,15,44,0.94) 60%)",
+                "linear-gradient(95deg, rgba(16,15,44,0.95) 0%, rgba(16,15,44,0.78) 52%, rgba(217,31,64,0.28) 100%)",
             }}
           />
           <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-10 grid lg:grid-cols-12">
@@ -681,12 +702,18 @@ export default function HomePage() {
 
         {/* Planet 2 — Duo Co-op Coming Soon */}
         <div className="ev2-planet-mask-2 relative bg-[#000015] text-white py-28 sm:py-40 -mt-8">
+          <img
+            src={getAssetPath("/images/moon-globe.jpg")}
+            alt="Full Moon Horizon"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-50"
+          />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(circle at 22% 50%, rgba(136,64,230,0.35) 0%, rgba(0,0,21,0.95) 60%)",
+                "linear-gradient(265deg, rgba(0,0,21,0.94) 0%, rgba(16,15,44,0.78) 55%, rgba(136,64,230,0.32) 100%)",
             }}
           />
           <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-10 grid lg:grid-cols-12">
