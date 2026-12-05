@@ -508,7 +508,7 @@ export default function PlayPage() {
       />
 
       {/* TOP-LEFT: GTA-STYLE MINIMAP + PLAYER PORTRAIT / HP / ENERGY */}
-      <div className="pointer-events-none fixed top-3 left-3 flex items-start gap-3 z-20">
+      <div className="pointer-events-none fixed top-3 left-3 flex items-start gap-3 z-30">
         <Minimap
           playerPos={playerPos}
           playerRotY={playerRotY}
@@ -539,18 +539,18 @@ export default function PlayPage() {
       </div>
 
       {/* TOP-RIGHT: COINS, EXIT & COLLAPSIBLE MISSION TRACKER */}
-      <div className="pointer-events-none fixed top-3 right-3 flex flex-col items-end gap-2 z-20">
-        <div className="pointer-events-auto flex items-center gap-2">
-          <div className="bg-[#070B14]/85 border border-[#BDD6E6]/30 px-3 py-1.5 rounded-full text-xs font-condensed text-[#FBBF24]">
+      <div className="pointer-events-none fixed top-3 right-3 flex flex-col items-end gap-2 z-30">
+        <div className="pointer-events-auto flex items-center gap-2 bg-[#000015]/90 border border-white/15 px-2.5 py-1.5 rounded-full backdrop-blur-md shadow-xl">
+          <div className="px-2.5 py-1 rounded-full text-xs font-orbitron font-bold text-[#FCD052]">
             🪙 {user?.lunarCoins ?? 1250}
           </div>
-          <div className="bg-[#070B14]/85 border border-[#38BDF8]/35 px-3 py-1.5 rounded-full text-xs font-condensed text-[#38BDF8]">
+          <div className="px-2.5 py-1 rounded-full text-xs font-orbitron font-bold text-[#38BDF8]">
             💎 50
           </div>
           {mode === "duo" && activeRoomCode && (
             <div
               data-testid="duo-room-badge"
-              className="bg-[#070B14]/85 border border-[#4ADE80]/50 px-3 py-1.5 rounded-full text-xs font-mono text-[#4ADE80]"
+              className="bg-[#070B14]/85 border border-[#4ADE80]/50 px-3 py-1 rounded-full text-xs font-mono text-[#4ADE80]"
             >
               {activeRoomCode} ({remotePlayers.length + 1})
             </div>
@@ -558,13 +558,13 @@ export default function PlayPage() {
           <button
             type="button"
             onClick={triggerStun}
-            className="hidden sm:flex items-center gap-1 px-3 py-1.5 bg-[#38BDF8]/20 border border-[#38BDF8] rounded-full text-xs font-condensed uppercase text-[#38BDF8] hover:bg-[#38BDF8] hover:text-[#070B14]"
+            className="hidden sm:flex items-center gap-1 px-3 py-1 bg-[#D91F40] hover:bg-[#A31730] rounded-full text-xs font-orbitron font-bold uppercase text-white transition-colors"
           >
             <Zap className="w-3.5 h-3.5" /> Stun
           </button>
           <Link
             href="/profile"
-            className="px-3 py-1.5 bg-[#111726]/90 border border-[#BDD6E6]/30 rounded-full text-xs font-condensed uppercase text-[#F4EFE6] hover:border-[#DE8435] flex items-center gap-1"
+            className="px-3 py-1 bg-white/10 hover:bg-white/20 rounded-full text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" /> Exit
           </Link>

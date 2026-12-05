@@ -823,6 +823,88 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================
+          9B. LUNAR PHOTOGRAPHY & REFERENCE GALLERY
+      ========================================================= */}
+      <section className="relative bg-[#000015] text-white py-20 sm:py-28 border-t border-white/5">
+        <div className="max-w-7xl mx-auto px-5 sm:px-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+            <div>
+              <span className="font-orbitron text-xs font-bold uppercase tracking-[0.22em] text-[#D91F40]">
+                REAL LUNAR REFERENCE ARCHIVE
+              </span>
+              <h2 className="section-title section-title--large text-white mt-2">
+                Moon Surface Gallery
+              </h2>
+            </div>
+            <Ev2HexButton
+              href="/play?mode=solo"
+              variant="red"
+              size="md"
+              icon={<Rocket className="w-5 h-5" />}
+              outText="EXPLORE IN 3D"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[
+              {
+                src: "/images/apollo-surface.jpg",
+                title: "Apollo Regolith Terrain",
+                sub: "Used as 3D Ground & Bump Map",
+              },
+              {
+                src: "/images/full-moon.png",
+                title: "Full Moon Orbital Sky",
+                sub: "Rendered in Lunar Skybox",
+              },
+              {
+                src: "/images/nasa-earthrise.jpg",
+                title: "NASA Apollo 8 Earthrise",
+                sub: "Lunar Horizon Archive",
+              },
+              {
+                src: "/images/nasa-fullmoon.jpg",
+                title: "NASA Full Lunar Disc",
+                sub: "High-Contrast Mare & Craters",
+              },
+              {
+                src: "/images/moon-globe.jpg",
+                title: "Lunar South Pole Globe",
+                sub: "Home Hero & Planet Backdrop",
+              },
+              {
+                src: "/images/moon-surface.jpg",
+                title: "Mare Orientale Basin",
+                sub: "Crater Rim Reference",
+              },
+            ].map((img) => (
+              <div
+                key={img.src}
+                className="group relative rounded-2xl overflow-hidden bg-[#151026] border border-white/10"
+              >
+                <div className="aspect-[4/3] overflow-hidden">
+                  <img
+                    src={getAssetPath(img.src)}
+                    alt={img.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <div className="p-4 flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-orbitron text-xs sm:text-sm font-bold uppercase text-white">
+                      {img.title}
+                    </h3>
+                    <p className="text-xs text-white/60 mt-0.5">{img.sub}</p>
+                  </div>
+                  <span className="w-2 h-2 rounded-full bg-[#D91F40] shrink-0" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
           10. EV2 FOOTER (.footer)
       ========================================================= */}
       <footer className="bg-[#EAE8ED] text-[#100F2C] py-14 px-5 sm:px-10 lg:px-14 border-t border-[#100F2C]/10">

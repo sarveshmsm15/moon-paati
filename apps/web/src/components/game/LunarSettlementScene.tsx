@@ -9,6 +9,7 @@ import { PaatiNpc } from "./PaatiNpc";
 import { SettlementCrewNpcs } from "./SettlementCrewNpcs";
 import { AlienEnemies } from "./AlienEnemies";
 import { GlbModel } from "./GlbModel";
+import { LunarTerrain3D } from "./LunarTerrain3D";
 import { getAssetPath } from "@/lib/assetPath";
 import { INGREDIENT_CATALOG } from "@moon-paati/game-core";
 import type {
@@ -149,14 +150,14 @@ export function LunarSettlementScene({
 
   useEffect(() => {
     const loader = new THREE.TextureLoader();
-    loader.load(getAssetPath("/images/moon-surface.jpg"), (tex) => {
+    loader.load(getAssetPath("/images/apollo-surface.jpg"), (tex) => {
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(7, 7);
+      tex.repeat.set(18, 18);
       tex.colorSpace = THREE.SRGBColorSpace;
       setSurfaceTex(tex);
     });
-    loader.load(getAssetPath("/images/moon-globe.jpg"), (tex) => {
+    loader.load(getAssetPath("/images/full-moon.png"), (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
       setSkyMoonTex(tex);
     });
@@ -346,16 +347,17 @@ export function LunarSettlementScene({
 
   return (
     <>
-      <color attach="background" args={["#050811"]} />
-      <fog attach="fog" args={["#050811", 26, 78]} />
+      <color attach="background" args={["#010208"]} />
+      <fog attach="fog" args={["#010208", 32, 92]} />
 
-      <ambientLight intensity={0.45} color="#BDD6E6" />
-      <directionalLight position={[18, 26, 14]} intensity={1.6} color="#F4EFE6" castShadow />
+      <ambientLight intensity={0.42} color="#CBD5E1" />
+      <directionalLight position={[22, 28, 16]} intensity={2.1} color="#FFFDF5" castShadow />
+      <directionalLight position={[-16, 8, -14]} intensity={0.35} color="#4A6FA5" />
       <Stars radius={100} depth={50} count={3500} factor={3.6} fade speed={0.3} />
 
       {/* Distant Earth */}
-      <mesh position={[-28, 26, -45]}>
-        <sphereGeometry args={[6.5, 32, 32]} />
+      <mesh position={[26, 24, -46]}>
+        <sphereGeometry args={[5.5, 32, 32]} />
         <meshStandardMaterial color="#2563EB" emissive="#1D4ED8" emissiveIntensity={0.45} roughness={0.6} />
       </mesh>
 
@@ -386,29 +388,20 @@ export function LunarSettlementScene({
         </group>
       ))}
 
-      {/* Orbital Moon in the Lunar Sky */}
-      <mesh position={[-28, 22, -48]}>
-        <sphereGeometry args={[7.5, 48, 48]} />
+      {/* Exact Full Moon in the Lunar Sky */}
+      <mesh position={[-20, 18, -46]}>
+        <sphereGeometry args={[8.5, 48, 48]} />
         <meshStandardMaterial
           map={skyMoonTex}
-          color={skyMoonTex ? "#FFFFFF" : "#A0AABB"}
+          color={skyMoonTex ? "#FFFFFF" : "#CBD5E1"}
           roughness={0.9}
-          emissive="#101524"
-          emissiveIntensity={0.35}
+          emissive="#182034"
+          emissiveIntensity={0.4}
         />
       </mesh>
 
-      {/* Expanded Lunar Terrain */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <circleGeometry args={[46, 64]} />
-        <meshStandardMaterial
-          map={surfaceTex}
-          bumpMap={surfaceTex}
-          bumpScale={0.28}
-          color={surfaceTex ? "#9AA3B5" : "#262D3D"}
-          roughness={0.95}
-        />
-      </mesh>
+      {/* 3D Displaced Apollo Lunar Surface, Craters, Rocks & Dust Particles */}
+      <LunarTerrain3D surfaceTex={surfaceTex} />
 
       {/* Settlement Roads */}
       <mesh position={[0, 0.02, -4]} rotation={[-Math.PI / 2, 0, 0]}>
