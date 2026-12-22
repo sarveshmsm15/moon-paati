@@ -1,50 +1,52 @@
 import React from "react";
-import { Ev2HexButton } from "@/components/ui/Ev2Button";
+import Link from "next/link";
 
 export default function HelpPage() {
   return (
-    <main className="min-h-screen pt-28 pb-16 px-6 bg-[#000015] text-white">
+    <main className="min-h-screen pt-28 pb-16 px-6 bg-[#AA33FF] text-[#FFFFF5]">
       <div className="max-w-4xl mx-auto space-y-10">
-        <div className="text-center">
-          <p className="font-orbitron uppercase tracking-[0.24em] text-xs font-bold text-[#D91F40]">
+        <div className="text-center space-y-2">
+          <span className="inline-block px-4 py-1 rounded-full bg-[#FFD400] text-[#212121] border-2 border-[#212121] font-display text-xs font-bold uppercase">
             Flight &amp; Kitchen Manual
-          </p>
-          <h1 className="section-title section-title--large text-white mt-2">
+          </span>
+          <h1 className="sp-headline text-4xl sm:text-6xl text-[#FFFFF5] drop-shadow-[0_4px_0_#212121]">
             Controls &amp; Help
           </h1>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-[#151026] border border-white/10 rounded-3xl p-7 space-y-4">
-            <h2 className="font-orbitron text-lg font-bold uppercase text-[#1DE29B]">
+          <div className="bg-[#F9F9ED] text-[#212121] border-4 border-[#212121] rounded-3xl p-7 space-y-4 shadow-[0_8px_0_0_#212121]">
+            <h2 className="font-display text-2xl font-bold text-[#E61A66]">
               Desktop Controls
             </h2>
-            <ul className="space-y-2.5 text-sm text-white/75 font-roboto">
-              <li><strong className="text-white">W A S D / Arrow Keys:</strong> Move Astronaut</li>
-              <li><strong className="text-white">Shift:</strong> Sprint across lunar terrain</li>
-              <li><strong className="text-white">Space:</strong> Low-Gravity Lunar Jump</li>
-              <li><strong className="text-white">E:</strong> Interact (Talk to Paati, Collect, Irrigate, Cook)</li>
-              <li><strong className="text-white">F / Click:</strong> Fire Stun Blaster at Aliens</li>
-              <li><strong className="text-white">M:</strong> Toggle GTA Minimap Size</li>
-              <li><strong className="text-white">Mouse Drag:</strong> Orbit Third-Person Camera</li>
+            <ul className="space-y-2.5 text-sm font-semibold text-[#212121]/85">
+              <li><strong>W A S D / Arrow Keys:</strong> Move Astronaut</li>
+              <li><strong>Shift:</strong> Sprint across lunar terrain</li>
+              <li><strong>Space:</strong> Low-Gravity Lunar Jump</li>
+              <li><strong>E:</strong> Interact (Talk to Paati, Collect, Irrigate, Cook)</li>
+              <li><strong>F / Click:</strong> Fire Stun Blaster at Aliens</li>
+              <li><strong>M:</strong> Toggle GTA Minimap Size</li>
+              <li><strong>Mouse Drag:</strong> Orbit Third-Person Camera</li>
             </ul>
           </div>
 
-          <div className="bg-[#151026] border border-white/10 rounded-3xl p-7 space-y-4">
-            <h2 className="font-orbitron text-lg font-bold uppercase text-[#FCD052]">
+          <div className="bg-[#FFD400] text-[#212121] border-4 border-[#212121] rounded-3xl p-7 space-y-4 shadow-[0_8px_0_0_#EB8D00]">
+            <h2 className="font-display text-2xl font-bold text-[#212121]">
               Mobile &amp; Solo Adventure
             </h2>
-            <ul className="space-y-2.5 text-sm text-white/75 font-roboto">
-              <li><strong className="text-white">On-Screen D-Pad:</strong> Touch movement pad in bottom-left</li>
-              <li><strong className="text-white">Stun / Pick Up / Jump:</strong> Bottom-right touch action buttons</li>
-              <li><strong className="text-white">GTA Minimap:</strong> Tap to expand or zoom in/out on Greenhouse, Crater Zone, and Paati&apos;s Kitchen</li>
-              <li><strong className="text-white">Duo Co-op:</strong> Currently marked <span className="text-[#8840E6] font-bold">Coming Soon</span> while Solo Adventure leads the expedition!</li>
+            <ul className="space-y-2.5 text-sm font-semibold text-[#212121]/85">
+              <li><strong>On-Screen D-Pad:</strong> Touch movement pad in bottom-left</li>
+              <li><strong>Stun / Pick Up / Jump:</strong> Bottom-right touch action buttons</li>
+              <li><strong>GTA Minimap:</strong> Tap to expand or zoom in/out on Greenhouse, Crater Zone, and Paati&apos;s Kitchen</li>
+              <li><strong>Duo Co-op:</strong> Currently marked <span className="text-[#E61A66] font-bold">Coming Soon</span> while Solo Adventure leads the expedition!</li>
             </ul>
           </div>
         </div>
 
         <div className="flex justify-center pt-4">
-          <Ev2HexButton label="Play Now" href="/play?mode=solo" variant="red" size="lg" />
+          <Link href="/play?mode=solo" className="sp-btn-yellow sp-shine px-8 py-4 text-lg uppercase">
+            Play Now
+          </Link>
         </div>
       </div>
     </main>

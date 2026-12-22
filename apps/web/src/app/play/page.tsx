@@ -367,83 +367,61 @@ export default function PlayPage() {
 
   if (!gameStarted) {
     return (
-      <main className="min-h-screen bg-[#000015] text-white pt-20 pb-16 px-4 sm:px-8 flex items-center justify-center relative overflow-hidden">
-        {/* Realistic Apollo Regolith & Full Moon Backdrop */}
-        <img
-          src={getAssetPath("/images/apollo-surface.jpg")}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-30"
-        />
-        <img
-          src={getAssetPath("/images/full-moon.png")}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 w-[420px] h-[420px] object-contain opacity-35 mix-blend-screen"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(circle at 35% 30%, rgba(217,31,64,0.18) 0%, rgba(16,15,44,0.82) 50%, #000015 88%)",
-          }}
-        />
-
-        <div className="relative z-10 max-w-5xl w-full bg-[#151026]/90 backdrop-blur-xl border border-white/15 rounded-3xl p-6 sm:p-10 space-y-7 shadow-[0_30px_90px_rgba(0,0,0,0.8)]">
+      <main className="min-h-screen bg-[#E61A66] text-[#212121] pt-16 pb-16 px-4 sm:px-8 flex items-center justify-center relative overflow-hidden">
+        <div className="relative z-10 max-w-5xl w-full bg-[#F9F9ED] border-4 border-[#212121] rounded-3xl p-6 sm:p-10 space-y-7 shadow-[0_12px_0_0_#212121]">
           {/* Top Header */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#212121]/15 pb-5">
             <div>
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#1DE29B] animate-pulse" />
-                <p className="font-orbitron uppercase tracking-[0.26em] text-[11px] font-bold text-[#1DE29B]">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#E61A66] animate-pulse" />
+                <p className="font-display uppercase tracking-[0.2em] text-xs font-bold text-[#E61A66]">
                   SECTOR 7 AIRLOCK • MISSION BRIEFING
                 </p>
               </div>
-              <h1 className="font-orbitron text-2xl sm:text-4xl font-black uppercase text-white mt-1.5 tracking-wide">
+              <h1 className="sp-headline text-3xl sm:text-5xl text-[#212121] mt-1">
                 MOON PAATI — SOLO ADVENTURE
               </h1>
             </div>
             <Link
               href="/"
-              className="px-4 py-2 rounded-xl bg-white/5 border border-white/15 text-xs font-orbitron font-bold uppercase tracking-wider text-white/80 hover:border-[#D91F40] hover:text-white transition-colors"
+              className="sp-btn-blue px-4 py-2 text-xs uppercase"
             >
               ← Back to Home
             </Link>
           </div>
 
           {!meLoading && !user && (
-            <div className="px-4 py-3 rounded-2xl bg-[#D91F40]/12 border border-[#D91F40]/40 text-xs sm:text-sm text-white/90 flex flex-wrap items-center justify-between gap-3">
+            <div className="px-4 py-3 rounded-2xl bg-[#FFD400]/40 border-2 border-[#212121] text-xs sm:text-sm font-semibold text-[#212121] flex flex-wrap items-center justify-between gap-3">
               <span>Playing as Guest. Sign in to save XP, Lunar Coins, and cooked dishes!</span>
-              <Link href="/login" className="text-[#FCD052] font-orbitron text-xs font-bold uppercase hover:underline">
+              <Link href="/login" className="text-[#E61A66] font-display text-xs font-bold uppercase hover:underline">
                 Login / Register →
               </Link>
             </div>
           )}
 
           {wsError && (
-            <div className="p-3 rounded-xl bg-[#D91F40]/15 border border-[#D91F40]/50 text-xs text-white">
+            <div className="p-3 rounded-xl bg-[#E61A66]/15 border-2 border-[#E61A66] text-xs font-semibold text-[#212121]">
               {wsError}
             </div>
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Featured Solo Adventure Card (8 cols) */}
-            <div className="lg:col-span-8 bg-[#000015]/80 border-2 border-[#D91F40] rounded-2xl p-6 space-y-5 shadow-[0_0_40px_rgba(217,31,64,0.18)] flex flex-col justify-between">
+            <div className="lg:col-span-8 bg-white border-4 border-[#212121] rounded-3xl p-6 space-y-5 shadow-[0_8px_0_0_#EB8D00] flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <Sparkles className="w-6 h-6 text-[#D91F40]" />
-                    <h2 className="font-orbitron text-xl sm:text-2xl font-extrabold uppercase text-white">
+                    <Sparkles className="w-6 h-6 text-[#E61A66]" />
+                    <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[#212121]">
                       Solo Adventure
                     </h2>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-[#1DE29B]/15 border border-[#1DE29B]/40 text-[10px] font-orbitron font-bold uppercase tracking-widest text-[#1DE29B]">
+                  <span className="px-3 py-1 rounded-full bg-[#FFD400] border-2 border-[#212121] text-[10px] font-display font-bold uppercase text-[#212121]">
                     LIVE • 3D WORLD
                   </span>
                 </div>
 
-                <p className="text-xs sm:text-sm text-white/80 leading-relaxed font-roboto">
+                <p className="text-xs sm:text-sm text-[#212121]/80 leading-relaxed font-medium">
                   Explore all 4 lunar zones with your GTA-style radar minimap, activate greenhouse
                   irrigation, repair the research airlock, stun alien patrols, and cook Special Dosa
                   with Paati.
@@ -451,34 +429,34 @@ export default function PlayPage() {
 
                 {/* Specialist Hero Selection */}
                 <div>
-                  <p className="font-orbitron text-[10px] font-bold uppercase tracking-[0.2em] text-white/55 mb-2.5">
+                  <p className="font-display text-[11px] font-bold uppercase tracking-wider text-[#212121]/60 mb-2.5">
                     SELECT YOUR ASTRONAUT SPECIALIST
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button
                       type="button"
                       onClick={() => setHeroChoice("arjun")}
-                      className={`text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3 ${
+                      className={`text-left p-4 rounded-2xl border-3 border-2 transition-all flex items-center gap-3 ${
                         heroChoice === "arjun"
-                          ? "border-[#38BDF8] bg-[#38BDF8]/12 shadow-[0_0_24px_rgba(56,189,248,0.22)]"
-                          : "border-white/10 bg-white/[0.03] hover:border-white/30"
+                          ? "border-[#212121] bg-[#C2EFFF] shadow-[0_5px_0_0_#6DBAED]"
+                          : "border-[#212121]/20 bg-[#F9F9ED] hover:border-[#212121]"
                       }`}
                     >
                       <img
                         src={getAssetPath("/images/astronaut-eva.jpg")}
                         alt="EVA Astronaut"
-                        className="w-12 h-12 rounded-xl object-cover border border-white/20 shrink-0"
+                        className="w-12 h-12 rounded-xl object-cover border-2 border-[#212121] shrink-0"
                       />
                       <div className="min-w-0">
                         <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="font-orbitron text-sm font-extrabold uppercase text-white">
+                          <span className="font-display text-sm font-bold uppercase text-[#212121]">
                             👨‍🚀 Arjun
                           </span>
-                          <span className="px-2 py-0.5 rounded bg-[#38BDF8]/20 text-[9px] font-orbitron font-bold text-[#38BDF8]">
+                          <span className="px-2 py-0.5 rounded-full bg-[#212121] text-[9px] font-display font-bold text-[#FFD400]">
                             STRIKER
                           </span>
                         </div>
-                        <p className="text-[11px] text-white/70 font-roboto">
+                        <p className="text-[11px] text-[#212121]/75 font-medium">
                           MMU EVA Suit • Stun blaster &amp; crater recon specialist.
                         </p>
                       </div>
@@ -489,25 +467,25 @@ export default function PlayPage() {
                       onClick={() => setHeroChoice("ananya")}
                       className={`text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3 ${
                         heroChoice === "ananya"
-                          ? "border-[#D91F40] bg-[#D91F40]/14 shadow-[0_0_24px_rgba(217,31,64,0.25)]"
-                          : "border-white/10 bg-white/[0.03] hover:border-white/30"
+                          ? "border-[#212121] bg-[#FFD400] shadow-[0_5px_0_0_#EB8D00]"
+                          : "border-[#212121]/20 bg-[#F9F9ED] hover:border-[#212121]"
                       }`}
                     >
                       <img
                         src={getAssetPath("/images/paati-ref.jpg")}
                         alt="Paati Kitchen"
-                        className="w-12 h-12 rounded-xl object-cover bg-white border border-white/20 shrink-0"
+                        className="w-12 h-12 rounded-xl object-cover bg-white border-2 border-[#212121] shrink-0"
                       />
                       <div className="min-w-0">
                         <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="font-orbitron text-sm font-extrabold uppercase text-white">
+                          <span className="font-display text-sm font-bold uppercase text-[#212121]">
                             👩‍🚀 Ananya
                           </span>
-                          <span className="px-2 py-0.5 rounded bg-[#D91F40]/25 text-[9px] font-orbitron font-bold text-[#FCD052]">
+                          <span className="px-2 py-0.5 rounded-full bg-[#E61A66] text-[9px] font-display font-bold text-white">
                             SCOUT
                           </span>
                         </div>
-                        <p className="text-[11px] text-white/70 font-roboto">
+                        <p className="text-[11px] text-[#212121]/75 font-medium">
                           Crimson-Gold EVA Suit • Hydroponics &amp; fast-foraging scout.
                         </p>
                       </div>
@@ -518,22 +496,20 @@ export default function PlayPage() {
                 {/* 4 Lunar Zones Briefing Strip */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                   {[
-                    { name: "Paati's Kitchen", color: "#FCD052", task: "Cook Feast" },
-                    { name: "Greenhouse", color: "#1DE29B", task: "Irrigate & Harvest" },
-                    { name: "Research Station", color: "#38BDF8", task: "Repair Airlock" },
-                    { name: "Crater Zone", color: "#D91F40", task: "Stun Aliens" },
+                    { name: "Paati's Kitchen", bg: "#FFE14C", task: "Cook Feast" },
+                    { name: "Greenhouse", bg: "#C2EFFF", task: "Irrigate & Harvest" },
+                    { name: "Research Station", bg: "#F9F9ED", task: "Repair Airlock" },
+                    { name: "Crater Zone", bg: "#FFB0B5", task: "Stun Aliens" },
                   ].map((z) => (
                     <div
                       key={z.name}
-                      className="rounded-xl bg-white/[0.04] border border-white/10 px-3 py-2"
+                      className="rounded-xl border-2 border-[#212121] px-3 py-2"
+                      style={{ backgroundColor: z.bg }}
                     >
-                      <p
-                        className="font-orbitron text-[10px] font-bold uppercase truncate"
-                        style={{ color: z.color }}
-                      >
+                      <p className="font-display text-[10px] font-bold uppercase text-[#212121] truncate">
                         {z.name}
                       </p>
-                      <p className="text-[10px] text-white/60 mt-0.5">{z.task}</p>
+                      <p className="text-[10px] font-semibold text-[#212121]/75 mt-0.5">{z.task}</p>
                     </div>
                   ))}
                 </div>
@@ -553,22 +529,22 @@ export default function PlayPage() {
             </div>
 
             {/* Duo Co-op Coming Soon Card (4 cols) */}
-            <div className="lg:col-span-4 relative bg-[#000015]/60 border border-white/10 rounded-2xl p-6 space-y-4 flex flex-col justify-between opacity-85">
+            <div className="lg:col-span-4 relative bg-[#AA33FF] text-[#FFFFF5] border-4 border-[#212121] rounded-3xl p-6 space-y-4 flex flex-col justify-between shadow-[0_8px_0_0_#212121]">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <Users className="w-7 h-7 text-[#8840E6]" />
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#8840E6]/20 border border-[#8840E6]/45 text-[10px] font-orbitron font-bold uppercase tracking-widest text-[#FCD052]">
+                  <Users className="w-7 h-7 text-[#FFD400]" />
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#FFD400] border-2 border-[#212121] text-[10px] font-display font-bold uppercase text-[#212121]">
                     Coming Soon
                   </span>
                 </div>
-                <h2 className="font-orbitron text-xl font-bold uppercase text-white">
+                <h2 className="font-display text-2xl font-bold uppercase text-[#FFFFF5]">
                   Duo Co-op Room
                 </h2>
-                <p className="text-xs text-white/65 leading-relaxed font-roboto">
+                <p className="text-xs text-[#FFFFF5]/85 leading-relaxed font-medium">
                   Two-player synchronized WebSocket co-op rooms (`MP-XXXXXX`) will unlock in the
                   next multiplayer milestone. Focus on Solo Adventure for now!
                 </p>
-                <div className="rounded-xl bg-white/[0.03] border border-white/10 p-3 text-[11px] text-white/55 space-y-1">
+                <div className="rounded-xl bg-[#212121]/25 border border-white/20 p-3 text-[11px] text-[#FFFFF5]/85 space-y-1 font-medium">
                   <p>• Shared Kitchen &amp; Greenhouse Sync</p>
                   <p>• Dual Stun Blaster Combos</p>
                   <p>• Team Chef Leaderboard</p>
@@ -577,7 +553,7 @@ export default function PlayPage() {
               <button
                 type="button"
                 disabled
-                className="w-full py-3 rounded-xl bg-white/5 text-white/40 border border-white/10 font-orbitron uppercase font-bold tracking-widest text-xs cursor-not-allowed"
+                className="w-full py-3 rounded-full bg-[#212121]/40 text-[#FFFFF5]/60 border-2 border-[#212121] font-display uppercase font-bold tracking-wider text-xs cursor-not-allowed"
               >
                 Duo Co-op — Coming Soon
               </button>

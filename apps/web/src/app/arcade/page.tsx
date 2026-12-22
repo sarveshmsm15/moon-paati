@@ -176,13 +176,13 @@ export default function ArcadePage() {
   }
 
   return (
-    <main className="min-h-screen pt-28 pb-16 px-6 bg-[#000015] text-white">
+    <main className="min-h-screen pt-28 pb-16 px-6 bg-[#AA33FF] text-[#FFFFF5]">
       <div className="max-w-5xl mx-auto space-y-8">
-        <div className="text-center">
-          <p className="font-orbitron uppercase tracking-[0.26em] text-xs font-bold text-[#D91F40]">
+        <div className="text-center space-y-2">
+          <p className="font-display uppercase tracking-[0.2em] text-xs font-bold text-[#FFD400]">
             Playable Challenges • Server-Validated Rewards
           </p>
-          <h1 className="section-title section-title--large text-white mt-2">
+          <h1 className="sp-headline text-4xl sm:text-6xl text-[#FFFFF5] drop-shadow-[0_4px_0_#212121]">
             Mini-Game Arcade
           </h1>
         </div>
@@ -201,10 +201,10 @@ export default function ArcadePage() {
                 setActiveGame(tab.id as typeof activeGame);
                 setStatusMsg("");
               }}
-              className={`font-orbitron uppercase tracking-[0.14em] text-xs font-bold px-5 py-3 rounded-xl border transition-all ${
+              className={`font-display uppercase tracking-wide text-xs sm:text-sm font-bold px-5 py-3 rounded-full border-2 border-[#212121] transition-all ${
                 activeGame === tab.id
-                  ? "border-[#D91F40] bg-[#D91F40] text-white shadow-[0_0_24px_rgba(217,31,64,0.35)]"
-                  : "border-white/15 bg-[#151026] text-white/75 hover:border-white/35"
+                  ? "bg-[#FFD400] text-[#212121] shadow-[0_5px_0_0_#EB8D00]"
+                  : "bg-[#F9F9ED] text-[#212121] shadow-[0_4px_0_0_#212121] hover:bg-[#C2EFFF]"
               }`}
             >
               {tab.label}
@@ -213,16 +213,16 @@ export default function ArcadePage() {
         </div>
 
         {statusMsg && (
-          <div className="text-center text-sm text-[#1DE29B] bg-[#151026] border border-[#1DE29B]/40 rounded-xl py-2.5 px-4 max-w-md mx-auto">
+          <div className="text-center text-sm font-bold text-[#212121] bg-[#FFD400] border-2 border-[#212121] rounded-2xl py-2.5 px-4 max-w-md mx-auto shadow-[0_4px_0_0_#EB8D00]">
             {statusMsg}
           </div>
         )}
 
         {activeGame === "crush" && (
-          <div className="relative max-w-md mx-auto bg-[#151026] border border-white/10 rounded-3xl p-6 shadow-2xl">
-            <div className="flex justify-between items-center mb-4 font-orbitron uppercase text-xs font-bold">
-              <span className="text-[#FCD052]">Score: {crushScore}</span>
-              <span className="text-white/75">Moves Left: {crushMoves}</span>
+          <div className="relative max-w-md mx-auto bg-[#F9F9ED] text-[#212121] border-4 border-[#212121] rounded-3xl p-6 shadow-[0_10px_0_0_#212121]">
+            <div className="flex justify-between items-center mb-4 font-display uppercase text-xs font-bold">
+              <span className="text-[#E61A66]">Score: {crushScore}</span>
+              <span className="text-[#212121]/75">Moves Left: {crushMoves}</span>
             </div>
             <div className="grid grid-cols-5 gap-2 mb-5">
               {grid.map((spIdx, idx) => {
@@ -232,10 +232,10 @@ export default function ArcadePage() {
                     key={idx}
                     type="button"
                     onClick={() => handleTileClick(idx)}
-                    className={`h-14 rounded-xl flex items-center justify-center text-2xl border transition-transform ${
+                    className={`h-14 rounded-xl flex items-center justify-center text-2xl border-2 transition-transform ${
                       selected === idx
-                        ? "border-[#D91F40] scale-105 bg-white/10"
-                        : "border-white/10 bg-[#000015]/80"
+                        ? "border-[#E61A66] scale-105 bg-[#FFD400]/30"
+                        : "border-[#212121]/20 bg-white"
                     }`}
                     style={{ boxShadow: `inset 0 0 10px ${sp.color}33` }}
                   >
@@ -253,14 +253,14 @@ export default function ArcadePage() {
                   setCrushMoves(12);
                   setStatusMsg("");
                 }}
-                className="flex-1 py-2.5 rounded-xl border border-white/20 text-xs font-orbitron uppercase tracking-wider text-white/80 hover:border-white/40"
+                className="flex-1 py-2.5 rounded-full border-2 border-[#212121] text-xs font-display font-bold uppercase text-[#212121] bg-white hover:bg-[#C2EFFF]"
               >
                 Reset Board
               </button>
               <button
                 type="button"
                 onClick={() => submitScore("ingredient_crush", crushScore)}
-                className="flex-1 py-2.5 rounded-xl bg-[#D91F40] hover:bg-[#A31730] text-white font-bold text-xs font-orbitron uppercase tracking-wider transition-colors"
+                className="flex-1 sp-btn-yellow py-2.5 text-xs uppercase"
               >
                 Claim Reward
               </button>
@@ -269,15 +269,15 @@ export default function ArcadePage() {
         )}
 
         {activeGame === "sorting" && (
-          <div className="relative max-w-md mx-auto bg-[#151026] border border-white/10 rounded-3xl p-6 text-center space-y-5 shadow-2xl">
-            <div className="flex justify-between font-orbitron uppercase text-xs font-bold">
-              <span className="text-[#FCD052]">Score: {sortScore}</span>
-              <span className="text-white/75">Time: {sortTime}s</span>
+          <div className="relative max-w-md mx-auto bg-[#F9F9ED] text-[#212121] border-4 border-[#212121] rounded-3xl p-6 text-center space-y-5 shadow-[0_10px_0_0_#212121]">
+            <div className="flex justify-between font-display uppercase text-xs font-bold">
+              <span className="text-[#E61A66]">Score: {sortScore}</span>
+              <span className="text-[#212121]/75">Time: {sortTime}s</span>
             </div>
-            <div className="py-6 rounded-2xl bg-[#000015]/80 border border-white/10">
-              <p className="text-[11px] font-orbitron uppercase text-white/60 mb-1">Paati asks for:</p>
+            <div className="py-6 rounded-2xl bg-white border-2 border-[#212121]">
+              <p className="text-[11px] font-display uppercase text-[#212121]/60 mb-1">Paati asks for:</p>
               <p className="text-3xl mb-1">{SPICES[targetSpice].emoji}</p>
-              <p className="font-orbitron text-xl font-bold text-white">{SPICES[targetSpice].label}</p>
+              <p className="font-display text-xl font-bold text-[#212121]">{SPICES[targetSpice].label}</p>
             </div>
             {!sortRunning ? (
               <button
@@ -288,7 +288,7 @@ export default function ArcadePage() {
                   setSortRunning(true);
                   setStatusMsg("");
                 }}
-                className="w-full py-3 rounded-xl bg-[#D91F40] hover:bg-[#A31730] text-white font-bold font-orbitron uppercase tracking-widest text-xs transition-colors"
+                className="w-full sp-btn-yellow py-3 text-xs uppercase"
               >
                 Start 20s Spice Blitz
               </button>
@@ -308,7 +308,7 @@ export default function ArcadePage() {
                         setSortScore((s) => Math.max(0, s - 20));
                       }
                     }}
-                    className="py-3 rounded-xl bg-[#000015]/80 border border-white/15 hover:border-[#D91F40] text-xs font-orbitron uppercase tracking-wider transition-colors"
+                    className="py-3 rounded-xl bg-white border-2 border-[#212121] hover:bg-[#FFD400] text-xs font-display font-bold uppercase transition-colors"
                   >
                     {sp.emoji} {sp.label}
                   </button>
@@ -319,10 +319,10 @@ export default function ArcadePage() {
         )}
 
         {activeGame === "memory" && (
-          <div className="relative max-w-md mx-auto bg-[#151026] border border-white/10 rounded-3xl p-6 space-y-4 shadow-2xl">
-            <div className="flex justify-between font-orbitron uppercase text-xs font-bold">
-              <span className="text-[#1DE29B]">Matched: {matchedMem.length / 2}/6</span>
-              <span className="text-white/75">Moves: {memMoves}</span>
+          <div className="relative max-w-md mx-auto bg-[#F9F9ED] text-[#212121] border-4 border-[#212121] rounded-3xl p-6 space-y-4 shadow-[0_10px_0_0_#212121]">
+            <div className="flex justify-between font-display uppercase text-xs font-bold">
+              <span className="text-[#E61A66]">Matched: {matchedMem.length / 2}/6</span>
+              <span className="text-[#212121]/75">Moves: {memMoves}</span>
             </div>
             <div className="grid grid-cols-4 gap-2.5">
               {memDeck.map((emoji, i) => {
@@ -332,8 +332,8 @@ export default function ArcadePage() {
                     key={i}
                     type="button"
                     onClick={() => handleFlip(i)}
-                    className={`h-16 rounded-xl text-2xl border transition-all ${
-                      isOpen ? "bg-[#100F2C] border-[#D91F40]" : "bg-[#000015]/80 border-white/15"
+                    className={`h-16 rounded-xl text-2xl font-display font-bold border-2 border-[#212121] transition-all ${
+                      isOpen ? "bg-[#FFD400]" : "bg-white hover:bg-[#C2EFFF]"
                     }`}
                   >
                     {isOpen ? emoji : "?"}
@@ -350,7 +350,7 @@ export default function ArcadePage() {
                 setMemMoves(0);
                 setStatusMsg("");
               }}
-              className="w-full py-2.5 rounded-xl border border-white/20 text-xs font-orbitron uppercase text-white/80 hover:border-white/40"
+              className="w-full py-2.5 rounded-full border-2 border-[#212121] text-xs font-display font-bold uppercase bg-white hover:bg-[#C2EFFF]"
             >
               Shuffle New Deck
             </button>
@@ -358,12 +358,12 @@ export default function ArcadePage() {
         )}
 
         {activeGame === "zerog" && (
-          <div className="relative max-w-md mx-auto bg-[#151026] border border-white/10 rounded-3xl p-6 space-y-4 shadow-2xl">
-            <div className="flex justify-between font-orbitron uppercase text-xs font-bold">
-              <span className="text-[#FCD052]">Caught: {zgScore}</span>
-              <span className="text-white/75">Time: {zgTime}s</span>
+          <div className="relative max-w-md mx-auto bg-[#F9F9ED] text-[#212121] border-4 border-[#212121] rounded-3xl p-6 space-y-4 shadow-[0_10px_0_0_#212121]">
+            <div className="flex justify-between font-display uppercase text-xs font-bold">
+              <span className="text-[#E61A66]">Caught: {zgScore}</span>
+              <span className="text-[#212121]/75">Time: {zgTime}s</span>
             </div>
-            <div className="relative h-64 rounded-2xl bg-[#000015]/80 border border-white/10 overflow-hidden">
+            <div className="relative h-64 rounded-2xl bg-[#212121] border-2 border-[#212121] overflow-hidden">
               {zgRunning ? (
                 <button
                   type="button"
@@ -378,12 +378,12 @@ export default function ArcadePage() {
                     });
                   }}
                   style={{ left: `${zgOrb.x}%`, top: `${zgOrb.y}%` }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-[#D91F40]/25 border border-[#D91F40] text-2xl flex items-center justify-center hover:scale-110 transition-transform"
+                  className="absolute -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-[#FFD400] border-2 border-[#212121] text-2xl flex items-center justify-center hover:scale-110 transition-transform"
                 >
                   {zgOrb.emoji}
                 </button>
               ) : (
-                <div className="h-full flex items-center justify-center text-xs text-white/60 px-6 text-center font-roboto">
+                <div className="h-full flex items-center justify-center text-xs text-[#FFFFF5]/80 px-6 text-center font-medium">
                   Catch floating zero-gravity dishes before they drift out of Paati&apos;s dome!
                 </div>
               )}
@@ -397,7 +397,7 @@ export default function ArcadePage() {
                   setZgRunning(true);
                   setStatusMsg("");
                 }}
-                className="w-full py-3 rounded-xl bg-[#D91F40] hover:bg-[#A31730] text-white font-bold font-orbitron uppercase tracking-widest text-xs transition-colors"
+                className="w-full sp-btn-yellow py-3 text-xs uppercase"
               >
                 Start Zero-G Catch (15s)
               </button>

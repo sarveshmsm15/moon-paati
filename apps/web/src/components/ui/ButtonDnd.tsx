@@ -14,6 +14,9 @@ interface ButtonDndProps {
   className?: string;
 }
 
+/**
+ * SuperPlay-styled 3D tactile pill button (yellow primary / magenta-pink accent).
+ */
 export function ButtonDnd({
   label,
   href,
@@ -23,16 +26,10 @@ export function ButtonDnd({
   variant = "primary",
   className = "",
 }: ButtonDndProps) {
-  const ev2Class =
+  const btnClass =
     variant === "crimson"
-      ? "ev2-custom red"
-      : "ev2-custom stroke";
-
-  const content = (
-    <span className="relative z-10 font-orbitron uppercase tracking-[0.14em] text-xs font-bold text-white">
-      {label}
-    </span>
-  );
+      ? "sp-btn-yellow sp-shine px-7 py-3.5 text-sm sm:text-base uppercase tracking-wide inline-flex items-center justify-center"
+      : "sp-btn-pink px-7 py-3.5 text-sm sm:text-base uppercase tracking-wide inline-flex items-center justify-center";
 
   if (href && !disabled) {
     return (
@@ -40,9 +37,9 @@ export function ButtonDnd({
         href={href}
         onMouseEnter={() => playSfx("hover")}
         onClick={() => playSfx("click")}
-        className={`${ev2Class} min-w-[200px] focus:outline-none ${className}`}
+        className={`${btnClass} ${className}`}
       >
-        {content}
+        {label}
       </Link>
     );
   }
@@ -58,9 +55,9 @@ export function ButtonDnd({
           onClick?.();
         }
       }}
-      className={`${ev2Class} min-w-[200px] focus:outline-none disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
+      className={`${btnClass} disabled:opacity-45 disabled:cursor-not-allowed ${className}`}
     >
-      {content}
+      {label}
     </button>
   );
 }

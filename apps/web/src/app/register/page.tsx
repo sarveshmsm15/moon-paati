@@ -42,32 +42,24 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="min-h-screen pt-32 pb-16 px-6 flex items-center justify-center bg-[#000015] relative overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 35%, rgba(136,64,230,0.2) 0%, rgba(16,15,44,0.6) 45%, #000015 80%)",
-        }}
-      />
-      <div className="relative z-10 w-full max-w-md bg-[#151026]/90 border border-white/10 rounded-3xl p-8 shadow-[0_25px_70px_rgba(0,0,0,0.65)]">
-        <p className="font-orbitron uppercase tracking-[0.24em] text-[11px] font-bold text-[#D91F40] mb-1">
+    <main className="min-h-screen pt-32 pb-16 px-6 flex items-center justify-center bg-[#AA33FF] text-[#212121]">
+      <div className="relative z-10 w-full max-w-md bg-[#F9F9ED] border-4 border-[#212121] rounded-3xl p-8 shadow-[0_10px_0_0_#212121]">
+        <p className="font-display uppercase tracking-[0.2em] text-xs font-bold text-[#E61A66] mb-1">
           New Crew Onboarding
         </p>
-        <h1 className="font-orbitron text-2xl sm:text-3xl font-extrabold uppercase text-white mb-6">
+        <h1 className="sp-headline text-3xl text-[#212121] mb-6">
           Create Account
         </h1>
 
         {error && (
-          <div className="mb-4 p-3 rounded-xl bg-[#D91F40]/15 border border-[#D91F40]/50 text-sm text-white">
+          <div className="mb-4 p-3 rounded-xl bg-[#E61A66]/15 border-2 border-[#E61A66] text-sm font-semibold text-[#212121]">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block font-orbitron uppercase tracking-[0.14em] text-[11px] font-bold text-white/70 mb-1.5">
+            <label className="block font-display uppercase tracking-wider text-xs font-bold text-[#212121] mb-1.5">
               Email
             </label>
             <input
@@ -75,13 +67,13 @@ export default function RegisterPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-[#000015]/80 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#D91F40] transition-colors"
+              className="w-full bg-white border-2 border-[#212121] rounded-xl px-4 py-2.5 text-sm text-[#212121] placeholder:text-[#212121]/40 focus:outline-none focus:border-[#E61A66]"
               placeholder="astronaut@moonpaati.com"
             />
           </div>
 
           <div>
-            <label className="block font-orbitron uppercase tracking-[0.14em] text-[11px] font-bold text-white/70 mb-1.5">
+            <label className="block font-display uppercase tracking-wider text-xs font-bold text-[#212121] mb-1.5">
               Username
             </label>
             <input
@@ -91,13 +83,13 @@ export default function RegisterPage() {
               maxLength={20}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full bg-[#000015]/80 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#D91F40] transition-colors"
+              className="w-full bg-white border-2 border-[#212121] rounded-xl px-4 py-2.5 text-sm text-[#212121] placeholder:text-[#212121]/40 focus:outline-none focus:border-[#E61A66]"
               placeholder="dosa_explorer"
             />
           </div>
 
           <div>
-            <label className="block font-orbitron uppercase tracking-[0.14em] text-[11px] font-bold text-white/70 mb-1.5">
+            <label className="block font-display uppercase tracking-wider text-xs font-bold text-[#212121] mb-1.5">
               Display Name
             </label>
             <input
@@ -105,13 +97,13 @@ export default function RegisterPage() {
               maxLength={24}
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              className="w-full bg-[#000015]/80 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#D91F40] transition-colors"
+              className="w-full bg-white border-2 border-[#212121] rounded-xl px-4 py-2.5 text-sm text-[#212121] placeholder:text-[#212121]/40 focus:outline-none focus:border-[#E61A66]"
               placeholder="Captain Karthik"
             />
           </div>
 
           <div>
-            <label className="block font-orbitron uppercase tracking-[0.14em] text-[11px] font-bold text-white/70 mb-1.5">
+            <label className="block font-display uppercase tracking-wider text-xs font-bold text-[#212121] mb-1.5">
               Password (6+ chars)
             </label>
             <input
@@ -120,7 +112,7 @@ export default function RegisterPage() {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-[#000015]/80 border border-white/15 rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#D91F40] transition-colors"
+              className="w-full bg-white border-2 border-[#212121] rounded-xl px-4 py-2.5 text-sm text-[#212121] placeholder:text-[#212121]/40 focus:outline-none focus:border-[#E61A66]"
               placeholder="••••••••"
             />
           </div>
@@ -136,9 +128,9 @@ export default function RegisterPage() {
           </div>
         </form>
 
-        <p className="mt-6 text-center text-xs text-white/60">
+        <p className="mt-6 text-center text-xs font-semibold text-[#212121]/75">
           Already enlisted?{" "}
-          <Link href="/login" className="text-[#D91F40] font-bold hover:underline">
+          <Link href="/login" className="text-[#E61A66] font-bold hover:underline">
             Login here
           </Link>
         </p>
