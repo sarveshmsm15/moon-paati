@@ -18,9 +18,9 @@ export function PaatiNpc({ position }: { position: [number, number, number] }) {
 
   return (
     <group position={position}>
-      <Html position={[0, 2.45, 0]} center distanceFactor={14}>
-        <div className="px-2.5 py-0.5 bg-[#111726]/90 border border-[#DE8435] text-[11px] font-display font-bold text-[#DE8435] whitespace-nowrap shadow-lg">
-          PAATI (Head Chef)
+      <Html position={[0, 2.35, 0]} center distanceFactor={10}>
+        <div className="px-2 py-0.5 bg-[#000015]/85 border border-[#F59E0B]/70 rounded text-[9px] font-orbitron font-bold text-[#FCD052] whitespace-nowrap shadow-lg pointer-events-none">
+          PAATI • HEAD CHEF
         </div>
       </Html>
       <group ref={groupRef}>

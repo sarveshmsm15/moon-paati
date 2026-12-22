@@ -458,45 +458,59 @@ export default function PlayPage() {
                     <button
                       type="button"
                       onClick={() => setHeroChoice("arjun")}
-                      className={`text-left p-4 rounded-2xl border-2 transition-all ${
+                      className={`text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3 ${
                         heroChoice === "arjun"
                           ? "border-[#38BDF8] bg-[#38BDF8]/12 shadow-[0_0_24px_rgba(56,189,248,0.22)]"
                           : "border-white/10 bg-white/[0.03] hover:border-white/30"
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="font-orbitron text-sm font-extrabold uppercase text-white">
-                          👨‍🚀 Arjun
-                        </span>
-                        <span className="px-2 py-0.5 rounded bg-[#38BDF8]/20 text-[9px] font-orbitron font-bold text-[#38BDF8]">
-                          STRIKER
-                        </span>
+                      <img
+                        src={getAssetPath("/images/astronaut-eva.jpg")}
+                        alt="EVA Astronaut"
+                        className="w-12 h-12 rounded-xl object-cover border border-white/20 shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <span className="font-orbitron text-sm font-extrabold uppercase text-white">
+                            👨‍🚀 Arjun
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-[#38BDF8]/20 text-[9px] font-orbitron font-bold text-[#38BDF8]">
+                            STRIKER
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-white/70 font-roboto">
+                          MMU EVA Suit • Stun blaster &amp; crater recon specialist.
+                        </p>
                       </div>
-                      <p className="text-[11px] text-white/70 font-roboto">
-                        Cobalt EVA Suit • High-impulse stun blaster &amp; crater recon specialist.
-                      </p>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setHeroChoice("ananya")}
-                      className={`text-left p-4 rounded-2xl border-2 transition-all ${
+                      className={`text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3 ${
                         heroChoice === "ananya"
                           ? "border-[#D91F40] bg-[#D91F40]/14 shadow-[0_0_24px_rgba(217,31,64,0.25)]"
                           : "border-white/10 bg-white/[0.03] hover:border-white/30"
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-1.5">
-                        <span className="font-orbitron text-sm font-extrabold uppercase text-white">
-                          👩‍🚀 Ananya
-                        </span>
-                        <span className="px-2 py-0.5 rounded bg-[#D91F40]/25 text-[9px] font-orbitron font-bold text-[#FCD052]">
-                          SCOUT
-                        </span>
+                      <img
+                        src={getAssetPath("/images/paati-ref.jpg")}
+                        alt="Paati Kitchen"
+                        className="w-12 h-12 rounded-xl object-cover bg-white border border-white/20 shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center justify-between gap-2 mb-1">
+                          <span className="font-orbitron text-sm font-extrabold uppercase text-white">
+                            👩‍🚀 Ananya
+                          </span>
+                          <span className="px-2 py-0.5 rounded bg-[#D91F40]/25 text-[9px] font-orbitron font-bold text-[#FCD052]">
+                            SCOUT
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-white/70 font-roboto">
+                          Crimson-Gold EVA Suit • Hydroponics &amp; fast-foraging scout.
+                        </p>
                       </div>
-                      <p className="text-[11px] text-white/70 font-roboto">
-                        Crimson-Gold EVA Suit • Hydroponics &amp; fast-foraging lunar explorer.
-                      </p>
                     </button>
                   </div>
                 </div>
