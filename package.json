@@ -26,7 +26,7 @@
     "db:seed": "npm run db:seed --workspace=apps/web"
   },
   "engines": {
-    "node": ">=20.0.0",
+    "node": ">=26.15.1",
     "npm": ">=10.0.0"
   }
 }
