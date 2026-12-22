@@ -15,28 +15,37 @@ export function AlienEnemies({ aliens }: { aliens: AlienEnemyState[] }) {
         const isStunned = alien.stunnedUntil > now;
         const hpPct = Math.max(0, Math.round((alien.hp / alien.maxHp) * 100));
 
-        const bodyColor =
+        const accentColor =
           alien.type === "green_patrol"
-            ? "#4D7C0F"
+            ? "#22C55E"
             : alien.type === "purple_crater"
-            ? "#9333EA"
+            ? "#A855F7"
             : alien.type === "armored_rock"
-            ? "#57534E"
+            ? "#F59E0B"
             : alien.type === "flying_scout"
-            ? "#0EA5E9"
-            : "#DC2626";
+            ? "#38BDF8"
+            : "#D91F40";
 
-        const scale = alien.type === "alien_guardian" ? 1.45 : alien.type === "armored_rock" ? 1.2 : 1;
+        const scale =
+          alien.type === "alien_guardian"
+            ? 1.45
+            : alien.type === "armored_rock"
+            ? 1.22
+            : alien.type === "flying_scout"
+            ? 0.92
+            : 1.0;
+
+        const hoverY = alien.type === "flying_scout" ? 0.55 : 0;
 
         return (
           <group
             key={alien.id}
-            position={[alien.position.x, alien.position.y, alien.position.z]}
+            position={[alien.position.x, alien.position.y + hoverY, alien.position.z]}
             rotation={[0, alien.rotationY, 0]}
             scale={scale}
           >
             {/* Compact Floating HP Bar */}
-            <Html position={[0, 2.05, 0]} center distanceFactor={9}>
+            <Html position={[0, 2.1, 0]} center distanceFactor={9}>
               <div className="flex flex-col items-center gap-0.5 pointer-events-none">
                 <span className="text-[8px] font-orbitron uppercase tracking-wider text-white bg-[#000015]/85 px-1.5 py-0.5 rounded whitespace-nowrap">
                   {alien.name} {isStunned ? "⚡STUNNED" : ""}
@@ -50,53 +59,66 @@ export function AlienEnemies({ aliens }: { aliens: AlienEnemyState[] }) {
               </div>
             </Html>
 
-            {/* Body — Blender GLB for green_patrol, stylized PBR meshes for other classes */}
-            {alien.type === "green_patrol" ? (
-              <Suspense fallback={null}>
-                <GlbModel file="green_alien.glb" />
-              </Suspense>
-            ) : (
-              <>
-                <mesh position={[0, 0.72, 0]} castShadow>
-                  <sphereGeometry args={[0.42, 18, 18]} />
-                  <meshStandardMaterial
-                    color={isStunned ? "#FACC15" : bodyColor}
-                    roughness={0.45}
-                    emissive={isStunned ? "#FACC15" : "#000000"}
-                    emissiveIntensity={isStunned ? 0.35 : 0}
-                  />
-                </mesh>
-                {alien.type === "alien_guardian" && (
-                  <mesh position={[0, 1.22, 0]}>
-                    <octahedronGeometry args={[0.2, 0]} />
-                    <meshStandardMaterial color="#C084FC" emissive="#9333EA" emissiveIntensity={1.2} />
-                  </mesh>
-                )}
-                <mesh position={[0, 0.82, 0.36]}>
-                  <sphereGeometry args={[0.14, 14, 14]} />
-                  <meshStandardMaterial color="#FFFFFF" />
-                </mesh>
-                <mesh position={[0, 0.82, 0.48]}>
-                  <sphereGeometry args={[0.06, 10, 10]} />
-                  <meshStandardMaterial color="#0F172A" />
-                </mesh>
-                {alien.type !== "flying_scout" && (
-                  <>
-                    <mesh position={[-0.18, 0.16, 0.04]}>
-                      <boxGeometry args={[0.18, 0.24, 0.28]} />
-                      <meshStandardMaterial color="#0284C7" />
-                    </mesh>
-                    <mesh position={[0.18, 0.16, 0.04]}>
-                      <boxGeometry args={[0.18, 0.24, 0.28]} />
-                      <meshStandardMaterial color="#0284C7" />
-                    </mesh>
-                  </>
-                )}
-                <mesh position={[0.45, 0.68, 0.22]} rotation={[Math.PI / 2, 0, 0]}>
-                  <cylinderGeometry args={[0.05, 0.08, 0.32, 10]} />
-                  <meshStandardMaterial color="#E2E8F0" />
-                </mesh>
-              </>
+            {/* Blender GLB Alien Character for ALL alien classes + class-specific 3D gear */}
+            <Suspense fallback={null}>
+              <GlbModel file="green_alien.glb" />
+            </Suspense>
+
+            {/* Class-specific glowing tactical ring & armor/crown accents */}
+            <mesh position={[0, 0.06, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[0.52, 0.64, 24]} />
+              <meshBasicMaterial
+                color={isStunned ? "#FACC15" : accentColor}
+                transparent
+                opacity={0.7}
+                side={2}
+              />
+            </mesh>
+
+            {alien.type === "alien_guardian" && (
+              <mesh position={[0, 1.85, 0]}>
+                <octahedronGeometry args={[0.24, 0]} />
+                <meshStandardMaterial
+                  color="#FCD052"
+                  emissive="#D91F40"
+                  emissiveIntensity={1.4}
+                  metalness={0.7}
+                  roughness={0.2}
+                />
+              </mesh>
+            )}
+
+            {alien.type === "armored_rock" && (
+              <mesh position={[0, 0.95, 0]} castShadow>
+                <torusGeometry args={[0.45, 0.1, 8, 16]} />
+                <meshStandardMaterial
+                  color="#64748B"
+                  metalness={0.8}
+                  roughness={0.3}
+                />
+              </mesh>
+            )}
+
+            {alien.type === "flying_scout" && (
+              <mesh position={[0, 0.12, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                <torusGeometry args={[0.5, 0.06, 8, 24]} />
+                <meshStandardMaterial
+                  color="#38BDF8"
+                  emissive="#38BDF8"
+                  emissiveIntensity={1.5}
+                />
+              </mesh>
+            )}
+
+            {isStunned && (
+              <mesh position={[0, 1.65, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                <torusGeometry args={[0.42, 0.04, 8, 24]} />
+                <meshStandardMaterial
+                  color="#FACC15"
+                  emissive="#FACC15"
+                  emissiveIntensity={2.0}
+                />
+              </mesh>
             )}
           </group>
         );

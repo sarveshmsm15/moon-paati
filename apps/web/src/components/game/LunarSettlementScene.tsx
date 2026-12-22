@@ -660,12 +660,18 @@ export function LunarSettlementScene({
         </group>
       )}
 
-      {/* Stun Blaster Bolt */}
+      {/* Stun Blaster Bolt + Shockwave Pulse */}
       {boltPos && (
-        <mesh position={boltPos}>
-          <sphereGeometry args={[0.22, 12, 12]} />
-          <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={2.5} />
-        </mesh>
+        <group position={boltPos}>
+          <mesh>
+            <sphereGeometry args={[0.26, 16, 16]} />
+            <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={3.2} />
+          </mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.8, 0]}>
+            <ringGeometry args={[0.6, 1.8, 24]} />
+            <meshBasicMaterial color="#38BDF8" transparent opacity={0.65} side={2} />
+          </mesh>
+        </group>
       )}
 
       {/* 5 Stylized Alien Enemies */}

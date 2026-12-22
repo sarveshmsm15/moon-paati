@@ -7,9 +7,10 @@ import * as THREE from "three";
 const FLAT_PADS: Array<[number, number, number]> = [
   [0, 0, 5.5],      // Spawn pad
   [0, -7, 7.5],     // Paati's Kitchen dome
-  [12, -4, 7.5],    // Hydroponic Greenhouse
-  [-12, -4, 7.5],   // Supply & Research Outpost
-  [0, 14, 7.5],     // Crater Rover Zone
+  [18, -4, 8.2],    // Hydroponic Greenhouse
+  [-18, -4, 8.2],   // Supply & Research Station
+  [0, 18, 8.2],     // Crater Exploration Zone + Rover
+  [18, 18, 6.5],    // Alien Territory Outpost
 ];
 
 const CRATERS: Array<[number, number, number, number]> = [
@@ -31,8 +32,8 @@ function terrainHeight(x: number, z: number): number {
     const d = Math.hypot(x - px, z - pz);
     if (d < pr) return 0;
   }
-  if (Math.abs(z + 4) < 2.4 && Math.abs(x) < 18) return 0;
-  if (Math.abs(x) < 2.4 && z > -8 && z < 18) return 0;
+  if (Math.abs(z + 4) < 2.4 && Math.abs(x) < 22) return 0;
+  if (Math.abs(x) < 2.4 && z > -8 && z < 20) return 0;
 
   // Undulating lunar regolith waves
   let h =
@@ -115,8 +116,8 @@ export function LunarTerrain3D({
         }
       }
       if (blocked) continue;
-      if (Math.abs(z + 4) < 2.6 && Math.abs(x) < 18) continue;
-      if (Math.abs(x) < 2.6 && z > -8 && z < 18) continue;
+      if (Math.abs(z + 4) < 2.6 && Math.abs(x) < 22) continue;
+      if (Math.abs(x) < 2.6 && z > -8 && z < 20) continue;
 
       const y = terrainHeight(x, z) + 0.08;
       const s = 0.2 + seededRandom(seed * 7) * 0.65;

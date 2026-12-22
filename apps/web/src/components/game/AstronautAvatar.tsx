@@ -20,6 +20,7 @@ export function AstronautAvatar({
   position,
   rotationY,
   animation,
+  customization,
   label,
   showCompanionDrone = false,
 }: AstronautAvatarProps) {
@@ -62,6 +63,17 @@ export function AstronautAvatar({
           <GlbModel file="astronaut.glb" />
         </Suspense>
       </group>
+
+      {/* Hero Tactical Ring */}
+      <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.52, 0.62, 24]} />
+        <meshBasicMaterial
+          color={customization.visorTint || "#38BDF8"}
+          transparent
+          opacity={0.75}
+          side={2}
+        />
+      </mesh>
 
       {/* Hovering Companion Drone Bot (Blender GLB) */}
       {showCompanionDrone && (

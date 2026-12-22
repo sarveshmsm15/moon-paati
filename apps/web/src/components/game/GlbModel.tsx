@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import { useGLTF } from "@react-three/drei";
+import * as THREE from "three";
 
 function getModelUrl(file: string): string {
   if (typeof window !== "undefined" && window.location.pathname.startsWith("/moon-paati")) {
@@ -23,7 +24,24 @@ export function GlbModel({
 }) {
   const url = getModelUrl(file);
   const { scene } = useGLTF(url);
-  const cloned = useMemo(() => scene.clone(true), [scene]);
+
+  const cloned = useMemo(() => {
+    const copy = scene.clone(true);
+    copy.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const mesh = obj as THREE.Mesh;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        if (mesh.material && !Array.isArray(mesh.material)) {
+          const mat = mesh.material as THREE.MeshStandardMaterial;
+          if ("envMapIntensity" in mat) {
+            mat.envMapIntensity = 1.25;
+          }
+        }
+      }
+    });
+    return copy;
+  }, [scene]);
 
   return (
     <primitive
@@ -31,8 +49,6 @@ export function GlbModel({
       scale={scale}
       rotation={rotation}
       position={position}
-      castShadow
-      receiveShadow
     />
   );
 }
