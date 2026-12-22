@@ -53,7 +53,7 @@ def export_glb(filename):
         filepath=path,
         export_format="GLB",
         export_apply=True,
-        export_yup=True,
+        export_yup=False,
     )
     print(f"Exported {path}")
 

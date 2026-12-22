@@ -150,10 +150,10 @@ export function LunarSettlementScene({
 
   useEffect(() => {
     const loader = new THREE.TextureLoader();
-    loader.load(getAssetPath("/images/apollo-surface.jpg"), (tex) => {
+    loader.load(getAssetPath("/images/moon-surface.jpg"), (tex) => {
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(18, 18);
+      tex.repeat.set(10, 10);
       tex.anisotropy = 8;
       tex.colorSpace = THREE.SRGBColorSpace;
       setSurfaceTex(tex);
