@@ -33,7 +33,8 @@ function terrainHeight(x: number, z: number): number {
     if (d < pr) return 0;
   }
   if (Math.abs(z + 4) < 2.4 && Math.abs(x) < 22) return 0;
-  if (Math.abs(x) < 2.4 && z > -8 && z < 20) return 0;
+  if (Math.abs(x) < 2.4 && z > -14 && z < 20) return 0;
+  if (Math.abs(z + 14.5) < 3.2 && Math.abs(x) < 16) return 0;
 
   // Undulating lunar regolith waves
   let h =
@@ -117,7 +118,8 @@ export function LunarTerrain3D({
       }
       if (blocked) continue;
       if (Math.abs(z + 4) < 2.6 && Math.abs(x) < 22) continue;
-      if (Math.abs(x) < 2.6 && z > -8 && z < 20) continue;
+      if (Math.abs(x) < 2.6 && z > -14 && z < 20) continue;
+      if (Math.abs(z + 14.5) < 3.6 && Math.abs(x) < 16.5) continue;
 
       const y = terrainHeight(x, z) + 0.08;
       const s = 0.2 + seededRandom(seed * 7) * 0.65;

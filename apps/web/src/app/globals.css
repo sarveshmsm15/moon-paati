@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 :root {
+  --font-display: "Fredoka", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
   --sp-pink: #e61a66;
   --sp-pink-deep: #cb195b;
   --sp-purple: #aa33ff;

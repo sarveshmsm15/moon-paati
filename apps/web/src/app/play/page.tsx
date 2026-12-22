@@ -301,6 +301,22 @@ export default function PlayPage() {
         }
         return;
       }
+      if (target.kind === "shop") {
+        playSfx("success");
+        if (target.id === "shop_moonbrew") {
+          setPlayerEnergy((e) => Math.min(100, e + 35));
+          showToast("MoonBrew: Fresh Lunar Filter Coffee! +35 Stun Energy!");
+        } else if (target.id === "shop_orbittech") {
+          setPlayerEnergy(100);
+          showToast("OrbitTech: Blaster Core Overcharged! 100% Energy!");
+        } else if (target.id === "shop_lunarpharma") {
+          setPlayerHp((h) => Math.min(100, h + 30));
+          showToast("LunarPharma: Space Tonic applied! +30 Suit Health!");
+        } else {
+          showToast("LunarMart: Fresh Dosa Spices & Pantry stocked nearby!");
+        }
+        return;
+      }
       if (target.kind === "ingredient" && target.itemId) {
         playSfx("collect");
         setGuestInventory((prev) => ({

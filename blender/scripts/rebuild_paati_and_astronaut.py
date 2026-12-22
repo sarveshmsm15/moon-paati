@@ -215,6 +215,65 @@ def build_astronaut():
     export_glb("astronaut.glb")
 
 
+def build_chef_mani():
+    clear_scene()
+    skin = make_mat("ManiSkin", (0.82, 0.58, 0.42, 1.0), roughness=0.55)
+    coat = make_mat("ManiCoat", (0.96, 0.97, 0.99, 1.0), roughness=0.45)
+    apron = make_mat("ManiApron", (0.92, 0.42, 0.12, 1.0), roughness=0.5)
+    pants = make_mat("ManiPants", (0.14, 0.17, 0.24, 1.0), roughness=0.6)
+    hair = make_mat("ManiHair", (0.10, 0.09, 0.10, 1.0), roughness=0.6)
+    boots = make_mat("ManiBoots", (0.18, 0.18, 0.22, 1.0), roughness=0.4)
+
+    for sx in (-0.12, 0.12):
+        add_part("sphere", f"Boot_{sx}", (sx, 0.07, 0.04), (0.09, 0.13, 0.07), mat=boots)
+        add_part("cyl", f"Leg_{sx}", (sx, 0.42, 0), (0.09, 0.09, 0.32), mat=pants)
+
+    add_part("cyl", "Torso", (0, 0.96, 0), (0.21, 0.17, 0.24), mat=coat)
+    add_part("cube", "Apron", (0, 0.86, 0.14), (0.16, 0.04, 0.28), mat=apron)
+    for sx in (-1, 1):
+        add_part("cyl", f"Arm_{sx}", (sx * 0.27, 0.96, 0.04), (0.065, 0.065, 0.18), rot=(math.radians(-15), 0, math.radians(sx * 12)), mat=coat)
+        add_part("sphere", f"Hand_{sx}", (sx * 0.29, 0.76, 0.09), (0.06, 0.06, 0.06), mat=skin)
+
+    add_part("sphere", "Head", (0, 1.38, 0), (0.19, 0.18, 0.20), mat=skin)
+    add_part("sphere", "Hair", (0, 1.48, -0.02), (0.19, 0.18, 0.12), mat=hair)
+    add_part("cyl", "ChefHatBase", (0, 1.62, 0), (0.18, 0.18, 0.12), mat=coat)
+    add_part("sphere", "ChefHatTop", (0, 1.73, 0), (0.21, 0.21, 0.13), mat=coat)
+    export_glb("chef.glb")
+
+
+def build_botanist_kavya():
+    clear_scene()
+    skin = make_mat("KavyaSkin", (0.86, 0.64, 0.48, 1.0), roughness=0.5)
+    coat = make_mat("KavyaCoat", (0.95, 0.97, 0.99, 1.0), roughness=0.45)
+    suit = make_mat("KavyaSuit", (0.12, 0.22, 0.45, 1.0), roughness=0.55)
+    trim = make_mat("KavyaTrim", (0.10, 0.88, 0.60, 1.0), emission=(0.05, 0.5, 0.35, 1.0), emission_strength=0.4, roughness=0.3)
+    hair = make_mat("KavyaHair", (0.12, 0.09, 0.08, 1.0), roughness=0.45)
+    glasses = make_mat("KavyaGlasses", (0.15, 0.15, 0.18, 1.0), metallic=0.6, roughness=0.2)
+    boots = make_mat("KavyaBoots", (0.92, 0.93, 0.95, 1.0), roughness=0.35)
+
+    for sx in (-0.11, 0.11):
+        add_part("sphere", f"Boot_{sx}", (sx, 0.07, 0.04), (0.08, 0.12, 0.07), mat=boots)
+        add_part("cyl", f"Leg_{sx}", (sx, 0.42, 0), (0.08, 0.08, 0.32), mat=suit)
+
+    add_part("cyl", "TorsoSuit", (0, 0.96, 0), (0.17, 0.14, 0.23), mat=suit)
+    add_part("cyl", "LabCoat", (0, 0.86, -0.02), (0.20, 0.17, 0.30), mat=coat)
+    add_part("cube", "BioBadge", (0.11, 1.08, 0.16), (0.04, 0.01, 0.04), mat=trim)
+    for sx in (-1, 1):
+        add_part("cyl", f"Arm_{sx}", (sx * 0.25, 0.96, 0.06), (0.058, 0.058, 0.17), rot=(math.radians(-28), 0, math.radians(sx * 10)), mat=coat)
+        add_part("sphere", f"Hand_{sx}", (sx * 0.25, 0.80, 0.16), (0.055, 0.055, 0.055), mat=skin)
+    # Tablet in hands
+    add_part("cube", "Tablet", (0, 0.86, 0.24), (0.12, 0.015, 0.09), rot=(math.radians(-25), 0, 0), mat=glasses)
+
+    add_part("sphere", "Head", (0, 1.38, 0), (0.17, 0.16, 0.18), mat=skin)
+    add_part("sphere", "HairTop", (0, 1.44, -0.04), (0.20, 0.20, 0.18), mat=hair)
+    add_part("sphere", "HairBack", (0, 1.24, -0.14), (0.18, 0.12, 0.18), mat=hair)
+    for gx in (-0.06, 0.06):
+        add_part("torus", f"Glass_{gx}", (gx, 1.39, 0.16), (0.042, 0.042, 0.008), mat=glasses)
+    export_glb("botanist.glb")
+
+
 if __name__ == "__main__":
     build_paati()
     build_astronaut()
+    build_chef_mani()
+    build_botanist_kavya()

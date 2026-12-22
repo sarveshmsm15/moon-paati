@@ -10,6 +10,8 @@ import { SettlementCrewNpcs } from "./SettlementCrewNpcs";
 import { AlienEnemies } from "./AlienEnemies";
 import { GlbModel } from "./GlbModel";
 import { LunarTerrain3D } from "./LunarTerrain3D";
+import { Ingredient3DModel, LunarCoin3D } from "./Ingredient3DModel";
+import { LunarShops3D, LUNAR_SHOPS } from "./LunarShops3D";
 import { getAssetPath } from "@/lib/assetPath";
 import { INGREDIENT_CATALOG } from "@moon-paati/game-core";
 import type {
@@ -24,7 +26,7 @@ import type {
 export interface InteractableTarget {
   id: string;
   label: string;
-  kind: "paati" | "stove" | "ingredient" | "oxygen" | "irrigation";
+  kind: "paati" | "stove" | "ingredient" | "oxygen" | "irrigation" | "shop";
   itemId?: string;
   position: [number, number, number];
 }
@@ -43,6 +45,12 @@ export const WORLD_INTERACTABLES: InteractableTarget[] = [
   { id: "node_health", label: "Pick Up Space Health Kit", kind: "ingredient", itemId: "health_kit", position: [-16.0, 0, -6.2] },
   { id: "oxygen_console", label: "Repair Oxygen & Supply Lock", kind: "oxygen", position: [-17.8, 0, -4.0] },
   { id: "node_pepper", label: "Collect Cosmic Pepper", kind: "ingredient", itemId: "cosmic_pepper", position: [18.5, 0, 18.0] },
+  ...LUNAR_SHOPS.map((shop) => ({
+    id: `shop_${shop.id}`,
+    label: `Visit ${shop.name} (${shop.subtitle})`,
+    kind: "shop" as const,
+    position: [shop.position[0], 0, shop.position[2] + 2.4] as [number, number, number],
+  })),
 ];
 
 interface LunarSettlementSceneProps {
@@ -385,19 +393,20 @@ export function LunarSettlementScene({
         </Suspense>
       </group>
 
-      {/* Glowing Gold Coins along the Settlement Path (Image 1) */}
+      {/* 3D Lunar Shop Promenade (MoonBrew, OrbitTech, LunarPharma, LunarMart) */}
+      <LunarShops3D />
+
+      {/* Embossed 3D Gold Moon Coins along the Settlement Path */}
       {[
         [4, 0, -2],
         [7, 0, -2.5],
         [10, 0, -3],
         [0, 0, 7],
         [0, 0, 11],
+        [-6, 0, -11.5],
+        [6, 0, -11.5],
       ].map(([cx, cy, cz], idx) => (
-        <group key={idx} position={[cx, cy, cz]}>
-          <Suspense fallback={null}>
-            <GlbModel file="coin.glb" />
-          </Suspense>
-        </group>
+        <LunarCoin3D key={idx} position={[cx, cy, cz]} />
       ))}
 
       {/* Exact Full Moon in the Lunar Sky */}
@@ -629,22 +638,14 @@ export function LunarSettlementScene({
       {/* Settlement Official NPCs */}
       <SettlementCrewNpcs />
 
-      {/* Collectible Ingredient Nodes with Golden Halo Rings */}
-      {WORLD_INTERACTABLES.filter((t) => t.kind === "ingredient" && t.itemId).map((node) => {
-        const meta = INGREDIENT_CATALOG[node.itemId!];
-        return (
-          <group key={node.id} position={[node.position[0], 0.45, node.position[2]]}>
-            <mesh castShadow>
-              <octahedronGeometry args={[0.36, 0]} />
-              <meshStandardMaterial color={meta.color} emissive={meta.color} emissiveIntensity={0.75} />
-            </mesh>
-            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.4, 0]}>
-              <ringGeometry args={[0.45, 0.65, 24]} />
-              <meshBasicMaterial color="#FBBF24" transparent opacity={0.7} side={2} />
-            </mesh>
-          </group>
-        );
-      })}
+      {/* Collectible 3D Vegetables, Spices & Ingredients with Golden Halo Rings */}
+      {WORLD_INTERACTABLES.filter((t) => t.kind === "ingredient" && t.itemId).map((node) => (
+        <Ingredient3DModel
+          key={node.id}
+          itemId={node.itemId!}
+          position={node.position}
+        />
+      ))}
 
       {/* Active World-Space Waypoint Beam */}
       {activeWaypoint && (
