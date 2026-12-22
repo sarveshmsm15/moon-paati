@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense } from "react";
+import React, { Component, Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import type {
@@ -35,21 +35,61 @@ interface PlayCanvasWrapperProps {
   onEnemyDefeated?: (alien: AlienEnemyState) => void;
 }
 
+class SceneErrorBoundary extends Component<
+  { children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: "" };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error?.message || "3D scene error" };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="w-full h-full flex flex-col items-center justify-center bg-[#000015] text-white p-6 text-center gap-4">
+          <h2 className="font-display text-2xl font-bold text-[#FFD400]">
+            Lunar 3D Renderer Paused
+          </h2>
+          <p className="text-sm text-white/75 max-w-md">
+            Your browser had trouble initializing WebGL ({this.state.message}). Click below to
+            retry.
+          </p>
+          <button
+            type="button"
+            onClick={() => this.setState({ hasError: false, message: "" })}
+            className="sp-btn-yellow px-6 py-2.5 text-xs uppercase"
+          >
+            Reload 3D World
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function PlayCanvasWrapper(props: PlayCanvasWrapperProps) {
   return (
-    <Canvas
-      shadows
-      camera={{ position: [0, 5, 10], fov: 50 }}
-      dpr={[1, 1.5]}
-      gl={{
-        antialias: true,
-        toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.12,
-      }}
-    >
-      <Suspense fallback={null}>
-        <LunarSettlementScene {...props} />
-      </Suspense>
-    </Canvas>
+    <SceneErrorBoundary>
+      <Canvas
+        shadows
+        camera={{ position: [0, 5, 10], fov: 50 }}
+        dpr={[1, 1.5]}
+        gl={{
+          antialias: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.12,
+        }}
+      >
+        <Suspense fallback={null}>
+          <LunarSettlementScene {...props} />
+        </Suspense>
+      </Canvas>
+    </SceneErrorBoundary>
   );
 }

@@ -3,12 +3,10 @@
 import React, { useMemo } from "react";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { getAssetPath } from "@/lib/assetPath";
 
 function getModelUrl(file: string): string {
-  if (typeof window !== "undefined" && window.location.pathname.startsWith("/moon-paati")) {
-    return `/moon-paati/models/${file}`;
-  }
-  return `/models/${file}`;
+  return getAssetPath(`/models/${file}`);
 }
 
 export function GlbModel({

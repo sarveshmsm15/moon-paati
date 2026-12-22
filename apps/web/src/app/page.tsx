@@ -27,7 +27,7 @@ const CREW_CARDS = [
     name: "Ananya — Scout",
     role: "Hydroponics Specialist",
     desc: "Navigates the Glass Greenhouse & Crater Exploration Zone with GTA radar precision.",
-    img: "/images/nasa-earthrise.jpg",
+    img: "/images/nasa-hydroponics.jpg",
     badge: "GREENHOUSE",
     bg: "#FFFFFF",
   },
@@ -35,9 +35,9 @@ const CREW_CARDS = [
 
 const MOON_GALLERY = [
   { src: "/images/moon-surface.jpg", title: "Mare Orientale Basin" },
-  { src: "/images/full-moon.png", title: "Orbital Full Moon" },
+  { src: "/images/apollo-rover.jpg", title: "Apollo 17 Lunar Rover" },
   { src: "/images/nasa-earthrise.jpg", title: "Apollo 8 Earthrise" },
-  { src: "/images/nasa-fullmoon.jpg", title: "High-Contrast Lunar Disc" },
+  { src: "/images/tycho-crater.jpg", title: "Tycho Crater Peak" },
   { src: "/images/moon-globe.jpg", title: "South Pole Moon Globe" },
   { src: "/images/apollo-surface.jpg", title: "Apollo EVA Surface" },
 ];
@@ -51,38 +51,16 @@ export default function HomePage() {
           ACT 0: SUPERPLAY MAGENTA HERO (#E61A66)
       ========================================================= */}
       <section className="relative min-h-screen bg-[#E61A66] text-[#FFFFF5] pt-28 pb-20 px-5 sm:px-10 flex flex-col items-center justify-center overflow-hidden">
-        {/* Floating Moon & Character Medallions */}
+        {/* Floating Moon & Coin Accents (Unique to Hero) */}
         <div
           aria-hidden="true"
-          className="sp-float hidden md:block absolute top-28 left-[6%] w-28 h-28 rounded-full border-4 border-[#212121] shadow-[0_8px_0_0_#212121] overflow-hidden bg-black"
+          className="sp-float hidden md:block absolute top-28 left-[7%] w-28 h-28 rounded-full border-4 border-[#212121] shadow-[0_8px_0_0_#212121] overflow-hidden bg-black"
         >
           <img
-            src={getAssetPath("/images/full-moon.png")}
+            src={getAssetPath("/images/nasa-fullmoon.jpg")}
             alt=""
-            className="w-full h-full object-cover"
-          />
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="sp-float hidden md:block absolute bottom-20 left-[9%] w-24 h-24 rounded-3xl rotate-[-8deg] border-4 border-[#212121] shadow-[0_8px_0_0_#212121] overflow-hidden bg-white"
-          style={{ animationDelay: "1.1s" }}
-        >
-          <img
-            src={getAssetPath("/images/paati-ref.jpg")}
-            alt=""
-            className="w-full h-full object-cover"
-          />
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="sp-float hidden md:block absolute top-32 right-[7%] w-28 h-28 rounded-3xl rotate-[8deg] border-4 border-[#212121] shadow-[0_8px_0_0_#212121] overflow-hidden bg-[#212121]"
-          style={{ animationDelay: "0.7s" }}
-        >
-          <img
-            src={getAssetPath("/images/astronaut-eva.jpg")}
-            alt=""
+            decoding="async"
+            loading="eager"
             className="w-full h-full object-cover"
           />
         </div>
@@ -90,7 +68,7 @@ export default function HomePage() {
         <div
           aria-hidden="true"
           className="sp-float hidden lg:flex absolute bottom-24 right-[10%] w-20 h-20 rounded-full bg-[#FFD400] border-4 border-[#212121] shadow-[0_6px_0_0_#EB8D00] items-center justify-center font-display text-3xl text-[#212121]"
-          style={{ animationDelay: "1.8s" }}
+          style={{ animationDelay: "1.4s" }}
         >
           🪙
         </div>
@@ -281,6 +259,8 @@ export default function HomePage() {
                     <img
                       src={getAssetPath(c.img)}
                       alt={c.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -317,6 +297,8 @@ export default function HomePage() {
                     <img
                       src={getAssetPath(m.src)}
                       alt={m.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
                     />
                   </div>
