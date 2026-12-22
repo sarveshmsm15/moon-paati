@@ -49,8 +49,8 @@ export function AstronautAvatar({
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       {label && (
-        <Html position={[0, 2.4, 0]} center distanceFactor={14}>
-          <div className="px-2 py-0.5 bg-[#070B14]/85 border border-[#DE8435]/60 text-[11px] font-condensed uppercase tracking-wider text-[#F4EFE6] whitespace-nowrap">
+        <Html position={[0, 2.35, 0]} center distanceFactor={10}>
+          <div className="px-2 py-0.5 bg-[#000015]/85 border border-[#D91F40]/70 rounded text-[9px] font-orbitron font-bold uppercase tracking-wider text-white whitespace-nowrap pointer-events-none">
             {label}
           </div>
         </Html>

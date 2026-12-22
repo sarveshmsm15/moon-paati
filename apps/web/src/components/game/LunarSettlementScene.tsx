@@ -154,6 +154,7 @@ export function LunarSettlementScene({
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(18, 18);
+      tex.anisotropy = 8;
       tex.colorSpace = THREE.SRGBColorSpace;
       setSurfaceTex(tex);
     });
@@ -348,11 +349,22 @@ export function LunarSettlementScene({
   return (
     <>
       <color attach="background" args={["#010208"]} />
-      <fog attach="fog" args={["#010208", 32, 92]} />
+      <fog attach="fog" args={["#010208", 38, 105]} />
 
-      <ambientLight intensity={0.42} color="#CBD5E1" />
-      <directionalLight position={[22, 28, 16]} intensity={2.1} color="#FFFDF5" castShadow />
-      <directionalLight position={[-16, 8, -14]} intensity={0.35} color="#4A6FA5" />
+      <hemisphereLight args={["#E2E8F0", "#3B4252", 0.85]} />
+      <directionalLight
+        position={[24, 30, 18]}
+        intensity={2.2}
+        color="#FFFDF5"
+        castShadow
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-32}
+        shadow-camera-right={32}
+        shadow-camera-top={32}
+        shadow-camera-bottom={-32}
+        shadow-bias={-0.0004}
+      />
+      <directionalLight position={[-18, 10, -16]} intensity={0.45} color="#60A5FA" />
       <Stars radius={100} depth={50} count={3500} factor={3.6} fade speed={0.3} />
 
       {/* Distant Earth */}
@@ -392,6 +404,7 @@ export function LunarSettlementScene({
       <mesh position={[-20, 18, -46]}>
         <sphereGeometry args={[8.5, 48, 48]} />
         <meshStandardMaterial
+          key={skyMoonTex ? "sky-moon-tex" : "sky-moon-raw"}
           map={skyMoonTex}
           color={skyMoonTex ? "#FFFFFF" : "#CBD5E1"}
           roughness={0.9}
@@ -403,39 +416,52 @@ export function LunarSettlementScene({
       {/* 3D Displaced Apollo Lunar Surface, Craters, Rocks & Dust Particles */}
       <LunarTerrain3D surfaceTex={surfaceTex} />
 
-      {/* Settlement Roads */}
-      <mesh position={[0, 0.02, -4]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[36, 2.6]} />
-        <meshStandardMaterial color="#182032" roughness={0.8} />
+      {/* Titanium Base Walkways with Glowing Edge Strips */}
+      <mesh position={[0, 0.03, -4]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[36, 2.4]} />
+        <meshStandardMaterial color="#334155" metalness={0.45} roughness={0.55} />
       </mesh>
-      <mesh position={[0, 0.02, 6]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[2.8, 28]} />
-        <meshStandardMaterial color="#182032" roughness={0.8} />
+      <mesh position={[0, 0.035, -2.85]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[36, 0.08]} />
+        <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.2} />
+      </mesh>
+      <mesh position={[0, 0.03, 6]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[2.4, 24]} />
+        <meshStandardMaterial color="#334155" metalness={0.45} roughness={0.55} />
       </mesh>
 
       {/* ZONE 0: PAATI'S LUNAR KITCHEN */}
       <group position={[0, 0, -7]}>
-        <pointLight position={[0, 3.4, 0]} intensity={2.6} distance={16} color="#DE8435" />
+        <pointLight position={[0, 3.6, 0]} intensity={2.4} distance={16} color="#FDE68A" />
+        {/* Titanium Pad + Gold Thermal Trim */}
         <mesh position={[0, 0.06, 0]} receiveShadow>
-          <cylinderGeometry args={[5.0, 5.2, 0.14, 32]} />
-          <meshStandardMaterial color="#1E293B" />
+          <cylinderGeometry args={[5.1, 5.4, 0.14, 36]} />
+          <meshStandardMaterial color="#94A3B8" metalness={0.5} roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.14, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[5.05, 0.06, 8, 48]} />
+          <meshStandardMaterial color="#F59E0B" emissive="#F59E0B" emissiveIntensity={0.6} metalness={0.7} />
         </mesh>
         <mesh>
           <sphereGeometry args={[5.0, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshPhysicalMaterial color="#DE8435" transparent opacity={0.14} roughness={0.2} side={2} />
+          <meshPhysicalMaterial color="#FDE68A" transparent opacity={0.14} roughness={0.15} side={2} />
         </mesh>
-        {/* Stove */}
+        <mesh>
+          <sphereGeometry args={[5.02, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshBasicMaterial color="#F59E0B" wireframe transparent opacity={0.18} />
+        </mesh>
+        {/* Stainless Stove Counter */}
         <mesh position={[1.8, 0.5, -0.2]} castShadow>
           <boxGeometry args={[1.6, 1.0, 0.9]} />
-          <meshStandardMaterial color="#334155" metalness={0.4} />
+          <meshStandardMaterial color="#E2E8F0" metalness={0.65} roughness={0.3} />
         </mesh>
         <mesh position={[1.8, 1.04, -0.2]}>
           <cylinderGeometry args={[0.32, 0.35, 0.08, 16]} />
-          <meshStandardMaterial color="#E40712" emissive="#DE8435" emissiveIntensity={1.0} />
+          <meshStandardMaterial color="#D91F40" emissive="#F59E0B" emissiveIntensity={1.2} />
         </mesh>
-        <Html position={[0, 5.2, 0]} center distanceFactor={20}>
-          <div className="px-3 py-1 bg-[#111726]/90 border border-[#DE8435] text-xs font-display text-[#DE8435] whitespace-nowrap">
-            PAATI&apos;S LUNAR KITCHEN
+        <Html position={[0, 5.4, 0]} center distanceFactor={14}>
+          <div className="px-2.5 py-0.5 bg-[#000015]/85 border border-[#F59E0B]/70 rounded text-[10px] font-orbitron font-bold text-[#FCD052] whitespace-nowrap pointer-events-none">
+            PAATI&apos;S KITCHEN
           </div>
         </Html>
       </group>
@@ -443,64 +469,120 @@ export function LunarSettlementScene({
 
       {/* LOCATION A: LUNAR GREENHOUSE */}
       <group position={[18, 0, -4]}>
-        <pointLight position={[0, 3.6, 0]} intensity={2.2} distance={16} color="#4ADE80" />
+        <pointLight position={[0, 3.6, 0]} intensity={2.4} distance={16} color="#4ADE80" />
         <mesh position={[0, 0.06, 0]} receiveShadow>
-          <cylinderGeometry args={[5.4, 5.6, 0.14, 32]} />
-          <meshStandardMaterial color="#142922" />
+          <cylinderGeometry args={[5.4, 5.7, 0.14, 36]} />
+          <meshStandardMaterial color="#94A3B8" metalness={0.5} roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.14, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[5.4, 0.06, 8, 48]} />
+          <meshStandardMaterial color="#1DE29B" emissive="#1DE29B" emissiveIntensity={0.6} />
         </mesh>
         <mesh>
           <sphereGeometry args={[5.4, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshPhysicalMaterial color="#4ADE80" transparent opacity={0.15} wireframe={false} side={2} />
+          <meshPhysicalMaterial color="#4ADE80" transparent opacity={0.14} roughness={0.15} side={2} />
         </mesh>
         <mesh>
-          <sphereGeometry args={[5.42, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshBasicMaterial color="#BDD6E6" wireframe transparent opacity={0.22} />
+          <sphereGeometry args={[5.42, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshBasicMaterial color="#CBD5E1" wireframe transparent opacity={0.25} />
         </mesh>
         {/* Hydroponic Planter Beds */}
         <mesh position={[0.5, 0.3, 1.2]} castShadow>
           <boxGeometry args={[3.2, 0.5, 1.2]} />
-          <meshStandardMaterial color="#1E293B" />
+          <meshStandardMaterial color="#E2E8F0" metalness={0.5} roughness={0.35} />
         </mesh>
         <mesh position={[0.5, 0.65, 1.2]}>
-          <boxGeometry args={[3.0, 0.2, 1.0]} />
-          <meshStandardMaterial color="#22C55E" />
+          <boxGeometry args={[3.0, 0.22, 1.0]} />
+          <meshStandardMaterial color="#22C55E" roughness={0.7} />
         </mesh>
-        <Html position={[0, 5.6, 0]} center distanceFactor={20}>
-          <div className="px-3 py-1 bg-[#111726]/90 border border-[#4ADE80] text-xs font-display text-[#4ADE80] whitespace-nowrap">
+        <Html position={[0, 5.8, 0]} center distanceFactor={14}>
+          <div className="px-2.5 py-0.5 bg-[#000015]/85 border border-[#1DE29B]/70 rounded text-[10px] font-orbitron font-bold text-[#1DE29B] whitespace-nowrap pointer-events-none">
             LUNAR GREENHOUSE
           </div>
         </Html>
       </group>
 
-      {/* LOCATION C: ABANDONED SUPPLY & RESEARCH STATION */}
+      {/* LOCATION C: APOLLO-STYLE SUPPLY & RESEARCH HABITAT */}
       <group position={[-18, 0, -4]}>
         <pointLight
-          position={[0, 3.2, 0]}
-          intensity={2.0}
-          distance={15}
-          color={worldState?.oxygenRepaired ? "#4ADE80" : "#38BDF8"}
+          position={[0, 4.2, 1.5]}
+          intensity={2.6}
+          distance={18}
+          color={worldState?.oxygenRepaired ? "#1DE29B" : "#38BDF8"}
         />
+        {/* Metallic Titanium Landing Pad + Hazard Rim */}
         <mesh position={[0, 0.06, 0]} receiveShadow>
-          <cylinderGeometry args={[5.0, 5.2, 0.14, 32]} />
-          <meshStandardMaterial color="#17253B" />
+          <cylinderGeometry args={[5.2, 5.5, 0.14, 36]} />
+          <meshStandardMaterial color="#94A3B8" metalness={0.5} roughness={0.4} />
         </mesh>
-        {/* Storage Building + Radar Dish */}
-        <mesh position={[-1.5, 1.4, -2.5]} castShadow>
-          <boxGeometry args={[3.4, 2.8, 2.8]} />
-          <meshStandardMaterial color="#334155" metalness={0.4} roughness={0.5} />
+        <mesh position={[0, 0.14, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[5.2, 0.06, 8, 48]} />
+          <meshStandardMaterial
+            color={worldState?.oxygenRepaired ? "#1DE29B" : "#38BDF8"}
+            emissive={worldState?.oxygenRepaired ? "#1DE29B" : "#38BDF8"}
+            emissiveIntensity={0.7}
+          />
         </mesh>
-        <mesh position={[-1.5, 3.4, -2.5]} rotation={[0.4, 0.3, 0]}>
-          <coneGeometry args={[1.2, 0.7, 16, 1, true]} />
-          <meshStandardMaterial color="#CBD5E1" metalness={0.6} side={2} />
+
+        {/* Detailed Research Habitat Module (White Composite + Gold MLI Foil + Glowing Airlock) */}
+        <group position={[-1.5, 0, -2.5]}>
+          {/* Main White Composite Hull */}
+          <mesh position={[0, 1.45, 0]} castShadow receiveShadow>
+            <boxGeometry args={[3.6, 2.6, 2.8]} />
+            <meshStandardMaterial color="#E2E8F0" metalness={0.35} roughness={0.38} />
+          </mesh>
+          {/* Gold Thermal Foil Lower Band */}
+          <mesh position={[0, 0.45, 0]} castShadow>
+            <boxGeometry args={[3.68, 0.55, 2.88]} />
+            <meshStandardMaterial color="#F59E0B" metalness={0.85} roughness={0.25} />
+          </mesh>
+          {/* Roof Equipment Deck */}
+          <mesh position={[0, 2.85, 0]} castShadow>
+            <boxGeometry args={[3.1, 0.25, 2.3]} />
+            <meshStandardMaterial color="#475569" metalness={0.6} roughness={0.4} />
+          </mesh>
+          {/* Glowing Cyan Airlock Door */}
+          <mesh position={[0, 1.15, 1.43]}>
+            <boxGeometry args={[1.1, 1.8, 0.08]} />
+            <meshStandardMaterial color="#0F172A" metalness={0.7} roughness={0.2} />
+          </mesh>
+          <mesh position={[0, 2.15, 1.45]}>
+            <boxGeometry args={[1.25, 0.1, 0.06]} />
+            <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.6} />
+          </mesh>
+          {/* Solar Panel Wing */}
+          <mesh position={[2.7, 1.8, 0]} rotation={[0.35, 0, 0]} castShadow>
+            <boxGeometry args={[1.8, 0.06, 1.3]} />
+            <meshStandardMaterial color="#1D4ED8" metalness={0.7} roughness={0.2} />
+          </mesh>
+          {/* Dish Mast & Parabolic Dish */}
+          <mesh position={[0, 3.3, 0]} castShadow>
+            <cylinderGeometry args={[0.1, 0.14, 0.9, 12]} />
+            <meshStandardMaterial color="#CBD5E1" metalness={0.7} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 3.85, 0]} rotation={[0.55, 0.3, 0]} castShadow>
+            <coneGeometry args={[1.15, 0.55, 24, 1, true]} />
+            <meshStandardMaterial color="#F8FAFC" metalness={0.6} roughness={0.25} side={2} />
+          </mesh>
+        </group>
+
+        {/* Oxygen & Power Console */}
+        <mesh position={[0.4, 0.75, 0.2]} castShadow>
+          <boxGeometry args={[1.3, 1.4, 0.7]} />
+          <meshStandardMaterial color="#CBD5E1" metalness={0.55} roughness={0.35} />
         </mesh>
-        {/* Oxygen Console */}
-        <mesh position={[0.2, 0.75, 0]} castShadow>
-          <boxGeometry args={[1.4, 1.5, 0.7]} />
-          <meshStandardMaterial color="#1E293B" metalness={0.6} />
+        <mesh position={[0.4, 1.05, 0.57]}>
+          <planeGeometry args={[0.85, 0.45]} />
+          <meshStandardMaterial
+            color={worldState?.oxygenRepaired ? "#1DE29B" : "#38BDF8"}
+            emissive={worldState?.oxygenRepaired ? "#1DE29B" : "#38BDF8"}
+            emissiveIntensity={1.2}
+          />
         </mesh>
-        <Html position={[0, 4.6, 0]} center distanceFactor={20}>
-          <div className="px-3 py-1 bg-[#111726]/90 border border-[#38BDF8] text-xs font-display text-[#38BDF8] whitespace-nowrap">
-            SUPPLY &amp; RESEARCH STATION
+
+        <Html position={[0, 4.9, 0]} center distanceFactor={14}>
+          <div className="px-2.5 py-0.5 bg-[#000015]/85 border border-[#38BDF8]/70 rounded text-[10px] font-orbitron font-bold text-[#38BDF8] whitespace-nowrap pointer-events-none">
+            RESEARCH STATION
           </div>
         </Html>
       </group>

@@ -35,15 +35,15 @@ export function AlienEnemies({ aliens }: { aliens: AlienEnemyState[] }) {
             rotation={[0, alien.rotationY, 0]}
             scale={scale}
           >
-            {/* Floating HP Bar (matching reference image) */}
-            <Html position={[0, 2.05, 0]} center distanceFactor={14}>
+            {/* Compact Floating HP Bar */}
+            <Html position={[0, 2.05, 0]} center distanceFactor={9}>
               <div className="flex flex-col items-center gap-0.5 pointer-events-none">
-                <span className="text-[9px] font-condensed uppercase tracking-wider text-white bg-black/70 px-1.5 rounded">
+                <span className="text-[8px] font-orbitron uppercase tracking-wider text-white bg-[#000015]/85 px-1.5 py-0.5 rounded whitespace-nowrap">
                   {alien.name} {isStunned ? "⚡STUNNED" : ""}
                 </span>
-                <div className="w-14 h-1.5 bg-black/80 border border-white/25 overflow-hidden">
+                <div className="w-12 h-1 bg-black/85 border border-white/25 overflow-hidden rounded-full">
                   <div
-                    className="h-full bg-[#E40712] transition-all"
+                    className="h-full bg-[#D91F40] transition-all"
                     style={{ width: `${hpPct}%` }}
                   />
                 </div>

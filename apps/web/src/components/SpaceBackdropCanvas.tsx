@@ -34,6 +34,7 @@ function RotatingMoonAndStation() {
         <mesh ref={moonRef}>
           <sphereGeometry args={[2.25, 48, 48]} />
           <meshStandardMaterial
+            key={moonTex ? "bg-moon-tex" : "bg-moon-raw"}
             map={moonTex}
             color={moonTex ? "#FFFFFF" : "#9EA8B8"}
             roughness={0.92}

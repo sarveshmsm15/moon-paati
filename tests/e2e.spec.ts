@@ -34,7 +34,7 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await page.getByRole("button", { name: /Start Solo Adventure/i }).click();
 
     await expect(page.locator("canvas")).toBeVisible();
-    await expect(page.getByText("Astronaut Ananya")).toBeVisible();
+    await expect(page.getByText("Astronaut Ananya").first()).toBeVisible();
     await expect(page.getByText(/Crater Exploration Zone|Paati's Kitchen/)).toBeVisible();
     await expect(page.getByText(/Paati's First Lunar Dosa/i)).toBeVisible();
     await expect(page.getByRole("button", { name: /Rice/ })).toBeVisible();

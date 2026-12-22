@@ -6,6 +6,7 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3000",
     headless: true,
+    channel: process.env.CI ? undefined : "chrome",
     viewport: { width: 1280, height: 800 },
   },
   webServer: [

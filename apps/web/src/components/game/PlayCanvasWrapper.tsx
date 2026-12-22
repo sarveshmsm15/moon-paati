@@ -2,6 +2,7 @@
 
 import React, { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
+import * as THREE from "three";
 import type {
   AlienEnemyState,
   AnimationState,
@@ -36,7 +37,16 @@ interface PlayCanvasWrapperProps {
 
 export default function PlayCanvasWrapper(props: PlayCanvasWrapperProps) {
   return (
-    <Canvas shadows camera={{ position: [0, 5, 10], fov: 50 }} dpr={[1, 1.5]}>
+    <Canvas
+      shadows
+      camera={{ position: [0, 5, 10], fov: 50 }}
+      dpr={[1, 1.5]}
+      gl={{
+        antialias: true,
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.12,
+      }}
+    >
       <Suspense fallback={null}>
         <LunarSettlementScene {...props} />
       </Suspense>

@@ -171,11 +171,12 @@ export function LunarTerrain3D({
       {/* 3D Displaced Apollo Lunar Regolith Terrain */}
       <mesh geometry={terrainGeo} receiveShadow>
         <meshStandardMaterial
+          key={surfaceTex ? "terrain-tex" : "terrain-raw"}
           map={surfaceTex}
           bumpMap={surfaceTex}
-          bumpScale={0.75}
-          color={surfaceTex ? "#C8CDD6" : "#4A5260"}
-          roughness={0.96}
+          bumpScale={0.85}
+          color={surfaceTex ? "#FFFFFF" : "#6B7280"}
+          roughness={0.95}
           metalness={0.04}
         />
       </mesh>
@@ -187,12 +188,15 @@ export function LunarTerrain3D({
         castShadow
         receiveShadow
       >
-        <dodecahedronGeometry args={[1, 0]} />
+        <dodecahedronGeometry args={[1, 1]} />
         <meshStandardMaterial
+          key={surfaceTex ? "rocks-tex" : "rocks-raw"}
           map={surfaceTex}
-          color={surfaceTex ? "#A8B0BE" : "#5A6272"}
-          roughness={0.95}
-          metalness={0.05}
+          bumpMap={surfaceTex}
+          bumpScale={0.4}
+          color={surfaceTex ? "#E2E8F0" : "#788292"}
+          roughness={0.92}
+          metalness={0.06}
         />
       </instancedMesh>
 
@@ -204,11 +208,14 @@ export function LunarTerrain3D({
           rotation={[Math.PI / 2, 0, 0]}
           receiveShadow
         >
-          <torusGeometry args={[cr * 0.92, depth * 0.22, 8, 28]} />
+          <torusGeometry args={[cr * 0.92, depth * 0.22, 10, 32]} />
           <meshStandardMaterial
+            key={surfaceTex ? `rim-tex-${idx}` : `rim-raw-${idx}`}
             map={surfaceTex}
-            color="#8A92A2"
-            roughness={0.98}
+            bumpMap={surfaceTex}
+            bumpScale={0.45}
+            color={surfaceTex ? "#CBD5E1" : "#64748B"}
+            roughness={0.96}
           />
         </mesh>
       ))}

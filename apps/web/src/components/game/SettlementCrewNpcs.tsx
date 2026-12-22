@@ -9,9 +9,9 @@ export function SettlementCrewNpcs() {
     <group>
       {/* Sous-Chef Mani in Paati's Kitchen */}
       <group position={[-2.2, 0, -6.2]}>
-        <Html position={[0, 2.25, 0]} center distanceFactor={15}>
-          <div className="px-2 py-0.5 bg-[#111726]/85 border border-[#F59E0B]/60 text-[10px] font-condensed uppercase text-[#F4EFE6] whitespace-nowrap">
-            Sous-Chef Mani
+        <Html position={[0, 2.25, 0]} center distanceFactor={10}>
+          <div className="px-1.5 py-0.5 bg-[#000015]/80 border border-[#F59E0B]/60 rounded text-[9px] font-orbitron uppercase text-[#FCD052] whitespace-nowrap pointer-events-none">
+            Mani
           </div>
         </Html>
         <Suspense fallback={null}>
@@ -21,9 +21,9 @@ export function SettlementCrewNpcs() {
 
       {/* Botanist Kavya in Lunar Greenhouse */}
       <group position={[16.2, 0, -3.5]}>
-        <Html position={[0, 2.25, 0]} center distanceFactor={15}>
-          <div className="px-2 py-0.5 bg-[#111726]/85 border border-[#4ADE80]/60 text-[10px] font-condensed uppercase text-[#4ADE80] whitespace-nowrap">
-            Botanist Kavya
+        <Html position={[0, 2.25, 0]} center distanceFactor={10}>
+          <div className="px-1.5 py-0.5 bg-[#000015]/80 border border-[#1DE29B]/60 rounded text-[9px] font-orbitron uppercase text-[#1DE29B] whitespace-nowrap pointer-events-none">
+            Kavya
           </div>
         </Html>
         <Suspense fallback={null}>
@@ -33,9 +33,9 @@ export function SettlementCrewNpcs() {
 
       {/* Commander Vikram at Supply Station */}
       <group position={[-16.2, 0, -3.5]}>
-        <Html position={[0, 2.25, 0]} center distanceFactor={15}>
-          <div className="px-2 py-0.5 bg-[#111726]/85 border border-[#38BDF8]/60 text-[10px] font-condensed uppercase text-[#38BDF8] whitespace-nowrap">
-            Commander Vikram
+        <Html position={[0, 2.25, 0]} center distanceFactor={10}>
+          <div className="px-1.5 py-0.5 bg-[#000015]/80 border border-[#38BDF8]/60 rounded text-[9px] font-orbitron uppercase text-[#38BDF8] whitespace-nowrap pointer-events-none">
+            Vikram
           </div>
         </Html>
         <Suspense fallback={null}>
@@ -45,9 +45,9 @@ export function SettlementCrewNpcs() {
 
       {/* Dr. Meera & Helper Robot Unit-7 */}
       <group position={[-19.2, 0, -2.0]}>
-        <Html position={[0, 2.15, 0]} center distanceFactor={15}>
-          <div className="px-2 py-0.5 bg-[#111726]/85 border border-[#F4EFE6]/50 text-[10px] font-condensed uppercase text-[#F4EFE6] whitespace-nowrap">
-            Dr. Meera &amp; Unit-7
+        <Html position={[0, 2.15, 0]} center distanceFactor={10}>
+          <div className="px-1.5 py-0.5 bg-[#000015]/80 border border-white/40 rounded text-[9px] font-orbitron uppercase text-white whitespace-nowrap pointer-events-none">
+            Dr. Meera
           </div>
         </Html>
         {/* Dr. Meera (Blender GLB) */}
