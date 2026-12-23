@@ -66,98 +66,37 @@ def export_glb(filename):
 
 def build_paati():
     clear_scene()
+    skin, _ = build_human_base(
+        "Paati",
+        skin_rgba=(0.79, 0.54, 0.39, 1.0),
+        top_rgba=(0.56, 0.08, 0.25, 1.0),    # Rich Maroon Silk Saree blouse/top
+        pants_rgba=(0.52, 0.07, 0.24, 1.0),  # Maroon Silk Saree lower drape
+        boot_rgba=(0.38, 0.12, 0.18, 1.0),   # Maroon lunar sneakers
+        hair_rgba=(0.82, 0.84, 0.88, 1.0),   # Silver-grey hair
+        shoulder_w=0.19,
+        hip_w=0.185,
+        chest_d=0.145,
+        glasses=True,
+    )
+    gold = make_mat("PaatiGold", (0.88, 0.70, 0.20, 1.0), metallic=0.82, roughness=0.25)
+    apron_navy = make_mat("PaatiApron", (0.12, 0.16, 0.26, 1.0), roughness=0.52)
+    pot_glow = make_mat("PaatiPotGlow", (0.35, 0.82, 1.0, 1.0), emission=(0.35, 0.82, 1.0, 1.0), emission_strength=1.8)
+    bindi_red = make_mat("PaatiBindi", (0.82, 0.10, 0.14, 1.0), roughness=0.35)
 
-    skin = make_mat("PaatiSkin", (0.98, 0.84, 0.75, 1.0), roughness=0.55)
-    hair = make_mat("PaatiHair", (0.88, 0.90, 0.93, 1.0), roughness=0.65)
-    hat_white = make_mat("ChefHatWhite", (0.98, 0.98, 0.99, 1.0), roughness=0.4)
-    apron_pink = make_mat("ApronPink", (0.96, 0.36, 0.50, 1.0), roughness=0.5)
-    shirt_white = make_mat("ShirtWhite", (0.96, 0.96, 0.98, 1.0), roughness=0.5)
-    skirt_grey = make_mat("SkirtGrey", (0.30, 0.32, 0.36, 1.0), roughness=0.65)
-    shoe_brown = make_mat("ShoeBrown", (0.45, 0.28, 0.16, 1.0), roughness=0.5)
-    glasses_red = make_mat("GlassesRed", (0.82, 0.12, 0.16, 1.0), metallic=0.2, roughness=0.25)
-    eye_dark = make_mat("EyeDark", (0.12, 0.08, 0.08, 1.0), roughness=0.2)
-    cheek_pink = make_mat("CheekPink", (0.98, 0.62, 0.70, 1.0), roughness=0.7)
-    mouth_red = make_mat("MouthRed", (0.78, 0.10, 0.18, 1.0), roughness=0.4)
-    metal = make_mat("UtensilMetal", (0.72, 0.76, 0.82, 1.0), metallic=0.88, roughness=0.22)
-    handle_dark = make_mat("HandleDark", (0.20, 0.16, 0.16, 1.0), roughness=0.5)
+    # Full draped silk saree skirt + gold zari border
+    add_part("cyl", "SareeSkirt", (0, 0.46, 0), (0.23, 0.19, 0.40), mat=make_mat("PaatiSaree", (0.54, 0.07, 0.24, 1.0), roughness=0.45))
+    add_part("torus", "SareeGoldBorder", (0, 0.11, 0), (0.225, 0.19, 0.024), rot=(math.radians(90), 0, 0), mat=gold)
+    add_part("cube", "SareePallu", (-0.08, 1.18, 0.12), (0.09, 0.03, 0.24), rot=(0, 0, math.radians(-28)), mat=gold)
 
-    # Shoes & Chibi Legs
-    for sx in (-0.11, 0.11):
-        add_part("sphere", f"Shoe_{sx}", (sx, 0.06, 0.04), (0.09, 0.13, 0.06), mat=shoe_brown)
-        add_part("cyl", f"Leg_{sx}", (sx, 0.17, 0.0), (0.065, 0.065, 0.12), mat=skin)
+    # Dark navy cooking-pot apron + glowing pot emblem
+    add_part("cube", "ApronFront", (0, 0.86, 0.145), (0.15, 0.03, 0.30), mat=apron_navy)
+    add_part("cube", "ApronPotIcon", (0, 0.99, 0.175), (0.055, 0.008, 0.04), mat=pot_glow)
 
-    # Grey Skirt + White Shirt + Coral Pink Apron
-    add_part("cyl", "Skirt", (0, 0.31, 0), (0.26, 0.22, 0.14), mat=skirt_grey)
-    add_part("cyl", "TorsoShirt", (0, 0.56, 0), (0.23, 0.19, 0.20), mat=shirt_white)
-    add_part("cube", "ApronFront", (0, 0.52, 0.15), (0.19, 0.06, 0.23), mat=apron_pink)
-    add_part("cube", "ApronStrapL", (-0.10, 0.69, 0.13), (0.03, 0.04, 0.09), mat=apron_pink)
-    add_part("cube", "ApronStrapR", (0.10, 0.69, 0.13), (0.03, 0.04, 0.09), mat=apron_pink)
-    # White collar
-    add_part("torus", "Collar", (0, 0.75, 0.02), (0.13, 0.11, 0.05), rot=(math.radians(90), 0, 0), mat=shirt_white)
-
-    # Arms + Hands (raised cheerfully holding spatula & knife/flipper)
-    add_part("cyl", "ArmL", (-0.30, 0.62, 0.06), (0.065, 0.065, 0.14), rot=(0, 0, math.radians(-50)), mat=shirt_white)
-    add_part("cyl", "ArmR", (0.30, 0.62, 0.06), (0.065, 0.065, 0.14), rot=(0, 0, math.radians(50)), mat=shirt_white)
-    add_part("sphere", "HandL", (-0.42, 0.70, 0.10), (0.07, 0.07, 0.07), mat=skin)
-    add_part("sphere", "HandR", (0.42, 0.70, 0.10), (0.07, 0.07, 0.07), mat=skin)
-
-    # Right Hand (viewer's left: -X) — Slotted Spatula
-    add_part("cyl", "SpatulaHandle", (-0.45, 0.80, 0.14), (0.018, 0.018, 0.16), rot=(0, 0, math.radians(22)), mat=handle_dark)
-    add_part("cube", "SpatulaBlade", (-0.51, 0.98, 0.16), (0.08, 0.015, 0.10), rot=(0, 0, math.radians(22)), mat=metal)
-
-    # Left Hand (viewer's right: +X) — Chef Knife / Dosa Flipper
-    add_part("cyl", "KnifeHandle", (0.45, 0.80, 0.14), (0.018, 0.018, 0.14), rot=(0, 0, math.radians(-24)), mat=handle_dark)
-    add_part("cube", "KnifeBlade", (0.52, 0.97, 0.16), (0.055, 0.012, 0.12), rot=(0, 0, math.radians(-24)), mat=metal)
-
-    # Oversized Chibi Head
-    add_part("sphere", "Head", (0, 1.12, 0), (0.38, 0.34, 0.34), mat=skin)
-    add_part("sphere", "EarL", (-0.37, 1.10, 0), (0.06, 0.06, 0.08), mat=skin)
-    add_part("sphere", "EarR", (0.37, 1.10, 0), (0.06, 0.06, 0.08), mat=skin)
-
-    # Fluffy Curly Silver-White Hair
-    hair_puffs = [
-        (0, 1.28, -0.14, 0.32),
-        (-0.26, 1.22, -0.05, 0.22),
-        (0.26, 1.22, -0.05, 0.22),
-        (-0.34, 1.08, -0.04, 0.16),
-        (0.34, 1.08, -0.04, 0.16),
-        (-0.18, 1.38, 0.05, 0.20),
-        (0.18, 1.38, 0.05, 0.20),
-        (0, 1.42, 0.08, 0.22),
-    ]
-    for idx, (hx, hy, hz, hr) in enumerate(hair_puffs):
-        add_part("sphere", f"Hair_{idx}", (hx, hy, hz), (hr, hr, hr), mat=hair)
-
-    # Puffy Chef Toque Hat
-    add_part("torus", "HatBand", (0, 1.40, 0.02), (0.34, 0.30, 0.09), rot=(math.radians(82), 0, 0), mat=hat_white)
-    hat_puffs = [
-        (0, 1.62, 0.0, 0.30),
-        (-0.22, 1.56, 0.0, 0.24),
-        (0.22, 1.56, 0.0, 0.24),
-        (-0.14, 1.68, 0.0, 0.22),
-        (0.14, 1.68, 0.0, 0.22),
-        (0, 1.72, -0.02, 0.24),
-    ]
-    for idx, (cx, cy, cz, cr) in enumerate(hat_puffs):
-        add_part("sphere", f"HatPuff_{idx}", (cx, cy, cz), (cr, cr * 0.9, cr), mat=hat_white)
-
-    # Eyebrows, Red Rectangular Glasses, Cheeks & Joyful Smile
-    add_part("sphere", "BrowL", (-0.14, 1.24, 0.31), (0.07, 0.03, 0.03), mat=hair)
-    add_part("sphere", "BrowR", (0.14, 1.24, 0.31), (0.07, 0.03, 0.03), mat=hair)
-
-    # Glasses Frames
-    add_part("cube", "GlassesBridge", (0, 1.15, 0.35), (0.04, 0.015, 0.015), mat=glasses_red)
-    for gx in (-0.13, 0.13):
-        add_part("cube", f"FrameTop_{gx}", (gx, 1.20, 0.35), (0.10, 0.015, 0.015), mat=glasses_red)
-        add_part("cube", f"FrameBot_{gx}", (gx, 1.09, 0.35), (0.10, 0.015, 0.015), mat=glasses_red)
-        add_part("cube", f"FrameOut_{gx}", (gx + (0.09 if gx > 0 else -0.09), 1.145, 0.35), (0.015, 0.015, 0.065), mat=glasses_red)
-        add_part("cube", f"FrameIn_{gx}", (gx + (-0.09 if gx > 0 else 0.09), 1.145, 0.35), (0.015, 0.015, 0.065), mat=glasses_red)
-        add_part("sphere", f"Eye_{gx}", (gx, 1.15, 0.33), (0.05, 0.025, 0.025), mat=eye_dark)
-
-    # Rosy Cheeks & Big Happy Smile
-    add_part("sphere", "CheekL", (-0.21, 1.03, 0.29), (0.065, 0.03, 0.04), mat=cheek_pink)
-    add_part("sphere", "CheekR", (0.21, 1.03, 0.29), (0.065, 0.03, 0.04), mat=cheek_pink)
-    add_part("sphere", "Mouth", (0, 0.99, 0.31), (0.09, 0.05, 0.075), mat=mouth_red)
+    # Silver hair bun at back + red bindi on forehead + gold bangles
+    add_part("sphere", "HairBun", (0, 1.56, -0.14), (0.085, 0.085, 0.08), mat=make_mat("PaatiBun", (0.82, 0.84, 0.88, 1.0), roughness=0.55))
+    add_part("sphere", "Bindi", (0, 1.62, 0.128), (0.012, 0.012, 0.008), mat=bindi_red)
+    for sx in (-1, 1):
+        add_part("torus", f"Bangle_{sx}", (sx * 0.27, 0.81, 0.12), (0.045, 0.045, 0.01), rot=(math.radians(60), 0, 0), mat=gold)
 
     export_glb("paati.glb")
 
@@ -338,7 +277,7 @@ def build_chef_mani():
         shoulder_w=0.21,
         beard=True,
     )
-    apron = make_mat("ManiApron", (0.92, 0.42, 0.12, 1.0), roughness=0.48)
+    apron = make_mat("ManiApron", (0.48, 0.22, 0.11, 1.0), roughness=0.52)
     add_part("cube", "ApronFront", (0, 0.96, 0.115), (0.14, 0.025, 0.24), mat=apron)
     add_part("cyl", "ChefHatBase", (0, 1.71, 0), (0.11, 0.11, 0.065), mat=coat)
     add_part("sphere", "ChefHatTop", (0, 1.79, 0), (0.135, 0.135, 0.075), mat=coat)
@@ -350,16 +289,21 @@ def build_botanist_kavya():
     build_human_base(
         "Kavya",
         skin_rgba=(0.82, 0.59, 0.43, 1.0),
-        top_rgba=(0.95, 0.97, 0.99, 1.0),
-        pants_rgba=(0.12, 0.24, 0.46, 1.0),
-        boot_rgba=(0.90, 0.92, 0.95, 1.0),
+        top_rgba=(0.38, 0.50, 0.19, 1.0),    # Olive-green hydroponics jumpsuit
+        pants_rgba=(0.32, 0.42, 0.16, 1.0),
+        boot_rgba=(0.24, 0.28, 0.16, 1.0),
         hair_rgba=(0.10, 0.08, 0.07, 1.0),
         shoulder_w=0.17,
         hip_w=0.145,
         chest_d=0.11,
         ponytail=True,
-        glasses=True,
+        glasses=False,
     )
+    pot = make_mat("KavyaPot", (0.28, 0.20, 0.14, 1.0), roughness=0.7)
+    leaf = make_mat("KavyaLeaf", (0.18, 0.78, 0.28, 1.0), roughness=0.4)
+    add_part("cyl", "PlantPot", (-0.28, 0.88, 0.16), (0.05, 0.04, 0.05), mat=pot)
+    add_part("sphere", "PlantLeafL", (-0.31, 0.97, 0.16), (0.04, 0.015, 0.025), rot=(0, 0, math.radians(30)), mat=leaf)
+    add_part("sphere", "PlantLeafR", (-0.25, 0.97, 0.16), (0.04, 0.015, 0.025), rot=(0, 0, math.radians(-30)), mat=leaf)
     trim = make_mat("KavyaTrim", (0.10, 0.88, 0.60, 1.0), emission=(0.05, 0.5, 0.35, 1.0), emission_strength=0.4, roughness=0.3)
     tablet = make_mat("KavyaTablet", (0.10, 0.14, 0.22, 1.0), metallic=0.5, roughness=0.2)
     add_part("cube", "BioBadge", (0.09, 1.24, 0.115), (0.035, 0.008, 0.028), mat=trim)
