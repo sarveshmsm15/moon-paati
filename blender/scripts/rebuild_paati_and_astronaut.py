@@ -165,67 +165,86 @@ def build_paati():
 def build_astronaut():
     clear_scene()
 
-    suit_white = make_mat("EvaWhite", (0.94, 0.95, 0.97, 1.0), roughness=0.45)
-    suit_rib = make_mat("EvaRib", (0.84, 0.86, 0.90, 1.0), roughness=0.55)
-    stripe_red = make_mat("EvaRedStripe", (0.82, 0.10, 0.15, 1.0), roughness=0.35)
-    visor_mirror = make_mat("EvaVisor", (0.04, 0.05, 0.08, 1.0), metallic=0.96, roughness=0.05)
-    gold_strap = make_mat("EvaGoldStrap", (0.65, 0.42, 0.14, 1.0), metallic=0.65, roughness=0.35)
-    mmu_white = make_mat("MmuWhite", (0.90, 0.92, 0.95, 1.0), metallic=0.15, roughness=0.38)
-    tech_dark = make_mat("TechDark", (0.12, 0.14, 0.18, 1.0), metallic=0.6, roughness=0.35)
-    lens_glass = make_mat("LensGlass", (0.05, 0.12, 0.22, 1.0), metallic=0.9, roughness=0.08)
+    # Iconic Apollo 11 A7L Moonwalker Palette (matched to user's reference photo)
+    suit_white = make_mat("EvaWhite", (0.93, 0.93, 0.91, 1.0), roughness=0.58)
+    suit_dust = make_mat("EvaDust", (0.64, 0.62, 0.59, 1.0), roughness=0.86)
+    boot_grey = make_mat("EvaBoot", (0.34, 0.33, 0.32, 1.0), roughness=0.88)
+    glove_grey = make_mat("EvaGlove", (0.48, 0.46, 0.44, 1.0), roughness=0.68)
+    visor_gold = make_mat("EvaVisorGold", (0.86, 0.70, 0.30, 1.0), metallic=1.0, roughness=0.05)
+    ring_red = make_mat("EvaPortRed", (0.78, 0.14, 0.14, 1.0), metallic=0.45, roughness=0.32)
+    ring_blue = make_mat("EvaPortBlue", (0.14, 0.36, 0.78, 1.0), metallic=0.45, roughness=0.32)
+    strap_brown = make_mat("EvaStrap", (0.32, 0.22, 0.15, 1.0), roughness=0.65)
+    plss_white = make_mat("PlssWhite", (0.90, 0.90, 0.89, 1.0), metallic=0.08, roughness=0.46)
+    tech_dark = make_mat("TechDark", (0.16, 0.17, 0.20, 1.0), metallic=0.55, roughness=0.35)
+    flag_red = make_mat("FlagRed", (0.75, 0.16, 0.18, 1.0), roughness=0.5)
+    flag_blue = make_mat("FlagBlue", (0.12, 0.22, 0.48, 1.0), roughness=0.5)
 
-    # Pressurized EVA Boots & Ribbed Legs with Red Stripes
-    for sx in (-0.15, 0.15):
-        add_part("sphere", f"Boot_{sx}", (sx, 0.08, 0.05), (0.10, 0.15, 0.08), mat=suit_white)
-        add_part("cyl", f"LegBase_{sx}", (sx, 0.48, 0), (0.115, 0.115, 0.36), mat=suit_white)
-        # Ribbed suit rings + iconic red thigh stripe
-        for ry in (0.24, 0.34, 0.44, 0.56, 0.68):
-            add_part("torus", f"LegRib_{sx}_{ry}", (sx, ry, 0), (0.112, 0.112, 0.022), rot=(math.radians(90), 0, 0), mat=suit_rib)
-        add_part("torus", f"RedStripe_{sx}", (sx, 0.61, 0), (0.122, 0.122, 0.026), rot=(math.radians(90), 0, 0), mat=stripe_red)
+    # Humanized Stance: Heavy Lunar-Dusted Boots, Calves, Knees & Thighs
+    for idx, sx in enumerate((-0.145, 0.145)):
+        yaw = -0.08 if idx == 0 else 0.08
+        # Ribbed charcoal lunar overshoe + dusty toe cap
+        add_part("sphere", f"BootSole_{sx}", (sx, 0.055, 0.05), (0.085, 0.14, 0.055), rot=(0, yaw, 0), mat=boot_grey)
+        add_part("cyl", f"BootCuff_{sx}", (sx, 0.14, 0.0), (0.082, 0.085, 0.08), mat=suit_dust)
+        # Dusty lower leg & articulated knee
+        add_part("cyl", f"Calf_{sx}", (sx, 0.35, 0.0), (0.095, 0.098, 0.18), mat=suit_dust)
+        add_part("sphere", f"Knee_{sx}", (sx, 0.53, 0.025), (0.098, 0.095, 0.088), mat=suit_dust)
+        add_part("torus", f"KneePad_{sx}", (sx, 0.53, 0.02), (0.095, 0.095, 0.018), rot=(math.radians(90), 0, 0), mat=suit_white)
+        # Upper thigh with subtle cargo pocket bulge
+        add_part("cyl", f"Thigh_{sx}", (sx, 0.72, 0.0), (0.112, 0.112, 0.18), mat=suit_white)
+        if idx == 1:
+            add_part("cube", "CargoPocketR", (0.24, 0.70, 0.01), (0.032, 0.08, 0.11), mat=suit_white)
 
-    # Pelvis & Pressurized Torso
-    add_part("sphere", "Pelvis", (0, 0.86, 0), (0.24, 0.17, 0.15), mat=suit_white)
-    add_part("cyl", "Torso", (0, 1.15, 0), (0.25, 0.19, 0.24), mat=suit_white)
+    # Pelvis, Waist Belt & Pressurized Humanized Torso
+    add_part("sphere", "Pelvis", (0, 0.89, 0), (0.22, 0.15, 0.14), mat=suit_white)
+    add_part("cyl", "WaistBelt", (0, 0.96, 0), (0.215, 0.152, 0.028), mat=strap_brown)
+    add_part("cyl", "TorsoLower", (0, 1.07, 0), (0.22, 0.155, 0.12), mat=suit_white)
+    add_part("cyl", "TorsoUpper", (0, 1.24, 0), (0.245, 0.17, 0.14), mat=suit_white)
+    add_part("sphere", "ShoulderDeck", (0, 1.36, 0), (0.26, 0.17, 0.095), mat=suit_white)
 
-    # Chest DCM Control Module + Harness Straps
-    add_part("cube", "ChestDCM", (0, 1.18, 0.19), (0.15, 0.07, 0.13), mat=mmu_white)
-    add_part("cube", "ChestPanel", (0, 1.19, 0.25), (0.10, 0.02, 0.07), mat=tech_dark)
-    add_part("cube", "StrapL", (-0.12, 1.16, 0.16), (0.025, 0.04, 0.22), rot=(0, math.radians(-18), 0), mat=gold_strap)
-    add_part("cube", "StrapR", (0.12, 1.16, 0.16), (0.025, 0.04, 0.22), rot=(0, math.radians(18), 0), mat=gold_strap)
-    add_part("cube", "NasaPatch", (0.14, 1.27, 0.18), (0.04, 0.01, 0.02), mat=stripe_red)
+    # Apollo A7L Chest Control Unit (OPS / RCU) + Red & Blue Umbilical Connectors
+    add_part("cube", "ChestRCU", (0, 1.22, 0.185), (0.11, 0.065, 0.095), mat=plss_white)
+    add_part("cube", "ChestRCUPanel", (0, 1.23, 0.252), (0.075, 0.012, 0.045), mat=tech_dark)
+    add_part("cube", "ChestStrapL", (-0.095, 1.18, 0.165), (0.018, 0.016, 0.16), rot=(0, math.radians(-14), 0), mat=strap_brown)
+    add_part("cube", "ChestStrapR", (0.095, 1.18, 0.165), (0.018, 0.016, 0.16), rot=(0, math.radians(14), 0), mat=strap_brown)
+    # Iconic red & blue oxygen/water connectors on lower chest
+    add_part("cyl", "PortRedL", (-0.065, 1.05, 0.165), (0.024, 0.024, 0.028), rot=(math.radians(90), 0, 0), mat=ring_red)
+    add_part("cyl", "PortBlueL", (-0.065, 1.12, 0.168), (0.022, 0.022, 0.026), rot=(math.radians(90), 0, 0), mat=ring_blue)
+    add_part("cyl", "PortRedR", (0.065, 1.05, 0.165), (0.024, 0.024, 0.028), rot=(math.radians(90), 0, 0), mat=ring_red)
+    add_part("cyl", "PortBlueR", (0.065, 1.12, 0.168), (0.022, 0.022, 0.026), rot=(math.radians(90), 0, 0), mat=ring_blue)
 
-    # EVA Arms & Gloves
+    # Natural Articulated Arms, Flag Patch, Wrist Disconnect Rings & Grey Insulated Gloves
     for sx in (-1, 1):
-        add_part("sphere", f"Shoulder_{sx}", (sx * 0.30, 1.32, 0), (0.11, 0.11, 0.11), mat=suit_white)
-        add_part("cyl", f"UpperArm_{sx}", (sx * 0.35, 1.16, 0.04), (0.085, 0.085, 0.15), rot=(math.radians(-18), 0, math.radians(sx * 14)), mat=suit_white)
-        add_part("cyl", f"ForeArm_{sx}", (sx * 0.37, 0.98, 0.14), (0.078, 0.078, 0.14), rot=(math.radians(-48), 0, 0), mat=suit_rib)
-        add_part("sphere", f"Glove_{sx}", (sx * 0.36, 0.90, 0.25), (0.075, 0.085, 0.07), mat=suit_white)
+        add_part("sphere", f"Shoulder_{sx}", (sx * 0.27, 1.34, 0), (0.092, 0.09, 0.09), mat=suit_white)
+        add_part("cyl", f"UpperArm_{sx}", (sx * 0.30, 1.18, 0.02), (0.072, 0.074, 0.14), rot=(math.radians(-10), 0, math.radians(sx * 12)), mat=suit_white)
+        add_part("sphere", f"Elbow_{sx}", (sx * 0.32, 1.05, 0.05), (0.068, 0.068, 0.068), mat=suit_dust)
+        add_part("cyl", f"ForeArm_{sx}", (sx * 0.31, 0.94, 0.14), (0.062, 0.064, 0.125), rot=(math.radians(-38), 0, math.radians(-sx * 8)), mat=suit_white)
+        # Red (left) / Blue (right) wrist disconnect rings
+        add_part("torus", f"WristRing_{sx}", (sx * 0.30, 0.87, 0.22), (0.054, 0.054, 0.012), rot=(math.radians(52), 0, 0), mat=ring_red if sx == 1 else ring_blue)
+        add_part("sphere", f"Glove_{sx}", (sx * 0.30, 0.83, 0.26), (0.056, 0.068, 0.052), mat=glove_grey)
+    # Shoulder flag patch on left arm
+    add_part("cube", "ShoulderFlag", (-0.34, 1.27, 0.02), (0.01, 0.048, 0.032), mat=flag_red)
+    add_part("cube", "ShoulderFlagBlue", (-0.345, 1.28, 0.004), (0.01, 0.02, 0.016), mat=flag_blue)
+    # Right-wrist watch strap
+    add_part("torus", "WristWatch", (0.305, 0.89, 0.195), (0.058, 0.058, 0.009), rot=(math.radians(52), 0, 0), mat=tech_dark)
 
-    # Neck Ring & Spherical EVA Helmet with Mirror-Black Visor
-    add_part("torus", "NeckRing", (0, 1.40, 0), (0.17, 0.17, 0.03), rot=(math.radians(90), 0, 0), mat=tech_dark)
-    add_part("sphere", "HelmetShell", (0, 1.58, -0.02), (0.23, 0.23, 0.22), mat=suit_white)
-    add_part("sphere", "HelmetVisor", (0, 1.58, 0.06), (0.19, 0.17, 0.17), mat=visor_mirror)
+    # Thick White Apollo Helmet Shell + Black Gasket + Reflective GOLD Bubble Visor
+    add_part("torus", "NeckRing", (0, 1.42, 0), (0.148, 0.148, 0.024), rot=(math.radians(90), 0, 0), mat=ring_blue)
+    add_part("sphere", "HelmetShell", (0, 1.59, -0.015), (0.205, 0.205, 0.205), mat=suit_white)
+    add_part("torus", "VisorBezel", (0, 1.59, 0.088), (0.168, 0.165, 0.018), mat=tech_dark)
+    add_part("sphere", "HelmetVisorGold", (0, 1.59, 0.068), (0.172, 0.155, 0.158), mat=visor_gold)
 
-    # NASA MMU Jetpack Backpack + Side Thruster Controller Arms + Top Camera Pod
-    add_part("cube", "MmuMain", (0, 1.22, -0.26), (0.28, 0.15, 0.34), mat=mmu_white)
-    add_part("cube", "MmuTopPod", (0, 1.62, -0.25), (0.14, 0.11, 0.10), mat=mmu_white)
-    add_part("cyl", "MmuCameraLens", (0, 1.65, -0.14), (0.045, 0.045, 0.05), rot=(math.radians(90), 0, 0), mat=tech_dark)
-    add_part("sphere", "MmuGlass", (0, 1.65, -0.10), (0.035, 0.02, 0.035), mat=lens_glass)
+    # Compact Tall Apollo PLSS Life-Support Backpack (hugs back cleanly, no bulky wings)
+    add_part("cube", "PlssMain", (0, 1.34, -0.22), (0.22, 0.115, 0.34), mat=plss_white)
+    add_part("cube", "PlssTopCap", (0, 1.70, -0.21), (0.19, 0.095, 0.045), mat=suit_dust)
+    add_part("cube", "PlssSideTrim", (0, 1.34, -0.335), (0.18, 0.018, 0.24), mat=tech_dark)
 
-    # Twin MMU Side Thruster Arms extending forward
-    for sx in (-1, 1):
-        add_part("cube", f"MmuArmRear_{sx}", (sx * 0.36, 1.15, -0.22), (0.07, 0.10, 0.26), mat=mmu_white)
-        add_part("cube", f"MmuArmCtrl_{sx}", (sx * 0.38, 0.94, 0.05), (0.06, 0.22, 0.07), mat=mmu_white)
-        add_part("cyl", f"MmuThruster_{sx}", (sx * 0.36, 1.43, -0.22), (0.045, 0.045, 0.06), mat=tech_dark)
-
-    # Futuristic Tactical Pulse Rifle in Right Hand (PUBG / Free Fire EVA Operator Gear)
-    gun_metal = make_mat("GunMetal", (0.12, 0.14, 0.19, 1.0), metallic=0.88, roughness=0.22)
+    # Sleek Tactical Pulse Blaster in Right Hand
+    gun_metal = make_mat("GunMetal", (0.14, 0.16, 0.20, 1.0), metallic=0.88, roughness=0.22)
     gun_glow = make_mat("GunGlow", (0.12, 0.85, 1.0, 1.0), emission=(0.12, 0.85, 1.0, 1.0), emission_strength=2.2)
-    add_part("cube", "BlasterBody", (0.36, 0.94, 0.42), (0.045, 0.065, 0.24), mat=gun_metal)
-    add_part("cyl", "BlasterBarrel", (0.36, 0.96, 0.68), (0.018, 0.018, 0.20), rot=(math.radians(90), 0, 0), mat=gun_metal)
-    add_part("cube", "BlasterCoil", (0.36, 0.99, 0.48), (0.024, 0.018, 0.14), mat=gun_glow)
-    add_part("cube", "BlasterSight", (0.36, 1.03, 0.38), (0.026, 0.028, 0.06), mat=tech_dark)
-    add_part("cube", "BlasterGrip", (0.36, 0.85, 0.30), (0.028, 0.065, 0.04), rot=(math.radians(18), 0, 0), mat=tech_dark)
+    add_part("cube", "BlasterBody", (0.31, 0.85, 0.42), (0.036, 0.052, 0.19), mat=gun_metal)
+    add_part("cyl", "BlasterBarrel", (0.31, 0.87, 0.64), (0.014, 0.014, 0.16), rot=(math.radians(90), 0, 0), mat=gun_metal)
+    add_part("cube", "BlasterCoil", (0.31, 0.89, 0.46), (0.018, 0.014, 0.11), mat=gun_glow)
+    add_part("cube", "BlasterSight", (0.31, 0.92, 0.38), (0.02, 0.02, 0.045), mat=tech_dark)
 
     export_glb("astronaut.glb")
 
