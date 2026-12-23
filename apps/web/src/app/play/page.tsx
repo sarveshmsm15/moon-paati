@@ -391,7 +391,7 @@ export default function PlayPage() {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ itemId: target.itemId, amount: 1 }),
-          }).catch(() => {});
+          }).catch(() => { });
           queryClient.invalidateQueries({ queryKey: ["auth-me"] });
         }
       }
@@ -423,7 +423,7 @@ export default function PlayPage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ missionId: "mission_01_first_dosa" }),
-        }).catch(() => {});
+        }).catch(() => { });
       }
       queryClient.invalidateQueries({ queryKey: ["auth-me"] });
     }
@@ -512,11 +512,10 @@ export default function PlayPage() {
                     <button
                       type="button"
                       onClick={() => setHeroChoice("arjun")}
-                      className={`text-left p-4 rounded-2xl border-3 border-2 transition-all flex items-center gap-3 ${
-                        heroChoice === "arjun"
-                          ? "border-[#212121] bg-[#C2EFFF] shadow-[0_5px_0_0_#6DBAED]"
-                          : "border-[#212121]/20 bg-[#F9F9ED] hover:border-[#212121]"
-                      }`}
+                      className={`text-left p-4 rounded-2xl border-3 border-2 transition-all flex items-center gap-3 ${heroChoice === "arjun"
+                        ? "border-[#212121] bg-[#C2EFFF] shadow-[0_5px_0_0_#6DBAED]"
+                        : "border-[#212121]/20 bg-[#F9F9ED] hover:border-[#212121]"
+                        }`}
                     >
                       <img
                         src={getAssetPath("/images/crew/arjun.png")}
@@ -541,11 +540,10 @@ export default function PlayPage() {
                     <button
                       type="button"
                       onClick={() => setHeroChoice("ananya")}
-                      className={`text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3 ${
-                        heroChoice === "ananya"
-                          ? "border-[#212121] bg-[#FFD400] shadow-[0_5px_0_0_#EB8D00]"
-                          : "border-[#212121]/20 bg-[#F9F9ED] hover:border-[#212121]"
-                      }`}
+                      className={`text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3 ${heroChoice === "ananya"
+                        ? "border-[#212121] bg-[#FFD400] shadow-[0_5px_0_0_#EB8D00]"
+                        : "border-[#212121]/20 bg-[#F9F9ED] hover:border-[#212121]"
+                        }`}
                     >
                       <img
                         src={getAssetPath("/images/crew/ananya.png")}
@@ -702,9 +700,8 @@ export default function PlayPage() {
           <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-1 rounded-full bg-[#38BDF8]" />
           {hitMarker !== "none" && (
             <div
-              className={`absolute inset-0 flex items-center justify-center text-lg font-black leading-none ${
-                hitMarker === "crit" ? "text-[#FFD400] scale-125" : "text-[#EF4444]"
-              }`}
+              className={`absolute inset-0 flex items-center justify-center text-lg font-black leading-none ${hitMarker === "crit" ? "text-[#FFD400] scale-125" : "text-[#EF4444]"
+                }`}
             >
               ✕
             </div>
@@ -901,7 +898,7 @@ export default function PlayPage() {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({ itemId, amount: 1 }),
-                          }).catch(() => {});
+                          }).catch(() => { });
                           queryClient.invalidateQueries({ queryKey: ["auth-me"] });
                         }
                       }}
@@ -926,7 +923,7 @@ export default function PlayPage() {
 
       {/* PROXIMITY INTERACTION PROMPT */}
       {nearTarget && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-20">
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             onClick={() => handleInteract(nearTarget)}
@@ -934,6 +931,19 @@ export default function PlayPage() {
           >
             PRESS E • {nearTarget.label}
           </button>
+          {(nearTarget.kind === "paati" || nearTarget.kind === "stove") && (
+            <button
+              type="button"
+              data-testid="deliver-to-paati-btn"
+              onClick={() => {
+                playSfx("click");
+                setShowCookingModal(true);
+              }}
+              className="px-5 py-2.5 bg-[#FFD400] hover:bg-[#FFE14C] border-2 border-[#212121] rounded-full text-sm font-display font-bold uppercase tracking-wider text-[#212121] shadow-xl transition-transform active:scale-95"
+            >
+              🎁 Give Ingredients &amp; Cook
+            </button>
+          )}
         </div>
       )}
 
@@ -1034,11 +1044,21 @@ export default function PlayPage() {
           </div>
           <p className="text-base text-[#F4EFE6] font-medium">{THUNGLISH_DIALOGUE[dialogueIdx].thunglish}</p>
           <p className="text-xs text-[#BDD6E6]/75 mt-1 italic">({THUNGLISH_DIALOGUE[dialogueIdx].english})</p>
-          <div className="mt-3 flex justify-end">
+          <div className="mt-3 flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setDialogueIdx(null);
+                setShowCookingModal(true);
+              }}
+              className="px-4 py-1.5 bg-[#FFD400] hover:bg-[#FFE14C] text-[#212121] border border-[#212121] rounded text-xs font-display uppercase font-bold"
+            >
+              🎁 Give Ingredients &amp; Cook
+            </button>
             <button
               type="button"
               onClick={() => setDialogueIdx((dialogueIdx + 1) % THUNGLISH_DIALOGUE.length)}
-              className="px-3 py-1 bg-[#DE8435] text-[#070B14] text-xs font-condensed uppercase font-bold"
+              className="px-3 py-1.5 bg-[#DE8435] text-[#070B14] rounded text-xs font-condensed uppercase font-bold"
             >
               Next Line
             </button>

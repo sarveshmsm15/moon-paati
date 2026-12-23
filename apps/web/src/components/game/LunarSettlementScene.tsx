@@ -156,9 +156,8 @@ function ZeroGImpactBurst({
       </group>
       <Html position={[0, 0.9, 0]} center distanceFactor={10}>
         <div
-          className={`font-display font-bold text-sm drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] whitespace-nowrap pointer-events-none ${
-            crit ? "text-[#FFD400] scale-125" : "text-[#EF4444]"
-          }`}
+          className={`font-display font-bold text-sm drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] whitespace-nowrap pointer-events-none ${crit ? "text-[#FFD400] scale-125" : "text-[#EF4444]"
+            }`}
         >
           -{dmg} {crit ? "CRIT!" : ""}
         </div>
@@ -678,15 +677,12 @@ export function LunarSettlementScene({
           <sphereGeometry args={[5.02, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
           <meshBasicMaterial color="#F59E0B" wireframe transparent opacity={0.18} />
         </mesh>
-        {/* Stainless Stove Counter */}
-        <mesh position={[1.8, 0.5, -0.2]} castShadow>
-          <boxGeometry args={[1.6, 1.0, 0.9]} />
-          <meshStandardMaterial color="#E2E8F0" metalness={0.65} roughness={0.3} />
-        </mesh>
-        <mesh position={[1.8, 1.04, -0.2]}>
-          <cylinderGeometry args={[0.32, 0.35, 0.08, 16]} />
-          <meshStandardMaterial color="#D91F40" emissive="#F59E0B" emissiveIntensity={1.2} />
-        </mesh>
+        {/* Blender-Crafted 3D Modular Lunar Kitchen Setup (Stove, Tava, Copper Hood, Spice Rack, Stools) */}
+        <group position={[1.45, 0.08, -0.8]} rotation={[0, -0.25, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="kitchen_setup.glb" />
+          </Suspense>
+        </group>
         <Html position={[0, 5.4, 0]} center distanceFactor={14}>
           <div className="px-2.5 py-0.5 bg-[#000015]/85 border border-[#F59E0B]/70 rounded text-[10px] font-orbitron font-bold text-[#FCD052] whitespace-nowrap pointer-events-none">
             PAATI&apos;S KITCHEN
