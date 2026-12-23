@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { getAssetPath } from "@/lib/assetPath";
 import { Ingredient3DModel } from "./Ingredient3DModel";
+import { GlbModel } from "./GlbModel";
 
 export interface ShopConfig {
   id: string;
@@ -78,17 +79,44 @@ export const LUNAR_SHOPS: ShopConfig[] = [
   },
 ];
 
+const STORE_GLB_MAP: Record<string, string> = {
+  moonbrew: "store_moonbrew.glb",
+  orbittech: "store_orbittech.glb",
+  lunarpharma: "store_lunarpharma.glb",
+  lunarmart: "store_lunarmart.glb",
+};
+
 function ShopKiosk({ shop }: { shop: ShopConfig }) {
+  const glbFile = STORE_GLB_MAP[shop.id];
   const [tex, setTex] = useState<THREE.Texture | null>(null);
 
   useEffect(() => {
-    if (!shop.image) return;
+    if (!shop.image || glbFile) return;
     const loader = new THREE.TextureLoader();
     loader.load(getAssetPath(shop.image), (t) => {
       t.colorSpace = THREE.SRGBColorSpace;
       setTex(t);
     });
-  }, [shop.image]);
+  }, [shop.image, glbFile]);
+
+  if (glbFile) {
+    return (
+      <group position={shop.position} rotation={[0, shop.rotationY, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file={glbFile} />
+        </Suspense>
+        <pointLight position={[0, 2.8, 2.2]} intensity={2.2} distance={11} color={shop.accent} />
+        <Html position={[0, 4.35, 0]} center distanceFactor={14}>
+          <div
+            className="px-2.5 py-0.5 bg-[#000015]/88 border rounded text-[10px] font-display font-bold uppercase whitespace-nowrap pointer-events-none"
+            style={{ borderColor: shop.accent, color: shop.accent }}
+          >
+            {shop.name}
+          </div>
+        </Html>
+      </group>
+    );
+  }
 
   return (
     <group position={shop.position} rotation={[0, shop.rotationY, 0]}>
