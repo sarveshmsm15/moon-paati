@@ -1,6 +1,7 @@
 import math
 import os
 import bpy
+import bmesh
 
 OUT_DIR = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "../../apps/web/public/models")
@@ -53,7 +54,27 @@ def add_part(kind, name, loc, scale=(1, 1, 1), rot=(0, 0, 0), mat=None, smooth=T
     return obj
 
 
+def qa_clean_scene():
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in bpy.data.objects:
+        if obj.type == "MESH":
+            obj.select_set(True)
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    for obj in bpy.data.objects:
+        if obj.type == "MESH":
+            bm = bmesh.new()
+            bm.from_mesh(obj.data)
+            ngons = [f for f in bm.faces if len(f.verts) > 4]
+            if ngons:
+                bmesh.ops.triangulate(bm, faces=ngons)
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            bm.to_mesh(obj.data)
+            bm.free()
+            obj.data.update()
+
+
 def export_glb(filename):
+    qa_clean_scene()
     path = os.path.join(OUT_DIR, filename)
     bpy.ops.export_scene.gltf(
         filepath=path,

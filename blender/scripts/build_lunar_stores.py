@@ -1,6 +1,7 @@
 import math
 import os
 import bpy
+import bmesh
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 MODELS_DIR = os.path.join(ROOT, "apps/web/public/models")
@@ -51,7 +52,27 @@ def add_part(kind, name, loc, scale=(1, 1, 1), rot=(0, 0, 0), mat=None, smooth=T
     return obj
 
 
+def qa_clean_scene():
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in bpy.data.objects:
+        if obj.type == "MESH":
+            obj.select_set(True)
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    for obj in bpy.data.objects:
+        if obj.type == "MESH":
+            bm = bmesh.new()
+            bm.from_mesh(obj.data)
+            ngons = [f for f in bm.faces if len(f.verts) > 4]
+            if ngons:
+                bmesh.ops.triangulate(bm, faces=ngons)
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            bm.to_mesh(obj.data)
+            bm.free()
+            obj.data.update()
+
+
 def export_store(filename):
+    qa_clean_scene()
     path = os.path.join(MODELS_DIR, filename)
     bpy.ops.export_scene.gltf(
         filepath=path,
@@ -187,6 +208,7 @@ if __name__ == "__main__":
     build_orbittech(-3.2, export=False)
     build_lunarpharma(3.2, export=False)
     build_lunarmart(9.5, export=False)
+    qa_clean_scene()
     master_path = os.path.join(SCENES_DIR, "moon_stores.blend")
     bpy.ops.wm.save_as_mainfile(filepath=master_path)
     print(f"Saved master scene {master_path}")

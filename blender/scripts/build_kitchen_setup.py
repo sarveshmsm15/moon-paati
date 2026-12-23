@@ -1,6 +1,7 @@
 import math
 import os
 import bpy
+import bmesh
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 OUT_GLB = os.path.join(ROOT, "apps/web/public/models/kitchen_setup.glb")
@@ -128,6 +129,24 @@ def build_kitchen():
         add_part("cyl", f"StoolPost_{sx}", (sx, 0.32, 1.15), (0.04, 0.04, 0.30), mat=steel)
         add_part("cyl", f"StoolBase_{sx}", (sx, 0.03, 1.15), (0.22, 0.22, 0.025), mat=steel_dark)
         add_part("cyl", f"StoolSeat_{sx}", (sx, 0.63, 1.15), (0.22, 0.22, 0.045), mat=wood_warm)
+
+    # Apply all transforms (scale=[1,1,1]), eliminate n-gons, unify outward normals
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in bpy.data.objects:
+        if obj.type == "MESH":
+            obj.select_set(True)
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    for obj in bpy.data.objects:
+        if obj.type == "MESH":
+            bm = bmesh.new()
+            bm.from_mesh(obj.data)
+            ngons = [f for f in bm.faces if len(f.verts) > 4]
+            if ngons:
+                bmesh.ops.triangulate(bm, faces=ngons)
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            bm.to_mesh(obj.data)
+            bm.free()
+            obj.data.update()
 
     bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND)
     bpy.ops.export_scene.gltf(
