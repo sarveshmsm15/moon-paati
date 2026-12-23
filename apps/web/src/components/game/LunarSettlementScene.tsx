@@ -82,6 +82,115 @@ interface LunarSettlementSceneProps {
   onPlayerMoveSync: (pos: Vector3Tuple, rotY: number, anim: AnimationState) => void;
   onEnemyDefeated?: (alien: AlienEnemyState) => void;
   onCombatHit?: (damage: number, crit: boolean) => void;
+  onStarGatePassed?: (gateId: number, totalPassed: number) => void;
+}
+
+const STAR_GATES: Array<{ id: number; pos: [number, number, number]; color: string }> = [
+  { id: 1, pos: [8, 1.5, -2], color: "#FFD400" },
+  { id: 2, pos: [-16, 1.6, 14], color: "#38BDF8" },
+  { id: 3, pos: [16, 1.6, 14], color: "#22C55E" },
+  { id: 4, pos: [0, 1.6, -18], color: "#F472B6" },
+];
+
+function ZeroGImpactBurst({
+  position,
+  dmg,
+  crit,
+}: {
+  position: [number, number, number];
+  dmg: number;
+  crit: boolean;
+}) {
+  const groupRef = useRef<THREE.Group>(null);
+  const ageRef = useRef(0);
+  const droplets = useRef(
+    Array.from({ length: 10 }, (_, i) => {
+      const ang = (i / 10) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+      const spd = 0.5 + Math.random() * 0.9;
+      return {
+        vx: Math.cos(ang) * spd,
+        vy: 0.35 + Math.random() * 0.75, // drifts UP in zero-gravity!
+        vz: Math.sin(ang) * spd,
+        size: crit ? 0.08 + Math.random() * 0.07 : 0.06 + Math.random() * 0.05,
+        phase: Math.random() * Math.PI * 2,
+      };
+    })
+  );
+
+  useFrame((_, delta) => {
+    ageRef.current += delta;
+    if (!groupRef.current) return;
+    const t = ageRef.current;
+    groupRef.current.children.forEach((child, idx) => {
+      const d = droplets.current[idx];
+      if (!d) return;
+      // Zero-gravity floating drift + gentle sinusoidal suspension (never falls down)
+      child.position.set(
+        d.vx * t * (1 - Math.min(t * 0.35, 0.55)) + Math.sin(t * 2.5 + d.phase) * 0.08,
+        d.vy * t + Math.cos(t * 2.2 + d.phase) * 0.1,
+        d.vz * t * (1 - Math.min(t * 0.35, 0.55)) + Math.sin(t * 1.9 + d.phase) * 0.08
+      );
+      const shrink = Math.max(0.01, 1 - t / 2.2);
+      child.scale.setScalar(shrink);
+    });
+  });
+
+  return (
+    <group position={position}>
+      <group ref={groupRef}>
+        {droplets.current.map((d, i) => (
+          <mesh key={i}>
+            <sphereGeometry args={[d.size, 10, 10]} />
+            <meshPhysicalMaterial
+              color={i % 3 === 0 ? "#991B1B" : "#DC2626"}
+              emissive="#7F1D1D"
+              emissiveIntensity={0.9}
+              roughness={0.12}
+              metalness={0.1}
+              clearcoat={1}
+              transparent
+              opacity={0.92}
+            />
+          </mesh>
+        ))}
+      </group>
+      <Html position={[0, 0.9, 0]} center distanceFactor={10}>
+        <div
+          className={`font-display font-bold text-sm drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] whitespace-nowrap pointer-events-none ${
+            crit ? "text-[#FFD400] scale-125" : "text-[#EF4444]"
+          }`}
+        >
+          -{dmg} {crit ? "CRIT!" : ""}
+        </div>
+      </Html>
+    </group>
+  );
+}
+
+function FlyingPlasmaBolt({
+  origin,
+  dir,
+}: {
+  origin: [number, number, number];
+  dir: [number, number];
+}) {
+  const ref = useRef<THREE.Mesh>(null);
+  const ageRef = useRef(0);
+  useFrame((_, delta) => {
+    ageRef.current += delta;
+    if (!ref.current) return;
+    ref.current.position.set(
+      origin[0] + dir[0] * ageRef.current * 28,
+      origin[1],
+      origin[2] + dir[1] * ageRef.current * 28
+    );
+  });
+  return (
+    <mesh ref={ref} position={origin} rotation={[Math.PI / 2, 0, -Math.atan2(dir[0], dir[1])]}>
+      <capsuleGeometry args={[0.09, 0.9, 6, 8]} />
+      <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={3.5} />
+    </mesh>
+  );
 }
 
 export function LunarSettlementScene({
@@ -102,6 +211,7 @@ export function LunarSettlementScene({
   onPlayerMoveSync,
   onEnemyDefeated,
   onCombatHit,
+  onStarGatePassed,
 }: LunarSettlementSceneProps) {
   const { camera } = useThree();
   const keys = useRef<Record<string, boolean>>({});
@@ -121,8 +231,13 @@ export function LunarSettlementScene({
 
   const playerWrapperRef = useRef<THREE.Group>(null);
   const shakeRef = useRef(0);
+  const passedGatesRef = useRef<Set<number>>(new Set());
+  const boostUntilRef = useRef(0);
+  const dragStartRef = useRef<{ x: number; t: number } | null>(null);
   const [animState, setAnimState] = useState<AnimationState>("idle");
-  const [boltPos, setBoltPos] = useState<[number, number, number] | null>(null);
+  const [bolts, setBolts] = useState<
+    Array<{ id: number; origin: [number, number, number]; dir: [number, number] }>
+  >([]);
   const [isFiring, setIsFiring] = useState(false);
   const [hitFx, setHitFx] = useState<
     Array<{ id: number; pos: [number, number, number]; dmg: number; crit: boolean }>
@@ -131,17 +246,21 @@ export function LunarSettlementScene({
   const fireStunBlaster = React.useCallback(() => {
     const dirX = Math.sin(rotYRef.current);
     const dirZ = Math.cos(rotYRef.current);
+    const boltId = Date.now() + Math.random();
     shakeRef.current = 0.28;
     setIsFiring(true);
-    setBoltPos([
-      posRef.current.x + dirX * 3.0,
-      posRef.current.y + 1.15,
-      posRef.current.z + dirZ * 3.0,
+    setBolts((prev) => [
+      ...prev,
+      {
+        id: boltId,
+        origin: [posRef.current.x + dirX * 1.1, posRef.current.y + 1.25, posRef.current.z + dirZ * 1.1],
+        dir: [dirX, dirZ],
+      },
     ]);
     setTimeout(() => {
-      setBoltPos(null);
-      setIsFiring(false);
-    }, 170);
+      setBolts((prev) => prev.filter((b) => b.id !== boltId));
+    }, 340);
+    setTimeout(() => setIsFiring(false), 160);
 
     const now = Date.now();
     let hitAny = false;
@@ -151,16 +270,16 @@ export function LunarSettlementScene({
       const dx = a.position.x - posRef.current.x;
       const dz = a.position.z - posRef.current.z;
       const dist = Math.hypot(dx, dz);
-      if (dist <= 8.5) {
+      if (dist <= 12.5) {
         hitAny = true;
-        const crit = dist < 4.5 || Math.random() > 0.65;
+        const crit = dist < 5.5 || Math.random() > 0.6;
         const dmg = crit ? 40 : 25;
         const nextHp = Math.max(0, a.hp - dmg);
-        const knockX = a.position.x + (dx / Math.max(dist, 0.1)) * 1.8;
-        const knockZ = a.position.z + (dz / Math.max(dist, 0.1)) * 1.8;
+        const knockX = a.position.x + (dx / Math.max(dist, 0.1)) * 1.9;
+        const knockZ = a.position.z + (dz / Math.max(dist, 0.1)) * 1.9;
         newFx.push({
           id: now + Math.random(),
-          pos: [a.position.x, a.position.y + 1.25, a.position.z],
+          pos: [a.position.x, a.position.y + 1.15, a.position.z],
           dmg,
           crit,
         });
@@ -187,12 +306,13 @@ export function LunarSettlementScene({
       setHitFx((prev) => [...prev, ...newFx]);
       setTimeout(() => {
         setHitFx((prev) => prev.filter((fx) => !newFx.some((n) => n.id === fx.id)));
-      }, 650);
+      }, 2200);
     }
   }, [onAliensUpdate, onEnemyDefeated, onCombatHit]);
 
   const [surfaceTex, setSurfaceTex] = useState<THREE.Texture | null>(null);
   const [skyMoonTex, setSkyMoonTex] = useState<THREE.Texture | null>(null);
+  const [nebulaTex, setNebulaTex] = useState<THREE.Texture | null>(null);
 
   useEffect(() => {
     const loader = new THREE.TextureLoader();
@@ -207,6 +327,10 @@ export function LunarSettlementScene({
     loader.load(getAssetPath("/images/full-moon.png"), (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
       setSkyMoonTex(tex);
+    });
+    loader.load(getAssetPath("/images/deep-space-nebula.jpg"), (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      setNebulaTex(tex);
     });
   }, []);
 
@@ -224,6 +348,9 @@ export function LunarSettlementScene({
       if (k === "e" && nearTargetRef.current) {
         onInteract(nearTargetRef.current);
       }
+      if (k === "f") {
+        fireStunBlaster();
+      }
     };
     const onKeyUp = (e: KeyboardEvent) => {
       keys.current[e.key.toLowerCase()] = false;
@@ -233,6 +360,7 @@ export function LunarSettlementScene({
         if (e.button === 0) {
           isDragging.current = true;
           lastMouseX.current = e.clientX;
+          dragStartRef.current = { x: e.clientX, t: Date.now() };
         }
       }
     };
@@ -242,8 +370,16 @@ export function LunarSettlementScene({
       lastMouseX.current = e.clientX;
       cameraYaw.current -= dx * 0.006;
     };
-    const onPointerUp = () => {
+    const onPointerUp = (e: PointerEvent) => {
+      if (isDragging.current && dragStartRef.current) {
+        const moved = Math.abs(e.clientX - dragStartRef.current.x);
+        const dtMs = Date.now() - dragStartRef.current.t;
+        if (moved < 6 && dtMs < 260) {
+          fireStunBlaster();
+        }
+      }
       isDragging.current = false;
+      dragStartRef.current = null;
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -273,7 +409,8 @@ export function LunarSettlementScene({
 
     const isMoving = Math.abs(moveX) > 0.05 || Math.abs(moveZ) > 0.05;
     const isSprinting = Boolean(k["shift"]) || touchSprint;
-    const speed = isSprinting ? 8.2 : 5.0;
+    const isBoosted = Date.now() < boostUntilRef.current;
+    const speed = isBoosted ? 12.2 : isSprinting ? 8.2 : 5.0;
 
     if (isMoving) {
       const inputVec = new THREE.Vector3(moveX, 0, moveZ).normalize();
@@ -386,6 +523,16 @@ export function LunarSettlementScene({
       }
     }
 
+    // Check Zero-G Star Gate Rings
+    for (const gate of STAR_GATES) {
+      if (passedGatesRef.current.has(gate.id)) continue;
+      if (Math.hypot(posRef.current.x - gate.pos[0], posRef.current.z - gate.pos[2]) < 2.6) {
+        passedGatesRef.current.add(gate.id);
+        boostUntilRef.current = Date.now() + 4500;
+        onStarGatePassed?.(gate.id, passedGatesRef.current.size);
+      }
+    }
+
     // 15Hz transform sync
     syncTimer.current += dt;
     if (syncTimer.current >= 0.066) {
@@ -401,7 +548,20 @@ export function LunarSettlementScene({
   return (
     <>
       <color attach="background" args={["#010208"]} />
-      <fog attach="fog" args={["#010208", 38, 105]} />
+      <fog attach="fog" args={["#010208", 48, 128]} />
+
+      {/* Deep-Space Nebula Star-Cluster Sky Dome (from user image) */}
+      <mesh>
+        <sphereGeometry args={[124, 48, 32]} />
+        <meshBasicMaterial
+          key={nebulaTex ? "nebula-loaded" : "nebula-raw"}
+          map={nebulaTex}
+          color={nebulaTex ? "#D8E4FF" : "#020617"}
+          side={THREE.BackSide}
+          depthWrite={false}
+          fog={false}
+        />
+      </mesh>
 
       <hemisphereLight args={["#E2E8F0", "#3B4252", 0.85]} />
       <directionalLight
@@ -705,45 +865,41 @@ export function LunarSettlementScene({
         </group>
       )}
 
-      {/* Stun Blaster Bolt + Shockwave Pulse */}
-      {boltPos && (
-        <group position={boltPos}>
-          <mesh>
-            <sphereGeometry args={[0.26, 16, 16]} />
-            <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={3.2} />
-          </mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.8, 0]}>
-            <ringGeometry args={[0.6, 1.8, 24]} />
-            <meshBasicMaterial color="#38BDF8" transparent opacity={0.65} side={2} />
-          </mesh>
-        </group>
-      )}
-
-      {/* Impact Bio-Splatter & Floating Damage Burst FX */}
-      {hitFx.map((fx) => (
-        <group key={fx.id} position={fx.pos}>
-          {/* Realistic crimson impact droplets */}
-          {[-0.4, 0.35, -0.2, 0.28, 0].map((ox, i) => (
-            <mesh key={i} position={[ox, 0.15 + i * 0.09, (i % 2 === 0 ? 1 : -1) * 0.28]}>
-              <sphereGeometry args={[fx.crit ? 0.11 : 0.08, 8, 8]} />
+      {/* Fun Glowing Zero-G Star Gates (Kid-Friendly Speed & Coin Rings) */}
+      {STAR_GATES.map((gate) => {
+        const cleared = passedGatesRef.current.has(gate.id);
+        return (
+          <group key={gate.id} position={gate.pos}>
+            <mesh>
+              <torusGeometry args={[2.1, 0.14, 14, 36]} />
               <meshStandardMaterial
-                color={i % 2 === 0 ? "#B91C1C" : "#EF4444"}
-                emissive="#991B1B"
-                emissiveIntensity={1.2}
-                roughness={0.25}
+                color={cleared ? "#4ADE80" : gate.color}
+                emissive={cleared ? "#22C55E" : gate.color}
+                emissiveIntensity={cleared ? 0.6 : 1.9}
               />
             </mesh>
-          ))}
-          <Html center distanceFactor={10}>
-            <div
-              className={`font-display font-bold text-sm drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] whitespace-nowrap pointer-events-none ${
-                fx.crit ? "text-[#FFD400] scale-125" : "text-[#EF4444]"
-              }`}
-            >
-              -{fx.dmg} {fx.crit ? "CRIT!" : ""}
-            </div>
-          </Html>
-        </group>
+            {!cleared && (
+              <Html position={[0, 2.75, 0]} center distanceFactor={14}>
+                <div
+                  className="px-2 py-0.5 bg-[#000015]/85 border rounded-full text-[9px] font-display font-bold uppercase whitespace-nowrap pointer-events-none"
+                  style={{ borderColor: gate.color, color: gate.color }}
+                >
+                  ★ BOOST GATE +15
+                </div>
+              </Html>
+            )}
+          </group>
+        );
+      })}
+
+      {/* Traveling Plasma Bolt Projectiles */}
+      {bolts.map((b) => (
+        <FlyingPlasmaBolt key={b.id} origin={b.origin} dir={b.dir} />
+      ))}
+
+      {/* Zero-Gravity Floating Blood Droplets & Floating Damage Numbers */}
+      {hitFx.map((fx) => (
+        <ZeroGImpactBurst key={fx.id} position={fx.pos} dmg={fx.dmg} crit={fx.crit} />
       ))}
 
       {/* Allied Squad Astronauts defending the Moon Base perimeter */}

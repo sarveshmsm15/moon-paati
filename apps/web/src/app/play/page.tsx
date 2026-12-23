@@ -90,6 +90,31 @@ export default function PlayPage() {
   const [earnedCoins, setEarnedCoins] = useState(0);
   const [hitMarker, setHitMarker] = useState<"none" | "hit" | "crit">("none");
   const [damageFlash, setDamageFlash] = useState(false);
+  const [starGatesCleared, setStarGatesCleared] = useState(0);
+  const [isMobilePortrait, setIsMobilePortrait] = useState(false);
+
+  useEffect(() => {
+    const checkOrientation = () => {
+      const mobilePortrait = window.innerWidth < 900 && window.innerHeight > window.innerWidth;
+      setIsMobilePortrait(mobilePortrait);
+    };
+    checkOrientation();
+    window.addEventListener("resize", checkOrientation);
+    window.addEventListener("orientationchange", checkOrientation);
+    return () => {
+      window.removeEventListener("resize", checkOrientation);
+      window.removeEventListener("orientationchange", checkOrientation);
+    };
+  }, []);
+
+  const enterLandscapeMode = useCallback(async () => {
+    try {
+      await document.documentElement.requestFullscreen?.();
+      await (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.("landscape");
+    } catch {
+      // Fallback: user can manually rotate their phone
+    }
+  }, []);
 
   // HUD Controls & Modals
   const [mapExpanded, setMapExpanded] = useState(false);
@@ -256,6 +281,21 @@ export default function PlayPage() {
     setEarnedCoins((c) => c + (crit ? 8 : 4));
     setTimeout(() => setHitMarker("none"), 220);
   }, []);
+
+  const handleStarGatePassed = useCallback(
+    (_gateId: number, totalPassed: number) => {
+      playSfx("success");
+      setStarGatesCleared(totalPassed);
+      if (totalPassed === 4) {
+        setEarnedCoins((c) => c + 115);
+        showToast("★ ALL 4 STAR GATES CLEARED! +115 BONUS COINS & TURBO BOOST!");
+      } else {
+        setEarnedCoins((c) => c + 15);
+        showToast(`★ Star Gate ${totalPassed}/4 Cleared! +15 Coins & Turbo Boost!`);
+      }
+    },
+    [showToast]
+  );
 
   const handleEnemyDefeated = useCallback(
     (alien: AlienEnemyState) => {
@@ -621,7 +661,31 @@ export default function PlayPage() {
         onPlayerMoveSync={handlePlayerMoveSync}
         onEnemyDefeated={handleEnemyDefeated}
         onCombatHit={handleCombatHit}
+        onStarGatePassed={handleStarGatePassed}
       />
+
+      {/* MOBILE-ONLY PORTRAIT -> LANDSCAPE ROTATION PROMPT */}
+      {isMobilePortrait && (
+        <div className="fixed inset-0 z-[80] bg-[#050811]/98 flex flex-col items-center justify-center p-6 text-center gap-5">
+          <div className="w-16 h-10 rounded-lg border-4 border-[#FFD400] animate-bounce flex items-center justify-center">
+            <span className="text-[10px] font-display font-bold text-[#FFD400]">PLAY</span>
+          </div>
+          <h2 className="font-display text-2xl font-bold uppercase text-[#FFD400]">
+            Rotate Phone to Landscape
+          </h2>
+          <p className="text-sm text-white/80 max-w-xs">
+            MOON PAATI 3D adventure plays in widescreen landscape mode on mobile phones for the
+            best controls, aiming, and view!
+          </p>
+          <button
+            type="button"
+            onClick={enterLandscapeMode}
+            className="px-6 py-3 rounded-full bg-[#FFD400] text-[#212121] font-display font-bold uppercase text-sm border-2 border-[#212121] shadow-xl active:scale-95"
+          >
+            Enter Landscape Mode
+          </button>
+        </div>
+      )}
 
       {/* DAMAGE VIGNETTE FLASH (Free Fire / PUBG Combat Feedback) */}
       {damageFlash && (
@@ -694,6 +758,9 @@ export default function PlayPage() {
           </div>
           <div className="px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-orbitron font-bold text-[#EF4444]">
             ⚔️ {eliminations}
+          </div>
+          <div className="px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-orbitron font-bold text-[#FFD400]">
+            ★ {starGatesCleared}/4
           </div>
           {combo > 1 && (
             <div className="px-2 py-0.5 rounded-full bg-[#FFD400] text-[#212121] text-[10px] font-display font-bold uppercase">
@@ -1085,8 +1152,8 @@ export default function PlayPage() {
         </div>
       )}
 
-      {/* MOBILE TOUCH JOYSTICK & COMBAT/JUMP/SPRINT BUTTONS */}
-      <div className="fixed bottom-16 left-4 z-20 sm:hidden grid grid-cols-3 gap-1 w-28 h-28">
+      {/* MOBILE LANDSCAPE TOUCH JOYSTICK & COMBAT/JUMP/SPRINT BUTTONS */}
+      <div className="fixed bottom-4 left-4 z-20 lg:hidden grid grid-cols-3 gap-1 w-28 h-28">
         <div />
         <button
           type="button"
@@ -1126,13 +1193,19 @@ export default function PlayPage() {
         <div />
       </div>
 
-      <div className="fixed bottom-16 right-4 z-20 sm:hidden flex items-center gap-2">
+      <div className="fixed bottom-4 right-4 z-20 lg:hidden flex items-center gap-2">
         <button
           type="button"
+          data-testid="mobile-fire-btn"
           onClick={triggerStun}
-          className="w-12 h-12 rounded-full bg-[#38BDF8]/25 border border-[#38BDF8] text-[#38BDF8] flex items-center justify-center"
+          onTouchStart={(e) => {
+            e.preventDefault();
+            triggerStun();
+          }}
+          className="w-14 h-14 rounded-full bg-[#D91F40]/90 border-2 border-[#FFD400] text-white font-display font-bold text-[10px] uppercase flex flex-col items-center justify-center shadow-xl active:scale-90"
         >
           <Zap className="w-5 h-5" />
+          FIRE
         </button>
         <button
           type="button"
