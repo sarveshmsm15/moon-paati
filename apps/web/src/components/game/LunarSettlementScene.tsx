@@ -331,7 +331,12 @@ export function LunarSettlementScene({
       setSkyMoonTex(tex);
     });
     loader.load(getAssetPath("/images/deep-space-nebula.jpg"), (tex) => {
+      tex.wrapS = THREE.MirroredRepeatWrapping;
+      tex.wrapT = THREE.MirroredRepeatWrapping;
+      tex.repeat.set(2, 2);
+      tex.anisotropy = 8;
       tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
       setNebulaTex(tex);
     });
   }, []);
@@ -557,16 +562,16 @@ export function LunarSettlementScene({
 
   return (
     <>
-      <color attach="background" args={["#010208"]} />
-      <fog attach="fog" args={["#010208", 48, 128]} />
+      <color attach="background" args={["#020412"]} />
+      <fog attach="fog" args={["#020412", 52, 134]} />
 
-      {/* Deep-Space Nebula Star-Cluster Sky Dome (from user image) */}
+      {/* Seamless 360° Deep-Space Starfield Sky Dome */}
       <mesh>
-        <sphereGeometry args={[124, 48, 32]} />
+        <sphereGeometry args={[138, 64, 48]} />
         <meshBasicMaterial
           key={nebulaTex ? "nebula-loaded" : "nebula-raw"}
           map={nebulaTex}
-          color={nebulaTex ? "#D8E4FF" : "#020617"}
+          color={nebulaTex ? "#FFFFFF" : "#020412"}
           side={THREE.BackSide}
           depthWrite={false}
           fog={false}
