@@ -364,38 +364,6 @@ export default function HomePage() {
             <span>Duo Co-op Multiplayer — Coming Soon</span>
           </div>
         </div>
-
-        {/* SuperPlay Slanted Warm Cream Footer (.home-site-footer) */}
-        <footer className="sp-footer-slant bg-[#F9F9ED] text-[#212121] pt-16 pb-10 px-5 sm:px-10">
-          <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="flex items-center gap-3">
-              <span className="w-4 h-4 rounded-full bg-[#E61A66] border-2 border-[#212121]" />
-              <span className="font-display text-2xl font-bold">MOON PAATI</span>
-            </div>
-
-            <nav className="flex flex-wrap items-center justify-center gap-6 font-display text-sm font-bold">
-              <Link href="/play?mode=solo" className="hover:text-[#E61A66] transition-colors">
-                Solo 3D
-              </Link>
-              <Link href="/arcade" className="hover:text-[#E61A66] transition-colors">
-                Arcade
-              </Link>
-              <Link href="/leaderboard" className="hover:text-[#E61A66] transition-colors">
-                Leaderboard
-              </Link>
-              <Link href="/help" className="hover:text-[#E61A66] transition-colors">
-                Controls
-              </Link>
-              <Link href="/privacy" className="hover:text-[#E61A66] transition-colors">
-                Privacy Policy
-              </Link>
-            </nav>
-
-            <p className="text-xs font-semibold text-[#212121]/70 text-center md:text-right">
-              All Rights Reserved to MOON PAATI • South Pole Lunar Base
-            </p>
-          </div>
-        </footer>
       </section>
     </div>
   );
