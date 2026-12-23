@@ -45,11 +45,22 @@ export const WORLD_INTERACTABLES: InteractableTarget[] = [
   { id: "node_health", label: "Pick Up Space Health Kit", kind: "ingredient", itemId: "health_kit", position: [-16.0, 0, -6.2] },
   { id: "oxygen_console", label: "Repair Oxygen & Supply Lock", kind: "oxygen", position: [-17.8, 0, -4.0] },
   { id: "node_pepper", label: "Collect Cosmic Pepper", kind: "ingredient", itemId: "cosmic_pepper", position: [18.5, 0, 18.0] },
+  // Vegetables & Fruits along the lunar paths toward the 6 distant shops
+  { id: "trail_nw_1", label: "Collect Crater Tomato", kind: "ingredient", itemId: "crater_tomato", position: [-12, 0, -13] },
+  { id: "trail_nw_2", label: "Collect Roasted Moon Beans", kind: "ingredient", itemId: "roasted_moon_beans", position: [-23, 0, -23] },
+  { id: "trail_ne_1", label: "Collect Green Chili", kind: "ingredient", itemId: "green_chili", position: [13, 0, -13] },
+  { id: "trail_ne_2", label: "Collect Cosmic Pepper", kind: "ingredient", itemId: "cosmic_pepper", position: [24, 0, -22] },
+  { id: "trail_sw_1", label: "Collect Crater Onion", kind: "ingredient", itemId: "crater_onion", position: [-14, 0, 14] },
+  { id: "trail_sw_2", label: "Collect Moon Curry Leaves", kind: "ingredient", itemId: "moon_curry_leaves", position: [-24, 0, 23] },
+  { id: "trail_se_1", label: "Collect Starlight Rice", kind: "ingredient", itemId: "starlight_rice", position: [13, 0, 13] },
+  { id: "trail_se_2", label: "Collect Crater Tomato", kind: "ingredient", itemId: "crater_tomato", position: [25, 0, 24] },
+  { id: "trail_w_1", label: "Collect Green Chili", kind: "ingredient", itemId: "green_chili", position: [-30, 0, 2] },
+  { id: "trail_e_1", label: "Collect Crater Onion", kind: "ingredient", itemId: "crater_onion", position: [30, 0, 2] },
   ...LUNAR_SHOPS.map((shop) => ({
     id: `shop_${shop.id}`,
-    label: `Visit ${shop.name} (${shop.subtitle})`,
+    label: `Browse ${shop.name} (${shop.subtitle})`,
     kind: "shop" as const,
-    position: [shop.position[0], 0, shop.position[2] + 2.4] as [number, number, number],
+    position: [shop.position[0], 0, shop.position[2]] as [number, number, number],
   })),
 ];
 
@@ -240,8 +251,8 @@ export function LunarSettlementScene({
     if (isMoving) {
       const inputVec = new THREE.Vector3(moveX, 0, moveZ).normalize();
       inputVec.applyAxisAngle(new THREE.Vector3(0, 1, 0), cameraYaw.current);
-      posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + inputVec.x * speed * dt, -28, 28);
-      posRef.current.z = THREE.MathUtils.clamp(posRef.current.z + inputVec.z * speed * dt, -28, 28);
+      posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + inputVec.x * speed * dt, -52, 52);
+      posRef.current.z = THREE.MathUtils.clamp(posRef.current.z + inputVec.z * speed * dt, -52, 52);
       rotYRef.current = Math.atan2(inputVec.x, inputVec.z);
     }
 
@@ -272,13 +283,14 @@ export function LunarSettlementScene({
     camera.position.lerp(desiredCamPos, 1 - Math.exp(-8 * dt));
     camera.lookAt(posRef.current.x, posRef.current.y + 1.2, posRef.current.z);
 
-    // Proximity check
+    // Proximity check (shops have a wider 7.8m detection zone)
     let closest: InteractableTarget | null = null;
-    let minDist = 3.2;
+    let minScore = 999;
     for (const target of WORLD_INTERACTABLES) {
       const d = Math.hypot(posRef.current.x - target.position[0], posRef.current.z - target.position[2]);
-      if (d < minDist) {
-        minDist = d;
+      const maxRange = target.kind === "shop" ? 7.8 : 3.2;
+      if (d < maxRange && d < minScore) {
+        minScore = d;
         closest = target;
       }
     }
@@ -687,6 +699,7 @@ export function LunarSettlementScene({
           customization={customization}
           label={displayName}
           showCompanionDrone
+          isFloating={Math.hypot(posRef.current.x, posRef.current.z + 7) >= 7.5}
         />
       </group>
 

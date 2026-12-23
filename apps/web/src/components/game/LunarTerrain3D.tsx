@@ -5,12 +5,18 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
 const FLAT_PADS: Array<[number, number, number]> = [
-  [0, 0, 5.5],      // Spawn pad
-  [0, -7, 7.5],     // Paati's Kitchen dome
-  [18, -4, 8.2],    // Hydroponic Greenhouse
-  [-18, -4, 8.2],   // Supply & Research Station
-  [0, 18, 8.2],     // Crater Exploration Zone + Rover
-  [18, 18, 6.5],    // Alien Territory Outpost
+  [0, 0, 5.5],       // Spawn pad
+  [0, -7, 7.5],      // Paati's Kitchen dome
+  [18, -4, 8.2],     // Hydroponic Greenhouse
+  [-18, -4, 8.2],    // Supply & Research Station
+  [0, 18, 8.2],      // Crater Exploration Zone + Rover
+  [18, 18, 6.5],     // Alien Territory Outpost
+  [-34, -32, 7.2],   // MoonBrew (NW Corner)
+  [34, -32, 7.2],    // OrbitTech (NE Corner)
+  [-34, 32, 7.2],    // LunarPharma (SW Corner)
+  [34, 32, 7.2],     // LunarMart (SE Corner)
+  [-44, 4, 7.2],     // SpiceBazaar (Far West)
+  [44, 4, 7.2],      // CraterOrchard (Far East)
 ];
 
 const CRATERS: Array<[number, number, number, number]> = [
@@ -57,8 +63,8 @@ function terrainHeight(x: number, z: number): number {
 
   // Outer perimeter lunar ridge hills
   const distFromCenter = Math.hypot(x, z);
-  if (distFromCenter > 26) {
-    h += Math.min(4.5, (distFromCenter - 26) * 0.16);
+  if (distFromCenter > 48) {
+    h += Math.min(5.2, (distFromCenter - 48) * 0.22);
   }
 
   // Smooth blend near pads so there is no sharp step
@@ -85,7 +91,7 @@ export function LunarTerrain3D({
 
   // 3D displaced regolith geometry
   const terrainGeo = useMemo(() => {
-    const geo = new THREE.PlaneGeometry(116, 116, 96, 96);
+    const geo = new THREE.PlaneGeometry(140, 140, 108, 108);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
@@ -104,7 +110,7 @@ export function LunarTerrain3D({
     while (list.length < 150 && seed < 900) {
       seed++;
       const angle = seededRandom(seed * 3) * Math.PI * 2;
-      const radius = 6 + seededRandom(seed * 5) * 38;
+      const radius = 6 + seededRandom(seed * 5) * 56;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
 

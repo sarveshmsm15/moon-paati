@@ -43,7 +43,7 @@ export function SettlementCrewNpcs() {
         </Suspense>
       </group>
 
-      {/* Dr. Meera & Helper Robot Unit-7 (spaced cleanly on west deck) */}
+      {/* Dr. Meera (spaced cleanly on west deck) */}
       <group position={[-20.6, 0, -2.0]} rotation={[0, 0.55, 0]}>
         <Html position={[0, 2.2, 0]} center distanceFactor={10}>
           <div className="px-1.5 py-0.5 bg-[#000015]/80 border border-white/40 rounded text-[9px] font-orbitron uppercase text-white whitespace-nowrap pointer-events-none">
@@ -52,17 +52,6 @@ export function SettlementCrewNpcs() {
         </Html>
         <Suspense fallback={null}>
           <GlbModel file="scientist.glb" />
-        </Suspense>
-      </group>
-
-      <group position={[-19.2, 0, -0.6]} rotation={[0, 0.35, 0]}>
-        <Html position={[0, 1.75, 0]} center distanceFactor={10}>
-          <div className="px-1.5 py-0.5 bg-[#000015]/80 border border-[#1DE29B]/50 rounded text-[9px] font-orbitron uppercase text-[#1DE29B] whitespace-nowrap pointer-events-none">
-            Unit-7
-          </div>
-        </Html>
-        <Suspense fallback={null}>
-          <GlbModel file="helper_robot.glb" />
         </Suspense>
       </group>
     </group>

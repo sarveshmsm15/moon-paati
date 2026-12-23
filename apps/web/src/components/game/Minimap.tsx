@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { AlienEnemyState, Vector3Tuple } from "@moon-paati/shared-types";
 import { getZoneAtPosition } from "@moon-paati/game-core";
 import { WORLD_INTERACTABLES } from "./LunarSettlementScene";
+import { LUNAR_SHOPS } from "./LunarShops3D";
 import { Maximize2, Minimize2, Plus, Minus } from "lucide-react";
 
 interface MinimapProps {
@@ -14,6 +15,7 @@ interface MinimapProps {
   inventoryMap: Record<string, number>;
   expanded: boolean;
   onToggleExpand: () => void;
+  onSelectWaypoint?: (pos: [number, number, number] | null, label?: string) => void;
 }
 
 export function Minimap({
@@ -24,10 +26,20 @@ export function Minimap({
   inventoryMap,
   expanded,
   onToggleExpand,
+  onSelectWaypoint,
 }: MinimapProps) {
   const [zoom, setZoom] = useState(1);
-  const size = expanded ? 300 : 204;
-  const scale = (expanded ? 4.2 : 3.0) * zoom;
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 640);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  const size = expanded ? (isMobile ? 220 : 300) : isMobile ? 148 : 204;
+  const scale = (expanded ? (isMobile ? 2.4 : 3.0) : isMobile ? 1.55 : 2.05) * zoom;
 
   const toMap = (wx: number, wz: number) => {
     const cx = size / 2 + (wx - playerPos.x) * scale;
@@ -86,8 +98,8 @@ export function Minimap({
 
         <svg width={size} height={size} className="block">
           {/* Lunar Grid & Roads */}
-          <line x1={toMap(-28, -4).x} y1={toMap(-28, -4).y} x2={toMap(28, -4).x} y2={toMap(28, -4).y} stroke="#1E293B" strokeWidth={5 * zoom} />
-          <line x1={toMap(0, -14).x} y1={toMap(0, -14).y} x2={toMap(0, 24).x} y2={toMap(0, 24).y} stroke="#1E293B" strokeWidth={5 * zoom} />
+          <line x1={toMap(-50, -4).x} y1={toMap(-50, -4).y} x2={toMap(50, -4).x} y2={toMap(50, -4).y} stroke="#1E293B" strokeWidth={4 * zoom} />
+          <line x1={toMap(0, -48).x} y1={toMap(0, -48).y} x2={toMap(0, 48).x} y2={toMap(0, 48).y} stroke="#1E293B" strokeWidth={4 * zoom} />
 
           {/* Zone Circles */}
           <circle cx={kitchen.x} cy={kitchen.y} r={5 * scale} fill="rgba(222,132,53,0.16)" stroke="#DE8435" strokeWidth="1" />
@@ -107,6 +119,24 @@ export function Minimap({
               strokeDasharray="5 4"
             />
           )}
+
+          {/* 6 Distant Lunar Shops (Click to set Waypoint) */}
+          {LUNAR_SHOPS.map((shop) => {
+            const pt = toMap(shop.position[0], shop.position[2]);
+            return (
+              <g
+                key={shop.id}
+                transform={`translate(${pt.x}, ${pt.y})`}
+                className="cursor-pointer"
+                onClick={() => onSelectWaypoint?.(shop.position, shop.name)}
+              >
+                <rect x="-6.5" y="-6.5" width="13" height="13" rx="3" fill={shop.accent} stroke="#070B14" strokeWidth="1.2" />
+                <text y="3" textAnchor="middle" fontSize="7.5" fill="#070B14" fontWeight="bold">
+                  {shop.name[0]}
+                </text>
+              </g>
+            );
+          })}
 
           {/* Settlement Landmarks */}
           <g transform={`translate(${kitchen.x}, ${kitchen.y})`}>

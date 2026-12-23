@@ -4,14 +4,17 @@ import React, { useEffect, useState } from "react";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { getAssetPath } from "@/lib/assetPath";
+import { Ingredient3DModel } from "./Ingredient3DModel";
 
-interface ShopConfig {
+export interface ShopConfig {
   id: string;
   name: string;
   subtitle: string;
-  image: string;
+  image?: string;
   accent: string;
   position: [number, number, number];
+  rotationY: number;
+  items: string[];
 }
 
 export const LUNAR_SHOPS: ShopConfig[] = [
@@ -21,7 +24,9 @@ export const LUNAR_SHOPS: ShopConfig[] = [
     subtitle: "Lunar Filter Coffee & Chai",
     image: "/images/shops/moonbrew.jpg",
     accent: "#F59E0B",
-    position: [-12, 0, -14.5],
+    position: [-34, 0, -32],
+    rotationY: Math.PI * 0.25,
+    items: ["roasted_moon_beans", "starlight_rice", "cooking_oil"],
   },
   {
     id: "orbittech",
@@ -29,23 +34,47 @@ export const LUNAR_SHOPS: ShopConfig[] = [
     subtitle: "Suit Upgrades & Stun Cells",
     image: "/images/shops/orbittech.jpg",
     accent: "#38BDF8",
-    position: [-4.5, 0, -14.5],
+    position: [34, 0, -32],
+    rotationY: -Math.PI * 0.25,
+    items: ["cooking_oil", "cosmic_pepper", "health_kit"],
   },
   {
     id: "lunarpharma",
     name: "LunarPharma",
-    subtitle: "Space Medkits & Boosters",
+    subtitle: "Space Medkits & Herbal Leaves",
     image: "/images/shops/lunarpharma.jpg",
     accent: "#1DE29B",
-    position: [4.5, 0, -14.5],
+    position: [-34, 0, 32],
+    rotationY: Math.PI * 0.75,
+    items: ["health_kit", "moon_curry_leaves", "green_chili"],
   },
   {
     id: "lunarmart",
     name: "LunarMart",
-    subtitle: "Fresh Pantry & Spices",
+    subtitle: "Fresh Pantry & Crater Produce",
     image: "/images/shops/lunarmart.jpg",
     accent: "#FFD400",
-    position: [12, 0, -14.5],
+    position: [34, 0, 32],
+    rotationY: -Math.PI * 0.75,
+    items: ["starlight_rice", "crater_tomato", "crater_onion", "green_chili"],
+  },
+  {
+    id: "spicebazaar",
+    name: "SpiceBazaar",
+    subtitle: "South-Pole Masala & Herbs",
+    accent: "#F97316",
+    position: [-44, 0, 4],
+    rotationY: Math.PI * 0.5,
+    items: ["moon_curry_leaves", "cosmic_pepper", "green_chili", "cooking_oil"],
+  },
+  {
+    id: "craterorchard",
+    name: "CraterOrchard",
+    subtitle: "Hydroponic Fruits & Veggies",
+    accent: "#22C55E",
+    position: [44, 0, 4],
+    rotationY: -Math.PI * 0.5,
+    items: ["crater_tomato", "crater_onion", "roasted_moon_beans", "starlight_rice"],
   },
 ];
 
@@ -53,6 +82,7 @@ function ShopKiosk({ shop }: { shop: ShopConfig }) {
   const [tex, setTex] = useState<THREE.Texture | null>(null);
 
   useEffect(() => {
+    if (!shop.image) return;
     const loader = new THREE.TextureLoader();
     loader.load(getAssetPath(shop.image), (t) => {
       t.colorSpace = THREE.SRGBColorSpace;
@@ -61,7 +91,7 @@ function ShopKiosk({ shop }: { shop: ShopConfig }) {
   }, [shop.image]);
 
   return (
-    <group position={shop.position}>
+    <group position={shop.position} rotation={[0, shop.rotationY, 0]}>
       {/* Illuminated Base Deck */}
       <mesh position={[0, 0.06, 0]} receiveShadow>
         <boxGeometry args={[5.4, 0.12, 3.8]} />
@@ -84,18 +114,32 @@ function ShopKiosk({ shop }: { shop: ShopConfig }) {
         <meshStandardMaterial color={shop.accent} emissive={shop.accent} emissiveIntensity={1.6} />
       </mesh>
 
-      {/* Backlit Cropped Shop Front Display */}
-      <mesh position={[0, 1.85, 0.96]}>
-        <planeGeometry args={[4.1, 2.8]} />
-        <meshStandardMaterial
-          key={tex ? `${shop.id}-tex` : `${shop.id}-raw`}
-          map={tex}
-          color={tex ? "#FFFFFF" : "#334155"}
-          emissive="#111827"
-          emissiveIntensity={0.25}
-          roughness={0.35}
-        />
-      </mesh>
+      {/* Backlit Cropped Shop Front Display or 3D Holographic Shelf Display */}
+      {shop.image ? (
+        <mesh position={[0, 1.85, 0.96]}>
+          <planeGeometry args={[4.1, 2.8]} />
+          <meshStandardMaterial
+            key={tex ? `${shop.id}-tex` : `${shop.id}-raw`}
+            map={tex}
+            color={tex ? "#FFFFFF" : "#334155"}
+            emissive="#111827"
+            emissiveIntensity={0.25}
+            roughness={0.35}
+          />
+        </mesh>
+      ) : (
+        <group position={[0, 1.1, 0.95]}>
+          <mesh position={[0, 0.85, 0]}>
+            <planeGeometry args={[4.0, 2.4]} />
+            <meshStandardMaterial color="#0F172A" emissive={shop.accent} emissiveIntensity={0.18} roughness={0.4} />
+          </mesh>
+          {shop.items.slice(0, 3).map((itemId, idx) => (
+            <group key={itemId} position={[(idx - 1) * 1.15, 0.15, 0.35]} scale={0.95}>
+              <Ingredient3DModel itemId={itemId} position={[0, 0, 0]} />
+            </group>
+          ))}
+        </group>
+      )}
 
       {/* Front Counter */}
       <mesh position={[0, 0.52, 1.25]} castShadow receiveShadow>

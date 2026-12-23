@@ -14,6 +14,7 @@ interface AstronautAvatarProps {
   customization: AstronautCustomization;
   label?: string;
   showCompanionDrone?: boolean;
+  isFloating?: boolean;
 }
 
 export function AstronautAvatar({
@@ -23,6 +24,7 @@ export function AstronautAvatar({
   customization,
   label,
   showCompanionDrone = false,
+  isFloating = true,
 }: AstronautAvatarProps) {
   const bodyRef = useRef<THREE.Group>(null);
   const droneRef = useRef<THREE.Group>(null);
@@ -30,15 +32,25 @@ export function AstronautAvatar({
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     if (bodyRef.current) {
-      if (animation === "run") {
-        bodyRef.current.position.y = Math.abs(Math.sin(t * 11)) * 0.14;
-        bodyRef.current.rotation.z = Math.sin(t * 11) * 0.05;
-      } else if (animation === "walk") {
-        bodyRef.current.position.y = Math.abs(Math.sin(t * 7)) * 0.07;
-        bodyRef.current.rotation.z = Math.sin(t * 7) * 0.025;
+      if (isFloating) {
+        // Low-gravity lunar EVA floating outside Paati's Kitchen
+        bodyRef.current.position.y = 0.52 + Math.sin(t * 2.4) * 0.16;
+        const targetTilt = animation === "run" ? 0.34 : animation === "walk" ? 0.2 : 0.06;
+        bodyRef.current.rotation.x += (targetTilt - bodyRef.current.rotation.x) * 0.12;
+        bodyRef.current.rotation.z = Math.sin(t * 1.6) * 0.05;
       } else {
-        bodyRef.current.position.y = 0;
-        bodyRef.current.rotation.z = 0;
+        // Walking inside Paati's pressurized Kitchen
+        bodyRef.current.rotation.x += (0 - bodyRef.current.rotation.x) * 0.18;
+        if (animation === "run") {
+          bodyRef.current.position.y = Math.abs(Math.sin(t * 11)) * 0.14;
+          bodyRef.current.rotation.z = Math.sin(t * 11) * 0.05;
+        } else if (animation === "walk") {
+          bodyRef.current.position.y = Math.abs(Math.sin(t * 7)) * 0.07;
+          bodyRef.current.rotation.z = Math.sin(t * 7) * 0.025;
+        } else {
+          bodyRef.current.position.y = 0;
+          bodyRef.current.rotation.z = 0;
+        }
       }
     }
     if (droneRef.current) {
@@ -50,7 +62,7 @@ export function AstronautAvatar({
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       {label && (
-        <Html position={[0, 2.35, 0]} center distanceFactor={10}>
+        <Html position={[0, isFloating ? 2.85 : 2.35, 0]} center distanceFactor={10}>
           <div className="px-2 py-0.5 bg-[#000015]/85 border border-[#D91F40]/70 rounded text-[9px] font-orbitron font-bold uppercase tracking-wider text-white whitespace-nowrap pointer-events-none">
             {label}
           </div>
@@ -62,6 +74,18 @@ export function AstronautAvatar({
         <Suspense fallback={null}>
           <GlbModel file="astronaut.glb" />
         </Suspense>
+        {isFloating && (
+          <group position={[0, 0.72, -0.32]}>
+            <mesh position={[-0.18, 0, 0]} rotation={[Math.PI, 0, 0]}>
+              <coneGeometry args={[0.06, 0.28, 10]} />
+              <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={2.2} transparent opacity={0.8} />
+            </mesh>
+            <mesh position={[0.18, 0, 0]} rotation={[Math.PI, 0, 0]}>
+              <coneGeometry args={[0.06, 0.28, 10]} />
+              <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={2.2} transparent opacity={0.8} />
+            </mesh>
+          </group>
+        )}
       </group>
 
       {/* Hero Tactical Ring */}

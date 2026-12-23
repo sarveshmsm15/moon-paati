@@ -26,6 +26,7 @@ import {
   WORLD_INTERACTABLES,
   type InteractableTarget,
 } from "@/components/game/LunarSettlementScene";
+import { LUNAR_SHOPS } from "@/components/game/LunarShops3D";
 import { Minimap } from "@/components/game/Minimap";
 import { ButtonDnd } from "@/components/ui/ButtonDnd";
 import { playSfx } from "@/lib/audio";
@@ -89,6 +90,8 @@ export default function PlayPage() {
   const [mapExpanded, setMapExpanded] = useState(false);
   const [trackerCollapsed, setTrackerCollapsed] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [customWaypoint, setCustomWaypoint] = useState<[number, number, number] | null>(null);
+  const [customWaypointLabel, setCustomWaypointLabel] = useState<string>("");
   const [nearTarget, setNearTarget] = useState<InteractableTarget | null>(null);
   const [dialogueIdx, setDialogueIdx] = useState<number | null>(null);
   const [showCookingModal, setShowCookingModal] = useState(false);
@@ -589,7 +592,7 @@ export default function PlayPage() {
         remotePlayers={remotePlayers}
         worldState={worldState}
         aliens={aliens}
-        activeWaypoint={activeWaypoint}
+        activeWaypoint={customWaypoint ?? activeWaypoint}
         touchMove={touchMove}
         touchJump={touchJump}
         touchSprint={touchSprint}
@@ -608,10 +611,17 @@ export default function PlayPage() {
           playerPos={playerPos}
           playerRotY={playerRotY}
           aliens={aliens}
-          activeWaypoint={activeWaypoint}
+          activeWaypoint={customWaypoint ?? activeWaypoint}
           inventoryMap={invMap}
           expanded={mapExpanded}
           onToggleExpand={() => setMapExpanded((v) => !v)}
+          onSelectWaypoint={(pos, label) => {
+            setCustomWaypoint(pos);
+            setCustomWaypointLabel(label || "Shop");
+            if (pos && label) {
+              showToast(`Minimap Waypoint set: ${label}`);
+            }
+          }}
         />
 
         <div className="pointer-events-auto hidden sm:flex items-center gap-3 bg-[#070B14]/85 border border-[#BDD6E6]/30 px-3.5 py-2 rounded-lg backdrop-blur-md">
@@ -666,7 +676,7 @@ export default function PlayPage() {
         </div>
 
         {/* Mission Tracker */}
-        <div className="pointer-events-auto bg-[#070B14]/88 border border-[#38BDF8]/40 rounded-lg p-3 w-64 backdrop-blur-md shadow-xl">
+        <div className="pointer-events-auto bg-[#070B14]/88 border border-[#38BDF8]/40 rounded-lg p-2.5 sm:p-3 w-52 sm:w-64 backdrop-blur-md shadow-xl">
           <button
             type="button"
             onClick={() => setTrackerCollapsed((c) => !c)}
@@ -683,7 +693,7 @@ export default function PlayPage() {
           </button>
 
           {!trackerCollapsed && (
-            <ul className="mt-2 space-y-1 text-xs">
+            <ul className="mt-2 space-y-1 text-[11px] sm:text-xs">
               <li className={hasRice ? "text-[#4ADE80] line-through" : "text-[#F4EFE6]"}>
                 • Collect Rice: {hasRice ? "1/1" : "0/1"}
               </li>
@@ -700,8 +710,97 @@ export default function PlayPage() {
               {repairedLocal && <li className="text-[#4ADE80] text-[10px]">✓ Oxygen &amp; Supply Repaired</li>}
             </ul>
           )}
+
+          {customWaypoint && (
+            <button
+              type="button"
+              onClick={() => {
+                setCustomWaypoint(null);
+                setCustomWaypointLabel("");
+              }}
+              className="mt-2 w-full text-[10px] font-display font-bold uppercase tracking-wider px-2 py-1 rounded bg-[#FBBF24]/15 border border-[#FBBF24]/40 text-[#FBBF24] hover:bg-[#FBBF24]/25"
+            >
+              Route: {customWaypointLabel} (Clear)
+            </button>
+          )}
         </div>
       </div>
+
+      {/* RIGHT-SIDE SHOP INGREDIENT PANEL (Appears when floating near any Lunar Shop) */}
+      {(() => {
+        const nearShop = LUNAR_SHOPS.find(
+          (shop) => Math.hypot(playerPos.x - shop.position[0], playerPos.z - shop.position[2]) < 8.5
+        );
+        if (!nearShop) return null;
+        return (
+          <aside
+            data-testid="shop-supply-panel"
+            className="pointer-events-auto fixed right-3 top-[226px] sm:top-[234px] z-30 w-56 sm:w-72 bg-[#070B14]/92 border-2 rounded-xl p-3 backdrop-blur-md shadow-2xl space-y-2.5"
+            style={{ borderColor: nearShop.accent }}
+          >
+            <div className="flex items-center justify-between border-b border-white/15 pb-2">
+              <div>
+                <p
+                  className="font-display text-xs sm:text-sm font-bold uppercase tracking-wider"
+                  style={{ color: nearShop.accent }}
+                >
+                  {nearShop.name}
+                </p>
+                <p className="text-[10px] text-[#BDD6E6]/80">{nearShop.subtitle}</p>
+              </div>
+              <span className="px-2 py-0.5 rounded-full bg-white/10 text-[9px] font-display font-bold uppercase text-[#F4EFE6]">
+                SHOP OPEN
+              </span>
+            </div>
+            <p className="text-[10px] uppercase tracking-wider text-[#FBBF24] font-semibold">
+              Available for Paati — Tap Collect:
+            </p>
+            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+              {nearShop.items.map((itemId) => {
+                const meta = INGREDIENT_CATALOG[itemId];
+                if (!meta) return null;
+                const qty = invMap[itemId] ?? 0;
+                return (
+                  <div
+                    key={itemId}
+                    className="flex items-center justify-between gap-2 bg-[#111726]/90 border border-white/10 rounded-lg px-2.5 py-1.5"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-base shrink-0">{meta.icon}</span>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-bold text-[#F4EFE6] truncate">{meta.name}</p>
+                        <p className="text-[10px] text-[#BDD6E6]/75">Owned: {qty}</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSfx("collect");
+                        setGuestInventory((prev) => ({
+                          ...prev,
+                          [itemId]: (prev[itemId] ?? 0) + 1,
+                        }));
+                        showToast(`Collected ${meta.name} from ${nearShop.name} for Paati!`);
+                        if (user) {
+                          fetch("/api/game/collect", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ itemId, amount: 1 }),
+                          }).catch(() => {});
+                          queryClient.invalidateQueries({ queryKey: ["auth-me"] });
+                        }
+                      }}
+                      className="shrink-0 px-2.5 py-1 rounded-md text-[10px] font-display font-bold uppercase tracking-wider bg-[#FFD400] hover:bg-[#FFE14C] text-[#212121] border border-[#212121] shadow-sm transition-transform active:scale-95"
+                    >
+                      Collect
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </aside>
+        );
+      })()}
 
       {/* TOAST NOTIFICATION */}
       {toast && (
