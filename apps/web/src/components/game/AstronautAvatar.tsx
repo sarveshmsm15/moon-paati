@@ -15,6 +15,7 @@ interface AstronautAvatarProps {
   label?: string;
   showCompanionDrone?: boolean;
   isFloating?: boolean;
+  isFiring?: boolean;
 }
 
 export function AstronautAvatar({
@@ -25,22 +26,31 @@ export function AstronautAvatar({
   label,
   showCompanionDrone = false,
   isFloating = true,
+  isFiring = false,
 }: AstronautAvatarProps) {
   const bodyRef = useRef<THREE.Group>(null);
   const droneRef = useRef<THREE.Group>(null);
+  const recoilRef = useRef(0);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
+    if (isFiring) {
+      recoilRef.current = 0.24;
+    } else {
+      recoilRef.current *= 0.82;
+    }
     if (bodyRef.current) {
       if (isFloating) {
         // Low-gravity lunar EVA floating outside Paati's Kitchen
         bodyRef.current.position.y = 0.52 + Math.sin(t * 2.4) * 0.16;
-        const targetTilt = animation === "run" ? 0.34 : animation === "walk" ? 0.2 : 0.06;
-        bodyRef.current.rotation.x += (targetTilt - bodyRef.current.rotation.x) * 0.12;
+        bodyRef.current.position.z = -recoilRef.current * 0.45;
+        const targetTilt = (animation === "run" ? 0.34 : animation === "walk" ? 0.2 : 0.06) - recoilRef.current * 0.3;
+        bodyRef.current.rotation.x += (targetTilt - bodyRef.current.rotation.x) * 0.18;
         bodyRef.current.rotation.z = Math.sin(t * 1.6) * 0.05;
       } else {
         // Walking inside Paati's pressurized Kitchen
-        bodyRef.current.rotation.x += (0 - bodyRef.current.rotation.x) * 0.18;
+        bodyRef.current.position.z = -recoilRef.current * 0.3;
+        bodyRef.current.rotation.x += (-recoilRef.current * 0.2 - bodyRef.current.rotation.x) * 0.18;
         if (animation === "run") {
           bodyRef.current.position.y = Math.abs(Math.sin(t * 11)) * 0.14;
           bodyRef.current.rotation.z = Math.sin(t * 11) * 0.05;
@@ -74,6 +84,12 @@ export function AstronautAvatar({
         <Suspense fallback={null}>
           <GlbModel file="astronaut.glb" />
         </Suspense>
+        {isFiring && (
+          <mesh position={[0.36, 0.96, 0.92]}>
+            <sphereGeometry args={[0.16, 12, 12]} />
+            <meshStandardMaterial color="#FEF08A" emissive="#38BDF8" emissiveIntensity={4} transparent opacity={0.95} />
+          </mesh>
+        )}
         {isFloating && (
           <group position={[0, 0.72, -0.32]}>
             <mesh position={[-0.18, 0, 0]} rotation={[Math.PI, 0, 0]}>

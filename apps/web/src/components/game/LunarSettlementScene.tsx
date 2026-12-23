@@ -81,6 +81,7 @@ interface LunarSettlementSceneProps {
   onInteract: (target: InteractableTarget) => void;
   onPlayerMoveSync: (pos: Vector3Tuple, rotY: number, anim: AnimationState) => void;
   onEnemyDefeated?: (alien: AlienEnemyState) => void;
+  onCombatHit?: (damage: number, crit: boolean) => void;
 }
 
 export function LunarSettlementScene({
@@ -100,6 +101,7 @@ export function LunarSettlementScene({
   onInteract,
   onPlayerMoveSync,
   onEnemyDefeated,
+  onCombatHit,
 }: LunarSettlementSceneProps) {
   const { camera } = useThree();
   const keys = useRef<Record<string, boolean>>({});
@@ -118,31 +120,51 @@ export function LunarSettlementScene({
   aliensRef.current = aliens;
 
   const playerWrapperRef = useRef<THREE.Group>(null);
+  const shakeRef = useRef(0);
   const [animState, setAnimState] = useState<AnimationState>("idle");
   const [boltPos, setBoltPos] = useState<[number, number, number] | null>(null);
+  const [isFiring, setIsFiring] = useState(false);
+  const [hitFx, setHitFx] = useState<
+    Array<{ id: number; pos: [number, number, number]; dmg: number; crit: boolean }>
+  >([]);
 
   const fireStunBlaster = React.useCallback(() => {
     const dirX = Math.sin(rotYRef.current);
     const dirZ = Math.cos(rotYRef.current);
+    shakeRef.current = 0.28;
+    setIsFiring(true);
     setBoltPos([
-      posRef.current.x + dirX * 2.2,
-      posRef.current.y + 1.0,
-      posRef.current.z + dirZ * 2.2,
+      posRef.current.x + dirX * 3.0,
+      posRef.current.y + 1.15,
+      posRef.current.z + dirZ * 3.0,
     ]);
-    setTimeout(() => setBoltPos(null), 180);
+    setTimeout(() => {
+      setBoltPos(null);
+      setIsFiring(false);
+    }, 170);
 
     const now = Date.now();
     let hitAny = false;
+    const newFx: Array<{ id: number; pos: [number, number, number]; dmg: number; crit: boolean }> = [];
     const nextAliens = aliensRef.current.map((a) => {
       if (a.defeatedUntil > now) return a;
       const dx = a.position.x - posRef.current.x;
       const dz = a.position.z - posRef.current.z;
       const dist = Math.hypot(dx, dz);
-      if (dist <= 6.2) {
+      if (dist <= 8.5) {
         hitAny = true;
-        const nextHp = Math.max(0, a.hp - 25);
-        const knockX = a.position.x + (dx / Math.max(dist, 0.1)) * 1.4;
-        const knockZ = a.position.z + (dz / Math.max(dist, 0.1)) * 1.4;
+        const crit = dist < 4.5 || Math.random() > 0.65;
+        const dmg = crit ? 40 : 25;
+        const nextHp = Math.max(0, a.hp - dmg);
+        const knockX = a.position.x + (dx / Math.max(dist, 0.1)) * 1.8;
+        const knockZ = a.position.z + (dz / Math.max(dist, 0.1)) * 1.8;
+        newFx.push({
+          id: now + Math.random(),
+          pos: [a.position.x, a.position.y + 1.25, a.position.z],
+          dmg,
+          crit,
+        });
+        onCombatHit?.(dmg, crit);
         const updated: AlienEnemyState = {
           ...a,
           hp: nextHp,
@@ -160,9 +182,14 @@ export function LunarSettlementScene({
     });
 
     if (hitAny) {
+      shakeRef.current = 0.48;
       onAliensUpdate(nextAliens);
+      setHitFx((prev) => [...prev, ...newFx]);
+      setTimeout(() => {
+        setHitFx((prev) => prev.filter((fx) => !newFx.some((n) => n.id === fx.id)));
+      }, 650);
     }
-  }, [onAliensUpdate, onEnemyDefeated]);
+  }, [onAliensUpdate, onEnemyDefeated, onCombatHit]);
 
   const [surfaceTex, setSurfaceTex] = useState<THREE.Texture | null>(null);
   const [skyMoonTex, setSkyMoonTex] = useState<THREE.Texture | null>(null);
@@ -280,6 +307,11 @@ export function LunarSettlementScene({
       cameraYaw.current
     );
     const desiredCamPos = posRef.current.clone().add(camOffset);
+    if (shakeRef.current > 0.01) {
+      desiredCamPos.x += (Math.random() - 0.5) * shakeRef.current;
+      desiredCamPos.y += (Math.random() - 0.5) * shakeRef.current * 0.7;
+      shakeRef.current *= 0.84;
+    }
     camera.position.lerp(desiredCamPos, 1 - Math.exp(-8 * dt));
     camera.lookAt(posRef.current.x, posRef.current.y + 1.2, posRef.current.z);
 
@@ -687,6 +719,53 @@ export function LunarSettlementScene({
         </group>
       )}
 
+      {/* Impact Bio-Splatter & Floating Damage Burst FX */}
+      {hitFx.map((fx) => (
+        <group key={fx.id} position={fx.pos}>
+          {/* Realistic crimson impact droplets */}
+          {[-0.4, 0.35, -0.2, 0.28, 0].map((ox, i) => (
+            <mesh key={i} position={[ox, 0.15 + i * 0.09, (i % 2 === 0 ? 1 : -1) * 0.28]}>
+              <sphereGeometry args={[fx.crit ? 0.11 : 0.08, 8, 8]} />
+              <meshStandardMaterial
+                color={i % 2 === 0 ? "#B91C1C" : "#EF4444"}
+                emissive="#991B1B"
+                emissiveIntensity={1.2}
+                roughness={0.25}
+              />
+            </mesh>
+          ))}
+          <Html center distanceFactor={10}>
+            <div
+              className={`font-display font-bold text-sm drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] whitespace-nowrap pointer-events-none ${
+                fx.crit ? "text-[#FFD400] scale-125" : "text-[#EF4444]"
+              }`}
+            >
+              -{fx.dmg} {fx.crit ? "CRIT!" : ""}
+            </div>
+          </Html>
+        </group>
+      ))}
+
+      {/* Allied Squad Astronauts defending the Moon Base perimeter */}
+      <AstronautAvatar
+        position={[9.5, 0, 12.5]}
+        rotationY={0.8}
+        animation="walk"
+        customization={{ ...customization, visorTint: "#22C55E" }}
+        label="SQUAD • KABIR"
+        isFloating
+        isFiring={Math.floor(Date.now() / 1600) % 2 === 0}
+      />
+      <AstronautAvatar
+        position={[-10.5, 0, 10.5]}
+        rotationY={-0.6}
+        animation="walk"
+        customization={{ ...customization, visorTint: "#F59E0B" }}
+        label="SQUAD • MEERA-2"
+        isFloating
+        isFiring={Math.floor(Date.now() / 1900) % 2 === 0}
+      />
+
       {/* 5 Stylized Alien Enemies */}
       <AlienEnemies aliens={aliens} />
 
@@ -700,6 +779,7 @@ export function LunarSettlementScene({
           label={displayName}
           showCompanionDrone
           isFloating={Math.hypot(posRef.current.x, posRef.current.z + 7) >= 7.5}
+          isFiring={isFiring}
         />
       </group>
 

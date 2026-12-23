@@ -212,6 +212,15 @@ def build_astronaut():
         add_part("cube", f"MmuArmCtrl_{sx}", (sx * 0.38, 0.94, 0.05), (0.06, 0.22, 0.07), mat=mmu_white)
         add_part("cyl", f"MmuThruster_{sx}", (sx * 0.36, 1.43, -0.22), (0.045, 0.045, 0.06), mat=tech_dark)
 
+    # Futuristic Tactical Pulse Rifle in Right Hand (PUBG / Free Fire EVA Operator Gear)
+    gun_metal = make_mat("GunMetal", (0.12, 0.14, 0.19, 1.0), metallic=0.88, roughness=0.22)
+    gun_glow = make_mat("GunGlow", (0.12, 0.85, 1.0, 1.0), emission=(0.12, 0.85, 1.0, 1.0), emission_strength=2.2)
+    add_part("cube", "BlasterBody", (0.36, 0.94, 0.42), (0.045, 0.065, 0.24), mat=gun_metal)
+    add_part("cyl", "BlasterBarrel", (0.36, 0.96, 0.68), (0.018, 0.018, 0.20), rot=(math.radians(90), 0, 0), mat=gun_metal)
+    add_part("cube", "BlasterCoil", (0.36, 0.99, 0.48), (0.024, 0.018, 0.14), mat=gun_glow)
+    add_part("cube", "BlasterSight", (0.36, 1.03, 0.38), (0.026, 0.028, 0.06), mat=tech_dark)
+    add_part("cube", "BlasterGrip", (0.36, 0.85, 0.30), (0.028, 0.065, 0.04), rot=(math.radians(18), 0, 0), mat=tech_dark)
+
     export_glb("astronaut.glb")
 
 

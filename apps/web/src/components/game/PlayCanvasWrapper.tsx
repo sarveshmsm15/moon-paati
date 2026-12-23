@@ -33,6 +33,7 @@ interface PlayCanvasWrapperProps {
   onInteract: (target: InteractableTarget) => void;
   onPlayerMoveSync: (pos: Vector3Tuple, rotY: number, anim: AnimationState) => void;
   onEnemyDefeated?: (alien: AlienEnemyState) => void;
+  onCombatHit?: (damage: number, crit: boolean) => void;
 }
 
 class SceneErrorBoundary extends Component<

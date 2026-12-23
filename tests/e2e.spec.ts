@@ -37,7 +37,11 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await expect(page.getByText("Astronaut Ananya").first()).toBeVisible();
     await expect(page.getByText(/Crater Exploration Zone|Paati's Kitchen/)).toBeVisible();
     await expect(page.getByText(/Paati's First Lunar Dosa/i)).toBeVisible();
-    await expect(page.getByRole("button", { name: /Rice/ })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Heal/ })).toBeVisible();
+    await page.getByTestId("unified-pantry-toggle").click();
+    const drawer = page.getByTestId("unified-pantry-drawer");
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByText("Starlight Rice")).toBeVisible();
+    await expect(drawer.getByText("Crater Onion")).toBeVisible();
+    await expect(drawer.getByText("Space Health Kit")).toBeVisible();
   });
 });

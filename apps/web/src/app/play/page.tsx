@@ -84,7 +84,12 @@ export default function PlayPage() {
   const [aliens, setAliens] = useState<AlienEnemyState[]>(() => createInitialAliens());
   const [stunSeq, setStunSeq] = useState(0);
   const [guestInventory, setGuestInventory] = useState<Record<string, number>>({ health_kit: 1 });
-  const [selectedSlot, setSelectedSlot] = useState(0);
+  const [pantryOpen, setPantryOpen] = useState(false);
+  const [eliminations, setEliminations] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [earnedCoins, setEarnedCoins] = useState(0);
+  const [hitMarker, setHitMarker] = useState<"none" | "hit" | "crit">("none");
+  const [damageFlash, setDamageFlash] = useState(false);
 
   // HUD Controls & Modals
   const [mapExpanded, setMapExpanded] = useState(false);
@@ -135,7 +140,7 @@ export default function PlayPage() {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const k = e.key.toLowerCase();
       if (k === "m") setMapExpanded((v) => !v);
-      if (k === "q") setSelectedSlot((s) => (s + 1) % 5);
+      if (k === "q") setPantryOpen((o) => !o);
       if (e.key === "Escape") setPaused((p) => !p);
     };
     window.addEventListener("keydown", onKey);
@@ -230,6 +235,9 @@ export default function PlayPage() {
   const handlePlayerDamage = useCallback(
     (amount: number) => {
       playSfx("error");
+      setDamageFlash(true);
+      setTimeout(() => setDamageFlash(false), 260);
+      setCombo(0);
       setPlayerHp((hp) => {
         const next = Math.max(0, hp - amount);
         if (next === 0) {
@@ -242,10 +250,19 @@ export default function PlayPage() {
     [showToast]
   );
 
+  const handleCombatHit = useCallback((damage: number, crit: boolean) => {
+    setHitMarker(crit ? "crit" : "hit");
+    setCombo((c) => c + 1);
+    setEarnedCoins((c) => c + (crit ? 8 : 4));
+    setTimeout(() => setHitMarker("none"), 220);
+  }, []);
+
   const handleEnemyDefeated = useCallback(
     (alien: AlienEnemyState) => {
       playSfx("success");
-      showToast(`Stunned ${alien.name}! +30 XP`);
+      setEliminations((e) => e + 1);
+      setEarnedCoins((c) => c + 25);
+      showToast(`Eliminated ${alien.name}! +25 Coins • +30 XP`);
       if (alien.dropsItemId) {
         setGuestInventory((prev) => ({
           ...prev,
@@ -603,7 +620,33 @@ export default function PlayPage() {
         onInteract={handleInteract}
         onPlayerMoveSync={handlePlayerMoveSync}
         onEnemyDefeated={handleEnemyDefeated}
+        onCombatHit={handleCombatHit}
       />
+
+      {/* DAMAGE VIGNETTE FLASH (Free Fire / PUBG Combat Feedback) */}
+      {damageFlash && (
+        <div className="pointer-events-none fixed inset-0 z-20 border-[10px] border-[#EF4444]/70 shadow-[inset_0_0_90px_rgba(239,68,68,0.65)] transition-opacity" />
+      )}
+
+      {/* TACTICAL CENTER CROSSHAIR & HIT MARKER */}
+      <div className="pointer-events-none fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center">
+        <div className="relative w-7 h-7">
+          <span className="absolute left-1/2 top-0 -translate-x-1/2 w-[2px] h-2 bg-white/80 rounded-full" />
+          <span className="absolute left-1/2 bottom-0 -translate-x-1/2 w-[2px] h-2 bg-white/80 rounded-full" />
+          <span className="absolute top-1/2 left-0 -translate-y-1/2 h-[2px] w-2 bg-white/80 rounded-full" />
+          <span className="absolute top-1/2 right-0 -translate-y-1/2 h-[2px] w-2 bg-white/80 rounded-full" />
+          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1 h-1 rounded-full bg-[#38BDF8]" />
+          {hitMarker !== "none" && (
+            <div
+              className={`absolute inset-0 flex items-center justify-center text-lg font-black leading-none ${
+                hitMarker === "crit" ? "text-[#FFD400] scale-125" : "text-[#EF4444]"
+              }`}
+            >
+              ✕
+            </div>
+          )}
+        </div>
+      </div>
 
       {/* TOP-LEFT: GTA-STYLE MINIMAP + PLAYER PORTRAIT / HP / ENERGY */}
       <div className="pointer-events-none fixed top-3 left-3 flex items-start gap-3 z-30">
@@ -643,15 +686,20 @@ export default function PlayPage() {
         </div>
       </div>
 
-      {/* TOP-RIGHT: COINS, EXIT & COLLAPSIBLE MISSION TRACKER */}
+      {/* TOP-RIGHT: LIVE COINS, ELIMINATIONS, COMBO, EXIT & MISSION TRACKER */}
       <div className="pointer-events-none fixed top-3 right-3 flex flex-col items-end gap-2 z-30">
-        <div className="pointer-events-auto flex items-center gap-2 bg-[#000015]/90 border border-white/15 px-2.5 py-1.5 rounded-full backdrop-blur-md shadow-xl">
-          <div className="px-2.5 py-1 rounded-full text-xs font-orbitron font-bold text-[#FCD052]">
-            🪙 {user?.lunarCoins ?? 1250}
+        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 bg-[#000015]/90 border border-white/15 px-2 sm:px-2.5 py-1.5 rounded-full backdrop-blur-md shadow-xl">
+          <div className="px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-orbitron font-bold text-[#FCD052]">
+            🪙 {(user?.lunarCoins ?? 0) + earnedCoins}
           </div>
-          <div className="px-2.5 py-1 rounded-full text-xs font-orbitron font-bold text-[#38BDF8]">
-            💎 50
+          <div className="px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-orbitron font-bold text-[#EF4444]">
+            ⚔️ {eliminations}
           </div>
+          {combo > 1 && (
+            <div className="px-2 py-0.5 rounded-full bg-[#FFD400] text-[#212121] text-[10px] font-display font-bold uppercase">
+              {combo}x
+            </div>
+          )}
           {mode === "duo" && activeRoomCode && (
             <div
               data-testid="duo-room-badge"
@@ -822,36 +870,90 @@ export default function PlayPage() {
         </div>
       )}
 
-      {/* BOTTOM-CENTER: INVENTORY HUD BAR */}
-      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-[#070B14]/88 border border-[#BDD6E6]/30 px-3 py-2 rounded-xl backdrop-blur-md">
-        {inventoryBarItems.map((slot, idx) => {
-          const qty = invMap[slot.id] ?? 0;
-          const isSelected = selectedSlot === idx;
-          return (
-            <button
-              key={slot.id}
-              type="button"
-              onClick={() => {
-                setSelectedSlot(idx);
-                if (slot.id === "health_kit" && qty > 0 && playerHp < 100) {
-                  setGuestInventory((prev) => ({ ...prev, health_kit: Math.max(0, (prev.health_kit ?? 1) - 1) }));
-                  setPlayerHp((h) => Math.min(100, h + 45));
-                  playSfx("success");
-                  showToast("Used Space Health Kit! +45 HP");
-                }
-              }}
-              className={`relative w-12 h-12 rounded-lg border flex flex-col items-center justify-center transition-all ${
-                isSelected ? "border-[#DE8435] bg-[#DE8435]/15 scale-105" : "border-[#BDD6E6]/20 bg-[#111726]"
-              }`}
-            >
-              <span className="text-lg">{slot.icon}</span>
-              <span className="text-[9px] font-condensed uppercase text-[#BDD6E6]">{slot.label}</span>
-              <span className="absolute -top-1.5 -right-1.5 px-1.5 rounded-full bg-[#070B14] border border-[#BDD6E6]/40 text-[10px] font-mono text-[#F4EFE6]">
-                {qty}
+      {/* BOTTOM-CENTER: SINGLE UNIFIED COLLAPSIBLE PANTRY & INGREDIENTS BOX */}
+      <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2">
+        {pantryOpen && (
+          <div
+            data-testid="unified-pantry-drawer"
+            className="w-[300px] sm:w-[360px] bg-[#070B14]/95 border-2 border-[#FFD400] rounded-2xl p-3.5 backdrop-blur-md shadow-[0_12px_40px_rgba(0,0,0,0.8)] space-y-2.5"
+          >
+            <div className="flex items-center justify-between border-b border-white/15 pb-2">
+              <span className="font-display text-xs sm:text-sm font-bold uppercase tracking-wider text-[#FFD400]">
+                🎒 Ingredients &amp; Pantry
               </span>
-            </button>
-          );
-        })}
+              <button
+                type="button"
+                onClick={() => setPantryOpen(false)}
+                className="text-[10px] font-display uppercase font-bold px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white"
+              >
+                Close
+              </button>
+            </div>
+            <div className="grid grid-cols-1 gap-1.5 max-h-60 overflow-y-auto pr-1">
+              {Object.values(INGREDIENT_CATALOG).map((item) => {
+                const qty = invMap[item.id] ?? 0;
+                return (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between gap-2 bg-[#111726] border border-white/10 rounded-lg px-2.5 py-1.5"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-lg shrink-0">{item.icon}</span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-[#F4EFE6] truncate">{item.name}</p>
+                        <p className="text-[10px] text-[#BDD6E6]/70">{item.zone}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {item.id === "health_kit" && qty > 0 && playerHp < 100 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGuestInventory((prev) => ({
+                              ...prev,
+                              health_kit: Math.max(0, (prev.health_kit ?? 1) - 1),
+                            }));
+                            setPlayerHp((h) => Math.min(100, h + 45));
+                            playSfx("success");
+                            showToast("Used Space Health Kit! +45 HP");
+                          }}
+                          className="px-2 py-0.5 rounded bg-[#22C55E] text-[#070B14] text-[10px] font-display font-bold uppercase"
+                        >
+                          Use
+                        </button>
+                      )}
+                      <span className="min-w-[28px] text-center px-1.5 py-0.5 rounded-full bg-[#070B14] border border-[#BDD6E6]/35 text-[11px] font-mono font-bold text-[#FFD400]">
+                        {qty}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <button
+          type="button"
+          data-testid="unified-pantry-toggle"
+          onClick={() => setPantryOpen((o) => !o)}
+          className="flex items-center gap-3 px-4 py-2.5 bg-[#070B14]/92 hover:bg-[#111726] border-2 border-[#FFD400]/80 rounded-2xl backdrop-blur-md shadow-xl transition-all active:scale-95"
+        >
+          <span className="text-sm sm:text-base tracking-tight">🌾 🌿 🧅 🍅 🩹</span>
+          <div className="text-left">
+            <p className="font-display text-xs font-bold uppercase tracking-wider text-[#FFD400]">
+              Ingredients
+            </p>
+            <p className="text-[10px] text-[#BDD6E6]">
+              {Object.values(invMap).reduce((sum, n) => sum + n, 0)} collected • Tap to view
+            </p>
+          </div>
+          {pantryOpen ? (
+            <ChevronDown className="w-4 h-4 text-[#FFD400]" />
+          ) : (
+            <ChevronUp className="w-4 h-4 text-[#FFD400]" />
+          )}
+        </button>
       </div>
 
       {/* PAATI THUNGLISH DIALOGUE MODAL */}
