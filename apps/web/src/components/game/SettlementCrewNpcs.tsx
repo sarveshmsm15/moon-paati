@@ -1,59 +1,54 @@
 "use client";
 
-import React, { Suspense } from "react";
-import { Html } from "@react-three/drei";
-import { GlbModel } from "./GlbModel";
+import React from "react";
+import { CharacterBillboard } from "./CharacterBillboard";
 
 export function SettlementCrewNpcs() {
   return (
     <group>
       {/* Sous-Chef Mani in Paati's Kitchen */}
-      <group position={[-2.5, 0, -6.2]} rotation={[0, 0.4, 0]}>
-        <Html position={[0, 2.25, 0]} center distanceFactor={10}>
-          <div className="px-1.5 py-0.5 bg-[#000015]/80 border border-[#F59E0B]/60 rounded text-[9px] font-orbitron uppercase text-[#FCD052] whitespace-nowrap pointer-events-none">
-            Mani
-          </div>
-        </Html>
-        <Suspense fallback={null}>
-          <GlbModel file="chef.glb" />
-        </Suspense>
-      </group>
+      <CharacterBillboard
+        image="/images/crew/mani.png"
+        label="MANI • CHEF"
+        borderColor="#F59E0B"
+        textColor="#FCD052"
+        position={[-2.5, 0, -6.2]}
+        height={2.35}
+        width={1.08}
+      />
 
       {/* Botanist Kavya in Lunar Greenhouse */}
-      <group position={[15.5, 0, -2.8]} rotation={[0, -0.5, 0]}>
-        <Html position={[0, 2.25, 0]} center distanceFactor={10}>
-          <div className="px-1.5 py-0.5 bg-[#000015]/80 border border-[#1DE29B]/60 rounded text-[9px] font-orbitron uppercase text-[#1DE29B] whitespace-nowrap pointer-events-none">
-            Kavya
-          </div>
-        </Html>
-        <Suspense fallback={null}>
-          <GlbModel file="botanist.glb" />
-        </Suspense>
-      </group>
+      <CharacterBillboard
+        image="/images/crew/kavya.png"
+        label="KAVYA • BOTANIST"
+        borderColor="#1DE29B"
+        textColor="#1DE29B"
+        position={[15.5, 0, -2.8]}
+        height={2.35}
+        width={0.98}
+      />
 
       {/* Commander Vikram at Supply Station */}
-      <group position={[-15.2, 0, -2.4]} rotation={[0, -0.45, 0]}>
-        <Html position={[0, 2.25, 0]} center distanceFactor={10}>
-          <div className="px-1.5 py-0.5 bg-[#000015]/80 border border-[#38BDF8]/60 rounded text-[9px] font-orbitron uppercase text-[#38BDF8] whitespace-nowrap pointer-events-none">
-            Vikram
-          </div>
-        </Html>
-        <Suspense fallback={null}>
-          <GlbModel file="commander.glb" />
-        </Suspense>
-      </group>
+      <CharacterBillboard
+        image="/images/crew/vikram.png"
+        label="COMMANDER VIKRAM"
+        borderColor="#38BDF8"
+        textColor="#38BDF8"
+        position={[-15.2, 0, -2.4]}
+        height={2.5}
+        width={1.08}
+      />
 
-      {/* Dr. Meera (spaced cleanly on west deck) */}
-      <group position={[-20.6, 0, -2.0]} rotation={[0, 0.55, 0]}>
-        <Html position={[0, 2.2, 0]} center distanceFactor={10}>
-          <div className="px-1.5 py-0.5 bg-[#000015]/80 border border-white/40 rounded text-[9px] font-orbitron uppercase text-white whitespace-nowrap pointer-events-none">
-            Dr. Meera
-          </div>
-        </Html>
-        <Suspense fallback={null}>
-          <GlbModel file="scientist.glb" />
-        </Suspense>
-      </group>
+      {/* Dr. Meera at Research Deck */}
+      <CharacterBillboard
+        image="/images/crew/meera.png"
+        label="DR. MEERA"
+        borderColor="#FFFFFF"
+        textColor="#FFFFFF"
+        position={[-20.4, 0, -2.0]}
+        height={2.4}
+        width={0.98}
+      />
     </group>
   );
 }

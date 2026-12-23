@@ -10,26 +10,58 @@ const CREW_CARDS = [
   {
     name: "Arjun — Striker",
     role: "MMU EVA Astronaut",
-    desc: "Suited up in pressurized white EVA gear with twin thrusters and a stun blaster for Crater patrols.",
-    img: "/images/astronaut-eva.jpg",
+    desc: "Suited up in pressurized white-and-gold EVA gear to lead Crater patrols.",
+    img: "/images/crew/arjun.png",
     badge: "SOLO HERO",
     bg: "#C2EFFF",
   },
   {
     name: "Paati — Head Chef",
     role: "Lunar Kitchen Commander",
-    desc: "Wielding her slotted spatula and dosa flipper, Paati turns lunar harvests into legendary feasts.",
-    img: "/images/paati-ref.jpg",
+    desc: "In her maroon silk saree and pot apron, Paati turns harvests into legendary feasts.",
+    img: "/images/crew/paati.png",
     badge: "KITCHEN",
     bg: "#FFE14C",
   },
   {
     name: "Ananya — Scout",
-    role: "Hydroponics Specialist",
-    desc: "Navigates the Glass Greenhouse & Crater Exploration Zone with GTA radar precision.",
-    img: "/images/nasa-hydroponics.jpg",
-    badge: "GREENHOUSE",
+    role: "Recon Astronaut",
+    desc: "Navigates distant lunar shops & Star Gates with GTA radar precision.",
+    img: "/images/crew/ananya.png",
+    badge: "SCOUT",
     bg: "#FFFFFF",
+  },
+  {
+    name: "Kavya — Botanist",
+    role: "Hydroponics Specialist",
+    desc: "Grows fresh tomatoes, curry leaves, rice, and green chilies in the dome.",
+    img: "/images/crew/kavya.png",
+    badge: "GREENHOUSE",
+    bg: "#D1FAE5",
+  },
+  {
+    name: "Mani — Sous-Chef",
+    role: "Kitchen Assistant",
+    desc: "Keeps the dosa batter fermented and spices toasted in low lunar gravity.",
+    img: "/images/crew/mani.png",
+    badge: "GALLEY",
+    bg: "#FEF3C7",
+  },
+  {
+    name: "Commander Vikram",
+    role: "Mission Director",
+    desc: "Oversees the South Pole Supply Station, oxygen locks, and crew safety.",
+    img: "/images/crew/vikram.png",
+    badge: "COMMAND",
+    bg: "#DBEAFE",
+  },
+  {
+    name: "Dr. Meera",
+    role: "Chief Scientist",
+    desc: "Tracks alien bio-signals and lunar regolith nutrients from the research deck.",
+    img: "/images/crew/meera.png",
+    badge: "SCIENCE",
+    bg: "#F3E8FF",
   },
 ];
 
@@ -238,7 +270,7 @@ export default function HomePage() {
           </div>
 
           {/* Crew Selector Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {CREW_CARDS.map((c, idx) => {
               const active = idx === selectedCrew;
               return (
@@ -249,19 +281,22 @@ export default function HomePage() {
                     playSfx("click");
                     setSelectedCrew(idx);
                   }}
-                  className={`text-left rounded-3xl p-6 border-4 border-[#212121] transition-all ${
+                  className={`text-left rounded-3xl p-5 border-4 border-[#212121] transition-all ${
                     active
                       ? "bg-[#FFFFF5] shadow-[0_10px_0_0_#212121] -translate-y-2"
                       : "bg-[#F9F9ED]/90 shadow-[0_6px_0_0_#EB8D00] hover:-translate-y-1"
                   }`}
                 >
-                  <div className="aspect-[4/3] rounded-2xl overflow-hidden border-2 border-[#212121] mb-4 bg-white">
+                  <div
+                    className="aspect-[3/4] rounded-2xl overflow-hidden border-2 border-[#212121] mb-4 flex items-end justify-center p-2"
+                    style={{ backgroundColor: c.bg }}
+                  >
                     <img
                       src={getAssetPath(c.img)}
                       alt={c.name}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain drop-shadow-md"
                     />
                   </div>
                   <span className="inline-block px-3 py-0.5 rounded-full bg-[#E61A66] text-[#FFFFF5] font-display text-[11px] font-bold">

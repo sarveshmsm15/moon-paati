@@ -519,9 +519,9 @@ export default function PlayPage() {
                       }`}
                     >
                       <img
-                        src={getAssetPath("/images/astronaut-eva.jpg")}
-                        alt="EVA Astronaut"
-                        className="w-12 h-12 rounded-xl object-cover border-2 border-[#212121] shrink-0"
+                        src={getAssetPath("/images/crew/arjun.png")}
+                        alt="Astronaut Arjun"
+                        className="w-12 h-14 rounded-xl object-contain bg-[#C2EFFF]/60 border-2 border-[#212121] shrink-0 p-0.5"
                       />
                       <div className="min-w-0">
                         <div className="flex items-center justify-between gap-2 mb-1">
@@ -548,9 +548,9 @@ export default function PlayPage() {
                       }`}
                     >
                       <img
-                        src={getAssetPath("/images/paati-ref.jpg")}
-                        alt="Paati Kitchen"
-                        className="w-12 h-12 rounded-xl object-cover bg-white border-2 border-[#212121] shrink-0"
+                        src={getAssetPath("/images/crew/ananya.png")}
+                        alt="Astronaut Ananya"
+                        className="w-12 h-14 rounded-xl object-contain bg-[#FFE14C]/60 border-2 border-[#212121] shrink-0 p-0.5"
                       />
                       <div className="min-w-0">
                         <div className="flex items-center justify-between gap-2 mb-1">
