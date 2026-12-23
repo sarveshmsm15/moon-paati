@@ -39,7 +39,13 @@ def add_part(kind, name, loc, scale=(1, 1, 1), rot=(0, 0, 0), mat=None, smooth=T
     obj = bpy.context.active_object
     obj.name = name
     obj.scale = scale
-    obj.rotation_euler = rot
+    # Export uses export_yup=False so Three.js receives (X, Y=up, Z=depth).
+    # Blender cylinders/cones default to pointing along Z, so offset X rotation by +90°
+    # to make rot=(0,0,0) stand upright along Y (and rot=(90°,0,0) point forward along Z).
+    if kind in ("cyl", "cone"):
+        obj.rotation_euler = (rot[0] + math.pi / 2, rot[1], rot[2])
+    else:
+        obj.rotation_euler = rot
     if smooth and kind in ("sphere", "cyl", "torus", "cone"):
         bpy.ops.object.shade_smooth()
     if mat:

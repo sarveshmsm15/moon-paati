@@ -190,7 +190,7 @@ export function LunarTerrain3D({
         />
       </mesh>
 
-      {/* Instanced 3D Lunar Boulders & Rocks (1 Draw Call) */}
+      {/* Instanced 3D Lunar Boulders & Rocks (1 Draw Call, Matte Basalt PBR) */}
       <instancedMesh
         ref={rocksRef}
         args={[undefined, undefined, rockTransforms.length]}
@@ -199,13 +199,9 @@ export function LunarTerrain3D({
       >
         <dodecahedronGeometry args={[1, 1]} />
         <meshStandardMaterial
-          key={surfaceTex ? "rocks-tex" : "rocks-raw"}
-          map={surfaceTex}
-          bumpMap={surfaceTex}
-          bumpScale={0.4}
-          color={surfaceTex ? "#E2E8F0" : "#788292"}
-          roughness={0.92}
-          metalness={0.06}
+          color="#6B7280"
+          roughness={0.94}
+          metalness={0.05}
         />
       </instancedMesh>
 
@@ -219,12 +215,9 @@ export function LunarTerrain3D({
         >
           <torusGeometry args={[cr * 0.92, depth * 0.22, 10, 32]} />
           <meshStandardMaterial
-            key={surfaceTex ? `rim-tex-${idx}` : `rim-raw-${idx}`}
-            map={surfaceTex}
-            bumpMap={surfaceTex}
-            bumpScale={0.45}
-            color={surfaceTex ? "#CBD5E1" : "#64748B"}
+            color="#525B6B"
             roughness={0.96}
+            metalness={0.03}
           />
         </mesh>
       ))}

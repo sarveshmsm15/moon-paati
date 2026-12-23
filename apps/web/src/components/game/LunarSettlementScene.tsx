@@ -86,10 +86,10 @@ interface LunarSettlementSceneProps {
 }
 
 const STAR_GATES: Array<{ id: number; pos: [number, number, number]; color: string }> = [
-  { id: 1, pos: [8, 1.5, -2], color: "#FFD400" },
-  { id: 2, pos: [-16, 1.6, 14], color: "#38BDF8" },
-  { id: 3, pos: [16, 1.6, 14], color: "#22C55E" },
-  { id: 4, pos: [0, 1.6, -18], color: "#F472B6" },
+  { id: 1, pos: [8, 2.35, -2], color: "#FFD400" },
+  { id: 2, pos: [-16, 2.35, 14], color: "#38BDF8" },
+  { id: 3, pos: [16, 2.35, 14], color: "#22C55E" },
+  { id: 4, pos: [0, 2.35, -18], color: "#F472B6" },
 ];
 
 function ZeroGImpactBurst({
@@ -220,8 +220,10 @@ export function LunarSettlementScene({
   const rotYRef = useRef(Math.PI);
   const animRef = useRef<AnimationState>("idle");
   const cameraYaw = useRef(0);
+  const cameraPitch = useRef(0.24);
   const isDragging = useRef(false);
   const lastMouseX = useRef(0);
+  const lastMouseY = useRef(0);
   const syncTimer = useRef(0);
   const aiTimer = useRef(0);
   const lastHurtAt = useRef(0);
@@ -360,6 +362,7 @@ export function LunarSettlementScene({
         if (e.button === 0) {
           isDragging.current = true;
           lastMouseX.current = e.clientX;
+          lastMouseY.current = e.clientY;
           dragStartRef.current = { x: e.clientX, t: Date.now() };
         }
       }
@@ -367,8 +370,11 @@ export function LunarSettlementScene({
     const onPointerMove = (e: PointerEvent) => {
       if (!isDragging.current) return;
       const dx = e.clientX - lastMouseX.current;
+      const dy = e.clientY - lastMouseY.current;
       lastMouseX.current = e.clientX;
-      cameraYaw.current -= dx * 0.006;
+      lastMouseY.current = e.clientY;
+      cameraYaw.current -= dx * 0.007;
+      cameraPitch.current = THREE.MathUtils.clamp(cameraPitch.current + dy * 0.0055, -0.28, 1.05);
     };
     const onPointerUp = (e: PointerEvent) => {
       if (isDragging.current && dragStartRef.current) {
@@ -439,18 +445,22 @@ export function LunarSettlementScene({
       playerWrapperRef.current.rotation.y = rotYRef.current;
     }
 
-    const camOffset = new THREE.Vector3(0, 4.4, 7.8).applyAxisAngle(
-      new THREE.Vector3(0, 1, 0),
-      cameraYaw.current
+    const camRadius = 7.6;
+    const horizDist = Math.cos(cameraPitch.current) * camRadius;
+    const camOffset = new THREE.Vector3(
+      Math.sin(cameraYaw.current) * horizDist,
+      Math.sin(cameraPitch.current) * camRadius + 1.9,
+      Math.cos(cameraYaw.current) * horizDist
     );
     const desiredCamPos = posRef.current.clone().add(camOffset);
+    desiredCamPos.y = Math.max(0.95, desiredCamPos.y);
     if (shakeRef.current > 0.01) {
       desiredCamPos.x += (Math.random() - 0.5) * shakeRef.current;
       desiredCamPos.y += (Math.random() - 0.5) * shakeRef.current * 0.7;
       shakeRef.current *= 0.84;
     }
     camera.position.lerp(desiredCamPos, 1 - Math.exp(-8 * dt));
-    camera.lookAt(posRef.current.x, posRef.current.y + 1.2, posRef.current.z);
+    camera.lookAt(posRef.current.x, posRef.current.y + 1.55, posRef.current.z);
 
     // Proximity check (shops have a wider 7.8m detection zone)
     let closest: InteractableTarget | null = null;
