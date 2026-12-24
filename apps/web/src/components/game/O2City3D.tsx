@@ -16,6 +16,7 @@ export function O2City3D() {
   const mechaSnailRef = useRef<THREE.Group>(null);
   const floraGroupRef = useRef<THREE.Group>(null);
   const earthRef = useRef<THREE.Group>(null);
+  const heroMoonRef = useRef<THREE.Group>(null);
   const lakeRef = useRef<THREE.Mesh>(null);
 
   useFrame(({ clock }) => {
@@ -57,6 +58,10 @@ export function O2City3D() {
     if (earthRef.current) {
       earthRef.current.rotation.y = t * 0.12;
       earthRef.current.position.y = 26 + Math.sin(t * 0.4) * 0.5;
+    }
+    if (heroMoonRef.current) {
+      heroMoonRef.current.rotation.y = t * 0.06;
+      heroMoonRef.current.position.y = 32 + Math.cos(t * 0.25) * 0.4;
     }
     if (lakeRef.current) {
       lakeRef.current.position.y = 0.14 + Math.sin(t * 2.0) * 0.015;
@@ -219,6 +224,13 @@ export function O2City3D() {
       <group ref={earthRef} position={[-12, 26, -26]} scale={[2.4, 2.4, 2.4]}>
         <Suspense fallback={null}>
           <GlbModel file="original_earth_globe.glb" />
+        </Suspense>
+      </group>
+
+      {/* User's Uploaded High-Detail Procedural Moon GLB (22 MB -> 952 KB) */}
+      <group ref={heroMoonRef} position={[24, 32, -32]} scale={[6.5, 6.5, 6.5]}>
+        <Suspense fallback={null}>
+          <GlbModel file="user_moon.glb" />
         </Suspense>
       </group>
 
