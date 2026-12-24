@@ -12,6 +12,7 @@ import { GlbModel } from "./GlbModel";
 import { LunarTerrain3D } from "./LunarTerrain3D";
 import { Ingredient3DModel, LunarCoin3D } from "./Ingredient3DModel";
 import { LunarShops3D, LUNAR_SHOPS } from "./LunarShops3D";
+import { O2City3D } from "./O2City3D";
 import { getAssetPath } from "@/lib/assetPath";
 import { INGREDIENT_CATALOG } from "@moon-paati/game-core";
 import type {
@@ -626,6 +627,9 @@ export function LunarSettlementScene({
       {/* 3D Lunar Shop Promenade (MoonBrew, OrbitTech, LunarPharma, LunarMart) */}
       <LunarShops3D />
 
+      {/* Far-Corner Breathable O2 City District */}
+      <O2City3D />
+
       {/* Embossed 3D Gold Moon Coins along the Settlement Path */}
       {[
         [4, 0, -2],
@@ -959,11 +963,10 @@ export function LunarSettlementScene({
             <meshBasicMaterial color={bikeUnlocked ? "#22C55E" : "#F59E0B"} transparent opacity={0.8} side={2} />
           </mesh>
           <Html position={[0, 2.0, 0]} center distanceFactor={13}>
-            <div className={`px-2 py-0.5 rounded border text-[9px] font-display font-bold uppercase whitespace-nowrap pointer-events-none ${
-              bikeUnlocked
-                ? "bg-[#052E16]/90 border-[#22C55E] text-[#4ADE80]"
-                : "bg-[#111726]/90 border-[#F59E0B] text-[#FCD052]"
-            }`}>
+            <div className={`px-2 py-0.5 rounded border text-[9px] font-display font-bold uppercase whitespace-nowrap pointer-events-none ${bikeUnlocked
+              ? "bg-[#052E16]/90 border-[#22C55E] text-[#4ADE80]"
+              : "bg-[#111726]/90 border-[#F59E0B] text-[#FCD052]"
+              }`}>
               {bikeUnlocked ? "HOVER BIKE • READY (E)" : "BIKE • 1 GATE OR ALIEN"}
             </div>
           </Html>
@@ -980,11 +983,10 @@ export function LunarSettlementScene({
             <meshBasicMaterial color={carUnlocked ? "#22C55E" : "#F59E0B"} transparent opacity={0.8} side={2} />
           </mesh>
           <Html position={[0, 2.25, 0]} center distanceFactor={13}>
-            <div className={`px-2 py-0.5 rounded border text-[9px] font-display font-bold uppercase whitespace-nowrap pointer-events-none ${
-              carUnlocked
-                ? "bg-[#052E16]/90 border-[#22C55E] text-[#4ADE80]"
-                : "bg-[#111726]/90 border-[#F59E0B] text-[#FCD052]"
-            }`}>
+            <div className={`px-2 py-0.5 rounded border text-[9px] font-display font-bold uppercase whitespace-nowrap pointer-events-none ${carUnlocked
+              ? "bg-[#052E16]/90 border-[#22C55E] text-[#4ADE80]"
+              : "bg-[#111726]/90 border-[#F59E0B] text-[#FCD052]"
+              }`}>
               {carUnlocked ? "LUNAR CAR • READY (E)" : "CAR • 2 GATES OR COOK"}
             </div>
           </Html>

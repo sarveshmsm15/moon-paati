@@ -1,0 +1,207 @@
+"use client";
+
+import React, { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Html } from "@react-three/drei";
+import type * as THREE from "three";
+
+export const O2_CITY_POS: [number, number, number] = [-54, 0, -54];
+
+export function O2City3D() {
+  const ringShipRef = useRef<THREE.Group>(null);
+  const satRef = useRef<THREE.Group>(null);
+  const lakeRef = useRef<THREE.Mesh>(null);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    if (ringShipRef.current) {
+      ringShipRef.current.position.x = Math.cos(t * 0.25) * 16;
+      ringShipRef.current.position.z = Math.sin(t * 0.25) * 16;
+      ringShipRef.current.rotation.y = -t * 0.25;
+    }
+    if (satRef.current) {
+      satRef.current.position.x = Math.cos(-t * 0.4) * 12;
+      satRef.current.position.z = Math.sin(-t * 0.4) * 12;
+      satRef.current.rotation.y = t * 0.8;
+    }
+    if (lakeRef.current) {
+      lakeRef.current.position.y = 0.14 + Math.sin(t * 2.0) * 0.015;
+    }
+  });
+
+  return (
+    <group position={O2_CITY_POS}>
+      <pointLight position={[0, 10, 0]} intensity={3.2} distance={34} color="#7DD3FC" />
+
+      {/* City Foundation Deck */}
+      <mesh position={[0, 0.06, 0]} receiveShadow>
+        <cylinderGeometry args={[15.5, 16.5, 0.14, 48]} />
+        <meshStandardMaterial color="#1E293B" metalness={0.5} roughness={0.45} />
+      </mesh>
+      <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[15.4, 0.12, 10, 64]} />
+        <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.6} />
+      </mesh>
+
+      {/* Pressurized Breathable O2 Geodesic Dome */}
+      <mesh>
+        <sphereGeometry args={[15.2, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshPhysicalMaterial color="#38BDF8" transparent opacity={0.12} roughness={0.1} side={2} />
+      </mesh>
+      <mesh>
+        <sphereGeometry args={[15.25, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshBasicMaterial color="#7DD3FC" wireframe transparent opacity={0.22} />
+      </mesh>
+
+      {/* Central Space Lake */}
+      <mesh ref={lakeRef} position={[0, 0.14, 1.5]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[4.4, 36]} />
+        <meshPhysicalMaterial
+          color="#0EA5E9"
+          emissive="#0284C7"
+          emissiveIntensity={0.4}
+          roughness={0.08}
+          metalness={0.2}
+          transparent
+          opacity={0.86}
+        />
+      </mesh>
+
+      {/* Oxygen Manifold & Cryo Piping Towers */}
+      {[-9.5, -7.2, -4.9].map((tx, idx) => (
+        <group key={idx} position={[tx, 0, -6.5]}>
+          <mesh position={[0, 2.8, 0]} castShadow>
+            <cylinderGeometry args={[0.95, 0.95, 5.4, 24]} />
+            <meshStandardMaterial color="#E2E8F0" metalness={0.78} roughness={0.22} />
+          </mesh>
+          <mesh position={[0, 5.6, 0]}>
+            <sphereGeometry args={[0.95, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={0.9} metalness={0.7} />
+          </mesh>
+        </group>
+      ))}
+      <mesh position={[-7.2, 2.4, -6.5]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.24, 0.24, 5.4, 16]} />
+        <meshStandardMaterial color="#38BDF8" emissive="#0EA5E9" emissiveIntensity={1.2} metalness={0.8} />
+      </mesh>
+
+      {/* Futuristic O2 City Towers & Skyway */}
+      {[
+        { pos: [6.5, 0, -6.5] as [number, number, number], h: 8.5, w: 2.6, col: "#38BDF8" },
+        { pos: [9.8, 0, -3.5] as [number, number, number], h: 6.2, w: 2.2, col: "#22C55E" },
+        { pos: [3.2, 0, -8.5] as [number, number, number], h: 5.5, w: 2.0, col: "#A855F7" },
+      ].map((b, i) => (
+        <group key={i} position={b.pos}>
+          <mesh position={[0, b.h / 2, 0]} castShadow>
+            <boxGeometry args={[b.w, b.h, b.w]} />
+            <meshStandardMaterial color="#0F172A" metalness={0.72} roughness={0.26} />
+          </mesh>
+          <mesh position={[0, b.h + 0.12, 0]}>
+            <boxGeometry args={[b.w + 0.16, 0.18, b.w + 0.16]} />
+            <meshStandardMaterial color={b.col} emissive={b.col} emissiveIntensity={1.8} />
+          </mesh>
+          <mesh position={[0, b.h * 0.55, b.w / 2 + 0.03]}>
+            <planeGeometry args={[b.w * 0.65, b.h * 0.55]} />
+            <meshStandardMaterial color={b.col} emissive={b.col} emissiveIntensity={0.65} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Stylized O2 Trees & Alien Foliage */}
+      {[
+        [-5.2, 0, 5.2],
+        [-3.0, 0, 7.2],
+        [4.2, 0, 6.2],
+        [6.8, 0, 3.8],
+        [-8.2, 0, 2.2],
+      ].map(([x, y, z], i) => (
+        <group key={i} position={[x, y, z]}>
+          <mesh position={[0, 0.9, 0]} castShadow>
+            <cylinderGeometry args={[0.14, 0.2, 1.8, 10]} />
+            <meshStandardMaterial color="#5C3A21" roughness={0.85} />
+          </mesh>
+          <mesh position={[0, 2.2, 0]} castShadow>
+            <coneGeometry args={[0.95, 2.1, 10]} />
+            <meshStandardMaterial color={i % 2 === 0 ? "#16A34A" : "#10B981"} roughness={0.6} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Rocket Gantry Launch Site (just east of the dome) */}
+      <group position={[18.5, 0, 4]}>
+        <mesh position={[0, 0.2, 0]} receiveShadow>
+          <boxGeometry args={[6.5, 0.4, 6.5]} />
+          <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.5} />
+        </mesh>
+        <mesh position={[0, 5.5, 0]} castShadow>
+          <cylinderGeometry args={[0.75, 0.95, 10.5, 24]} />
+          <meshStandardMaterial color="#F8FAFC" metalness={0.4} roughness={0.35} />
+        </mesh>
+        <mesh position={[0, 11.4, 0]}>
+          <coneGeometry args={[0.75, 1.8, 24]} />
+          <meshStandardMaterial color="#E61A66" metalness={0.3} roughness={0.35} />
+        </mesh>
+        <mesh position={[-2.1, 5.2, 0]}>
+          <boxGeometry args={[0.6, 10.4, 0.6]} />
+          <meshStandardMaterial color="#F59E0B" metalness={0.75} roughness={0.3} />
+        </mesh>
+      </group>
+
+      {/* Parking Bay Strip */}
+      <mesh position={[0, 0.14, 11.2]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[8.5, 3.2]} />
+        <meshStandardMaterial color="#0F172A" roughness={0.8} />
+      </mesh>
+      <mesh position={[0, 0.15, 9.65]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[8.2, 0.14]} />
+        <meshBasicMaterial color="#FFD400" />
+      </mesh>
+
+      {/* Vegetable Market Stand */}
+      <group position={[-1.5, 0, -3.8]}>
+        <mesh position={[0, 0.5, 0]} castShadow>
+          <boxGeometry args={[3.2, 1.0, 1.2]} />
+          <meshStandardMaterial color="#7C3A1D" roughness={0.75} />
+        </mesh>
+        <mesh position={[0, 2.2, 0]}>
+          <boxGeometry args={[3.5, 0.2, 1.5]} />
+          <meshStandardMaterial color="#22C55E" roughness={0.5} />
+        </mesh>
+      </group>
+
+      {/* Orbiting Ring Ship Overhead */}
+      <group ref={ringShipRef} position={[0, 17, 0]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[2.6, 0.25, 12, 32]} />
+          <meshStandardMaterial color="#E2E8F0" metalness={0.85} roughness={0.2} />
+        </mesh>
+        <mesh>
+          <cylinderGeometry args={[0.45, 0.45, 4.2, 16]} />
+          <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.6} />
+        </mesh>
+      </group>
+
+      {/* Orbiting Space Satellite */}
+      <group ref={satRef} position={[0, 12.5, 0]}>
+        <mesh>
+          <boxGeometry args={[0.9, 0.9, 0.9]} />
+          <meshStandardMaterial color="#FFD400" metalness={0.9} roughness={0.2} />
+        </mesh>
+        <mesh position={[-1.6, 0, 0]}>
+          <boxGeometry args={[2.0, 0.08, 0.9]} />
+          <meshStandardMaterial color="#1D4ED8" emissive="#3B82F6" emissiveIntensity={0.6} />
+        </mesh>
+        <mesh position={[1.6, 0, 0]}>
+          <boxGeometry args={[2.0, 0.08, 0.9]} />
+          <meshStandardMaterial color="#1D4ED8" emissive="#3B82F6" emissiveIntensity={0.6} />
+        </mesh>
+      </group>
+
+      <Html position={[0, 16.5, 0]} center distanceFactor={20}>
+        <div className="px-3 py-1 bg-[#000015]/90 border-2 border-[#38BDF8] rounded-full text-xs font-display font-bold uppercase text-[#7DD3FC] whitespace-nowrap shadow-xl pointer-events-none">
+          O2 CITY • BREATHABLE DOME
+        </div>
+      </Html>
+    </group>
+  );
+}

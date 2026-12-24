@@ -17,6 +17,7 @@ const FLAT_PADS: Array<[number, number, number]> = [
   [34, 32, 7.2],     // LunarMart (SE Corner)
   [-44, 4, 7.2],     // SpiceBazaar (Far West)
   [44, 4, 7.2],      // CraterOrchard (Far East)
+  [-54, -54, 17.5],  // O2 City Breathable Dome (Corner Metropolis)
 ];
 
 const CRATERS: Array<[number, number, number, number]> = [

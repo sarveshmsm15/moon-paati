@@ -5,6 +5,7 @@ import type { AlienEnemyState, Vector3Tuple } from "@moon-paati/shared-types";
 import { getZoneAtPosition } from "@moon-paati/game-core";
 import { WORLD_INTERACTABLES } from "./LunarSettlementScene";
 import { LUNAR_SHOPS } from "./LunarShops3D";
+import { O2_CITY_POS } from "./O2City3D";
 import { Maximize2, Minimize2, Plus, Minus } from "lucide-react";
 
 interface MinimapProps {
@@ -55,6 +56,7 @@ export function Minimap({
   const supply = toMap(-18, -4);
   const rover = toMap(-6, 13);
   const alienZone = toMap(18, 18);
+  const o2City = toMap(O2_CITY_POS[0], O2_CITY_POS[2]);
   const wp = activeWaypoint ? toMap(activeWaypoint[0], activeWaypoint[2]) : null;
 
   return (
@@ -106,6 +108,16 @@ export function Minimap({
           <circle cx={greenhouse.x} cy={greenhouse.y} r={5.4 * scale} fill="rgba(74,222,128,0.16)" stroke="#4ADE80" strokeWidth="1" />
           <circle cx={supply.x} cy={supply.y} r={5 * scale} fill="rgba(56,189,248,0.16)" stroke="#38BDF8" strokeWidth="1" />
           <circle cx={alienZone.x} cy={alienZone.y} r={6 * scale} fill="rgba(168,85,247,0.18)" stroke="#A855F7" strokeWidth="1" />
+
+          {/* O2 City Corner Metropolis (Click to set Waypoint) */}
+          <g
+            transform={`translate(${o2City.x}, ${o2City.y})`}
+            className="cursor-pointer"
+            onClick={() => onSelectWaypoint?.(O2_CITY_POS, "O2 City")}
+          >
+            <circle r={Math.max(7, 5 * scale)} fill="rgba(56,189,248,0.22)" stroke="#38BDF8" strokeWidth="1.5" />
+            <text y="3" textAnchor="middle" fontSize="7" fill="#7DD3FC" fontWeight="bold">O2</text>
+          </g>
 
           {/* Route Guidance Line to Active Waypoint */}
           {wp && (
