@@ -952,6 +952,18 @@ export function LunarSettlementScene({
       {/* 5 Stylized Alien Enemies */}
       <AlienEnemies aliens={aliens} />
 
+      {/* Flying Sketchfab Xeno Ravens over Alien Territory & O2 City */}
+      <group position={[18, 6.2, 18]} rotation={[0, -0.7, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="xeno_raven.glb" />
+        </Suspense>
+      </group>
+      <group position={[-46, 8.0, -46]} rotation={[0, 1.1, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="xeno_raven.glb" />
+        </Suspense>
+      </group>
+
       {/* Parked Unlockable Hover Space Bike & Lunar Rover Car */}
       {activeVehicle !== "bike" && (
         <group position={[-6.5, 0, 5.5]} rotation={[0, 0.45, 0]}>

@@ -79,10 +79,10 @@ export function AstronautAvatar({
         </Html>
       )}
 
-      {/* Blender-Exported PBR Astronaut GLB */}
+      {/* Optimized Sketchfab CC-BY Rigged PBR Astronaut GLB */}
       <group ref={bodyRef}>
-        <Suspense fallback={null}>
-          <GlbModel file="astronaut.glb" />
+        <Suspense fallback={<GlbModel file="astronaut.glb" />}>
+          <GlbModel file="astronaut_hq.glb" />
         </Suspense>
         {isFiring && (
           <mesh position={[0.36, 0.96, 0.92]}>

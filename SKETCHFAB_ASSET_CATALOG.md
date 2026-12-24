@@ -1,5 +1,10 @@
 # MOON PAATI — Curated Sketchfab 3D Asset Catalog
 
+## Downloaded & Integrated Assets (Credit / License Attribution)
+- **Astronaut (`apps/web/public/models/astronaut_hq.glb`, optimized `31 MB → 4.8 MB`):** *Astronaut* by **Javi_DaviYT** is licensed under **CC Attribution 4.0** (`http://creativecommons.org/licenses/by/4.0/`). Source: https://sketchfab.com/3d-models/astronaut-287589e324b942b8be57dbd6c539b2ab
+- **Xeno Raven (`apps/web/public/models/xeno_raven.glb`, optimized `7.8 MB → 548 KB`):** *Xeno Raven* by **Henrique Naspolini** is licensed under **CC Attribution-NonCommercial 4.0** (`http://creativecommons.org/licenses/by-nc/4.0/`). Non-commercial use only. Source: https://sketchfab.com/3d-models/xeno-raven-e444a88e999549d99eacb1ea0f8e04e4
+- **Checked & Skipped (view-only on Sketchfab, downloads disabled):** *Rigged Grandma Old Woman Character* (`3dia`), *Scify Kitchen* (`Xuss`), *Sci-Fi Shop* (`Gabriel Quintana`), *SciFi Motorcycle* (`mohammad`), *Apollo command and service module* (`Grotex`).
+
 All user-submitted Sketchfab references are organized below. Because Sketchfab downloads require a signed-in account and per-model license verification (CC-BY, CC0, etc.), download only the licensed `.glb`/`.gltf` files you want into `blender/sketchfab_imports/` and optimize them with `EL4CTEO/blender-skills` (`qa_check`, `auto_retopo`, `make_lods`) before placing them into `apps/web/public/models/`.
 
 ## Space, Moon & O2 City Architecture

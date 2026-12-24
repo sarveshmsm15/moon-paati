@@ -10,3 +10,6 @@ build/
 playwright-report/
 test-results/
 coverage/
+
+# Raw unoptimized Sketchfab source GLBs
+blender/sketchfab_imports/
