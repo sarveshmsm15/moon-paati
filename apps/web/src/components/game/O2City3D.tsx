@@ -15,6 +15,7 @@ export function O2City3D() {
   const mechaBotRef = useRef<THREE.Group>(null);
   const mechaSnailRef = useRef<THREE.Group>(null);
   const floraGroupRef = useRef<THREE.Group>(null);
+  const earthRef = useRef<THREE.Group>(null);
   const lakeRef = useRef<THREE.Mesh>(null);
 
   useFrame(({ clock }) => {
@@ -52,6 +53,10 @@ export function O2City3D() {
     }
     if (floraGroupRef.current) {
       floraGroupRef.current.rotation.z = Math.sin(t * 1.2) * 0.015;
+    }
+    if (earthRef.current) {
+      earthRef.current.rotation.y = t * 0.12;
+      earthRef.current.position.y = 26 + Math.sin(t * 0.4) * 0.5;
     }
     if (lakeRef.current) {
       lakeRef.current.position.y = 0.14 + Math.sin(t * 2.0) * 0.015;
@@ -174,6 +179,47 @@ export function O2City3D() {
           <boxGeometry args={[0.6, 10.4, 0.6]} />
           <meshStandardMaterial color="#F59E0B" metalness={0.75} roughness={0.3} />
         </mesh>
+      </group>
+
+      {/* Sketchfab CC-BY City Road Layout & Real Trees */}
+      <group position={[0, 0.08, 22.5]} scale={[1.2, 1.0, 1.2]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_city_road.glb" />
+        </Suspense>
+      </group>
+      <group position={[-8.8, 0.14, 1.8]} rotation={[0, 0.5, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_trees.glb" />
+        </Suspense>
+      </group>
+
+      {/* Original Blender 5.3.0 Parking Bay Arch, Lunar Road & Conifer Trees */}
+      <group position={[0, 0.14, 11.2]} scale={[1.15, 1.0, 1.15]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_parking_bay.glb" />
+        </Suspense>
+      </group>
+      <group position={[0, 0.08, 17.5]} rotation={[0, Math.PI / 2, 0]} scale={[1.2, 1.0, 1.1]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_city_road.glb" />
+        </Suspense>
+      </group>
+      {[
+        [-7.8, 0.14, 6.2],
+        [7.6, 0.14, 6.4],
+      ].map((tp, i) => (
+        <group key={`ltree-${i}`} position={tp as [number, number, number]} scale={[0.95, 0.95, 0.95]}>
+          <Suspense fallback={null}>
+            <GlbModel file="original_lunar_tree.glb" />
+          </Suspense>
+        </group>
+      ))}
+
+      {/* Rotating Original Blender 5.3.0 Earth Globe in the Lunar Sky */}
+      <group ref={earthRef} position={[-12, 26, -26]} scale={[2.4, 2.4, 2.4]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_earth_globe.glb" />
+        </Suspense>
       </group>
 
       {/* Parking Bay Strip + Sketchfab Futuristic Neon Smartcar */}
