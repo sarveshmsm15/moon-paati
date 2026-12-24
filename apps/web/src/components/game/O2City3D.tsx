@@ -163,24 +163,87 @@ export function O2City3D() {
         </Suspense>
       </group>
 
-      {/* Vegetable Market Stand with Real Photogrammetry Tomato & Carrot */}
+      {/* Vegetable Market Stand with Real Photogrammetry Tomato, Carrot, Steamed Dumplings, Roast Chicken & Original Blender Food Platters */}
       <group position={[-1.5, 0, -3.8]}>
         <mesh position={[0, 0.5, 0]} castShadow>
-          <boxGeometry args={[3.2, 1.0, 1.2]} />
+          <boxGeometry args={[6.1, 1.0, 1.3]} />
           <meshStandardMaterial color="#7C3A1D" roughness={0.75} />
         </mesh>
         <mesh position={[0, 2.2, 0]}>
-          <boxGeometry args={[3.5, 0.2, 1.5]} />
+          <boxGeometry args={[6.4, 0.2, 1.6]} />
           <meshStandardMaterial color="#22C55E" roughness={0.5} />
         </mesh>
-        <group position={[-0.7, 1.0, 0]}>
+        <group position={[-2.4, 1.0, 0]}>
           <Suspense fallback={null}>
             <GlbModel file="sketchfab_tomato.glb" />
           </Suspense>
         </group>
-        <group position={[0.6, 1.0, 0]}>
+        <group position={[-1.45, 1.0, 0]}>
           <Suspense fallback={null}>
             <GlbModel file="sketchfab_carrot.glb" />
+          </Suspense>
+        </group>
+        <group position={[-0.5, 1.0, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sketchfab_dumplings.glb" />
+          </Suspense>
+        </group>
+        <group position={[0.45, 1.0, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sketchfab_roast_chicken.glb" />
+          </Suspense>
+        </group>
+        <group position={[1.45, 1.0, 0]} scale={[0.55, 0.55, 0.55]}>
+          <Suspense fallback={null}>
+            <GlbModel file="original_medhu_vada.glb" />
+          </Suspense>
+        </group>
+        <group position={[2.45, 1.0, 0]} scale={[0.55, 0.55, 0.55]}>
+          <Suspense fallback={null}>
+            <GlbModel file="original_rice_platter.glb" />
+          </Suspense>
+        </group>
+      </group>
+
+      {/* Original Blender 5.3.0 Friendly Mecha Service Bot & Alien Flora around Space Lake */}
+      <group position={[3.6, 0.14, 1.8]} rotation={[0, -0.8, 0]} scale={[0.95, 0.95, 0.95]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_mecha_bot.glb" />
+        </Suspense>
+      </group>
+      {[
+        [-4.2, 0.14, 3.8],
+        [4.8, 0.14, 4.2],
+        [-3.4, 0.14, -1.2],
+      ].map((fp, i) => (
+        <group key={`flora-${i}`} position={fp as [number, number, number]} scale={[0.9, 0.9, 0.9]} rotation={[0, i * 1.4, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="original_alien_flora.glb" />
+          </Suspense>
+        </group>
+      ))}
+
+      {/* Sketchfab CC-BY Space Foliage Clusters around Space Lake */}
+      {[
+        [-5.8, 0.14, 0.8],
+        [5.6, 0.14, 0.6],
+      ].map((sp, i) => (
+        <group key={`sfoliage-${i}`} position={sp as [number, number, number]} rotation={[0, i * 2.1, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sketchfab_space_foliage.glb" />
+          </Suspense>
+        </group>
+      ))}
+
+      {/* Original Blender 5.3.0 Apollo CSM Monument outside the Dome */}
+      <group position={[-18.5, 0, 2]} scale={[1.4, 1.4, 1.4]}>
+        <mesh position={[0, 0.2, 0]} receiveShadow>
+          <cylinderGeometry args={[2.2, 2.5, 0.4, 24]} />
+          <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.5} />
+        </mesh>
+        <group position={[0, 0.4, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="original_apollo_csm.glb" />
           </Suspense>
         </group>
       </group>
@@ -197,20 +260,11 @@ export function O2City3D() {
         </mesh>
       </group>
 
-      {/* Orbiting Space Satellite */}
-      <group ref={satRef} position={[0, 12.5, 0]}>
-        <mesh>
-          <boxGeometry args={[0.9, 0.9, 0.9]} />
-          <meshStandardMaterial color="#FFD400" metalness={0.9} roughness={0.2} />
-        </mesh>
-        <mesh position={[-1.6, 0, 0]}>
-          <boxGeometry args={[2.0, 0.08, 0.9]} />
-          <meshStandardMaterial color="#1D4ED8" emissive="#3B82F6" emissiveIntensity={0.6} />
-        </mesh>
-        <mesh position={[1.6, 0, 0]}>
-          <boxGeometry args={[2.0, 0.08, 0.9]} />
-          <meshStandardMaterial color="#1D4ED8" emissive="#3B82F6" emissiveIntensity={0.6} />
-        </mesh>
+      {/* Orbiting Space Satellite (Original Blender 5.3.0 GLB) */}
+      <group ref={satRef} position={[0, 12.5, 0]} scale={[0.9, 0.9, 0.9]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_orbit_satellite.glb" />
+        </Suspense>
       </group>
 
       <Html position={[0, 16.5, 0]} center distanceFactor={20}>
