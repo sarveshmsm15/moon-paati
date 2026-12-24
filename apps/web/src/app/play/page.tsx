@@ -28,6 +28,7 @@ import {
 } from "@/components/game/LunarSettlementScene";
 import { LUNAR_SHOPS } from "@/components/game/LunarShops3D";
 import { Minimap } from "@/components/game/Minimap";
+import { VirtualJoystick } from "@/components/game/VirtualJoystick";
 import { ButtonDnd } from "@/components/ui/ButtonDnd";
 import { playSfx } from "@/lib/audio";
 import {
@@ -41,6 +42,7 @@ import {
   ChevronUp,
   Zap,
   Heart,
+  Hand,
 } from "lucide-react";
 
 const PlayCanvasWrapper = dynamic(() => import("@/components/game/PlayCanvasWrapper"), {
@@ -1215,88 +1217,91 @@ export default function PlayPage() {
         </div>
       )}
 
-      {/* MOBILE LANDSCAPE TOUCH JOYSTICK & COMBAT/JUMP/SPRINT BUTTONS */}
-      <div className="fixed bottom-4 left-4 z-20 lg:hidden grid grid-cols-3 gap-1 w-28 h-28">
-        <div />
-        <button
-          type="button"
-          onTouchStart={() => setTouchMove({ x: 0, z: -1 })}
-          onTouchEnd={() => setTouchMove({ x: 0, z: 0 })}
-          className="bg-[#111726]/80 border border-[#BDD6E6]/35 rounded text-white text-xs"
-        >
-          ▲
-        </button>
-        <div />
-        <button
-          type="button"
-          onTouchStart={() => setTouchMove({ x: -1, z: 0 })}
-          onTouchEnd={() => setTouchMove({ x: 0, z: 0 })}
-          className="bg-[#111726]/80 border border-[#BDD6E6]/35 rounded text-white text-xs"
-        >
-          ◀
-        </button>
-        <div className="bg-[#38BDF8]/20 rounded-full border border-[#38BDF8]/40" />
-        <button
-          type="button"
-          onTouchStart={() => setTouchMove({ x: 1, z: 0 })}
-          onTouchEnd={() => setTouchMove({ x: 0, z: 0 })}
-          className="bg-[#111726]/80 border border-[#BDD6E6]/35 rounded text-white text-xs"
-        >
-          ▶
-        </button>
-        <div />
-        <button
-          type="button"
-          onTouchStart={() => setTouchMove({ x: 0, z: 1 })}
-          onTouchEnd={() => setTouchMove({ x: 0, z: 0 })}
-          className="bg-[#111726]/80 border border-[#BDD6E6]/35 rounded text-white text-xs"
-        >
-          ▼
-        </button>
-        <div />
+      {/* MOBILE SINGLE-CIRCLE VIRTUAL JOYSTICK & ACTION BUTTONS */}
+      <div className="fixed bottom-4 left-4 z-20 lg:hidden">
+        <VirtualJoystick onMove={setTouchMove} size={118} />
       </div>
 
-      <div className="fixed bottom-4 right-4 z-20 lg:hidden flex items-center gap-2">
+      <div className="fixed bottom-4 right-4 z-20 lg:hidden flex items-end gap-2.5">
+        {/* Dedicated Mobile COLLECT / INTERACT Button (equivalent to Desktop E) */}
         <button
           type="button"
-          data-testid="mobile-fire-btn"
-          onClick={triggerStun}
+          data-testid="mobile-collect-btn"
+          onClick={() => {
+            if (nearTarget) handleInteract(nearTarget);
+          }}
           onTouchStart={(e) => {
             e.preventDefault();
-            triggerStun();
+            if (nearTarget) handleInteract(nearTarget);
           }}
-          className="w-14 h-14 rounded-full bg-[#D91F40]/90 border-2 border-[#FFD400] text-white font-display font-bold text-[10px] uppercase flex flex-col items-center justify-center shadow-xl active:scale-90"
+          className={`w-14 h-14 rounded-full border-2 font-display font-bold text-[9px] uppercase flex flex-col items-center justify-center shadow-xl active:scale-90 transition-all ${
+            nearTarget
+              ? "bg-gradient-to-br from-[#22C55E] to-[#15803D] border-[#FFD400] text-white shadow-[0_0_20px_rgba(34,197,94,0.65)] animate-pulse"
+              : "bg-[#111726]/70 border-[#BDD6E6]/35 text-[#BDD6E6]/60"
+          }`}
         >
-          <Zap className="w-5 h-5" />
-          FIRE
+          <Hand className="w-5 h-5" />
+          {nearTarget?.kind === "stove"
+            ? "COOK"
+            : nearTarget?.kind === "paati"
+              ? "TALK"
+              : nearTarget?.kind === "vehicle_car" || nearTarget?.kind === "vehicle_bike"
+                ? "RIDE"
+                : "COLLECT"}
         </button>
-        <button
-          type="button"
-          onTouchStart={() => setTouchSprint(true)}
-          onTouchEnd={() => setTouchSprint(false)}
-          className="px-3 py-3 rounded-full bg-[#111726]/85 border border-[#DE8435]/60 text-[10px] font-condensed uppercase text-[#DE8435]"
-        >
-          Sprint
-        </button>
-        <button
-          type="button"
-          onTouchStart={() => setTouchJump(true)}
-          onTouchEnd={() => setTouchJump(false)}
-          className="px-3.5 py-3 rounded-full bg-[#111726]/85 border border-[#BDD6E6]/50 text-[10px] font-condensed uppercase text-white"
-        >
-          Jump
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            if (playerHp < 100 && (invMap["health_kit"] ?? 0) > 0) {
-              setPlayerHp((h) => Math.min(100, h + 45));
-            }
-          }}
-          className="w-10 h-10 rounded-full bg-[#22C55E]/20 border border-[#22C55E] text-[#22C55E] flex items-center justify-center"
-        >
-          <Heart className="w-4 h-4" />
-        </button>
+
+        <div className="flex flex-col items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onTouchStart={(e) => {
+                e.preventDefault();
+                setTouchSprint(true);
+              }}
+              onTouchEnd={() => setTouchSprint(false)}
+              onTouchCancel={() => setTouchSprint(false)}
+              className="px-3 py-2 rounded-full bg-[#111726]/85 border border-[#DE8435]/70 text-[10px] font-condensed uppercase text-[#DE8435] active:scale-95"
+            >
+              Sprint
+            </button>
+            <button
+              type="button"
+              onTouchStart={(e) => {
+                e.preventDefault();
+                setTouchJump(true);
+              }}
+              onTouchEnd={() => setTouchJump(false)}
+              onTouchCancel={() => setTouchJump(false)}
+              className="px-3 py-2 rounded-full bg-[#111726]/85 border border-[#BDD6E6]/50 text-[10px] font-condensed uppercase text-white active:scale-95"
+            >
+              Jump
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (playerHp < 100 && (invMap["health_kit"] ?? 0) > 0) {
+                  setPlayerHp((h) => Math.min(100, h + 45));
+                }
+              }}
+              className="w-9 h-9 rounded-full bg-[#22C55E]/20 border border-[#22C55E] text-[#22C55E] flex items-center justify-center active:scale-95"
+            >
+              <Heart className="w-4 h-4" />
+            </button>
+          </div>
+          <button
+            type="button"
+            data-testid="mobile-fire-btn"
+            onClick={triggerStun}
+            onTouchStart={(e) => {
+              e.preventDefault();
+              triggerStun();
+            }}
+            className="w-16 h-16 rounded-full bg-[#D91F40]/92 border-2 border-[#FFD400] text-white font-display font-bold text-[10px] uppercase flex flex-col items-center justify-center shadow-xl active:scale-90"
+          >
+            <Zap className="w-5 h-5" />
+            FIRE
+          </button>
+        </div>
       </div>
     </div>
   );

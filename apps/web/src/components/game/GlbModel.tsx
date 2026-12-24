@@ -14,11 +14,13 @@ export function GlbModel({
   scale = 1,
   rotation = [0, 0, 0],
   position = [0, 0, 0],
+  castShadow = false,
 }: {
   file: string;
   scale?: number;
   rotation?: [number, number, number];
   position?: [number, number, number];
+  castShadow?: boolean;
 }) {
   const url = getModelUrl(file);
   const { scene } = useGLTF(url);
@@ -28,18 +30,18 @@ export function GlbModel({
     copy.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
+        mesh.castShadow = castShadow;
+        mesh.receiveShadow = false;
         if (mesh.material && !Array.isArray(mesh.material)) {
           const mat = mesh.material as THREE.MeshStandardMaterial;
           if ("envMapIntensity" in mat) {
-            mat.envMapIntensity = 1.25;
+            mat.envMapIntensity = 1.15;
           }
         }
       }
     });
     return copy;
-  }, [scene]);
+  }, [scene, castShadow]);
 
   return (
     <primitive
