@@ -11,6 +11,10 @@ export const O2_CITY_POS: [number, number, number] = [-54, 0, -54];
 export function O2City3D() {
   const ringShipRef = useRef<THREE.Group>(null);
   const satRef = useRef<THREE.Group>(null);
+  const mothershipRef = useRef<THREE.Group>(null);
+  const mechaBotRef = useRef<THREE.Group>(null);
+  const mechaSnailRef = useRef<THREE.Group>(null);
+  const floraGroupRef = useRef<THREE.Group>(null);
   const lakeRef = useRef<THREE.Mesh>(null);
 
   useFrame(({ clock }) => {
@@ -18,12 +22,36 @@ export function O2City3D() {
     if (ringShipRef.current) {
       ringShipRef.current.position.x = Math.cos(t * 0.25) * 16;
       ringShipRef.current.position.z = Math.sin(t * 0.25) * 16;
+      ringShipRef.current.position.y = 17 + Math.sin(t * 0.9) * 0.6;
       ringShipRef.current.rotation.y = -t * 0.25;
+      ringShipRef.current.rotation.z = Math.sin(t * 0.5) * 0.08;
     }
     if (satRef.current) {
       satRef.current.position.x = Math.cos(-t * 0.4) * 12;
       satRef.current.position.z = Math.sin(-t * 0.4) * 12;
+      satRef.current.position.y = 12.5 + Math.cos(t * 1.1) * 0.45;
       satRef.current.rotation.y = t * 0.8;
+    }
+    if (mothershipRef.current) {
+      mothershipRef.current.position.x = Math.cos(t * 0.14 + 1.8) * 24;
+      mothershipRef.current.position.z = Math.sin(t * 0.14 + 1.8) * 24;
+      mothershipRef.current.position.y = 21 + Math.sin(t * 0.7) * 0.9;
+      mothershipRef.current.rotation.y = t * 0.55;
+    }
+    if (mechaBotRef.current) {
+      mechaBotRef.current.position.x = 3.6 + Math.sin(t * 0.65) * 0.85;
+      mechaBotRef.current.position.y = 0.14 + Math.sin(t * 2.6) * 0.05;
+      mechaBotRef.current.rotation.y = -0.8 + Math.sin(t * 0.9) * 0.45;
+    }
+    if (mechaSnailRef.current) {
+      const a = t * 0.35;
+      mechaSnailRef.current.position.x = Math.cos(a) * 6.8;
+      mechaSnailRef.current.position.z = 1.5 + Math.sin(a) * 5.6;
+      mechaSnailRef.current.position.y = 0.22 + Math.sin(t * 3.0) * 0.04;
+      mechaSnailRef.current.rotation.y = -a;
+    }
+    if (floraGroupRef.current) {
+      floraGroupRef.current.rotation.z = Math.sin(t * 1.2) * 0.015;
     }
     if (lakeRef.current) {
       lakeRef.current.position.y = 0.14 + Math.sin(t * 2.0) * 0.015;
@@ -205,23 +233,59 @@ export function O2City3D() {
         </group>
       </group>
 
-      {/* Original Blender 5.3.0 Friendly Mecha Service Bot & Alien Flora around Space Lake */}
-      <group position={[3.6, 0.14, 1.8]} rotation={[0, -0.8, 0]} scale={[0.95, 0.95, 0.95]}>
+      {/* Original Blender 5.3.0 Animated Mecha Service Bot, Hovering Mecha Snail & Swaying Alien Flora */}
+      <group ref={mechaBotRef} position={[3.6, 0.14, 1.8]} rotation={[0, -0.8, 0]} scale={[0.95, 0.95, 0.95]}>
         <Suspense fallback={null}>
           <GlbModel file="original_mecha_bot.glb" />
         </Suspense>
       </group>
-      {[
-        [-4.2, 0.14, 3.8],
-        [4.8, 0.14, 4.2],
-        [-3.4, 0.14, -1.2],
-      ].map((fp, i) => (
-        <group key={`flora-${i}`} position={fp as [number, number, number]} scale={[0.9, 0.9, 0.9]} rotation={[0, i * 1.4, 0]}>
-          <Suspense fallback={null}>
-            <GlbModel file="original_alien_flora.glb" />
-          </Suspense>
-        </group>
-      ))}
+      <group ref={mechaSnailRef} position={[6.8, 0.22, 1.5]} scale={[0.95, 0.95, 0.95]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_mecha_snail.glb" />
+        </Suspense>
+      </group>
+      <group ref={floraGroupRef}>
+        {[
+          [-4.2, 0.14, 3.8],
+          [4.8, 0.14, 4.2],
+          [-3.4, 0.14, -1.2],
+        ].map((fp, i) => (
+          <group key={`flora-${i}`} position={fp as [number, number, number]} scale={[0.9, 0.9, 0.9]} rotation={[0, i * 1.4, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="original_alien_flora.glb" />
+            </Suspense>
+          </group>
+        ))}
+      </group>
+
+      {/* Extra Market Crates: Garlic/Ginger Basket, Potato Sack & Stun Sniper Display */}
+      <group position={[-4.9, 0.14, -3.5]} scale={[0.9, 0.9, 0.9]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_garlic_ginger_basket.glb" />
+        </Suspense>
+      </group>
+      <group position={[2.3, 0.14, -3.5]} scale={[0.9, 0.9, 0.9]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_potato_sack.glb" />
+        </Suspense>
+      </group>
+      <group position={[5.8, 0.95, -2.5]} rotation={[0, -0.6, 0.25]} scale={[1.1, 1.1, 1.1]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_sniper_rifle.glb" />
+        </Suspense>
+      </group>
+
+      {/* Original Blender 5.3.0 Oxygen Manifold & Mars Research Station Outpost */}
+      <group position={[-9.5, 0.14, -1.2]} rotation={[0, 0.65, 0]} scale={[1.05, 1.05, 1.05]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_oxygen_manifold.glb" />
+        </Suspense>
+      </group>
+      <group position={[18.5, 0, -10.5]} rotation={[0, -0.7, 0]} scale={[1.15, 1.15, 1.15]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_mars_station.glb" />
+        </Suspense>
+      </group>
 
       {/* Sketchfab CC-BY Space Foliage Clusters around Space Lake */}
       {[
@@ -248,16 +312,18 @@ export function O2City3D() {
         </group>
       </group>
 
-      {/* Orbiting Ring Ship Overhead */}
-      <group ref={ringShipRef} position={[0, 17, 0]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[2.6, 0.25, 12, 32]} />
-          <meshStandardMaterial color="#E2E8F0" metalness={0.85} roughness={0.2} />
-        </mesh>
-        <mesh>
-          <cylinderGeometry args={[0.45, 0.45, 4.2, 16]} />
-          <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.6} />
-        </mesh>
+      {/* Orbiting Original Blender 5.3.0 Ring Ship Overhead */}
+      <group ref={ringShipRef} position={[0, 17, 0]} scale={[1.15, 1.15, 1.15]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_ring_ship.glb" />
+        </Suspense>
+      </group>
+
+      {/* Hovering Original Blender 5.3.0 UFO Mothership */}
+      <group ref={mothershipRef} position={[0, 21, 0]} scale={[1.35, 1.35, 1.35]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_mothership.glb" />
+        </Suspense>
       </group>
 
       {/* Orbiting Space Satellite (Original Blender 5.3.0 GLB) */}
