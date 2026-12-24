@@ -304,10 +304,15 @@ export function O2City3D() {
         ))}
       </group>
 
-      {/* Extra Market Crates: Garlic/Ginger Basket, Potato Sack & Stun Sniper Display */}
+      {/* Extra Market Crates: Garlic/Ginger Basket, Potato Sack, Dosa-Bot & Stun Sniper Display */}
       <group position={[-4.9, 0.14, -3.5]} scale={[0.9, 0.9, 0.9]}>
         <Suspense fallback={null}>
           <GlbModel file="original_garlic_ginger_basket.glb" />
+        </Suspense>
+      </group>
+      <group position={[-3.3, 0.14, -2.0]} rotation={[0, 0.35, 0]} scale={[0.88, 0.88, 0.88]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_breakfast_bot.glb" />
         </Suspense>
       </group>
       <group position={[2.3, 0.14, -3.5]} scale={[0.9, 0.9, 0.9]}>
