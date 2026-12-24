@@ -26,7 +26,7 @@ import type {
 export interface InteractableTarget {
   id: string;
   label: string;
-  kind: "paati" | "stove" | "ingredient" | "oxygen" | "irrigation" | "shop";
+  kind: "paati" | "stove" | "ingredient" | "oxygen" | "irrigation" | "shop" | "vehicle_bike" | "vehicle_car";
   itemId?: string;
   position: [number, number, number];
 }
@@ -56,6 +56,8 @@ export const WORLD_INTERACTABLES: InteractableTarget[] = [
   { id: "trail_se_2", label: "Collect Crater Tomato", kind: "ingredient", itemId: "crater_tomato", position: [25, 0, 24] },
   { id: "trail_w_1", label: "Collect Green Chili", kind: "ingredient", itemId: "green_chili", position: [-30, 0, 2] },
   { id: "trail_e_1", label: "Collect Crater Onion", kind: "ingredient", itemId: "crater_onion", position: [30, 0, 2] },
+  { id: "vehicle_bike_pad", label: "Ride Hover Space Bike", kind: "vehicle_bike", position: [-6.5, 0, 5.5] },
+  { id: "vehicle_car_pad", label: "Drive Lunar Rover Car", kind: "vehicle_car", position: [6.8, 0, 5.5] },
   ...LUNAR_SHOPS.map((shop) => ({
     id: `shop_${shop.id}`,
     label: `Browse ${shop.name} (${shop.subtitle})`,
@@ -83,6 +85,9 @@ interface LunarSettlementSceneProps {
   onEnemyDefeated?: (alien: AlienEnemyState) => void;
   onCombatHit?: (damage: number, crit: boolean) => void;
   onStarGatePassed?: (gateId: number, totalPassed: number) => void;
+  activeVehicle?: "none" | "bike" | "car";
+  bikeUnlocked?: boolean;
+  carUnlocked?: boolean;
 }
 
 const STAR_GATES: Array<{ id: number; pos: [number, number, number]; color: string }> = [
@@ -211,6 +216,9 @@ export function LunarSettlementScene({
   onEnemyDefeated,
   onCombatHit,
   onStarGatePassed,
+  activeVehicle = "none",
+  bikeUnlocked = false,
+  carUnlocked = false,
 }: LunarSettlementSceneProps) {
   const { camera } = useThree();
   const keys = useRef<Record<string, boolean>>({});
@@ -420,13 +428,17 @@ export function LunarSettlementScene({
     const isMoving = Math.abs(moveX) > 0.05 || Math.abs(moveZ) > 0.05;
     const isSprinting = Boolean(k["shift"]) || touchSprint;
     const isBoosted = Date.now() < boostUntilRef.current;
-    const speed = isBoosted ? 12.2 : isSprinting ? 8.2 : 5.0;
+    const baseSpeed =
+      activeVehicle === "bike" ? 19.5 : activeVehicle === "car" ? 15.5 : isSprinting ? 8.2 : 5.0;
+    const speed = isBoosted ? baseSpeed * 1.4 : baseSpeed;
 
     if (isMoving) {
       const inputVec = new THREE.Vector3(moveX, 0, moveZ).normalize();
       inputVec.applyAxisAngle(new THREE.Vector3(0, 1, 0), cameraYaw.current);
-      posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + inputVec.x * speed * dt, -52, 52);
-      posRef.current.z = THREE.MathUtils.clamp(posRef.current.z + inputVec.z * speed * dt, -52, 52);
+      // Seamless toroidal planetoid wrap at ±80m so you can loop all the way around the Moon infinitely!
+      const wrapCoord = (v: number) => ((((v + 80) % 160) + 160) % 160) - 80;
+      posRef.current.x = wrapCoord(posRef.current.x + inputVec.x * speed * dt);
+      posRef.current.z = wrapCoord(posRef.current.z + inputVec.z * speed * dt);
       rotYRef.current = Math.atan2(inputVec.x, inputVec.z);
     }
 
@@ -936,18 +948,89 @@ export function LunarSettlementScene({
       {/* 5 Stylized Alien Enemies */}
       <AlienEnemies aliens={aliens} />
 
-      {/* Local Player Astronaut + Hovering Companion Drone */}
+      {/* Parked Unlockable Hover Space Bike & Lunar Rover Car */}
+      {activeVehicle !== "bike" && (
+        <group position={[-6.5, 0, 5.5]} rotation={[0, 0.45, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="lunar_bike.glb" />
+          </Suspense>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]}>
+            <ringGeometry args={[1.4, 1.65, 32]} />
+            <meshBasicMaterial color={bikeUnlocked ? "#22C55E" : "#F59E0B"} transparent opacity={0.8} side={2} />
+          </mesh>
+          <Html position={[0, 2.0, 0]} center distanceFactor={13}>
+            <div className={`px-2 py-0.5 rounded border text-[9px] font-display font-bold uppercase whitespace-nowrap pointer-events-none ${
+              bikeUnlocked
+                ? "bg-[#052E16]/90 border-[#22C55E] text-[#4ADE80]"
+                : "bg-[#111726]/90 border-[#F59E0B] text-[#FCD052]"
+            }`}>
+              {bikeUnlocked ? "HOVER BIKE • READY (E)" : "BIKE • 1 GATE OR ALIEN"}
+            </div>
+          </Html>
+        </group>
+      )}
+
+      {activeVehicle !== "car" && (
+        <group position={[6.8, 0, 5.5]} rotation={[0, -0.45, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="lunar_car.glb" />
+          </Suspense>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]}>
+            <ringGeometry args={[2.1, 2.38, 36]} />
+            <meshBasicMaterial color={carUnlocked ? "#22C55E" : "#F59E0B"} transparent opacity={0.8} side={2} />
+          </mesh>
+          <Html position={[0, 2.25, 0]} center distanceFactor={13}>
+            <div className={`px-2 py-0.5 rounded border text-[9px] font-display font-bold uppercase whitespace-nowrap pointer-events-none ${
+              carUnlocked
+                ? "bg-[#052E16]/90 border-[#22C55E] text-[#4ADE80]"
+                : "bg-[#111726]/90 border-[#F59E0B] text-[#FCD052]"
+            }`}>
+              {carUnlocked ? "LUNAR CAR • READY (E)" : "CAR • 2 GATES OR COOK"}
+            </div>
+          </Html>
+        </group>
+      )}
+
+      {/* Local Player Astronaut OR Driven Vehicle */}
       <group ref={playerWrapperRef} position={[0, 0, 2]}>
-        <AstronautAvatar
-          position={[0, 0, 0]}
-          rotationY={0}
-          animation={animState}
-          customization={customization}
-          label={displayName}
-          showCompanionDrone
-          isFloating={Math.hypot(posRef.current.x, posRef.current.z + 7) >= 7.5}
-          isFiring={isFiring}
-        />
+        {activeVehicle === "bike" ? (
+          <group position={[0, 0.25, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="lunar_bike.glb" />
+            </Suspense>
+            <AstronautAvatar
+              position={[0, 0.42, -0.15]}
+              rotationY={0}
+              animation="idle"
+              customization={customization}
+              label={`${displayName} • BIKE`}
+              isFloating={false}
+              isFiring={isFiring}
+            />
+          </group>
+        ) : activeVehicle === "car" ? (
+          <group>
+            <Suspense fallback={null}>
+              <GlbModel file="lunar_car.glb" />
+            </Suspense>
+            <Html position={[0, 2.35, 0]} center distanceFactor={11}>
+              <div className="px-2 py-0.5 bg-[#000015]/88 border border-[#FFD400] rounded text-[9px] font-orbitron font-bold uppercase text-[#FFD400] whitespace-nowrap pointer-events-none">
+                {displayName} • ROVER
+              </div>
+            </Html>
+          </group>
+        ) : (
+          <AstronautAvatar
+            position={[0, 0, 0]}
+            rotationY={0}
+            animation={animState}
+            customization={customization}
+            label={displayName}
+            showCompanionDrone
+            isFloating={Math.hypot(posRef.current.x, posRef.current.z + 7) >= 7.5}
+            isFiring={isFiring}
+          />
+        )}
       </group>
 
       {/* Remote Duo Co-op Players */}

@@ -35,6 +35,9 @@ interface PlayCanvasWrapperProps {
   onEnemyDefeated?: (alien: AlienEnemyState) => void;
   onCombatHit?: (damage: number, crit: boolean) => void;
   onStarGatePassed?: (gateId: number, totalPassed: number) => void;
+  activeVehicle?: "none" | "bike" | "car";
+  bikeUnlocked?: boolean;
+  carUnlocked?: boolean;
 }
 
 class SceneErrorBoundary extends Component<

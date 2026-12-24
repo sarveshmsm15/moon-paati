@@ -91,6 +91,7 @@ export default function PlayPage() {
   const [hitMarker, setHitMarker] = useState<"none" | "hit" | "crit">("none");
   const [damageFlash, setDamageFlash] = useState(false);
   const [starGatesCleared, setStarGatesCleared] = useState(0);
+  const [activeVehicle, setActiveVehicle] = useState<"none" | "bike" | "car">("none");
   const [isMobilePortrait, setIsMobilePortrait] = useState(false);
 
   useEffect(() => {
@@ -166,6 +167,7 @@ export default function PlayPage() {
       const k = e.key.toLowerCase();
       if (k === "m") setMapExpanded((v) => !v);
       if (k === "q") setPantryOpen((o) => !o);
+      if (k === "v") setActiveVehicle("none");
       if (e.key === "Escape") setPaused((p) => !p);
     };
     window.addEventListener("keydown", onKey);
@@ -358,6 +360,28 @@ export default function PlayPage() {
           wsRef.current.send(JSON.stringify({ type: "world_interact", action: "repair_oxygen" }));
         } else {
           showToast("Oxygen & Supply Lock repaired! Bonus supplies unlocked!");
+        }
+        return;
+      }
+      if (target.kind === "vehicle_bike") {
+        if (starGatesCleared >= 1 || eliminations >= 1) {
+          playSfx("success");
+          setActiveVehicle("bike");
+          showToast("Hover Space Bike Engaged! Press V to dismount.");
+        } else {
+          playSfx("error");
+          showToast("Unlock Challenge: Clear 1 Star Gate OR stun 1 Alien to ride the Hover Bike!");
+        }
+        return;
+      }
+      if (target.kind === "vehicle_car") {
+        if (starGatesCleared >= 2 || missionCooked || Object.values(invMap).reduce((s, n) => s + n, 0) >= 4) {
+          playSfx("success");
+          setActiveVehicle("car");
+          showToast("Lunar Rover Car Engaged! Press V to exit.");
+        } else {
+          playSfx("error");
+          showToast("Unlock Challenge: Clear 2 Star Gates OR cook with Paati (or collect 4 items)!");
         }
         return;
       }
@@ -660,7 +684,26 @@ export default function PlayPage() {
         onEnemyDefeated={handleEnemyDefeated}
         onCombatHit={handleCombatHit}
         onStarGatePassed={handleStarGatePassed}
+        activeVehicle={activeVehicle}
+        bikeUnlocked={starGatesCleared >= 1 || eliminations >= 1}
+        carUnlocked={starGatesCleared >= 2 || missionCooked || Object.values(invMap).reduce((s, n) => s + n, 0) >= 4}
       />
+
+      {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
+      {activeVehicle !== "none" && (
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-4 py-2 rounded-full bg-[#070B14]/92 border-2 border-[#38BDF8] shadow-2xl backdrop-blur-md">
+          <span className="font-display text-xs font-bold uppercase tracking-wider text-[#38BDF8]">
+            {activeVehicle === "bike" ? "HOVER BIKE • 70 KM/H" : "LUNAR ROVER • 56 KM/H"}
+          </span>
+          <button
+            type="button"
+            onClick={() => setActiveVehicle("none")}
+            className="px-3 py-1 rounded-full bg-[#D91F40] hover:bg-[#A31730] text-white text-[10px] font-display font-bold uppercase"
+          >
+            Exit (V)
+          </button>
+        </div>
+      )}
 
       {/* MOBILE-ONLY PORTRAIT -> LANDSCAPE ROTATION PROMPT */}
       {isMobilePortrait && (

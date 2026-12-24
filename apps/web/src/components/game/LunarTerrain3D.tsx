@@ -190,6 +190,18 @@ export function LunarTerrain3D({
         />
       </mesh>
 
+      {/* Vast Infinite Horizon Regolith Apron (prevents ever seeing Moon's edge) */}
+      <mesh position={[0, -0.35, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[360, 360]} />
+        <meshStandardMaterial
+          key={surfaceTex ? "apron-tex" : "apron-raw"}
+          map={surfaceTex}
+          color={surfaceTex ? "#CBD5E1" : "#4B5563"}
+          roughness={0.97}
+          metalness={0.02}
+        />
+      </mesh>
+
       {/* Instanced 3D Lunar Boulders & Rocks (1 Draw Call, Matte Basalt PBR) */}
       <instancedMesh
         ref={rocksRef}
