@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { Suspense, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import type * as THREE from "three";
+import { GlbModel } from "./GlbModel";
 
 export const O2_CITY_POS: [number, number, number] = [-54, 0, -54];
 
@@ -147,7 +148,7 @@ export function O2City3D() {
         </mesh>
       </group>
 
-      {/* Parking Bay Strip */}
+      {/* Parking Bay Strip + Sketchfab Futuristic Neon Smartcar */}
       <mesh position={[0, 0.14, 11.2]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[8.5, 3.2]} />
         <meshStandardMaterial color="#0F172A" roughness={0.8} />
@@ -156,8 +157,13 @@ export function O2City3D() {
         <planeGeometry args={[8.2, 0.14]} />
         <meshBasicMaterial color="#FFD400" />
       </mesh>
+      <group position={[-1.8, 0.14, 11.2]} rotation={[0, 0.4, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_smartcar.glb" />
+        </Suspense>
+      </group>
 
-      {/* Vegetable Market Stand */}
+      {/* Vegetable Market Stand with Real Photogrammetry Tomato & Carrot */}
       <group position={[-1.5, 0, -3.8]}>
         <mesh position={[0, 0.5, 0]} castShadow>
           <boxGeometry args={[3.2, 1.0, 1.2]} />
@@ -167,6 +173,16 @@ export function O2City3D() {
           <boxGeometry args={[3.5, 0.2, 1.5]} />
           <meshStandardMaterial color="#22C55E" roughness={0.5} />
         </mesh>
+        <group position={[-0.7, 1.0, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sketchfab_tomato.glb" />
+          </Suspense>
+        </group>
+        <group position={[0.6, 1.0, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sketchfab_carrot.glb" />
+          </Suspense>
+        </group>
       </group>
 
       {/* Orbiting Ring Ship Overhead */}

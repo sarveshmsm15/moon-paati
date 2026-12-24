@@ -964,6 +964,28 @@ export function LunarSettlementScene({
         </Suspense>
       </group>
 
+      {/* Real Photogrammetry Sketchfab Displays: Space Gun Rack, Tomato, Carrot & Neon Smartcar */}
+      <group position={[-16.2, 1.15, -5.0]} rotation={[0, 0.8, 0]} scale={1.8}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_space_gun.glb" />
+        </Suspense>
+      </group>
+      <group position={[16.8, 0.14, -5.5]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_tomato.glb" />
+        </Suspense>
+      </group>
+      <group position={[18.8, 0.14, -5.8]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_carrot.glb" />
+        </Suspense>
+      </group>
+      <group position={[-12, 0, 8.5]} rotation={[0, 0.55, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_smartcar.glb" />
+        </Suspense>
+      </group>
+
       {/* Parked Unlockable Hover Space Bike & Lunar Rover Car */}
       {activeVehicle !== "bike" && (
         <group position={[-6.5, 0, 5.5]} rotation={[0, 0.45, 0]}>
