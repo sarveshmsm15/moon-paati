@@ -1,10 +1,12 @@
 "use client";
 
-import React, { Suspense, useRef } from "react";
+import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
+import { Html, useAnimations, useGLTF } from "@react-three/drei";
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type * as THREE from "three";
 import type { AnimationState, AstronautCustomization } from "@moon-paati/shared-types";
+import { getAssetPath } from "@/lib/assetPath";
 import { GlbModel } from "./GlbModel";
 
 interface AstronautAvatarProps {
@@ -16,6 +18,80 @@ interface AstronautAvatarProps {
   showCompanionDrone?: boolean;
   isFloating?: boolean;
   isFiring?: boolean;
+}
+
+function AnimatedAstronautHq({
+  animation,
+  isFloating,
+}: {
+  animation: AnimationState;
+  isFloating: boolean;
+}) {
+  const url = getAssetPath("/models/astronaut_hq.glb");
+  const { scene, animations } = useGLTF(url);
+  const groupRef = useRef<THREE.Group>(null);
+
+  const clonedScene = useMemo(() => {
+    const copy = cloneSkinned(scene) as THREE.Group;
+    copy.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const mesh = obj as THREE.Mesh;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.frustumCulled = false;
+        if (mesh.material && !Array.isArray(mesh.material)) {
+          const mat = mesh.material as THREE.MeshStandardMaterial;
+          if ("envMapIntensity" in mat) {
+            mat.envMapIntensity = 1.25;
+          }
+        }
+      }
+    });
+    return copy;
+  }, [scene]);
+
+  const { actions, names } = useAnimations(animations, groupRef);
+
+  useEffect(() => {
+    if (!names.length) return;
+    // Pick the best embedded Sketchfab skeletal animation clip
+    let targetClip = "idle";
+    if (animation === "run" || animation === "walk") {
+      targetClip = names.includes("moon_walk") ? "moon_walk" : names[0];
+    } else if (animation === "jump") {
+      targetClip = names.includes("floating") ? "floating" : names[0];
+    } else if (isFloating && names.includes("floating")) {
+      targetClip = "floating";
+    } else if (names.includes("idle")) {
+      targetClip = "idle";
+    } else {
+      targetClip = names[0];
+    }
+
+    const active = actions[targetClip];
+    if (!active) return;
+
+    Object.entries(actions).forEach(([key, action]) => {
+      if (key !== targetClip && action && action.isRunning()) {
+        action.fadeOut(0.22);
+      }
+    });
+
+    active.reset();
+    active.timeScale =
+      animation === "run" ? 1.55 : animation === "walk" ? 1.15 : 1.0;
+    active.fadeIn(0.22).play();
+
+    return () => {
+      active.fadeOut(0.18);
+    };
+  }, [actions, names, animation, isFloating]);
+
+  return (
+    <group ref={groupRef}>
+      <primitive object={clonedScene} />
+    </group>
+  );
 }
 
 export function AstronautAvatar({
@@ -44,7 +120,7 @@ export function AstronautAvatar({
         // Low-gravity lunar EVA floating outside Paati's Kitchen
         bodyRef.current.position.y = 0.52 + Math.sin(t * 2.4) * 0.16;
         bodyRef.current.position.z = -recoilRef.current * 0.45;
-        const targetTilt = (animation === "run" ? 0.34 : animation === "walk" ? 0.2 : 0.06) - recoilRef.current * 0.3;
+        const targetTilt = (animation === "run" ? 0.3 : animation === "walk" ? 0.16 : 0.05) - recoilRef.current * 0.3;
         bodyRef.current.rotation.x += (targetTilt - bodyRef.current.rotation.x) * 0.18;
         bodyRef.current.rotation.z = Math.sin(t * 1.6) * 0.05;
       } else {
@@ -52,11 +128,11 @@ export function AstronautAvatar({
         bodyRef.current.position.z = -recoilRef.current * 0.3;
         bodyRef.current.rotation.x += (-recoilRef.current * 0.2 - bodyRef.current.rotation.x) * 0.18;
         if (animation === "run") {
-          bodyRef.current.position.y = Math.abs(Math.sin(t * 11)) * 0.14;
-          bodyRef.current.rotation.z = Math.sin(t * 11) * 0.05;
+          bodyRef.current.position.y = Math.abs(Math.sin(t * 11)) * 0.12;
+          bodyRef.current.rotation.z = Math.sin(t * 11) * 0.04;
         } else if (animation === "walk") {
-          bodyRef.current.position.y = Math.abs(Math.sin(t * 7)) * 0.07;
-          bodyRef.current.rotation.z = Math.sin(t * 7) * 0.025;
+          bodyRef.current.position.y = Math.abs(Math.sin(t * 7)) * 0.05;
+          bodyRef.current.rotation.z = Math.sin(t * 7) * 0.02;
         } else {
           bodyRef.current.position.y = 0;
           bodyRef.current.rotation.z = 0;
@@ -79,10 +155,10 @@ export function AstronautAvatar({
         </Html>
       )}
 
-      {/* Optimized Sketchfab CC-BY Rigged PBR Astronaut GLB */}
+      {/* Optimized Sketchfab CC-BY Rigged PBR Astronaut GLB with real skeletal animations */}
       <group ref={bodyRef}>
         <Suspense fallback={<GlbModel file="astronaut.glb" />}>
-          <GlbModel file="astronaut_hq.glb" />
+          <AnimatedAstronautHq animation={animation} isFloating={isFloating} />
         </Suspense>
         {isFiring && (
           <mesh position={[0.36, 0.96, 0.92]}>
