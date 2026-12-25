@@ -186,6 +186,33 @@ export function O2City3D() {
         </mesh>
       </group>
 
+      {/* Sketchfab CC-BY Space Station, Vegetable Stand, Rice & Vegetables, Alien Plants & Modern Astronaut */}
+      <group position={[22, 0, -22]} rotation={[0, -0.8, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_space_station.glb" />
+        </Suspense>
+      </group>
+      <group position={[5.2, 0.14, -1.8]} rotation={[0, -0.6, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_vegetable_stand.glb" />
+        </Suspense>
+      </group>
+      <group position={[4.2, 1.0, -1.8]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_rice_vegetables.glb" />
+        </Suspense>
+      </group>
+      <group position={[-6.8, 0.14, -1.8]} rotation={[0, 0.8, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_alien_plants.glb" />
+        </Suspense>
+      </group>
+      <group position={[1.8, 0.14, 9.6]} rotation={[0, 0.25, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_modern_astronaut.glb" />
+        </Suspense>
+      </group>
+
       {/* Sketchfab CC-BY City Road Layout & Real Trees */}
       <group position={[0, 0.08, 22.5]} scale={[1.2, 1.0, 1.2]}>
         <Suspense fallback={null}>
