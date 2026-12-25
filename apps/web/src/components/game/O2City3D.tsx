@@ -205,6 +205,11 @@ export function O2City3D() {
         <Suspense fallback={null}>
           <GlbModel file="original_art_gallery.glb" />
         </Suspense>
+        <group position={[1.6, 0.1, 1.4]} scale={[0.75, 0.75, 0.75]} rotation={[0, -0.5, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="user_bastet_statue.glb" />
+          </Suspense>
+        </group>
       </group>
 
       {/* Floating Animated Asteroid & Biosphere Terrarium Orb */}

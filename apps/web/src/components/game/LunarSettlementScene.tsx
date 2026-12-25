@@ -649,6 +649,23 @@ export function LunarSettlementScene({
       <O2City3D />
       <MarsDioramaOutpost />
 
+      {/* User-Uploaded Optimized GLBs: Paati's Recipe Book, Bastet Statue & Abandoned Lunar Cabin */}
+      <group position={[1.15, 0.96, -8.25]} rotation={[0, 0.35, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="user_recipe_book.glb" />
+        </Suspense>
+      </group>
+      <group position={[21.5, 0, 16.5]} rotation={[0, -0.7, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="user_bastet_statue.glb" />
+        </Suspense>
+      </group>
+      <group position={[-15.5, 0, 19.5]} rotation={[0, 0.65, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="user_wooden_house.glb" />
+        </Suspense>
+      </group>
+
       {/* Embossed 3D Gold Moon Coins along the Settlement Path */}
       {[
         [4, 0, -2],
