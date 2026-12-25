@@ -22,6 +22,7 @@ const FLAT_PADS: Array<[number, number, number]> = [
   [54, 54, 13.5],    // Mars Diorama Outpost (SE Corner)
   [54, -54, 11.5],   // Command Loft Outpost (NE Corner)
   [-54, 54, 10.5],   // Midnight Sanctuary (SW Corner)
+  [0, 56, 11.0],     // Living Swamp Cabin (South Frontier)
 ];
 
 const CRATERS: Array<[number, number, number, number]> = [

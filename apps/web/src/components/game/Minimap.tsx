@@ -62,6 +62,7 @@ export function Minimap({
   const marsOutpost = toMap(MARS_OUTPOST_POS[0], MARS_OUTPOST_POS[2]);
   const loftOutpost = toMap(54, -54);
   const velOutpost = toMap(-54, 54);
+  const cabinOutpost = toMap(0, 56);
   const wp = activeWaypoint ? toMap(activeWaypoint[0], activeWaypoint[2]) : null;
 
   return (
@@ -152,6 +153,16 @@ export function Minimap({
           >
             <circle r={Math.max(7, 5 * scale)} fill="rgba(168,85,247,0.26)" stroke="#A855F7" strokeWidth="1.5" />
             <text y="3" textAnchor="middle" fontSize="5.5" fill="#E9D5FF" fontWeight="bold">VEL</text>
+          </g>
+
+          {/* Living Swamp Cabin South Outpost (Click to set Waypoint) */}
+          <g
+            transform={`translate(${cabinOutpost.x}, ${cabinOutpost.y})`}
+            className="cursor-pointer"
+            onClick={() => onSelectWaypoint?.([0, 0, 56], "Swamp Cabin")}
+          >
+            <circle r={Math.max(7, 5 * scale)} fill="rgba(16,185,129,0.26)" stroke="#10B981" strokeWidth="1.5" />
+            <text y="3" textAnchor="middle" fontSize="5" fill="#A7F3D0" fontWeight="bold">CABIN</text>
           </g>
 
           {/* Route Guidance Line to Active Waypoint */}

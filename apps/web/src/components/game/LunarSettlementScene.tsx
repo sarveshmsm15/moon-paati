@@ -716,6 +716,29 @@ export function LunarSettlementScene({
         </Html>
       </group>
 
+      {/* South Frontier: Living Swamp Cabin Outpost */}
+      <group position={[0, 0, 56]}>
+        <pointLight position={[0, 5.5, 0]} intensity={2.2} distance={22} color="#34D399" />
+        <mesh position={[0, 0.06, 0]} receiveShadow>
+          <cylinderGeometry args={[8.8, 9.4, 0.14, 36]} />
+          <meshStandardMaterial color="#10211B" metalness={0.45} roughness={0.5} />
+        </mesh>
+        <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[8.7, 0.11, 10, 48]} />
+          <meshStandardMaterial color="#10B981" emissive="#059669" emissiveIntensity={1.5} />
+        </mesh>
+        <group position={[0, 0.14, 0]} rotation={[0, Math.PI, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="user_swamp_cabin.glb" />
+          </Suspense>
+        </group>
+        <Html position={[0, 6.2, 0]} center distanceFactor={20}>
+          <div className="px-3 py-1 bg-[#06221B]/90 border-2 border-[#10B981] rounded-full text-xs font-display font-bold uppercase text-[#A7F3D0] whitespace-nowrap shadow-xl pointer-events-none">
+            LIVING SWAMP CABIN • SOUTH
+          </div>
+        </Html>
+      </group>
+
       {/* Embossed 3D Gold Moon Coins along the Settlement Path */}
       {[
         [4, 0, -2],
