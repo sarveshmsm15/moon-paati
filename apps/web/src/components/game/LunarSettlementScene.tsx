@@ -693,6 +693,29 @@ export function LunarSettlementScene({
         </Html>
       </group>
 
+      {/* SW Corner: Velnoria Midnight Sanctuary */}
+      <group position={[-54, 0, 54]}>
+        <pointLight position={[0, 5, 0]} intensity={2.4} distance={20} color="#C084FC" />
+        <mesh position={[0, 0.06, 0]} receiveShadow>
+          <cylinderGeometry args={[7.8, 8.4, 0.14, 36]} />
+          <meshStandardMaterial color="#140C24" metalness={0.5} roughness={0.45} />
+        </mesh>
+        <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[7.7, 0.11, 10, 48]} />
+          <meshStandardMaterial color="#A855F7" emissive="#9333EA" emissiveIntensity={1.6} />
+        </mesh>
+        <group position={[0, 0.14, 0]} rotation={[0, 0.75, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="user_velnoria.glb" />
+          </Suspense>
+        </group>
+        <Html position={[0, 3.6, 0]} center distanceFactor={18}>
+          <div className="px-3 py-1 bg-[#140724]/90 border-2 border-[#A855F7] rounded-full text-xs font-display font-bold uppercase text-[#E9D5FF] whitespace-nowrap shadow-xl pointer-events-none">
+            MIDNIGHT SANCTUARY • SW CORNER
+          </div>
+        </Html>
+      </group>
+
       {/* Embossed 3D Gold Moon Coins along the Settlement Path */}
       {[
         [4, 0, -2],

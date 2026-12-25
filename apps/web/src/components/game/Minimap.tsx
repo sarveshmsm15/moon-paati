@@ -61,6 +61,7 @@ export function Minimap({
   const o2City = toMap(O2_CITY_POS[0], O2_CITY_POS[2]);
   const marsOutpost = toMap(MARS_OUTPOST_POS[0], MARS_OUTPOST_POS[2]);
   const loftOutpost = toMap(54, -54);
+  const velOutpost = toMap(-54, 54);
   const wp = activeWaypoint ? toMap(activeWaypoint[0], activeWaypoint[2]) : null;
 
   return (
@@ -141,6 +142,16 @@ export function Minimap({
           >
             <circle r={Math.max(7, 5 * scale)} fill="rgba(20,184,166,0.24)" stroke="#14B8A6" strokeWidth="1.5" />
             <text y="3" textAnchor="middle" fontSize="5.5" fill="#5EEAD4" fontWeight="bold">LOFT</text>
+          </g>
+
+          {/* Velnoria SW Corner Midnight Sanctuary (Click to set Waypoint) */}
+          <g
+            transform={`translate(${velOutpost.x}, ${velOutpost.y})`}
+            className="cursor-pointer"
+            onClick={() => onSelectWaypoint?.([-54, 0, 54], "Midnight Sanctuary")}
+          >
+            <circle r={Math.max(7, 5 * scale)} fill="rgba(168,85,247,0.26)" stroke="#A855F7" strokeWidth="1.5" />
+            <text y="3" textAnchor="middle" fontSize="5.5" fill="#E9D5FF" fontWeight="bold">VEL</text>
           </g>
 
           {/* Route Guidance Line to Active Waypoint */}
