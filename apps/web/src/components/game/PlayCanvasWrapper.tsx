@@ -27,6 +27,8 @@ interface PlayCanvasWrapperProps {
   touchJump: boolean;
   touchSprint: boolean;
   stunTriggerSeq: number;
+  cameraZoom?: number;
+  onCameraZoomChange?: (zoom: number) => void;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -90,8 +92,8 @@ export default function PlayCanvasWrapper(props: PlayCanvasWrapperProps) {
     <SceneErrorBoundary>
       <Canvas
         shadows={!isTouchOrCompact}
-        camera={{ position: [0, 5, 10], fov: 50 }}
-        dpr={isTouchOrCompact ? 0.75 : [1, 1.25]}
+        camera={{ position: [0, 5, 10], fov: 50, near: 0.2, far: 950 }}
+        dpr={isTouchOrCompact ? 0.85 : [1, 1.35]}
         gl={{
           antialias: !isTouchOrCompact,
           powerPreference: "high-performance",
@@ -100,7 +102,7 @@ export default function PlayCanvasWrapper(props: PlayCanvasWrapperProps) {
         }}
       >
         <Suspense fallback={null}>
-          <LunarSettlementScene {...props} />
+          <LunarSettlementScene {...props} isCompact={isTouchOrCompact} />
         </Suspense>
       </Canvas>
     </SceneErrorBoundary>

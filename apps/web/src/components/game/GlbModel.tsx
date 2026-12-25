@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { Component, useMemo } from "react";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { getAssetPath } from "@/lib/assetPath";
@@ -9,7 +9,32 @@ function getModelUrl(file: string): string {
   return getAssetPath(`/models/${file}`);
 }
 
-export function GlbModel({
+export class ModelErrorBoundary extends Component<
+  { children: React.ReactNode; fallback?: React.ReactNode; label?: string },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode; fallback?: React.ReactNode; label?: string }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    // Prevent a single flaky GLB fetch from crashing the entire 3D game renderer
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback ?? null;
+    }
+    return this.props.children;
+  }
+}
+
+function GlbModelInner({
   file,
   scale = 1,
   rotation = [0, 0, 0],
@@ -50,5 +75,20 @@ export function GlbModel({
       rotation={rotation}
       position={position}
     />
+  );
+}
+
+export function GlbModel(props: {
+  file: string;
+  scale?: number;
+  rotation?: [number, number, number];
+  position?: [number, number, number];
+  castShadow?: boolean;
+  fallback?: React.ReactNode;
+}) {
+  return (
+    <ModelErrorBoundary fallback={props.fallback ?? null} label={props.file}>
+      <GlbModelInner {...props} />
+    </ModelErrorBoundary>
   );
 }

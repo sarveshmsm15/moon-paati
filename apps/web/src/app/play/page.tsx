@@ -110,6 +110,10 @@ export default function PlayPage() {
   const [damageFlash, setDamageFlash] = useState(false);
   const [starGatesCleared, setStarGatesCleared] = useState(0);
   const [activeVehicle, setActiveVehicle] = useState<"none" | "bike" | "car">("none");
+  const [cameraZoom, setCameraZoom] = useState(7.6);
+  const handleCameraZoomChange = useCallback((nextZoom: number) => {
+    setCameraZoom(nextZoom);
+  }, []);
   const [isMobilePortrait, setIsMobilePortrait] = useState(false);
 
   useEffect(() => {
@@ -741,6 +745,8 @@ export default function PlayPage() {
         touchJump={touchJump}
         touchSprint={touchSprint}
         stunTriggerSeq={stunSeq}
+        cameraZoom={cameraZoom}
+        onCameraZoomChange={handleCameraZoomChange}
         onAliensUpdate={setAliens}
         onPlayerDamage={handlePlayerDamage}
         onNearTargetChange={setNearTarget}
@@ -963,6 +969,46 @@ export default function PlayPage() {
               Route: {customWaypointLabel} (Clear)
             </button>
           )}
+        </div>
+
+        {/* Luxury Smooth Camera Zoom Control (Mobile, Tablet & Desktop) */}
+        <div
+          data-testid="camera-zoom-controls"
+          className={`pointer-events-auto flex items-center gap-1 rounded-full bg-[#070B14]/86 border border-[#BDD6E6]/30 px-1.5 py-1 backdrop-blur-md shadow-xl ${
+            LUNAR_SHOPS.some(
+              (s) => Math.hypot(playerPos.x - s.position[0], playerPos.z - s.position[2]) < 8.5
+            )
+              ? "hidden lg:flex"
+              : "flex"
+          }`}
+        >
+          <button
+            type="button"
+            aria-label="Zoom Out"
+            title="Zoom Out (Wide View)"
+            onClick={() => setCameraZoom((z) => Math.min(28.0, Number((z + 2.6).toFixed(1))))}
+            className="w-6 h-6 lg:w-7 lg:h-7 rounded-full bg-white/10 hover:bg-white/20 active:scale-90 text-white font-bold text-sm leading-none flex items-center justify-center transition-all"
+          >
+            −
+          </button>
+          <button
+            type="button"
+            aria-label="Reset Camera Zoom"
+            title="Reset Zoom (Scroll / Pinch)"
+            onClick={() => setCameraZoom(7.6)}
+            className="px-1.5 lg:px-2 text-[9px] lg:text-[10px] font-mono font-bold text-[#FFD400] hover:text-white tracking-wider transition-colors min-w-[38px] text-center"
+          >
+            {(7.6 / cameraZoom).toFixed(1)}×
+          </button>
+          <button
+            type="button"
+            aria-label="Zoom In"
+            title="Zoom In (Close-up)"
+            onClick={() => setCameraZoom((z) => Math.max(4.0, Number((z - 2.6).toFixed(1))))}
+            className="w-6 h-6 lg:w-7 lg:h-7 rounded-full bg-white/10 hover:bg-white/20 active:scale-90 text-white font-bold text-sm leading-none flex items-center justify-center transition-all"
+          >
+            +
+          </button>
         </div>
       </div>
 

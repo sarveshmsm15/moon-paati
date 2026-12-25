@@ -7,7 +7,7 @@ import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js
 import type * as THREE from "three";
 import type { AnimationState, AstronautCustomization } from "@moon-paati/shared-types";
 import { getAssetPath } from "@/lib/assetPath";
-import { GlbModel } from "./GlbModel";
+import { GlbModel, ModelErrorBoundary } from "./GlbModel";
 
 interface AstronautAvatarProps {
   position: [number, number, number];
@@ -157,9 +157,11 @@ export function AstronautAvatar({
 
       {/* Optimized Sketchfab CC-BY Rigged PBR Astronaut GLB with real skeletal animations */}
       <group ref={bodyRef}>
-        <Suspense fallback={<GlbModel file="astronaut.glb" />}>
-          <AnimatedAstronautHq animation={animation} isFloating={isFloating} />
-        </Suspense>
+        <ModelErrorBoundary fallback={<GlbModel file="astronaut.glb" />}>
+          <Suspense fallback={<GlbModel file="astronaut.glb" />}>
+            <AnimatedAstronautHq animation={animation} isFloating={isFloating} />
+          </Suspense>
+        </ModelErrorBoundary>
         {isFiring && (
           <mesh position={[0.36, 0.96, 0.92]}>
             <sphereGeometry args={[0.16, 12, 12]} />

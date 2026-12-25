@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { Html, useAnimations, useGLTF } from "@react-three/drei";
 import type * as THREE from "three";
 import { getAssetPath } from "@/lib/assetPath";
+import { ModelErrorBoundary } from "./GlbModel";
 
 export const MARS_OUTPOST_POS: [number, number, number] = [135, 0, 135];
 
@@ -59,9 +60,11 @@ export function MarsDioramaOutpost() {
       </mesh>
 
       {/* Animated Low-Poly Mars Diorama */}
-      <Suspense fallback={null}>
-        <AnimatedMarsDiorama />
-      </Suspense>
+      <ModelErrorBoundary fallback={null} label="user_mars_diorama.glb">
+        <Suspense fallback={null}>
+          <AnimatedMarsDiorama />
+        </Suspense>
+      </ModelErrorBoundary>
 
       <Html position={[0, 10.5, 0]} center distanceFactor={20}>
         <div className="px-3 py-1 bg-[#1A0D06]/90 border-2 border-[#F97316] rounded-full text-xs font-display font-bold uppercase text-[#FDBA74] whitespace-nowrap shadow-xl pointer-events-none">

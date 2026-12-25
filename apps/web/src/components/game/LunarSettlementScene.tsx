@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Stars, Html } from "@react-three/drei";
+import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { AstronautAvatar } from "./AstronautAvatar";
 import { PaatiNpc } from "./PaatiNpc";
@@ -15,6 +15,7 @@ import { LunarShops3D, LUNAR_SHOPS } from "./LunarShops3D";
 import { O2City3D } from "./O2City3D";
 import { MarsDioramaOutpost } from "./MarsDioramaOutpost";
 import { DistanceCull } from "./DistanceCull";
+import { MilkyWayGalaxy3D, NeedSomeSpace3D } from "./SpacePointClouds";
 import { getAssetPath } from "@/lib/assetPath";
 import { INGREDIENT_CATALOG } from "@moon-paati/game-core";
 import type {
@@ -98,6 +99,9 @@ interface LunarSettlementSceneProps {
   touchJump: boolean;
   touchSprint: boolean;
   stunTriggerSeq: number;
+  cameraZoom?: number;
+  onCameraZoomChange?: (zoom: number) => void;
+  isCompact?: boolean;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -229,6 +233,9 @@ export function LunarSettlementScene({
   touchJump,
   touchSprint,
   stunTriggerSeq,
+  cameraZoom = 7.6,
+  onCameraZoomChange,
+  isCompact = false,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -249,6 +256,10 @@ export function LunarSettlementScene({
   const animRef = useRef<AnimationState>("idle");
   const cameraYaw = useRef(0);
   const cameraPitch = useRef(0.24);
+  const targetCamRadius = useRef(cameraZoom);
+  const currentCamRadius = useRef(cameraZoom);
+  const pinchStartDist = useRef<number | null>(null);
+  const pinchStartRadius = useRef(cameraZoom);
   const isDragging = useRef(false);
   const lastMouseX = useRef(0);
   const lastMouseY = useRef(0);
@@ -343,7 +354,10 @@ export function LunarSettlementScene({
   const [surfaceTex, setSurfaceTex] = useState<THREE.Texture | null>(null);
   const [normalTex, setNormalTex] = useState<THREE.Texture | null>(null);
   const [skyMoonTex, setSkyMoonTex] = useState<THREE.Texture | null>(null);
-  const [nebulaTex, setNebulaTex] = useState<THREE.Texture | null>(null);
+
+  useEffect(() => {
+    targetCamRadius.current = THREE.MathUtils.clamp(cameraZoom, 4.0, 28.0);
+  }, [cameraZoom]);
 
   useEffect(() => {
     const loader = new THREE.TextureLoader();
@@ -365,15 +379,6 @@ export function LunarSettlementScene({
     loader.load(getAssetPath("/images/full-moon.png"), (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
       setSkyMoonTex(tex);
-    });
-    loader.load(getAssetPath("/images/deep-space-nebula.jpg"), (tex) => {
-      tex.wrapS = THREE.MirroredRepeatWrapping;
-      tex.wrapT = THREE.MirroredRepeatWrapping;
-      tex.repeat.set(2, 2);
-      tex.anisotropy = 4;
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.needsUpdate = true;
-      setNebulaTex(tex);
     });
   }, []);
 
@@ -428,20 +433,64 @@ export function LunarSettlementScene({
       isDragging.current = false;
       dragStartRef.current = null;
     };
+    const onWheel = (e: WheelEvent) => {
+      if ((e.target as HTMLElement)?.tagName !== "CANVAS") return;
+      e.preventDefault();
+      const next = THREE.MathUtils.clamp(targetCamRadius.current + e.deltaY * 0.012, 4.0, 28.0);
+      targetCamRadius.current = next;
+      onCameraZoomChange?.(next);
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        pinchStartDist.current = Math.hypot(dx, dy);
+        pinchStartRadius.current = targetCamRadius.current;
+        isDragging.current = false;
+      }
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2 && pinchStartDist.current) {
+        e.preventDefault();
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const curDist = Math.hypot(dx, dy);
+        if (curDist > 10) {
+          const next = THREE.MathUtils.clamp(
+            pinchStartRadius.current * (pinchStartDist.current / curDist),
+            4.0,
+            28.0
+          );
+          targetCamRadius.current = next;
+          onCameraZoomChange?.(next);
+        }
+      }
+    };
+    const onTouchEnd = () => {
+      pinchStartDist.current = null;
+    };
 
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
     };
-  }, [onInteract]);
+  }, [onInteract, onCameraZoomChange]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -510,11 +559,13 @@ export function LunarSettlementScene({
       playerWrapperRef.current.rotation.y = rotYRef.current;
     }
 
-    const camRadius = 7.6;
+    // Smooth luxury camera zoom damping (zero jitter on mouse wheel, pinch, or HUD buttons)
+    currentCamRadius.current += (targetCamRadius.current - currentCamRadius.current) * (1 - Math.exp(-9 * dt));
+    const camRadius = currentCamRadius.current;
     const horizDist = Math.cos(cameraPitch.current) * camRadius;
     const camOffset = new THREE.Vector3(
       Math.sin(cameraYaw.current) * horizDist,
-      Math.sin(cameraPitch.current) * camRadius + 1.9,
+      Math.sin(cameraPitch.current) * camRadius + 1.55 + Math.max(0, (camRadius - 7.6) * 0.12),
       Math.cos(cameraYaw.current) * horizDist
     );
     const desiredCamPos = posRef.current.clone().add(camOffset);
@@ -622,21 +673,20 @@ export function LunarSettlementScene({
 
   return (
     <>
-      <color attach="background" args={["#020412"]} />
-      <fog attach="fog" args={["#030616", 48, 128]} />
+      <color attach="background" args={["#01020A"]} />
+      <fog attach="fog" args={["#020410", 60, 175]} />
 
-      {/* Seamless 360° Deep-Space Starfield Sky Dome */}
-      <mesh>
-        <sphereGeometry args={[138, 64, 48]} />
-        <meshBasicMaterial
-          key={nebulaTex ? "nebula-loaded" : "nebula-raw"}
-          map={nebulaTex}
-          color={nebulaTex ? "#FFFFFF" : "#020412"}
-          side={THREE.BackSide}
-          depthWrite={false}
-          fog={false}
-        />
-      </mesh>
+      {/* Full 360° Real 3D Space Starfield (from need-some-space.zip) */}
+      <NeedSomeSpace3D compact={isCompact} />
+
+      {/* Monumental 3D Spiral Milky Way Galaxy (from our-milky-way-galaxy.zip) */}
+      <MilkyWayGalaxy3D
+        compact={isCompact}
+        position={[-28, 92, -165]}
+        rotation={[1.08, 0.28, -0.42]}
+        scale={2.1}
+        pointSize={2.45}
+      />
 
       <hemisphereLight args={["#E2E8F0", "#3B4252", 0.85]} />
       <directionalLight
@@ -652,7 +702,6 @@ export function LunarSettlementScene({
         shadow-bias={-0.0004}
       />
       <directionalLight position={[-18, 10, -16]} intensity={0.45} color="#60A5FA" />
-      <Stars radius={100} depth={50} count={3500} factor={3.6} fade speed={0.3} />
 
       {/* Distant Earth */}
       <mesh position={[26, 24, -46]}>

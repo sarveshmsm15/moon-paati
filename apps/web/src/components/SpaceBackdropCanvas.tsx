@@ -2,9 +2,10 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Stars, Float } from "@react-three/drei";
+import { Float } from "@react-three/drei";
 import * as THREE from "three";
 import { getAssetPath } from "@/lib/assetPath";
+import { MilkyWayGalaxy3D, NeedSomeSpace3D } from "@/components/game/SpacePointClouds";
 
 function RotatingMoonAndStation() {
   const moonRef = useRef<THREE.Mesh>(null);
@@ -56,18 +57,30 @@ function RotatingMoonAndStation() {
 }
 
 export function SpaceBackdropCanvas() {
+  const isCompact =
+    typeof window !== "undefined" &&
+    (window.innerWidth < 1024 || navigator.maxTouchPoints > 0);
+
   return (
     <div
       aria-hidden="true"
       className="fixed inset-0 z-0 pointer-events-none"
     >
-      <Canvas camera={{ position: [0, 0, 7], fov: 45 }} dpr={[1, 1.5]}>
-        <color attach="background" args={["#000015"]} />
-        <fog attach="fog" args={["#000015", 8, 24]} />
+      <Canvas camera={{ position: [0, 0, 7], fov: 45, near: 0.2, far: 800 }} dpr={isCompact ? [0.85, 1] : [1, 1.5]}>
+        <color attach="background" args={["#00000E"]} />
         <ambientLight intensity={0.45} color="#BDD6E6" />
         <directionalLight position={[-6, 5, 4]} intensity={2.0} color="#FFFFFF" />
         <pointLight position={[2.5, 2, 2]} intensity={1.6} color="#D91F40" />
-        <Stars radius={60} depth={40} count={2200} factor={3.2} saturation={0.15} fade speed={0.4} />
+        <NeedSomeSpace3D compact={isCompact} scale={0.65} pointSize={2.2} />
+        <MilkyWayGalaxy3D
+          compact={isCompact}
+          position={[-8, 6, -55]}
+          rotation={[1.15, 0.3, -0.35]}
+          scale={0.62}
+          pointSize={1.5}
+          followCamera={false}
+          driftSpeed={0.018}
+        />
         <RotatingMoonAndStation />
       </Canvas>
     </div>
