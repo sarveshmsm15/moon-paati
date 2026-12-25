@@ -134,7 +134,7 @@ export default function HomePage() {
             </div>
             <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-full bg-black border-4 border-[#212121] shadow-[0_8px_0_0_#212121] overflow-hidden">
               <img
-                src={getAssetPath("/images/full-moon.png")}
+                src={getAssetPath("/images/moon-globe.jpg")}
                 alt="Full Moon"
                 className="w-full h-full object-cover"
               />

@@ -353,7 +353,6 @@ export function LunarSettlementScene({
 
   const [surfaceTex, setSurfaceTex] = useState<THREE.Texture | null>(null);
   const [normalTex, setNormalTex] = useState<THREE.Texture | null>(null);
-  const [skyMoonTex, setSkyMoonTex] = useState<THREE.Texture | null>(null);
 
   useEffect(() => {
     targetCamRadius.current = THREE.MathUtils.clamp(cameraZoom, 4.0, 28.0);
@@ -375,10 +374,6 @@ export function LunarSettlementScene({
       tex.repeat.set(14, 14);
       tex.anisotropy = 4;
       setNormalTex(tex);
-    });
-    loader.load(getAssetPath("/images/full-moon.png"), (tex) => {
-      tex.colorSpace = THREE.SRGBColorSpace;
-      setSkyMoonTex(tex);
     });
   }, []);
 
@@ -703,12 +698,6 @@ export function LunarSettlementScene({
       />
       <directionalLight position={[-18, 10, -16]} intensity={0.45} color="#60A5FA" />
 
-      {/* Distant Earth */}
-      <mesh position={[26, 24, -46]}>
-        <sphereGeometry args={[5.5, 32, 32]} />
-        <meshStandardMaterial color="#2563EB" emissive="#1D4ED8" emissiveIntensity={0.45} roughness={0.6} />
-      </mesh>
-
       {/* Blender-Exported Lunar Lander Shuttle & Indian Flag (Images 1 & 2) */}
       <group position={[-10, 0, -11]} rotation={[0, 0.5, 0]}>
         <Suspense fallback={null}>
@@ -993,19 +982,6 @@ export function LunarSettlementScene({
       ].map(([cx, cy, cz], idx) => (
         <LunarCoin3D key={idx} position={[cx, cy, cz]} />
       ))}
-
-      {/* Exact Full Moon in the Lunar Sky */}
-      <mesh position={[-20, 18, -46]}>
-        <sphereGeometry args={[8.5, 48, 48]} />
-        <meshStandardMaterial
-          key={skyMoonTex ? "sky-moon-tex" : "sky-moon-raw"}
-          map={skyMoonTex}
-          color={skyMoonTex ? "#FFFFFF" : "#CBD5E1"}
-          roughness={0.9}
-          emissive="#182034"
-          emissiveIntensity={0.4}
-        />
-      </mesh>
 
       {/* 3D Displaced Apollo Lunar Surface, Craters, Rocks & Dust Particles */}
       <LunarTerrain3D surfaceTex={surfaceTex} normalTex={normalTex} />
