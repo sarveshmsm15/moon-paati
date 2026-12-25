@@ -1088,6 +1088,80 @@ export default function PlayPage() {
         );
       })()}
 
+      {/* RIGHT-SIDE PAATI'S KITCHEN MENU (11 authentic 3D dishes when visiting Paati) */}
+      {(() => {
+        const nearPaati = Math.hypot(playerPos.x, playerPos.z + 7) < 7.8;
+        const nearAnyShop = LUNAR_SHOPS.some(
+          (shop) => Math.hypot(playerPos.x - shop.position[0], playerPos.z - shop.position[2]) < 8.5
+        );
+        if (!nearPaati || nearAnyShop) return null;
+        const PAATI_MENU = [
+          { id: "thali", icon: "🍱", name: "Royal Indian Thali", desc: "Roti, Dal, Raita & Kheera", hp: 35, coins: 12 },
+          { id: "idli", icon: "⚪", name: "South Indian Idli", desc: "Soft steamed rice cakes", hp: 25, coins: 8 },
+          { id: "biryani", icon: "🍛", name: "Lunar Dum Biryani", desc: "Fragrant saffron masala rice", hp: 40, coins: 15 },
+          { id: "butter_chicken", icon: "🍲", name: "Butter Chicken Set", desc: "Creamy tomato gravy & rice", hp: 45, coins: 18 },
+          { id: "palak_paneer", icon: "🥬", name: "Palak Paneer", desc: "Fresh spinach & cottage cheese", hp: 30, coins: 12 },
+          { id: "dal_thali", icon: "🥣", name: "Dal Makhani Thali", desc: "Slow-simmered lentils & chapati", hp: 32, coins: 12 },
+          { id: "curry", icon: "🌶️", name: "Spicy Indian Curry", desc: "Hot moon-spiced masala bowl", hp: 28, coins: 10 },
+          { id: "samosa", icon: "🥟", name: "Crispy Samosa", desc: "Golden spiced potato pastry", hp: 20, coins: 7 },
+          { id: "chapati", icon: "🫓", name: "Warm Chapati", desc: "Hand-rolled whole wheat flatbread", hp: 18, coins: 6 },
+          { id: "naan", icon: "🥖", name: "Garlic Butter Naan", desc: "Tandoor-baked fluffy naan", hp: 22, coins: 8 },
+          { id: "gulab_jamun", icon: "🍯", name: "Gulab Jamun", desc: "Sweet cardamom syrup dessert", hp: 24, coins: 10 },
+        ];
+        return (
+          <aside
+            data-testid="paati-kitchen-menu"
+            className="pointer-events-auto fixed right-2 lg:right-3 top-12 lg:top-[226px] z-30 w-56 sm:w-64 lg:w-72 max-h-[calc(100vh-140px)] lg:max-h-[calc(100vh-260px)] overflow-y-auto overscroll-contain bg-[#160F08]/94 border-2 border-[#F59E0B] rounded-xl p-2 sm:p-3 backdrop-blur-md shadow-2xl space-y-2"
+          >
+            <div className="flex items-center justify-between border-b border-[#F59E0B]/30 pb-1.5">
+              <div>
+                <p className="font-display text-[11px] lg:text-sm font-bold uppercase tracking-wider text-[#FCD052]">
+                  🍛 Paati&apos;s Kitchen Menu
+                </p>
+                <p className="text-[9px] lg:text-[10px] text-[#FDE68A]/80">
+                  11 Fresh 3D Lunar Specials
+                </p>
+              </div>
+              <span className="px-1.5 py-0.5 rounded-full bg-[#F59E0B]/20 text-[8px] lg:text-[9px] font-display font-bold uppercase text-[#FCD052]">
+                OPEN
+              </span>
+            </div>
+            <div className="space-y-1.5 pr-0.5">
+              {PAATI_MENU.map((dish) => (
+                <div
+                  key={dish.id}
+                  className="flex items-center justify-between gap-2 bg-[#0E0A06]/90 border border-[#F59E0B]/25 rounded-lg px-2 py-1.5"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-base lg:text-lg shrink-0">{dish.icon}</span>
+                    <div className="min-w-0">
+                      <p className="text-[10px] lg:text-xs font-bold text-[#FFFBEB] truncate">
+                        {dish.name}
+                      </p>
+                      <p className="text-[8px] lg:text-[9px] text-[#FDE68A]/70 truncate">
+                        {dish.desc} • +{dish.hp} HP
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playSfx("success");
+                      setPlayerHp((h) => Math.min(100, h + dish.hp));
+                      setEarnedCoins((c) => c + dish.coins);
+                      showToast(`Paati: "Suda suda ${dish.name}! +${dish.hp} HP & +${dish.coins} coins!"`);
+                    }}
+                    className="shrink-0 px-2 py-0.5 lg:px-2.5 lg:py-1 rounded-md text-[9px] lg:text-[10px] font-display font-bold uppercase tracking-wider bg-[#F59E0B] hover:bg-[#FBBF24] text-[#1A0F05] border border-[#212121] shadow-sm transition-transform active:scale-95"
+                  >
+                    Serve
+                  </button>
+                </div>
+              ))}
+            </div>
+          </aside>
+        );
+      })()}
+
       {/* TOAST NOTIFICATION */}
       {toast && (
         <div className="fixed top-14 lg:top-20 left-1/2 -translate-x-1/2 z-30 bg-[#111726]/95 border border-[#DE8435] px-3 lg:px-5 py-1.5 lg:py-2 text-xs lg:text-sm text-[#F4EFE6] shadow-2xl rounded-lg">

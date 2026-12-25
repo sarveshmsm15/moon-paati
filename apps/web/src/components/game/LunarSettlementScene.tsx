@@ -1115,46 +1115,80 @@ export function LunarSettlementScene({
           </Suspense>
         </group>
 
-        {/* Warm Teak & Brass Serving Feast Table displaying Authentic Indian Dishes */}
-        <group position={[0.1, 0.12, 2.0]}>
+        {/* Warm Teak & Brass Serving Feast Table displaying Authentic Indian Main Dishes */}
+        <group position={[0, 0.12, 2.05]}>
           <mesh position={[0, 0.44, 0]}>
-            <boxGeometry args={[3.2, 0.08, 1.05]} />
+            <boxGeometry args={[4.4, 0.08, 1.1]} />
             <meshStandardMaterial color="#7C4A27" roughness={0.55} metalness={0.08} />
           </mesh>
           <mesh position={[0, 0.49, 0]}>
-            <boxGeometry args={[3.28, 0.03, 1.12]} />
+            <boxGeometry args={[4.48, 0.03, 1.18]} />
             <meshStandardMaterial color="#D4AF37" roughness={0.3} metalness={0.75} />
           </mesh>
           {[
-            [-1.38, -0.38],
-            [1.38, -0.38],
-            [-1.38, 0.38],
-            [1.38, 0.38],
+            [-1.95, -0.4],
+            [1.95, -0.4],
+            [-1.95, 0.4],
+            [1.95, 0.4],
           ].map(([lx, lz], i) => (
             <mesh key={`tleg-${i}`} position={[lx, 0.21, lz]}>
               <cylinderGeometry args={[0.045, 0.04, 0.42, 10]} />
               <meshStandardMaterial color="#3F2B1D" roughness={0.7} />
             </mesh>
           ))}
-          {/* Dish 1: Indian Thali (Roti, Dal, Raita, Kheera) */}
-          <group position={[-0.95, 0.51, 0]} rotation={[0, 0.35, 0]}>
-            <Suspense fallback={null}>
-              <GlbModel file="sf_dish_thali.glb" />
-            </Suspense>
-          </group>
-          {/* Dish 2: Authentic South Indian Idli */}
-          <group position={[0, 0.51, 0.04]} rotation={[0, -0.25, 0]}>
-            <Suspense fallback={null}>
-              <GlbModel file="sf_dish_idli.glb" />
-            </Suspense>
-          </group>
-          {/* Dish 3: Aromatic Biryani Bowl */}
-          <group position={[0.98, 0.51, -0.02]} rotation={[0, 0.6, 0]}>
-            <Suspense fallback={null}>
-              <GlbModel file="sf_dish_biryani.glb" />
-            </Suspense>
-          </group>
+          {[
+            { file: "sf_dish_thali.glb", x: -1.65, z: 0, ry: 0.35 },
+            { file: "sf_dish_idli.glb", x: -0.82, z: 0.05, ry: -0.25 },
+            { file: "sf_dish_biryani.glb", x: 0, z: -0.02, ry: 0.6 },
+            { file: "sf_dish_butter_chicken.glb", x: 0.86, z: 0.02, ry: -0.4 },
+            { file: "sf_dish_palak_paneer.glb", x: 1.7, z: 0, ry: 0.2 },
+          ].map((d) => (
+            <group key={d.file} position={[d.x, 0.51, d.z]} rotation={[0, d.ry, 0]}>
+              <Suspense fallback={null}>
+                <GlbModel file={d.file} />
+              </Suspense>
+            </group>
+          ))}
         </group>
+
+        {/* Side Buffet Table: Samosa, Gulab Jamun, Dal Thali, Curry, Chapati & Naan (Desktop/Tablet) */}
+        {!isCompact && (
+          <group position={[2.85, 0.12, -0.15]} rotation={[0, -Math.PI / 2, 0]}>
+            <mesh position={[0, 0.44, 0]}>
+              <boxGeometry args={[3.4, 0.08, 1.0]} />
+              <meshStandardMaterial color="#6D3F22" roughness={0.55} metalness={0.08} />
+            </mesh>
+            <mesh position={[0, 0.49, 0]}>
+              <boxGeometry args={[3.48, 0.03, 1.06]} />
+              <meshStandardMaterial color="#D4AF37" roughness={0.3} metalness={0.75} />
+            </mesh>
+            {[
+              [-1.48, -0.36],
+              [1.48, -0.36],
+              [-1.48, 0.36],
+              [1.48, 0.36],
+            ].map(([lx, lz], i) => (
+              <mesh key={`sleg-${i}`} position={[lx, 0.21, lz]}>
+                <cylinderGeometry args={[0.04, 0.035, 0.42, 10]} />
+                <meshStandardMaterial color="#3F2B1D" roughness={0.7} />
+              </mesh>
+            ))}
+            {[
+              { file: "sf_dish_samosa.glb", x: -1.35, z: 0.12, ry: 0.2 },
+              { file: "sf_dish_gulab_jamun.glb", x: -0.78, z: -0.14, ry: -0.3 },
+              { file: "sf_dish_dal_thali.glb", x: -0.18, z: 0.1, ry: 0.5 },
+              { file: "sf_dish_curry.glb", x: 0.46, z: -0.12, ry: -0.4 },
+              { file: "sf_dish_chapati.glb", x: 1.0, z: 0.14, ry: 0.15 },
+              { file: "sf_dish_naan.glb", x: 1.42, z: -0.1, ry: -0.2 },
+            ].map((d) => (
+              <group key={d.file} position={[d.x, 0.51, d.z]} rotation={[0, d.ry, 0]} scale={0.78}>
+                <Suspense fallback={null}>
+                  <GlbModel file={d.file} />
+                </Suspense>
+              </group>
+            ))}
+          </group>
+        )}
         <Html position={[0, 5.4, 0]} center distanceFactor={14}>
           <div className="px-2.5 py-0.5 bg-[#000015]/85 border border-[#F59E0B]/70 rounded text-[10px] font-orbitron font-bold text-[#FCD052] whitespace-nowrap pointer-events-none">
             PAATI&apos;S KITCHEN
