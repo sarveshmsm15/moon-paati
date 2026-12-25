@@ -3,12 +3,12 @@ import Link from "next/link";
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen pt-28 pb-16 px-6 bg-[#E61A66] text-[#212121]">
-      <article className="max-w-3xl mx-auto bg-[#F9F9ED] border-4 border-[#212121] rounded-3xl p-8 sm:p-10 space-y-6 shadow-[0_8px_0_0_#212121]">
-        <span className="inline-block px-4 py-1 rounded-full bg-[#C2EFFF] border-2 border-[#212121] font-display text-xs font-bold uppercase">
-          Legal Agreement
+    <main className="min-h-screen pt-36 pb-20 px-5 sm:px-8 bg-[#0f0f0f] text-white">
+      <article className="max-w-3xl mx-auto bg-white text-black border-2 border-black rounded-[6px] p-8 sm:p-10 space-y-6">
+        <span className="inline-block px-3 py-1 rounded-[3px] bg-[#7ec3f7] border border-black rc-technical text-[11px]">
+          // Legal Agreement
         </span>
-        <h1 className="sp-headline text-3xl sm:text-4xl text-[#212121]">
+        <h1 className="rc-h2 text-4xl sm:text-5xl text-black">
           Terms &amp; Conditions
         </h1>
         <p className="text-xs font-semibold uppercase tracking-wider text-[#212121]/70">

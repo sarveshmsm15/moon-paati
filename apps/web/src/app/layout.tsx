@@ -6,9 +6,9 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 
 export const metadata: Metadata = {
-  title: "MOON PAATI | Gold-Standard 3D Lunar Adventure",
+  title: "MOON PAATI • Multi-Level Palace of Lunar Dosa & Delight",
   description:
-    "It's only fun if you're winning! Explore the South Pole lunar base in 3D, stun alien patrols, collect ingredients, and cook with Paati.",
+    "Explore South Pole Sector 7 in 3D, stun mischievous aliens, harvest lunar ingredients, and cook legendary dosas with Paati.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -19,10 +19,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
         />
       </head>
-      <body className="font-sans antialiased bg-[#E61A66] text-[#FFFFF5] min-h-screen overflow-x-hidden">
+      <body className="font-sans antialiased bg-[#0f0f0f] text-white min-h-screen overflow-x-hidden">
         <Providers>
           <Header />
           {children}

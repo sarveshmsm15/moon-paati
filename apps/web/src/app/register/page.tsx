@@ -42,17 +42,17 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="min-h-screen pt-32 pb-16 px-6 flex items-center justify-center bg-[#AA33FF] text-[#212121]">
-      <div className="relative z-10 w-full max-w-md bg-[#F9F9ED] border-4 border-[#212121] rounded-3xl p-8 shadow-[0_10px_0_0_#212121]">
-        <p className="font-display uppercase tracking-[0.2em] text-xs font-bold text-[#E61A66] mb-1">
-          New Crew Onboarding
+    <main className="min-h-screen pt-36 pb-20 px-5 sm:px-8 flex items-center justify-center bg-[#0f0f0f] text-white">
+      <div className="relative z-10 w-full max-w-md bg-white text-black border-2 border-black rounded-[6px] p-8">
+        <p className="rc-technical text-[#9947b7] mb-1">
+          // New Crew Onboarding
         </p>
-        <h1 className="sp-headline text-3xl text-[#212121] mb-6">
+        <h1 className="rc-h2 text-4xl sm:text-5xl text-black mb-6">
           Create Account
         </h1>
 
         {error && (
-          <div className="mb-4 p-3 rounded-xl bg-[#E61A66]/15 border-2 border-[#E61A66] text-sm font-semibold text-[#212121]">
+          <div className="mb-4 p-3 rounded-[4px] bg-[#fda1c5] border-2 border-black text-sm font-semibold text-black">
             {error}
           </div>
         )}

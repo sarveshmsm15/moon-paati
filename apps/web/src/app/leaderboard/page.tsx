@@ -17,29 +17,27 @@ export default function LeaderboardPage() {
   const rows = data?.leaderboard ?? [];
 
   return (
-    <main className="min-h-screen pt-28 pb-16 px-6 bg-[#FFD400] text-[#212121]">
+    <main className="min-h-screen pt-36 pb-20 px-5 sm:px-8 bg-[#0f0f0f] text-white">
       <div className="max-w-4xl mx-auto">
         <div className="text-center mb-10 space-y-2">
-          <Trophy className="w-12 h-12 text-[#E61A66] mx-auto" />
-          <p className="font-display uppercase tracking-[0.2em] text-xs font-bold text-[#E61A66]">
-            Validated Sector 7 Rankings
-          </p>
-          <h1 className="sp-headline text-4xl sm:text-6xl text-[#212121]">
+          <Trophy className="w-10 h-10 text-[#ffe71c] mx-auto" />
+          <p className="rc-technical text-[#ff5598]">// Validated Sector 7 Rankings</p>
+          <h1 className="rc-h1 text-5xl sm:text-7xl text-white">
             Lunar Leaderboard
           </h1>
         </div>
 
-        <div className="bg-[#F9F9ED] border-4 border-[#212121] rounded-3xl overflow-hidden shadow-[0_8px_0_0_#212121]">
+        <div className="bg-black border-2 border-white/25 rounded-[6px] overflow-hidden">
           {isLoading ? (
-            <p className="p-8 text-center font-semibold text-[#212121]/70">Loading rankings...</p>
+            <p className="p-8 text-center font-medium text-white/70">Loading rankings...</p>
           ) : rows.length === 0 ? (
-            <p className="p-8 text-center font-semibold text-[#212121]/70">
+            <p className="p-8 text-center font-medium text-white/70">
               No astronauts ranked yet. Register and complete a mission to claim #1!
             </p>
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b-2 border-[#212121] bg-[#C2EFFF] font-display uppercase text-xs text-[#212121]">
+                <tr className="border-b-2 border-black bg-[#ffe71c] rc-technical text-[11px] text-black">
                   <th className="py-4 px-5">Rank</th>
                   <th className="py-4 px-5">Astronaut</th>
                   <th className="py-4 px-5">Badge</th>
@@ -47,7 +45,7 @@ export default function LeaderboardPage() {
                   <th className="py-4 px-5 text-right">XP</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-white/15">
                 {rows.map(
                   (
                     r: {
@@ -61,15 +59,15 @@ export default function LeaderboardPage() {
                   ) => (
                     <tr
                       key={r.id}
-                      className="border-b border-[#212121]/15 hover:bg-[#FFD400]/25 transition-colors"
+                      className="hover:bg-white/10 transition-colors"
                     >
-                      <td className="py-3.5 px-5 font-display font-bold text-[#E61A66]">
+                      <td className="py-3.5 px-5 font-heading text-2xl font-bold text-[#ffe71c]">
                         #{i + 1}
                       </td>
                       <td className="py-3.5 px-5 font-bold">{r.displayName}</td>
-                      <td className="py-3.5 px-5 font-display text-xs text-[#AA33FF]">{r.badge}</td>
-                      <td className="py-3.5 px-5 font-semibold">Lv.{r.level}</td>
-                      <td className="py-3.5 px-5 text-right font-display font-bold text-[#212121]">
+                      <td className="py-3.5 px-5 rc-technical text-[10px] text-[#7ec3f7]">{r.badge}</td>
+                      <td className="py-3.5 px-5 font-semibold text-white/80">Lv.{r.level}</td>
+                      <td className="py-3.5 px-5 text-right font-heading text-2xl font-bold text-[#00ddb9]">
                         {r.xp}
                       </td>
                     </tr>

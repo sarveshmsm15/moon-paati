@@ -176,23 +176,23 @@ export default function ArcadePage() {
   }
 
   return (
-    <main className="min-h-screen pt-28 pb-16 px-6 bg-[#AA33FF] text-[#FFFFF5]">
+    <main className="min-h-screen pt-36 pb-20 px-5 sm:px-8 bg-[#0f0f0f] text-white">
       <div className="max-w-5xl mx-auto space-y-8">
         <div className="text-center space-y-2">
-          <p className="font-display uppercase tracking-[0.2em] text-xs font-bold text-[#FFD400]">
-            Playable Challenges • Server-Validated Rewards
+          <p className="rc-technical text-[#ff5598]">
+            // Playable Challenges • Server-Validated Rewards
           </p>
-          <h1 className="sp-headline text-4xl sm:text-6xl text-[#FFFFF5] drop-shadow-[0_4px_0_#212121]">
+          <h1 className="rc-h1 text-5xl sm:text-7xl text-white">
             Mini-Game Arcade
           </h1>
         </div>
 
         <div className="flex flex-wrap justify-center gap-3">
           {[
-            { id: "crush", label: "Ingredient Crush" },
-            { id: "sorting", label: "Spice Sorting" },
-            { id: "memory", label: "Ingredient Memory" },
-            { id: "zerog", label: "Zero-G Kitchen" },
+            { id: "crush", label: "Ingredient Crush", color: "#ffe71c" },
+            { id: "sorting", label: "Spice Sorting", color: "#ff8f5f" },
+            { id: "memory", label: "Ingredient Memory", color: "#7ec3f7" },
+            { id: "zerog", label: "Zero-G Kitchen", color: "#fda1c5" },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -201,10 +201,13 @@ export default function ArcadePage() {
                 setActiveGame(tab.id as typeof activeGame);
                 setStatusMsg("");
               }}
-              className={`font-display uppercase tracking-wide text-xs sm:text-sm font-bold px-5 py-3 rounded-full border-2 border-[#212121] transition-all ${
+              style={{
+                backgroundColor: activeGame === tab.id ? tab.color : "#ffffff",
+              }}
+              className={`rc-technical text-xs px-5 py-3 rounded-[4px] border-2 border-black text-black transition-transform duration-200 ease-fancy ${
                 activeGame === tab.id
-                  ? "bg-[#FFD400] text-[#212121] shadow-[0_5px_0_0_#EB8D00]"
-                  : "bg-[#F9F9ED] text-[#212121] shadow-[0_4px_0_0_#212121] hover:bg-[#C2EFFF]"
+                  ? "-translate-y-1 rotate-[-1.5deg]"
+                  : "hover:-translate-y-0.5"
               }`}
             >
               {tab.label}
@@ -213,7 +216,7 @@ export default function ArcadePage() {
         </div>
 
         {statusMsg && (
-          <div className="text-center text-sm font-bold text-[#212121] bg-[#FFD400] border-2 border-[#212121] rounded-2xl py-2.5 px-4 max-w-md mx-auto shadow-[0_4px_0_0_#EB8D00]">
+          <div className="text-center text-sm font-bold text-black bg-[#ffe71c] border-2 border-black rounded-[4px] py-2.5 px-4 max-w-md mx-auto">
             {statusMsg}
           </div>
         )}

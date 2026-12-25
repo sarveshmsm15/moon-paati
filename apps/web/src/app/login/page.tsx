@@ -40,24 +40,24 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen pt-32 pb-16 px-6 flex items-center justify-center bg-[#E61A66] text-[#212121]">
-      <div className="relative z-10 w-full max-w-md bg-[#F9F9ED] border-4 border-[#212121] rounded-3xl p-8 shadow-[0_10px_0_0_#212121]">
-        <p className="font-display uppercase tracking-[0.2em] text-xs font-bold text-[#E61A66] mb-1">
-          Lunar Airlock Access
+    <main className="min-h-screen pt-36 pb-20 px-5 sm:px-8 flex items-center justify-center bg-[#0f0f0f] text-white">
+      <div className="relative z-10 w-full max-w-md bg-white text-black border-2 border-black rounded-[6px] p-8">
+        <p className="rc-technical text-[#fe2902] mb-1">
+          // Lunar Airlock Access
         </p>
-        <h1 className="sp-headline text-3xl text-[#212121] mb-6">
+        <h1 className="rc-h2 text-4xl sm:text-5xl text-black mb-6">
           Astronaut Login
         </h1>
 
         {error && (
-          <div className="mb-4 p-3 rounded-xl bg-[#E61A66]/15 border-2 border-[#E61A66] text-sm font-semibold text-[#212121]">
+          <div className="mb-4 p-3 rounded-[4px] bg-[#fda1c5] border-2 border-black text-sm font-semibold text-black">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block font-display uppercase tracking-wider text-xs font-bold text-[#212121] mb-1.5">
+            <label className="block rc-technical text-[11px] text-black mb-1.5">
               Email or Username
             </label>
             <input
@@ -65,13 +65,13 @@ export default function LoginPage() {
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              className="w-full bg-white border-2 border-[#212121] rounded-xl px-4 py-3 text-sm text-[#212121] placeholder:text-[#212121]/40 focus:outline-none focus:border-[#E61A66]"
+              className="w-full bg-white border-2 border-black rounded-[4px] px-4 py-3 text-sm text-black placeholder:text-black/40 focus:outline-none focus:border-[#fe2902]"
               placeholder="astronaut@moonpaati.com"
             />
           </div>
 
           <div>
-            <label className="block font-display uppercase tracking-wider text-xs font-bold text-[#212121] mb-1.5">
+            <label className="block rc-technical text-[11px] text-black mb-1.5">
               Password
             </label>
             <input
@@ -79,7 +79,7 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-white border-2 border-[#212121] rounded-xl px-4 py-3 text-sm text-[#212121] placeholder:text-[#212121]/40 focus:outline-none focus:border-[#E61A66]"
+              className="w-full bg-white border-2 border-black rounded-[4px] px-4 py-3 text-sm text-black placeholder:text-black/40 focus:outline-none focus:border-[#fe2902]"
               placeholder="••••••••"
             />
           </div>
@@ -95,9 +95,9 @@ export default function LoginPage() {
           </div>
         </form>
 
-        <p className="mt-6 text-center text-xs font-semibold text-[#212121]/75">
+        <p className="mt-6 text-center text-xs font-semibold text-black/70">
           New to Sector 7?{" "}
-          <Link href="/register" className="text-[#E61A66] font-bold hover:underline">
+          <Link href="/register" className="text-[#fe2902] font-bold hover:underline">
             Register an Astronaut Account
           </Link>
         </p>

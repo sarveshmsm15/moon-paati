@@ -3,168 +3,232 @@
 @tailwind utilities;
 
 :root {
-  --font-display: "Fredoka", system-ui, sans-serif;
+  --font-heading: "Barlow Condensed", "Impact", sans-serif;
+  --font-technical: "Space Grotesk", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
-  --sp-pink: #e61a66;
-  --sp-pink-deep: #cb195b;
-  --sp-purple: #aa33ff;
-  --sp-yellow: #ffd400;
-  --sp-yellow-edge: #ffe14c;
-  --sp-yellow-shadow: #eb8d00;
-  --sp-blue: #c2efff;
-  --sp-blue-shadow: #6dbaed;
-  --sp-cream: #fffff5;
-  --sp-beige: #f9f9ed;
-  --sp-ink: #212121;
+  --font-display: var(--font-heading);
+
+  /* The Rechabite exact palette tokens */
+  --rc-black: #000000;
+  --rc-light-black: #0f0f0f;
+  --rc-neutral-dark: #1a1a17;
+  --rc-white: #ffffff;
+  --rc-blue-pairing: #7ec3f7;
+  --rc-blue-skies: #007ad8;
+  --rc-dark-blue: #032c4b;
+  --rc-red-pairing: #ff8f5f;
+  --rc-red-hot: #fe2902;
+  --rc-orange: #ff6f00;
+  --rc-dark-orange: #641d14;
+  --rc-pink-pairing: #fda1c5;
+  --rc-hot-pink: #ff5598;
+  --rc-dark-pink: #5b0226;
+  --rc-purple-pairing: #e997f4;
+  --rc-light-purple: #9947b7;
+  --rc-witchy-purple: #813d9a;
+  --rc-dark-purple: #2e093c;
+  --rc-hello-yellow: #ffe71c;
+  --rc-real-teal: #00ddb9;
+
+  --ease-fancy: cubic-bezier(0.87, 0, 0.13, 1);
 }
 
 html,
 body {
-  background-color: var(--sp-pink);
-  color: var(--sp-cream);
+  background-color: var(--rc-light-black);
+  color: var(--rc-white);
   overflow-x: hidden;
   scroll-behavior: smooth;
 }
 
-/* SuperPlay Bold Display Headlines */
+/* Rechabite Condensed Marquee Headings */
+.rc-h1 {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.84;
+  letter-spacing: -0.025em;
+}
+
+.rc-h2,
 .sp-headline {
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-weight: 700;
-  line-height: 0.98;
+  font-family: var(--font-heading);
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.88;
   letter-spacing: -0.02em;
 }
 
-/* SuperPlay 3D Toy-Like Tactile Pill Buttons */
-.sp-btn-yellow {
-  background-color: #ffd400;
-  border: 2px solid #ffe14c;
-  border-radius: 9999px;
-  box-shadow: 0 7px 0 0 #eb8d00;
-  color: #212121;
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-weight: 700;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+.rc-technical {
+  font-family: var(--font-technical);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.75rem;
+}
+
+/* Signature 3D Cube-Flip Row / Button (exact Rechabite mechanic) */
+.rc-flip {
+  perspective: 700px;
+  --face: 3em;
+  --turn: 86deg;
+  --dir: 1;
+}
+
+.rc-flip-inner {
   position: relative;
-  overflow: hidden;
+  display: block;
+  height: var(--face);
+  width: 100%;
+  transform: translateZ(calc(var(--face) / -2));
+  transform-style: preserve-3d;
+  transition: transform 0.32s var(--ease-fancy);
 }
 
-.sp-btn-yellow:hover {
-  transform: translateY(3px);
-  box-shadow: 0 4px 0 0 #eb8d00;
+.rc-flip:hover .rc-flip-inner,
+.rc-flip:focus-visible .rc-flip-inner {
+  transform: translateZ(calc(var(--face) / -2)) rotateX(calc(var(--dir) * var(--turn)));
 }
 
-.sp-btn-yellow:active {
-  transform: translateY(6px);
-  box-shadow: 0 1px 0 0 #eb8d00;
-}
-
-.sp-btn-pink {
-  background-color: #e61a66;
-  border: 2px solid #212121;
-  border-radius: 9999px;
-  box-shadow: 0 5px 0 0 #212121;
-  color: #fffff5;
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-weight: 700;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
-}
-
-.sp-btn-pink:hover {
-  background-color: #cb195b;
-  transform: translateY(2px);
-  box-shadow: 0 3px 0 0 #212121;
-}
-
-.sp-btn-blue {
-  background-color: #c2efff;
-  border: 2px solid #d0f3ff;
-  border-radius: 9999px;
-  box-shadow: 0 5px 0 0 #6dbaed;
-  color: #212121;
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-weight: 700;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.sp-btn-blue:hover {
-  transform: translateY(2px);
-  box-shadow: 0 3px 0 0 #6dbaed;
-}
-
-/* SuperPlay Diagonal Shine Effect */
-@keyframes sp-shine {
-  0% {
-    transform: translateX(-140%) skewX(-22deg);
-  }
-  35%,
-  100% {
-    transform: translateX(260%) skewX(-22deg);
-  }
-}
-
-.sp-shine::after {
-  content: "";
+.rc-flip-front {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 36%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
-  animation: sp-shine 4.2s ease-in-out infinite;
-  pointer-events: none;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  transform: translateZ(calc(var(--face) / 2));
 }
 
-/* SuperPlay Floating Coins & Scroll Indicator */
-@keyframes sp-float {
+.rc-flip-reveal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  transform: rotateX(calc(var(--dir) * -90deg)) translateZ(calc(var(--face) / 2));
+}
+
+.rc-flip-tilt {
+  transition: transform 0.32s var(--ease-fancy);
+}
+
+.rc-flip-tilt:hover {
+  transform: rotate(calc(var(--dir) * -2.8deg)) scale(1.02);
+}
+
+/* Crisp Rechabite-styled buttons (also styles legacy .sp-btn-* used outside /play) */
+.sp-btn-yellow,
+.rc-btn-yellow {
+  background-color: var(--rc-hello-yellow);
+  border: 2px solid #000000;
+  border-radius: 4px;
+  color: #000000;
+  font-family: var(--font-technical);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: transform 0.28s var(--ease-fancy), background-color 0.22s ease, color 0.22s ease;
+}
+
+.sp-btn-yellow:hover,
+.rc-btn-yellow:hover {
+  background-color: var(--rc-hot-pink);
+  transform: rotate(-1.8deg) translateY(-2px);
+}
+
+.sp-btn-pink,
+.rc-btn-pink {
+  background-color: var(--rc-hot-pink);
+  border: 2px solid #000000;
+  border-radius: 4px;
+  color: #000000;
+  font-family: var(--font-technical);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: transform 0.28s var(--ease-fancy), background-color 0.22s ease;
+}
+
+.sp-btn-pink:hover,
+.rc-btn-pink:hover {
+  background-color: var(--rc-hello-yellow);
+  transform: rotate(1.8deg) translateY(-2px);
+}
+
+.sp-btn-blue,
+.rc-btn-white {
+  background-color: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 4px;
+  color: #000000;
+  font-family: var(--font-technical);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: transform 0.28s var(--ease-fancy), background-color 0.22s ease;
+}
+
+.sp-btn-blue:hover,
+.rc-btn-white:hover {
+  background-color: var(--rc-blue-pairing);
+  transform: rotate(-1.5deg) translateY(-2px);
+}
+
+@keyframes rc-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.rc-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: rc-marquee 26s linear infinite;
+}
+
+.rc-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes rc-float {
   0%,
   100% {
-    transform: translateY(0px) rotate(0deg);
+    transform: translateY(0px) rotate(var(--r, 0deg));
   }
   50% {
-    transform: translateY(-14px) rotate(4deg);
+    transform: translateY(-10px) rotate(calc(var(--r, 0deg) + 2.5deg));
   }
 }
 
-.sp-float {
-  animation: sp-float 4.5s ease-in-out infinite;
+.rc-float {
+  animation: rc-float 5.2s ease-in-out infinite;
 }
 
-@keyframes sp-scroll-bounce {
-  0%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.9;
-  }
-  50% {
-    transform: translateY(10px);
-    opacity: 0.4;
-  }
-}
-
-.sp-scroll-bounce {
-  animation: sp-scroll-bounce 1.8s ease-in-out infinite;
-}
-
-/* SuperPlay Slanted Footer Box */
-.sp-footer-slant {
-  clip-path: polygon(0 10%, 100% 0, 100% 100%, 0 100%);
-}
-
-@media (max-width: 768px) {
-  .sp-footer-slant {
-    clip-path: polygon(0 4%, 100% 0, 100% 100%, 0 100%);
-  }
-}
-
+/* Keep smooth subtle scrollbars in Rechabite noir/yellow */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #212121;
+  background: #0f0f0f;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #ffd400;
-  border-radius: 9999px;
+  background: #ffe71c;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-flip-inner,
+  .rc-flip-tilt,
+  .rc-marquee-track,
+  .rc-float {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -62,7 +62,7 @@ export default function ProfilePage() {
 
   if (isLoading) {
     return (
-      <main className="min-h-screen pt-32 px-6 text-center text-[#212121] bg-[#FFD400] font-display font-bold">
+      <main className="min-h-screen pt-36 px-6 text-center text-[#ffe71c] bg-[#0f0f0f] rc-technical">
         Loading astronaut dossier...
       </main>
     );
@@ -70,8 +70,8 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <main className="min-h-screen pt-32 px-6 text-center space-y-6 bg-[#E61A66] text-[#FFFFF5]">
-        <h1 className="sp-headline text-3xl sm:text-5xl">
+      <main className="min-h-screen pt-36 px-6 text-center space-y-6 bg-[#0f0f0f] text-white">
+        <h1 className="rc-h1 text-4xl sm:text-6xl">
           Sign in to view your Astronaut Profile
         </h1>
         <ButtonDnd label="Go to Login" variant="crimson" href="/login" />
@@ -82,14 +82,14 @@ export default function ProfilePage() {
   const nextXp = xpForNextLevel(user.level);
 
   return (
-    <main className="min-h-screen pt-28 pb-16 px-6 bg-[#FFD400] text-[#212121]">
+    <main className="min-h-screen pt-36 pb-20 px-5 sm:px-8 bg-[#0f0f0f] text-white">
       <div className="max-w-6xl mx-auto space-y-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/20 pb-6">
           <div>
-            <p className="font-display uppercase tracking-[0.2em] text-xs font-bold text-[#E61A66]">
-              Crew Dossier • @{user.username}
+            <p className="rc-technical text-[#ffe71c]">
+              // Crew Dossier • @{user.username}
             </p>
-            <h1 className="sp-headline text-4xl sm:text-5xl text-[#212121] mt-1">
+            <h1 className="rc-h1 text-5xl sm:text-6xl text-white mt-1">
               {user.displayName}
             </h1>
           </div>
@@ -107,17 +107,17 @@ export default function ProfilePage() {
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-[#F9F9ED] border-4 border-[#212121] rounded-2xl p-5 shadow-[0_6px_0_0_#212121]">
-            <span className="font-display uppercase text-xs font-bold text-[#212121]/60">Level</span>
-            <p className="font-display text-3xl font-bold text-[#E61A66] mt-1">{user.level}</p>
+          <div className="bg-[#ffe71c] text-black border-2 border-black rounded-[6px] p-5">
+            <span className="rc-technical text-[11px] text-black/70">Level</span>
+            <p className="font-heading text-4xl font-bold text-black mt-1">{user.level}</p>
           </div>
-          <div className="bg-[#F9F9ED] border-4 border-[#212121] rounded-2xl p-5 shadow-[0_6px_0_0_#212121]">
-            <span className="font-display uppercase text-xs font-bold text-[#212121]/60">Total XP</span>
-            <p className="font-display text-3xl font-bold text-[#212121] mt-1">
-              {user.xp} <span className="text-xs text-[#212121]/50">/ {nextXp}</span>
+          <div className="bg-[#7ec3f7] text-black border-2 border-black rounded-[6px] p-5">
+            <span className="rc-technical text-[11px] text-black/70">Total XP</span>
+            <p className="font-heading text-4xl font-bold text-black mt-1">
+              {user.xp} <span className="text-xs text-black/60">/ {nextXp}</span>
             </p>
           </div>
-          <div className="bg-[#F9F9ED] border-4 border-[#212121] rounded-2xl p-5 shadow-[0_6px_0_0_#212121]">
+          <div className="bg-[#fda1c5] text-black border-2 border-black rounded-[6px] p-5">
             <span className="font-display uppercase text-xs font-bold text-[#212121]/60">Lunar Coins</span>
             <p className="font-display text-3xl font-bold text-[#EB8D00] mt-1">{user.lunarCoins}</p>
           </div>
