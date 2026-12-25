@@ -518,6 +518,52 @@ export function O2City3D() {
         </Suspense>
       </group>
 
+      {/* Sketchfab CC-BY Sci-Fi Skyscraper Towers framing Moon City World */}
+      {[
+        [-22, 0, -24, 0.4, 1.1],
+        [24, 0, -22, -0.8, 1.25],
+        [-28, 0, 16, 1.1, 0.95],
+      ].map(([x, y, z, ry, s], i) => (
+        <group key={`sftower-${i}`} position={[x, y, z]} rotation={[0, ry, 0]} scale={s}>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_city_tower.glb" />
+          </Suspense>
+        </group>
+      ))}
+
+      {/* Sketchfab CC-BY-NC Stylized Colony Buildings Complex (Storage, Lab, Landing Pad) */}
+      <group position={[18, 0, 22]} rotation={[0, -0.5, 0]} scale={1.1}>
+        <Suspense fallback={null}>
+          <GlbModel file="sf_colony_buildings.glb" />
+        </Suspense>
+      </group>
+
+      {/* Sketchfab CC-BY-SA Modular Roads Arch & Futuristic Highway Entrance */}
+      <group position={[-4, 0, 32]} rotation={[0, 0.15, 0]} scale={1.0}>
+        <Suspense fallback={null}>
+          <GlbModel file="sf_roads_arch.glb" />
+        </Suspense>
+      </group>
+
+      {/* Sketchfab CC-BY Sci-Fi Boulevard Street Lamps */}
+      {[
+        [-5, 0, 22, 0],
+        [5, 0, 22, Math.PI],
+      ].map(([x, y, z, ry], i) => (
+        <group key={`sflamp-${i}`} position={[x, y + 0.12, z]} rotation={[0, ry, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_scifi_lamp.glb" />
+          </Suspense>
+        </group>
+      ))}
+
+      {/* Sketchfab CC-BY All-Terrain Courier Robot */}
+      <group position={[9.5, 0.14, 12.5]} rotation={[0, -2.4, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sf_courier_robot.glb" />
+        </Suspense>
+      </group>
+
       <Html position={[0, 26.2, 0]} center distanceFactor={22}>
         <div className="px-3.5 py-1 bg-[#000015]/90 border-2 border-[#38BDF8] rounded-full text-xs font-display font-bold uppercase text-[#7DD3FC] whitespace-nowrap shadow-xl pointer-events-none">
           NEW O2 WORLD • MEGA METROPOLIS

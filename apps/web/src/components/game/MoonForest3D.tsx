@@ -167,6 +167,32 @@ export function MoonForest3D({ isCompact = false }: { isCompact?: boolean }) {
         </group>
       ))}
 
+      {/* Sketchfab CC-BY Giant Bioluminescent Mushroom Trees */}
+      {[
+        [-11.5, 0, -4.5, 0.3, 1.15],
+        [11.2, 0, -5.0, -1.2, 1.05],
+        [-9.2, 0, 9.5, 2.1, 0.95],
+        [9.8, 0, 9.0, -0.7, 1.1],
+      ].map(([x, y, z, r, s], i) => (
+        <group key={`sfmtree-${i}`} position={[x, y + 0.14, z]} rotation={[0, r, 0]} scale={s}>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_mushroom_tree.glb" />
+          </Suspense>
+        </group>
+      ))}
+
+      {/* Sketchfab CC-BY Futuristic Trail Lamps flanking Forest Entrance */}
+      {[
+        [-4.2, 0, 15.5, 0],
+        [4.2, 0, 15.5, Math.PI],
+      ].map(([x, y, z, ry], i) => (
+        <group key={`flamp-${i}`} position={[x, y + 0.14, z]} rotation={[0, ry, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_scifi_lamp.glb" />
+          </Suspense>
+        </group>
+      ))}
+
       {!isCompact &&
         [
           [-8.0, 0, 7.5],

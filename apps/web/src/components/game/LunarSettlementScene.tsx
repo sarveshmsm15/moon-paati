@@ -751,12 +751,29 @@ export function LunarSettlementScene({
         </group>
       </DistanceCull>
 
-      {/* Sketchfab CC-BY Pragyan Rover, Glowing Crystals & Sci-Fi Control Console */}
+      {/* Sketchfab CC-BY Pragyan Rover, Glowing Crystals, Sci-Fi Console, Lamps & Courier Robot */}
       <group position={[-6.5, 0, 14.5]} rotation={[0, 0.65, 0]}>
         <Suspense fallback={null}>
           <GlbModel file="sketchfab_pragyan_rover.glb" />
         </Suspense>
       </group>
+      <group position={[-11.8, 0, -1.2]} rotation={[0, 1.25, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sf_courier_robot.glb" />
+        </Suspense>
+      </group>
+      {[
+        [-6.5, 0, -2.5, 0],
+        [6.5, 0, -2.5, Math.PI],
+        [-6.5, 0, 8.5, 0],
+        [6.5, 0, 8.5, Math.PI],
+      ].map(([lx, ly, lz, lry], idx) => (
+        <group key={`baselamp-${idx}`} position={[lx, ly, lz]} rotation={[0, lry, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_scifi_lamp.glb" />
+          </Suspense>
+        </group>
+      ))}
       <group position={[18.5, 0, 19.5]} rotation={[0, 0.4, 0]}>
         <Suspense fallback={null}>
           <GlbModel file="sketchfab_crystals.glb" />
