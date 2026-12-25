@@ -788,10 +788,10 @@ export function LunarSettlementScene({
         </Suspense>
       </group>
       {[
-        [-6.5, 0, -2.5, 0],
-        [6.5, 0, -2.5, Math.PI],
-        [-6.5, 0, 8.5, 0],
-        [6.5, 0, 8.5, Math.PI],
+        [-9.2, 0, -1.8, 0],
+        [9.2, 0, -1.8, Math.PI],
+        [-7.5, 0, 10.5, 0],
+        [7.5, 0, 10.5, Math.PI],
       ].map(([lx, ly, lz, lry], idx) => (
         <group key={`baselamp-${idx}`} position={[lx, ly, lz]} rotation={[0, lry, 0]}>
           <Suspense fallback={null}>
@@ -1108,11 +1108,52 @@ export function LunarSettlementScene({
           <sphereGeometry args={[5.02, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
           <meshBasicMaterial color="#F59E0B" wireframe transparent opacity={0.18} />
         </mesh>
-        {/* Blender-Crafted 3D Modular Lunar Kitchen Setup (Stove, Tava, Copper Hood, Spice Rack, Stools) */}
-        <group position={[1.45, 0.08, -0.8]} rotation={[0, -0.25, 0]}>
-          <Suspense fallback={null}>
-            <GlbModel file="kitchen_setup.glb" />
+        {/* Sketchfab CC-BY 4.0 Stylized Modular Kitchen Set (Cabinets, Stove, Sink, Fridge, Microwave) */}
+        <group position={[0, 0.12, -2.05]} rotation={[0, 0, 0]} scale={0.62}>
+          <Suspense fallback={<GlbModel file="kitchen_setup.glb" />}>
+            <GlbModel file="sf_paati_kitchen.glb" />
           </Suspense>
+        </group>
+
+        {/* Warm Teak & Brass Serving Feast Table displaying Authentic Indian Dishes */}
+        <group position={[0.1, 0.12, 2.0]}>
+          <mesh position={[0, 0.44, 0]}>
+            <boxGeometry args={[3.2, 0.08, 1.05]} />
+            <meshStandardMaterial color="#7C4A27" roughness={0.55} metalness={0.08} />
+          </mesh>
+          <mesh position={[0, 0.49, 0]}>
+            <boxGeometry args={[3.28, 0.03, 1.12]} />
+            <meshStandardMaterial color="#D4AF37" roughness={0.3} metalness={0.75} />
+          </mesh>
+          {[
+            [-1.38, -0.38],
+            [1.38, -0.38],
+            [-1.38, 0.38],
+            [1.38, 0.38],
+          ].map(([lx, lz], i) => (
+            <mesh key={`tleg-${i}`} position={[lx, 0.21, lz]}>
+              <cylinderGeometry args={[0.045, 0.04, 0.42, 10]} />
+              <meshStandardMaterial color="#3F2B1D" roughness={0.7} />
+            </mesh>
+          ))}
+          {/* Dish 1: Indian Thali (Roti, Dal, Raita, Kheera) */}
+          <group position={[-0.95, 0.51, 0]} rotation={[0, 0.35, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sf_dish_thali.glb" />
+            </Suspense>
+          </group>
+          {/* Dish 2: Authentic South Indian Idli */}
+          <group position={[0, 0.51, 0.04]} rotation={[0, -0.25, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sf_dish_idli.glb" />
+            </Suspense>
+          </group>
+          {/* Dish 3: Aromatic Biryani Bowl */}
+          <group position={[0.98, 0.51, -0.02]} rotation={[0, 0.6, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sf_dish_biryani.glb" />
+            </Suspense>
+          </group>
         </group>
         <Html position={[0, 5.4, 0]} center distanceFactor={14}>
           <div className="px-2.5 py-0.5 bg-[#000015]/85 border border-[#F59E0B]/70 rounded text-[10px] font-orbitron font-bold text-[#FCD052] whitespace-nowrap pointer-events-none">

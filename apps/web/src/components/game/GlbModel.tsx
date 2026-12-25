@@ -2,6 +2,7 @@
 
 import React, { Component, useMemo } from "react";
 import { useGLTF } from "@react-three/drei";
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import { getAssetPath } from "@/lib/assetPath";
 
@@ -51,12 +52,21 @@ function GlbModelInner({
   const { scene } = useGLTF(url);
 
   const cloned = useMemo(() => {
-    const copy = scene.clone(true);
+    let hasSkinned = false;
+    scene.traverse((obj) => {
+      if ((obj as THREE.SkinnedMesh).isSkinnedMesh) {
+        hasSkinned = true;
+      }
+    });
+    const copy = hasSkinned ? (cloneSkinned(scene) as THREE.Object3D) : scene.clone(true);
     copy.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;
         mesh.castShadow = castShadow;
         mesh.receiveShadow = false;
+        if ((mesh as THREE.SkinnedMesh).isSkinnedMesh) {
+          mesh.frustumCulled = false;
+        }
         if (mesh.material && !Array.isArray(mesh.material)) {
           const mat = mesh.material as THREE.MeshStandardMaterial;
           if ("envMapIntensity" in mat) {
