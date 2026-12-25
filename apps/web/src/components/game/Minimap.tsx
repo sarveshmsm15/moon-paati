@@ -69,6 +69,7 @@ export function Minimap({
   const alienWorld = toMap(165, 0);
   const stoneMonument = toMap(-165, 0);
   const moonForest = toMap(0, -145);
+  const foodStall = toMap(34, -28);
   const wp = activeWaypoint ? toMap(activeWaypoint[0], activeWaypoint[2]) : null;
   const wpDist = activeWaypoint
     ? Math.round(Math.hypot(activeWaypoint[0] - playerPos.x, activeWaypoint[2] - playerPos.z))
@@ -191,6 +192,7 @@ export function Minimap({
             { pt: alienWorld, pos: [165, 0, 0] as [number, number, number], label: "Alien World (E)", code: "ALN", col: "#EC4899" },
             { pt: stoneMonument, pos: [-165, 0, 0] as [number, number, number], label: "Stone Monument (W)", code: "CEM", col: "#94A3B8" },
             { pt: moonForest, pos: [0, 0, -145] as [number, number, number], label: "Moon Forest (N)", code: "FOR", col: "#10B981" },
+            { pt: foodStall, pos: [34, 0, -28] as [number, number, number], label: "Night Food Stall (NE)", code: "WOK", col: "#F97316" },
           ].map((lm) => (
             <g
               key={lm.code}

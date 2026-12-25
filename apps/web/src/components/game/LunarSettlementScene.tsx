@@ -735,6 +735,31 @@ export function LunarSettlementScene({
         <MoonForest3D isCompact={isCompact} />
       </DistanceCull>
 
+      {/* NE Night Market: Chinese Food Stall Plaza */}
+      <DistanceCull center={[34, 0, -28]} maxDist={115}>
+        <group position={[34, 0, -28]}>
+          <pointLight position={[0, 5.2, 1.5]} intensity={2.6} distance={22} color="#FDBA74" />
+          <mesh position={[0, 0.06, 0]} receiveShadow>
+            <cylinderGeometry args={[7.4, 7.9, 0.14, 32]} />
+            <meshStandardMaterial color="#1F171A" roughness={0.78} metalness={0.18} />
+          </mesh>
+          <mesh position={[0, 0.14, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[7.35, 0.09, 10, 48]} />
+            <meshStandardMaterial color="#EF4444" emissive="#B91C1C" emissiveIntensity={1.1} />
+          </mesh>
+          <group position={[0, 0.14, 0]} rotation={[0, -0.55, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="user_chinese_food_stall.glb" />
+            </Suspense>
+          </group>
+          <Html position={[0, 6.2, 0]} center distanceFactor={20}>
+            <div className="px-3 py-1 bg-[#220B0B]/92 border-2 border-[#F97316] rounded-full text-[11px] font-display font-bold uppercase tracking-wider text-[#FED7AA] whitespace-nowrap shadow-xl pointer-events-none">
+              NIGHT FOOD STALL • NE
+            </div>
+          </Html>
+        </group>
+      </DistanceCull>
+
       {/* Paati's Recipe Book (always present inside Kitchen) */}
       <group position={[1.15, 0.96, -8.25]} rotation={[0, 0.35, 0]}>
         <Suspense fallback={null}>
