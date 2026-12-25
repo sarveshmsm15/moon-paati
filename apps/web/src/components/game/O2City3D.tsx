@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useMemo, useRef } from "react";
+import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -8,7 +8,7 @@ import { GlbModel } from "./GlbModel";
 
 export const O2_CITY_POS: [number, number, number] = [-135, 0, -135];
 
-export function O2City3D() {
+function O2City3DInner() {
   const isMobile =
     typeof window !== "undefined" &&
     (window.innerWidth < 1280 ||
@@ -27,6 +27,7 @@ export function O2City3D() {
   const biomeOrbRef = useRef<THREE.Group>(null);
   const spaceStationRef = useRef<THREE.Group>(null);
   const lakeRef = useRef<THREE.Mesh>(null);
+  const skylineRef = useRef<THREE.InstancedMesh>(null);
   const skylineData = useMemo(
     () =>
       Array.from({ length: 16 }, (_, i) => {
@@ -37,6 +38,20 @@ export function O2City3D() {
       }),
     []
   );
+
+  useEffect(() => {
+    const mesh = skylineRef.current;
+    if (!mesh) return;
+    const d = new THREE.Object3D();
+    skylineData.forEach((b, i) => {
+      d.position.set(b.x, b.h * 0.5, b.z);
+      d.rotation.set(0, b.rot, 0);
+      d.scale.set(b.w, b.h, b.w);
+      d.updateMatrix();
+      mesh.setMatrixAt(i, d.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  }, [skylineData]);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -126,22 +141,8 @@ export function O2City3D() {
         <meshBasicMaterial color="#7DD3FC" wireframe transparent opacity={0.22} />
       </mesh>
 
-      {/* GPU-Instanced Outer Moon City Skyline Skyscrapers (1 draw call!) */}
-      <instancedMesh
-        ref={(mesh) => {
-          if (!mesh) return;
-          const d = new THREE.Object3D();
-          skylineData.forEach((b, i) => {
-            d.position.set(b.x, b.h * 0.5, b.z);
-            d.rotation.set(0, b.rot, 0);
-            d.scale.set(b.w, b.h, b.w);
-            d.updateMatrix();
-            mesh.setMatrixAt(i, d.matrix);
-          });
-          mesh.instanceMatrix.needsUpdate = true;
-        }}
-        args={[undefined, undefined, skylineData.length]}
-      >
+      {/* GPU-Instanced Outer Moon City Skyline Skyscrapers (1 draw call, updated once via useEffect) */}
+      <instancedMesh ref={skylineRef} args={[undefined, undefined, skylineData.length]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial
           color="#1E293B"
@@ -572,3 +573,5 @@ export function O2City3D() {
     </group>
   );
 }
+
+export const O2City3D = React.memo(O2City3DInner);

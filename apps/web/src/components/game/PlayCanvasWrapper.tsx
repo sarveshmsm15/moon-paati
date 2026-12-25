@@ -80,7 +80,7 @@ class SceneErrorBoundary extends Component<
   }
 }
 
-export default function PlayCanvasWrapper(props: PlayCanvasWrapperProps) {
+function PlayCanvasWrapperInner(props: PlayCanvasWrapperProps) {
   const [contextLost, setContextLost] = useState(false);
   const [canvasKey, setCanvasKey] = useState(0);
   const cleanupRef = useRef<(() => void) | null>(null);
@@ -148,17 +148,19 @@ export default function PlayCanvasWrapper(props: PlayCanvasWrapperProps) {
         key={canvasKey}
         shadows={!isTouchOrCompact}
         camera={{ position: [0, 5, 10], fov: 50, near: 0.25, far: 1150 }}
-        dpr={isTouchOrCompact ? 0.72 : [1, 1.25]}
+        // Crisp native resolution on mobile & tablet (eliminates blur!) while capping peak Retina fill-rate
+        dpr={isTouchOrCompact ? [1, 1.25] : [1, 1.5]}
         gl={{
-          antialias: !isTouchOrCompact,
-          powerPreference: isTouchOrCompact ? "default" : "high-performance",
+          antialias: true,
+          powerPreference: "high-performance",
           failIfMajorPerformanceCaveat: false,
           stencil: false,
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.12,
+          toneMappingExposure: 1.15,
         }}
         onCreated={handleCreated}
       >
+        <color attach="background" args={["#020512"]} />
         <Suspense fallback={null}>
           <LunarSettlementScene {...props} isCompact={isTouchOrCompact} />
         </Suspense>
@@ -166,3 +168,6 @@ export default function PlayCanvasWrapper(props: PlayCanvasWrapperProps) {
     </SceneErrorBoundary>
   );
 }
+
+const PlayCanvasWrapper = React.memo(PlayCanvasWrapperInner);
+export default PlayCanvasWrapper;

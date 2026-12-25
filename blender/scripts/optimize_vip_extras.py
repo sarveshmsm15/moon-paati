@@ -81,3 +81,4 @@ def process_item(in_name, out_name, target_dim, max_faces, max_tex):
 
 for item in ITEMS:
     process_item(*item)
+

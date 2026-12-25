@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useMemo, useRef } from "react";
+import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -17,7 +17,7 @@ function seeded(n: number) {
  * Lush bioluminescent Moon Forest / Bio-Jungle sector at North [0, 0, -145].
  * Uses GPU-instanced glowing canopy trunks + lightweight existing GLBs so phones stay fast.
  */
-export function MoonForest3D({ isCompact = false }: { isCompact?: boolean }) {
+function MoonForest3DInner({ isCompact = false }: { isCompact?: boolean }) {
   const sporeRef = useRef<THREE.Points>(null);
   const trunkInstRef = useRef<THREE.InstancedMesh>(null);
   const canopyInstRef = useRef<THREE.InstancedMesh>(null);
@@ -40,29 +40,29 @@ export function MoonForest3D({ isCompact = false }: { isCompact?: boolean }) {
     return arr;
   }, [treeCount]);
 
-  useMemo(() => {
-    // Populate instanced meshes lazily in effect-safe helper below via ref callback
-    return treeTransforms;
-  }, [treeTransforms]);
-
-  const applyInstances = (mesh: THREE.InstancedMesh | null, type: "trunk" | "canopy") => {
-    if (!mesh) return;
+  useEffect(() => {
     const dummy = new THREE.Object3D();
-    treeTransforms.forEach((tr, i) => {
-      if (type === "trunk") {
+    if (trunkInstRef.current) {
+      treeTransforms.forEach((tr, i) => {
         dummy.position.set(tr.x, tr.h * 0.5 + 0.14, tr.z);
         dummy.rotation.set(0, tr.rot, 0);
         dummy.scale.set(tr.s * 0.85, tr.h, tr.s * 0.85);
-      } else {
+        dummy.updateMatrix();
+        trunkInstRef.current!.setMatrixAt(i, dummy.matrix);
+      });
+      trunkInstRef.current.instanceMatrix.needsUpdate = true;
+    }
+    if (canopyInstRef.current) {
+      treeTransforms.forEach((tr, i) => {
         dummy.position.set(tr.x, tr.h + 0.55, tr.z);
         dummy.rotation.set(seeded(i * 19) * 0.2, tr.rot, seeded(i * 23) * 0.2);
         dummy.scale.set(tr.s * 1.45, tr.s * 1.05, tr.s * 1.45);
-      }
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-  };
+        dummy.updateMatrix();
+        canopyInstRef.current!.setMatrixAt(i, dummy.matrix);
+      });
+      canopyInstRef.current.instanceMatrix.needsUpdate = true;
+    }
+  }, [treeTransforms]);
 
   const sporeGeo = useMemo(() => {
     const count = isCompact ? 70 : 160;
@@ -111,26 +111,14 @@ export function MoonForest3D({ isCompact = false }: { isCompact?: boolean }) {
         </Suspense>
       </group>
 
-      {/* GPU-Instanced Jungle Trunks (1 draw call!) */}
-      <instancedMesh
-        ref={(m) => {
-          trunkInstRef.current = m;
-          applyInstances(m, "trunk");
-        }}
-        args={[undefined, undefined, treeCount]}
-      >
+      {/* GPU-Instanced Jungle Trunks (1 draw call, updated once via useEffect) */}
+      <instancedMesh ref={trunkInstRef} args={[undefined, undefined, treeCount]}>
         <cylinderGeometry args={[0.2, 0.36, 1, 7]} />
         <meshStandardMaterial color="#3F2E21" roughness={0.92} />
       </instancedMesh>
 
-      {/* GPU-Instanced Bioluminescent Canopy (1 draw call!) */}
-      <instancedMesh
-        ref={(m) => {
-          canopyInstRef.current = m;
-          applyInstances(m, "canopy");
-        }}
-        args={[undefined, undefined, treeCount]}
-      >
+      {/* GPU-Instanced Bioluminescent Canopy (1 draw call, updated once via useEffect) */}
+      <instancedMesh ref={canopyInstRef} args={[undefined, undefined, treeCount]}>
         <dodecahedronGeometry args={[1.25, 0]} />
         <meshStandardMaterial
           color="#10B981"
@@ -226,3 +214,5 @@ export function MoonForest3D({ isCompact = false }: { isCompact?: boolean }) {
     </group>
   );
 }
+
+export const MoonForest3D = React.memo(MoonForest3DInner);

@@ -30,7 +30,10 @@ export const SUPERMARKET_ITEMS = [
  * Clubhouse Room, Floating Restaurant, Mally Market Supermarket, VIP Runway Jet,
  * luxury cars, and oxygen-suited VIP astronauts (outside breathable O2 City!).
  */
-export function VipMoonCity3D({ isCompact = false }: { isCompact?: boolean }) {
+const VIP_VIKRAM_SUIT = { suitColor: "#F8FAFC", visorTint: "#F59E0B", accentColor: "#D4AF37", badge: "VIP" };
+const VIP_DIVYA_SUIT = { suitColor: "#F1F5F9", visorTint: "#EC4899", accentColor: "#C084FC", badge: "VIP" };
+
+function VipMoonCity3DInner({ isCompact = false }: { isCompact?: boolean }) {
   const floatRestRef = useRef<THREE.Group>(null);
   const jetRef = useRef<THREE.Group>(null);
 
@@ -199,7 +202,7 @@ export function VipMoonCity3D({ isCompact = false }: { isCompact?: boolean }) {
         position={[-10, 0.14, 10]}
         rotationY={0.7}
         animation="idle"
-        customization={{ suitColor: "#F8FAFC", visorTint: "#F59E0B", accentColor: "#D4AF37", badge: "VIP" }}
+        customization={VIP_VIKRAM_SUIT}
         label="VIP • VIKRAM (O2 SUIT)"
         isFloating
       />
@@ -208,7 +211,7 @@ export function VipMoonCity3D({ isCompact = false }: { isCompact?: boolean }) {
           position={[9, 0.14, -9]}
           rotationY={-1.1}
           animation="idle"
-          customization={{ suitColor: "#F1F5F9", visorTint: "#EC4899", accentColor: "#C084FC", badge: "VIP" }}
+          customization={VIP_DIVYA_SUIT}
           label="VIP • DIVYA (O2 SUIT)"
           isFloating
         />
@@ -236,3 +239,5 @@ export function VipMoonCity3D({ isCompact = false }: { isCompact?: boolean }) {
     </group>
   );
 }
+
+export const VipMoonCity3D = React.memo(VipMoonCity3DInner);

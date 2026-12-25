@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -223,7 +223,12 @@ function FlyingPlasmaBolt({
   );
 }
 
-export function LunarSettlementScene({
+const _inputVec = new THREE.Vector3();
+const _upAxis = new THREE.Vector3(0, 1, 0);
+const _camOffset = new THREE.Vector3();
+const _desiredCamPos = new THREE.Vector3();
+
+function LunarSettlementSceneInner({
   customization,
   displayName,
   remotePlayers,
@@ -265,11 +270,29 @@ export function LunarSettlementScene({
   const lastMouseX = useRef(0);
   const lastMouseY = useRef(0);
   const syncTimer = useRef(0);
+  const lastSyncedPosRef = useRef({ x: 0, y: 0, z: 2 });
+  const lastSyncedRotRef = useRef(Math.PI);
+  const lastSyncedAnimRef = useRef<AnimationState>("idle");
   const aiTimer = useRef(0);
   const lastHurtAt = useRef(0);
   const nearTargetRef = useRef<InteractableTarget | null>(null);
   const aliensRef = useRef(aliens);
   aliensRef.current = aliens;
+  const [propsReady, setPropsReady] = useState(false);
+
+  const kabirCustomization = useMemo(
+    () => ({ ...customization, visorTint: "#22C55E" }),
+    [customization]
+  );
+  const meeraCustomization = useMemo(
+    () => ({ ...customization, visorTint: "#F59E0B" }),
+    [customization]
+  );
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setPropsReady(true), 750);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const playerWrapperRef = useRef<THREE.Group>(null);
   const shakeRef = useRef(0);
@@ -507,13 +530,13 @@ export function LunarSettlementScene({
     const speed = isBoosted ? baseSpeed * 1.4 : baseSpeed;
 
     if (isMoving) {
-      const inputVec = new THREE.Vector3(moveX, 0, moveZ).normalize();
-      inputVec.applyAxisAngle(new THREE.Vector3(0, 1, 0), cameraYaw.current);
+      _inputVec.set(moveX, 0, moveZ).normalize();
+      _inputVec.applyAxisAngle(_upAxis, cameraYaw.current);
       // Spacious 480m x 480m toroidal planetoid wrap at ±240m
       const wrapCoord = (v: number) => ((((v + 240) % 480) + 480) % 480) - 240;
-      posRef.current.x = wrapCoord(posRef.current.x + inputVec.x * speed * dt);
-      posRef.current.z = wrapCoord(posRef.current.z + inputVec.z * speed * dt);
-      rotYRef.current = Math.atan2(inputVec.x, inputVec.z);
+      posRef.current.x = wrapCoord(posRef.current.x + _inputVec.x * speed * dt);
+      posRef.current.z = wrapCoord(posRef.current.z + _inputVec.z * speed * dt);
+      rotYRef.current = Math.atan2(_inputVec.x, _inputVec.z);
 
       // Push astronaut cleanly around solid building colliders (no clipping inside buildings!)
       for (const [ox, oz, rad] of SOLID_OBSTACLES) {
@@ -567,19 +590,19 @@ export function LunarSettlementScene({
     currentCamRadius.current += (targetCamRadius.current - currentCamRadius.current) * (1 - Math.exp(-9 * dt));
     const camRadius = currentCamRadius.current;
     const horizDist = Math.cos(cameraPitch.current) * camRadius;
-    const camOffset = new THREE.Vector3(
+    _camOffset.set(
       Math.sin(cameraYaw.current) * horizDist,
       Math.sin(cameraPitch.current) * camRadius + 1.55 + Math.max(0, (camRadius - 7.6) * 0.12),
       Math.cos(cameraYaw.current) * horizDist
     );
-    const desiredCamPos = posRef.current.clone().add(camOffset);
-    desiredCamPos.y = Math.max(0.95, desiredCamPos.y);
+    _desiredCamPos.copy(posRef.current).add(_camOffset);
+    _desiredCamPos.y = Math.max(0.95, _desiredCamPos.y);
     if (shakeRef.current > 0.01) {
-      desiredCamPos.x += (Math.random() - 0.5) * shakeRef.current;
-      desiredCamPos.y += (Math.random() - 0.5) * shakeRef.current * 0.7;
+      _desiredCamPos.x += (Math.random() - 0.5) * shakeRef.current;
+      _desiredCamPos.y += (Math.random() - 0.5) * shakeRef.current * 0.7;
       shakeRef.current *= 0.84;
     }
-    camera.position.lerp(desiredCamPos, 1 - Math.exp(-8 * dt));
+    camera.position.lerp(_desiredCamPos, 1 - Math.exp(-8 * dt));
     camera.lookAt(posRef.current.x, posRef.current.y + 1.55, posRef.current.z);
 
     // Proximity check (shops have a wider 7.8m detection zone)
@@ -598,9 +621,9 @@ export function LunarSettlementScene({
       onNearTargetChange(closest);
     }
 
-    // Throttled 10Hz Alien AI update
+    // Throttled Alien AI update (~2.2Hz, only emitting React state when a nearby alien changes)
     aiTimer.current += dt;
-    if (aiTimer.current >= 0.1) {
+    if (aiTimer.current >= 0.45) {
       const stepDt = aiTimer.current;
       aiTimer.current = 0;
       const now = Date.now();
@@ -633,17 +656,19 @@ export function LunarSettlementScene({
           };
         }
 
-        // Gentle patrol around home
-        const t = now * 0.001;
-        const px = a.homePosition.x + Math.sin(t + a.homePosition.z) * 1.6;
-        const pz = a.homePosition.z + Math.cos(t + a.homePosition.x) * 1.6;
-        if (Math.hypot(px - a.position.x, pz - a.position.z) > 0.2) {
-          changed = true;
-          return {
-            ...a,
-            position: { ...a.position, x: px, z: pz },
-            rotationY: Math.atan2(px - a.position.x, pz - a.position.z),
-          };
+        // Gentle patrol around home only when within 45m of the player
+        if (dist <= 45) {
+          const t = now * 0.001;
+          const px = a.homePosition.x + Math.sin(t + a.homePosition.z) * 1.6;
+          const pz = a.homePosition.z + Math.cos(t + a.homePosition.x) * 1.6;
+          if (Math.hypot(px - a.position.x, pz - a.position.z) > 0.35) {
+            changed = true;
+            return {
+              ...a,
+              position: { ...a.position, x: px, z: pz },
+              rotationY: Math.atan2(px - a.position.x, pz - a.position.z),
+            };
+          }
         }
         return a;
       });
@@ -663,15 +688,26 @@ export function LunarSettlementScene({
       }
     }
 
-    // 15Hz transform sync
+    // Throttled transform sync (~5.5Hz, skipped when idle so React doesn't re-render)
     syncTimer.current += dt;
-    if (syncTimer.current >= 0.066) {
+    if (syncTimer.current >= 0.18) {
       syncTimer.current = 0;
-      onPlayerMoveSync(
-        { x: posRef.current.x, y: posRef.current.y, z: posRef.current.z },
-        rotYRef.current,
-        animRef.current
-      );
+      const moved =
+        Math.abs(posRef.current.x - lastSyncedPosRef.current.x) > 0.12 ||
+        Math.abs(posRef.current.z - lastSyncedPosRef.current.z) > 0.12 ||
+        Math.abs(posRef.current.y - lastSyncedPosRef.current.y) > 0.12;
+      const turned = Math.abs(rotYRef.current - lastSyncedRotRef.current) > 0.06;
+      const animChanged = animRef.current !== lastSyncedAnimRef.current;
+      if (moved || turned || animChanged) {
+        lastSyncedPosRef.current = { x: posRef.current.x, y: posRef.current.y, z: posRef.current.z };
+        lastSyncedRotRef.current = rotYRef.current;
+        lastSyncedAnimRef.current = animRef.current;
+        onPlayerMoveSync(
+          { x: posRef.current.x, y: posRef.current.y, z: posRef.current.z },
+          rotYRef.current,
+          animRef.current
+        );
+      }
     }
   });
 
@@ -764,12 +800,14 @@ export function LunarSettlementScene({
         </group>
       </DistanceCull>
 
-      {/* Paati's Recipe Book (always present inside Kitchen) */}
-      <group position={[1.15, 0.96, -8.25]} rotation={[0, 0.35, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="user_recipe_book.glb" />
-        </Suspense>
-      </group>
+      {/* Paati's Recipe Book (deferred until after frame-1 paint) */}
+      {propsReady && (
+        <group position={[1.15, 0.96, -8.25]} rotation={[0, 0.35, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="user_recipe_book.glb" />
+          </Suspense>
+        </group>
+      )}
 
       {/* Spread-Out Lunar Frontier Landmarks (Distance-streamed) */}
       <DistanceCull center={[85, 0, 90]} maxDist={115}>
@@ -780,87 +818,93 @@ export function LunarSettlementScene({
         </group>
       </DistanceCull>
 
-      {/* Sketchfab CC-BY Pragyan Rover, Glowing Crystals, Sci-Fi Console, Lamps & Courier Robot */}
-      <group position={[-6.5, 0, 14.5]} rotation={[0, 0.65, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sketchfab_pragyan_rover.glb" />
-        </Suspense>
-      </group>
-      <group position={[-11.8, 0, -1.2]} rotation={[0, 1.25, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sf_courier_robot.glb" />
-        </Suspense>
-      </group>
-      {[
-        [-9.2, 0, -1.8, 0],
-        [9.2, 0, -1.8, Math.PI],
-        [-7.5, 0, 10.5, 0],
-        [7.5, 0, 10.5, Math.PI],
-      ].map(([lx, ly, lz, lry], idx) => (
-        <group key={`baselamp-${idx}`} position={[lx, ly, lz]} rotation={[0, lry, 0]}>
-          <Suspense fallback={null}>
-            <GlbModel file="sf_scifi_lamp.glb" />
-          </Suspense>
-        </group>
-      ))}
-      <group position={[18.5, 0, 19.5]} rotation={[0, 0.4, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sketchfab_crystals.glb" />
-        </Suspense>
-      </group>
-      <group position={[22.5, 0, 15.0]} rotation={[0, -0.8, 0]} scale={[0.85, 0.85, 0.85]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sketchfab_crystals.glb" />
-        </Suspense>
-      </group>
-      <group position={[-16.2, 0.14, -4.5]} rotation={[0, -0.45, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sketchfab_console.glb" />
-        </Suspense>
-      </group>
-      <group position={[-1.1, 0.96, -8.2]} rotation={[0, 0.25, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sketchfab_cloud_tea.glb" />
-        </Suspense>
-      </group>
-      <group position={[-21, 0.14, -7]} rotation={[0, 0.4, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sketchfab_scifi_box.glb" />
-        </Suspense>
-      </group>
-      <group position={[26, 0, -10]} rotation={[0, -0.3, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sketchfab_solar_panel.glb" />
-        </Suspense>
-      </group>
-      <group position={[29.5, 0, -10]} rotation={[0, -0.3, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sketchfab_solar_panel.glb" />
-        </Suspense>
-      </group>
+      {/* Sketchfab CC-BY Pragyan Rover, Glowing Crystals, Sci-Fi Console, Lamps & Courier Robot (deferred for instant frame 1) */}
+      {propsReady && (
+        <>
+          <group position={[-6.5, 0, 14.5]} rotation={[0, 0.65, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sketchfab_pragyan_rover.glb" />
+            </Suspense>
+          </group>
+          <group position={[-11.8, 0, -1.2]} rotation={[0, 1.25, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sf_courier_robot.glb" />
+            </Suspense>
+          </group>
+          {[
+            [-9.2, 0, -1.8, 0],
+            [9.2, 0, -1.8, Math.PI],
+            [-7.5, 0, 10.5, 0],
+            [7.5, 0, 10.5, Math.PI],
+          ].map(([lx, ly, lz, lry], idx) => (
+            <group key={`baselamp-${idx}`} position={[lx, ly, lz]} rotation={[0, lry, 0]}>
+              <Suspense fallback={null}>
+                <GlbModel file="sf_scifi_lamp.glb" />
+              </Suspense>
+            </group>
+          ))}
+          <group position={[18.5, 0, 19.5]} rotation={[0, 0.4, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sketchfab_crystals.glb" />
+            </Suspense>
+          </group>
+          <group position={[22.5, 0, 15.0]} rotation={[0, -0.8, 0]} scale={[0.85, 0.85, 0.85]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sketchfab_crystals.glb" />
+            </Suspense>
+          </group>
+          <group position={[-16.2, 0.14, -4.5]} rotation={[0, -0.45, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sketchfab_console.glb" />
+            </Suspense>
+          </group>
+          <group position={[-1.1, 0.96, -8.2]} rotation={[0, 0.25, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sketchfab_cloud_tea.glb" />
+            </Suspense>
+          </group>
+          <group position={[-21, 0.14, -7]} rotation={[0, 0.4, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sketchfab_scifi_box.glb" />
+            </Suspense>
+          </group>
+          <group position={[26, 0, -10]} rotation={[0, -0.3, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sketchfab_solar_panel.glb" />
+            </Suspense>
+          </group>
+          <group position={[29.5, 0, -10]} rotation={[0, -0.3, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sketchfab_solar_panel.glb" />
+            </Suspense>
+          </group>
 
-      {/* Floating Wind-Stone Space Crystals High in Zero-G Sky (never on the Moon!) */}
-      {[
-        { pos: [-22, 24, -26] as [number, number, number], rot: [0.3, 0.4, 0.2] as [number, number, number], scale: 1.5 },
-        { pos: [32, 27, -28] as [number, number, number], rot: [-0.2, 1.1, 0.35] as [number, number, number], scale: 1.8 },
-        { pos: [12, 23, 32] as [number, number, number], rot: [0.25, -0.8, -0.2] as [number, number, number], scale: 1.4 },
-      ].map((sc, idx) => (
-        <group key={`space-crystal-${idx}`} position={sc.pos} rotation={sc.rot} scale={sc.scale}>
+          {/* Floating Wind-Stone Space Crystals High in Zero-G Sky (never on the Moon!) */}
+          {[
+            { pos: [-22, 24, -26] as [number, number, number], rot: [0.3, 0.4, 0.2] as [number, number, number], scale: 1.5 },
+            { pos: [32, 27, -28] as [number, number, number], rot: [-0.2, 1.1, 0.35] as [number, number, number], scale: 1.8 },
+            { pos: [12, 23, 32] as [number, number, number], rot: [0.25, -0.8, -0.2] as [number, number, number], scale: 1.4 },
+          ].map((sc, idx) => (
+            <group key={`space-crystal-${idx}`} position={sc.pos} rotation={sc.rot} scale={sc.scale}>
+              <Suspense fallback={null}>
+                <GlbModel file="user_space_crystals.glb" />
+              </Suspense>
+            </group>
+          ))}
+        </>
+      )}
+      <DistanceCull center={[48, 0, 48]} maxDist={90}>
+        <group position={[52, 0, 44]} rotation={[0, 0.6, 0]}>
           <Suspense fallback={null}>
-            <GlbModel file="user_space_crystals.glb" />
+            <GlbModel file="sketchfab_mushrooms.glb" />
           </Suspense>
         </group>
-      ))}
-      <group position={[52, 0, 44]} rotation={[0, 0.6, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sketchfab_mushrooms.glb" />
-        </Suspense>
-      </group>
-      <group position={[44, 0, 52]} rotation={[0, -0.5, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sketchfab_mushrooms.glb" />
-        </Suspense>
-      </group>
+        <group position={[44, 0, 52]} rotation={[0, -0.5, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sketchfab_mushrooms.glb" />
+          </Suspense>
+        </group>
+      </DistanceCull>
 
       {/* Distant Spacious Moon Landmarks (Distance-streamed for smooth 60 FPS) */}
       <DistanceCull center={[-46, 0, -52]} maxDist={115}>
@@ -1140,19 +1184,23 @@ export function LunarSettlementScene({
               <meshStandardMaterial color="#3F2B1D" roughness={0.7} />
             </mesh>
           ))}
-          {[
-            { file: "sf_dish_thali.glb", x: -1.65, z: 0, ry: 0.35 },
-            { file: "sf_dish_idli.glb", x: -0.82, z: 0.05, ry: -0.25 },
-            { file: "sf_dish_biryani.glb", x: 0, z: -0.02, ry: 0.6 },
-            { file: "sf_dish_butter_chicken.glb", x: 0.86, z: 0.02, ry: -0.4 },
-            { file: "sf_dish_palak_paneer.glb", x: 1.7, z: 0, ry: 0.2 },
-          ].map((d) => (
-            <group key={d.file} position={[d.x, 0.51, d.z]} rotation={[0, d.ry, 0]}>
-              <Suspense fallback={null}>
-                <GlbModel file={d.file} />
-              </Suspense>
-            </group>
-          ))}
+          {propsReady && (
+            <DistanceCull center={[0, 0, -7]} maxDist={34}>
+              {[
+                { file: "sf_dish_thali.glb", x: -1.65, z: 0, ry: 0.35 },
+                { file: "sf_dish_idli.glb", x: -0.82, z: 0.05, ry: -0.25 },
+                { file: "sf_dish_biryani.glb", x: 0, z: -0.02, ry: 0.6 },
+                { file: "sf_dish_butter_chicken.glb", x: 0.86, z: 0.02, ry: -0.4 },
+                { file: "sf_dish_palak_paneer.glb", x: 1.7, z: 0, ry: 0.2 },
+              ].map((d) => (
+                <group key={d.file} position={[d.x, 0.51, d.z]} rotation={[0, d.ry, 0]}>
+                  <Suspense fallback={null}>
+                    <GlbModel file={d.file} />
+                  </Suspense>
+                </group>
+              ))}
+            </DistanceCull>
+          )}
         </group>
 
         {/* Side Buffet Table: Samosa, Gulab Jamun, Dal Thali, Curry, Chapati & Naan (Desktop/Tablet) */}
@@ -1177,21 +1225,25 @@ export function LunarSettlementScene({
                 <meshStandardMaterial color="#3F2B1D" roughness={0.7} />
               </mesh>
             ))}
-            {[
-              { file: "sf_dish_samosa.glb", x: -1.45, z: 0.12, ry: 0.2 },
-              { file: "sf_dish_gulab_jamun.glb", x: -0.95, z: -0.14, ry: -0.3 },
-              { file: "sf_dish_dal_thali.glb", x: -0.45, z: 0.1, ry: 0.5 },
-              { file: "sf_dish_curry.glb", x: 0.08, z: -0.12, ry: -0.4 },
-              { file: "sf_dish_tandoori_prawn.glb", x: 0.58, z: 0.12, ry: 0.35 },
-              { file: "sf_dish_chapati.glb", x: 1.06, z: -0.12, ry: 0.15 },
-              { file: "sf_dish_naan.glb", x: 1.48, z: 0.1, ry: -0.2 },
-            ].map((d) => (
-              <group key={d.file} position={[d.x, 0.51, d.z]} rotation={[0, d.ry, 0]} scale={0.78}>
-                <Suspense fallback={null}>
-                  <GlbModel file={d.file} />
-                </Suspense>
-              </group>
-            ))}
+            {propsReady && (
+              <DistanceCull center={[0, 0, -7]} maxDist={34}>
+                {[
+                  { file: "sf_dish_samosa.glb", x: -1.45, z: 0.12, ry: 0.2 },
+                  { file: "sf_dish_gulab_jamun.glb", x: -0.95, z: -0.14, ry: -0.3 },
+                  { file: "sf_dish_dal_thali.glb", x: -0.45, z: 0.1, ry: 0.5 },
+                  { file: "sf_dish_curry.glb", x: 0.08, z: -0.12, ry: -0.4 },
+                  { file: "sf_dish_tandoori_prawn.glb", x: 0.58, z: 0.12, ry: 0.35 },
+                  { file: "sf_dish_chapati.glb", x: 1.06, z: -0.12, ry: 0.15 },
+                  { file: "sf_dish_naan.glb", x: 1.48, z: 0.1, ry: -0.2 },
+                ].map((d) => (
+                  <group key={d.file} position={[d.x, 0.51, d.z]} rotation={[0, d.ry, 0]} scale={0.78}>
+                    <Suspense fallback={null}>
+                      <GlbModel file={d.file} />
+                    </Suspense>
+                  </group>
+                ))}
+              </DistanceCull>
+            )}
           </group>
         )}
         <Html position={[0, 5.4, 0]} center distanceFactor={14}>
@@ -1394,68 +1446,74 @@ export function LunarSettlementScene({
         position={[9.5, 0, 12.5]}
         rotationY={0.8}
         animation="walk"
-        customization={{ ...customization, visorTint: "#22C55E" }}
+        customization={kabirCustomization}
         label="SQUAD • KABIR"
         isFloating
-        isFiring={Math.floor(Date.now() / 1600) % 2 === 0}
+        isFiring={false}
       />
       <AstronautAvatar
         position={[-10.5, 0, 10.5]}
         rotationY={-0.6}
         animation="walk"
-        customization={{ ...customization, visorTint: "#F59E0B" }}
+        customization={meeraCustomization}
         label="SQUAD • MEERA-2"
         isFloating
-        isFiring={Math.floor(Date.now() / 1900) % 2 === 0}
+        isFiring={false}
       />
 
       {/* 5 Stylized Alien Enemies */}
       <AlienEnemies aliens={aliens} />
 
       {/* Flying Sketchfab Xeno Ravens over Alien Territory & O2 City */}
-      <group position={[18, 6.2, 18]} rotation={[0, -0.7, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="xeno_raven.glb" />
-        </Suspense>
-      </group>
-      <group position={[-46, 8.0, -46]} rotation={[0, 1.1, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="xeno_raven.glb" />
-        </Suspense>
-      </group>
+      {propsReady && (
+        <>
+          <group position={[18, 6.2, 18]} rotation={[0, -0.7, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="xeno_raven.glb" />
+            </Suspense>
+          </group>
+          <DistanceCull center={[-46, 0, -46]} maxDist={90}>
+            <group position={[-46, 8.0, -46]} rotation={[0, 1.1, 0]}>
+              <Suspense fallback={null}>
+                <GlbModel file="xeno_raven.glb" />
+              </Suspense>
+            </group>
+          </DistanceCull>
 
-      {/* Real Photogrammetry Sketchfab Displays: Space Gun Rack, Tomato, Carrot & Neon Smartcar */}
-      <group position={[-16.2, 1.15, -5.0]} rotation={[0, 0.8, 0]} scale={1.8}>
-        <Suspense fallback={null}>
-          <GlbModel file="sketchfab_space_gun.glb" />
-        </Suspense>
-      </group>
-      <group position={[16.8, 0.14, -5.5]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sketchfab_tomato.glb" />
-        </Suspense>
-      </group>
-      <group position={[18.8, 0.14, -5.8]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sketchfab_carrot.glb" />
-        </Suspense>
-      </group>
-      {/* Fresh Fruit & Vegetable Crates outside Greenhouse */}
-      <group position={[14.2, 0.14, -2.5]} rotation={[0, 0.65, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sf_pear_crate.glb" />
-        </Suspense>
-      </group>
-      <group position={[15.5, 0.14, -1.6]} rotation={[0, -0.4, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sf_fruit_mango.glb" />
-        </Suspense>
-      </group>
-      <group position={[-12, 0, 8.5]} rotation={[0, 0.55, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="sketchfab_smartcar.glb" />
-        </Suspense>
-      </group>
+          {/* Real Photogrammetry Sketchfab Displays: Space Gun Rack, Tomato, Carrot & Neon Smartcar */}
+          <group position={[-16.2, 1.15, -5.0]} rotation={[0, 0.8, 0]} scale={1.8}>
+            <Suspense fallback={null}>
+              <GlbModel file="sketchfab_space_gun.glb" />
+            </Suspense>
+          </group>
+          <group position={[16.8, 0.14, -5.5]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sketchfab_tomato.glb" />
+            </Suspense>
+          </group>
+          <group position={[18.8, 0.14, -5.8]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sketchfab_carrot.glb" />
+            </Suspense>
+          </group>
+          {/* Fresh Fruit & Vegetable Crates outside Greenhouse */}
+          <group position={[14.2, 0.14, -2.5]} rotation={[0, 0.65, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sf_pear_crate.glb" />
+            </Suspense>
+          </group>
+          <group position={[15.5, 0.14, -1.6]} rotation={[0, -0.4, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sf_fruit_mango.glb" />
+            </Suspense>
+          </group>
+          <group position={[-12, 0, 8.5]} rotation={[0, 0.55, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sketchfab_smartcar.glb" />
+            </Suspense>
+          </group>
+        </>
+      )}
 
       {/* Parked Unlockable Hover Space Bike & Lunar Rover Car */}
       {activeVehicle !== "bike" && (
@@ -1554,3 +1612,5 @@ export function LunarSettlementScene({
     </>
   );
 }
+
+export const LunarSettlementScene = React.memo(LunarSettlementSceneInner);

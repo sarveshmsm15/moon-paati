@@ -97,3 +97,4 @@ def process_usd(in_rel, out_name, target_dim, max_faces, max_tex):
 
 for item in ITEMS:
     process_usd(*item)
+

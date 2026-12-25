@@ -4,7 +4,7 @@ import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html, useAnimations, useGLTF } from "@react-three/drei";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
-import type * as THREE from "three";
+import * as THREE from "three";
 import type { AnimationState, AstronautCustomization } from "@moon-paati/shared-types";
 import { getAssetPath } from "@/lib/assetPath";
 import { GlbModel, ModelErrorBoundary } from "./GlbModel";
@@ -18,14 +18,24 @@ interface AstronautAvatarProps {
   showCompanionDrone?: boolean;
   isFloating?: boolean;
   isFiring?: boolean;
+  equipBlaster?: boolean;
 }
+
+const _wristWorldPos = new THREE.Vector3();
+const _wristWorldQuat = new THREE.Quaternion();
+const _bodyWorldQuat = new THREE.Quaternion();
+const _gripOffsetLocal = new THREE.Vector3(0.02, -0.02, 0.08);
+const _rotatedGripOffset = new THREE.Vector3();
+const _blasterAlignQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.1, Math.PI * 0.5, 0));
 
 function AnimatedAstronautHq({
   animation,
   isFloating,
+  wristBoneRef,
 }: {
   animation: AnimationState;
   isFloating: boolean;
+  wristBoneRef: React.MutableRefObject<THREE.Object3D | null>;
 }) {
   const url = getAssetPath("/models/astronaut_hq.glb");
   const { scene, animations } = useGLTF(url);
@@ -50,11 +60,23 @@ function AnimatedAstronautHq({
     return copy;
   }, [scene]);
 
+  useEffect(() => {
+    let found: THREE.Object3D | null = null;
+    clonedScene.traverse((obj) => {
+      if (!found && obj.name && /r_?wrist|righthand|r_?hand/i.test(obj.name)) {
+        found = obj;
+      }
+    });
+    wristBoneRef.current = found;
+    return () => {
+      wristBoneRef.current = null;
+    };
+  }, [clonedScene, wristBoneRef]);
+
   const { actions, names } = useAnimations(animations, groupRef);
 
   useEffect(() => {
     if (!names.length) return;
-    // Pick the best embedded Sketchfab skeletal animation clip
     let targetClip = "idle";
     if (animation === "run" || animation === "walk") {
       targetClip = names.includes("moon_walk") ? "moon_walk" : names[0];
@@ -94,7 +116,7 @@ function AnimatedAstronautHq({
   );
 }
 
-export function AstronautAvatar({
+function AstronautAvatarInner({
   position,
   rotationY,
   animation,
@@ -103,8 +125,11 @@ export function AstronautAvatar({
   showCompanionDrone = false,
   isFloating = true,
   isFiring = false,
+  equipBlaster = true,
 }: AstronautAvatarProps) {
   const bodyRef = useRef<THREE.Group>(null);
+  const blasterRef = useRef<THREE.Group>(null);
+  const wristBoneRef = useRef<THREE.Object3D | null>(null);
   const droneRef = useRef<THREE.Group>(null);
   const recoilRef = useRef(0);
 
@@ -117,14 +142,12 @@ export function AstronautAvatar({
     }
     if (bodyRef.current) {
       if (isFloating) {
-        // Low-gravity lunar EVA floating outside Paati's Kitchen (clear above terrain)
         bodyRef.current.position.y = 0.72 + Math.sin(t * 2.4) * 0.16;
         bodyRef.current.position.z = -recoilRef.current * 0.45;
         const targetTilt = (animation === "run" ? 0.3 : animation === "walk" ? 0.16 : 0.05) - recoilRef.current * 0.3;
         bodyRef.current.rotation.x += (targetTilt - bodyRef.current.rotation.x) * 0.18;
         bodyRef.current.rotation.z = Math.sin(t * 1.6) * 0.05;
       } else {
-        // Walking inside Paati's pressurized Kitchen
         bodyRef.current.position.z = -recoilRef.current * 0.3;
         bodyRef.current.rotation.x += (-recoilRef.current * 0.2 - bodyRef.current.rotation.x) * 0.18;
         if (animation === "run") {
@@ -137,6 +160,23 @@ export function AstronautAvatar({
           bodyRef.current.position.y = 0;
           bodyRef.current.rotation.z = 0;
         }
+      }
+
+      // Lock the blaster cleanly to the astronaut's REAL R_Wrist skeletal bone every frame!
+      if (blasterRef.current && wristBoneRef.current) {
+        wristBoneRef.current.updateWorldMatrix(true, false);
+        bodyRef.current.updateWorldMatrix(true, false);
+        wristBoneRef.current.getWorldPosition(_wristWorldPos);
+        bodyRef.current.worldToLocal(_wristWorldPos);
+        wristBoneRef.current.getWorldQuaternion(_wristWorldQuat);
+        bodyRef.current.getWorldQuaternion(_bodyWorldQuat);
+        blasterRef.current.quaternion
+          .copy(_bodyWorldQuat)
+          .invert()
+          .multiply(_wristWorldQuat)
+          .multiply(_blasterAlignQuat);
+        _rotatedGripOffset.copy(_gripOffsetLocal).applyQuaternion(blasterRef.current.quaternion);
+        blasterRef.current.position.copy(_wristWorldPos).add(_rotatedGripOffset);
       }
     }
     if (droneRef.current) {
@@ -155,33 +195,39 @@ export function AstronautAvatar({
         </Html>
       )}
 
-      {/* Optimized Sketchfab CC-BY Rigged PBR Astronaut GLB with real skeletal animations */}
       <group ref={bodyRef}>
         <ModelErrorBoundary fallback={<GlbModel file="astronaut.glb" />}>
           <Suspense fallback={<GlbModel file="astronaut.glb" />}>
-            <AnimatedAstronautHq animation={animation} isFloating={isFloating} />
+            <AnimatedAstronautHq
+              animation={animation}
+              isFloating={isFloating}
+              wristBoneRef={wristBoneRef}
+            />
           </Suspense>
         </ModelErrorBoundary>
-        {/* Equipped Sketchfab CC-BY 4.0 Blaster in Astronaut's Right Hand */}
-        <group position={[0.42, 0.98, 0.44]} rotation={[0.04, 0, 0]}>
-          <Suspense fallback={null}>
-            <GlbModel file="sf_hand_blaster.glb" />
-          </Suspense>
-        </group>
-        {isFiring && (
-          <mesh position={[0.36, 0.96, 0.92]}>
-            <sphereGeometry args={[0.16, 12, 12]} />
-            <meshStandardMaterial color="#FEF08A" emissive="#38BDF8" emissiveIntensity={4} transparent opacity={0.95} />
-          </mesh>
+
+        {/* Blaster dynamically locked directly into the astronaut's real Right Wrist bone */}
+        {equipBlaster && (
+          <group ref={blasterRef} position={[0.38, 0.98, 0.34]} scale={0.72}>
+            <Suspense fallback={null}>
+              <GlbModel file="sf_hand_blaster.glb" />
+            </Suspense>
+            {isFiring && (
+              <mesh position={[0, 0, 0.6]}>
+                <sphereGeometry args={[0.18, 10, 10]} />
+                <meshStandardMaterial color="#FEF08A" emissive="#38BDF8" emissiveIntensity={4} transparent opacity={0.95} />
+              </mesh>
+            )}
+          </group>
         )}
         {isFloating && (
           <group position={[0, 0.72, -0.32]}>
             <mesh position={[-0.18, 0, 0]} rotation={[Math.PI, 0, 0]}>
-              <coneGeometry args={[0.06, 0.28, 10]} />
+              <coneGeometry args={[0.06, 0.28, 8]} />
               <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={2.2} transparent opacity={0.8} />
             </mesh>
             <mesh position={[0.18, 0, 0]} rotation={[Math.PI, 0, 0]}>
-              <coneGeometry args={[0.06, 0.28, 10]} />
+              <coneGeometry args={[0.06, 0.28, 8]} />
               <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={2.2} transparent opacity={0.8} />
             </mesh>
           </group>
@@ -199,14 +245,14 @@ export function AstronautAvatar({
         />
       </mesh>
 
-      {/* Hovering Companion Drone Bot (Blender GLB) */}
+      {/* Hovering Companion Drone Bot */}
       {showCompanionDrone && (
         <group ref={droneRef} position={[-0.95, 1.65, -0.3]}>
           <Suspense fallback={null}>
             <GlbModel file="drone.glb" />
           </Suspense>
           <mesh position={[0, -0.32, 0]} rotation={[Math.PI, 0, 0]}>
-            <coneGeometry args={[0.09, 0.22, 12]} />
+            <coneGeometry args={[0.09, 0.22, 10]} />
             <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.6} transparent opacity={0.85} />
           </mesh>
         </group>
@@ -214,3 +260,5 @@ export function AstronautAvatar({
     </group>
   );
 }
+
+export const AstronautAvatar = React.memo(AstronautAvatarInner);

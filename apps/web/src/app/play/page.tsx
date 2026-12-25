@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -223,11 +223,13 @@ export default function PlayPage() {
   const hasOnion = (invMap["crater_onion"] ?? 0) >= 1;
   const allCollected = hasRice && hasCurry && hasOnion;
 
-  let activeWaypoint: [number, number, number] | null = [0, 0, -6.5];
-  if (!hasRice) activeWaypoint = WORLD_INTERACTABLES.find((t) => t.itemId === "starlight_rice")!.position;
-  else if (!hasCurry) activeWaypoint = WORLD_INTERACTABLES.find((t) => t.itemId === "moon_curry_leaves")!.position;
-  else if (!hasOnion) activeWaypoint = WORLD_INTERACTABLES.find((t) => t.itemId === "crater_onion")!.position;
-  else if (!missionCooked) activeWaypoint = [1.8, 0, -7.2];
+  const activeWaypoint = useMemo<[number, number, number] | null>(() => {
+    if (!hasRice) return WORLD_INTERACTABLES.find((t) => t.itemId === "starlight_rice")!.position;
+    if (!hasCurry) return WORLD_INTERACTABLES.find((t) => t.itemId === "moon_curry_leaves")!.position;
+    if (!hasOnion) return WORLD_INTERACTABLES.find((t) => t.itemId === "crater_onion")!.position;
+    if (!missionCooked) return [1.8, 0, -7.2];
+    return [0, 0, -6.5];
+  }, [hasRice, hasCurry, hasOnion, missionCooked]);
 
   // Keyboard shortcuts: M (map), Q (inventory slot), Esc (pause)
   useEffect(() => {
@@ -318,10 +320,23 @@ export default function PlayPage() {
     };
   }, []);
 
+  const lastPosRef = useRef<Vector3Tuple>({ x: 0, y: 0, z: 2 });
+  const lastRotRef = useRef(Math.PI);
   const handlePlayerMoveSync = useCallback(
     (position: Vector3Tuple, rotationY: number, animation: AnimationState) => {
-      setPlayerPos(position);
-      setPlayerRotY(rotationY);
+      const moved =
+        Math.abs(position.x - lastPosRef.current.x) > 0.12 ||
+        Math.abs(position.y - lastPosRef.current.y) > 0.12 ||
+        Math.abs(position.z - lastPosRef.current.z) > 0.12;
+      const turned = Math.abs(rotationY - lastRotRef.current) > 0.06;
+      if (moved) {
+        lastPosRef.current = position;
+        setPlayerPos(position);
+      }
+      if (turned) {
+        lastRotRef.current = rotationY;
+        setPlayerRotY(rotationY);
+      }
       if (wsRef.current?.readyState === WebSocket.OPEN && activeRoomCode) {
         wsRef.current.send(JSON.stringify({ type: "player_update", position, rotationY, animation }));
       }

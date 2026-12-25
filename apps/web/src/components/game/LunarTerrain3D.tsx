@@ -94,7 +94,7 @@ function seededRandom(seed: number): number {
   return x - Math.floor(x);
 }
 
-export function LunarTerrain3D({
+function LunarTerrain3DInner({
   surfaceTex,
   normalTex,
 }: {
@@ -264,3 +264,5 @@ export function LunarTerrain3D({
     </group>
   );
 }
+
+export const LunarTerrain3D = React.memo(LunarTerrain3DInner);
