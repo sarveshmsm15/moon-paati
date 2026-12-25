@@ -67,6 +67,7 @@ export function Minimap({
   const streetRuins = toMap(-105, -28);
   const bastetStatue = toMap(85, 90);
   const alienWorld = toMap(165, 0);
+  const stoneMonument = toMap(-165, 0);
   const wp = activeWaypoint ? toMap(activeWaypoint[0], activeWaypoint[2]) : null;
   const wpDist = activeWaypoint
     ? Math.round(Math.hypot(activeWaypoint[0] - playerPos.x, activeWaypoint[2] - playerPos.z))
@@ -187,6 +188,7 @@ export function Minimap({
             { pt: streetRuins, pos: [-105, 0, -28] as [number, number, number], label: "Street Ruins (W)", code: "RUN", col: "#94A3B8" },
             { pt: bastetStatue, pos: [85, 0, 90] as [number, number, number], label: "Bastet Temple (SE)", code: "CAT", col: "#FACC15" },
             { pt: alienWorld, pos: [165, 0, 0] as [number, number, number], label: "Alien World (E)", code: "ALN", col: "#EC4899" },
+            { pt: stoneMonument, pos: [-165, 0, 0] as [number, number, number], label: "Stone Monument (W)", code: "CEM", col: "#94A3B8" },
           ].map((lm) => (
             <g
               key={lm.code}

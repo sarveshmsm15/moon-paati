@@ -117,8 +117,8 @@ export function AstronautAvatar({
     }
     if (bodyRef.current) {
       if (isFloating) {
-        // Low-gravity lunar EVA floating outside Paati's Kitchen
-        bodyRef.current.position.y = 0.52 + Math.sin(t * 2.4) * 0.16;
+        // Low-gravity lunar EVA floating outside Paati's Kitchen (clear above terrain)
+        bodyRef.current.position.y = 0.72 + Math.sin(t * 2.4) * 0.16;
         bodyRef.current.position.z = -recoilRef.current * 0.45;
         const targetTilt = (animation === "run" ? 0.3 : animation === "walk" ? 0.16 : 0.05) - recoilRef.current * 0.3;
         bodyRef.current.rotation.x += (targetTilt - bodyRef.current.rotation.x) * 0.18;

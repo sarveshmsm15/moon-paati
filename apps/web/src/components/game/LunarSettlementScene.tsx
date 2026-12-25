@@ -730,16 +730,29 @@ export function LunarSettlementScene({
           <GlbModel file="sketchfab_scifi_box.glb" />
         </Suspense>
       </group>
-      <group position={[24, 0, -10]} rotation={[0, -0.3, 0]}>
+      <group position={[26, 0, -10]} rotation={[0, -0.3, 0]}>
         <Suspense fallback={null}>
           <GlbModel file="sketchfab_solar_panel.glb" />
         </Suspense>
       </group>
-      <group position={[27, 0, -10]} rotation={[0, -0.3, 0]}>
+      <group position={[29.5, 0, -10]} rotation={[0, -0.3, 0]}>
         <Suspense fallback={null}>
           <GlbModel file="sketchfab_solar_panel.glb" />
         </Suspense>
       </group>
+
+      {/* Floating Wind-Stone Space Crystals High in Zero-G Sky (never on the Moon!) */}
+      {[
+        { pos: [-22, 24, -26] as [number, number, number], rot: [0.3, 0.4, 0.2] as [number, number, number], scale: 1.5 },
+        { pos: [32, 27, -28] as [number, number, number], rot: [-0.2, 1.1, 0.35] as [number, number, number], scale: 1.8 },
+        { pos: [12, 23, 32] as [number, number, number], rot: [0.25, -0.8, -0.2] as [number, number, number], scale: 1.4 },
+      ].map((sc, idx) => (
+        <group key={`space-crystal-${idx}`} position={sc.pos} rotation={sc.rot} scale={sc.scale}>
+          <Suspense fallback={null}>
+            <GlbModel file="user_space_crystals.glb" />
+          </Suspense>
+        </group>
+      ))}
       <group position={[52, 0, 44]} rotation={[0, 0.6, 0]}>
         <Suspense fallback={null}>
           <GlbModel file="sketchfab_mushrooms.glb" />
@@ -889,6 +902,31 @@ export function LunarSettlementScene({
           <Html position={[0, 7.2, 0]} center distanceFactor={20}>
             <div className="px-3 py-1 bg-[#1D0522]/90 border-2 border-[#EC4899] rounded-full text-xs font-display font-bold uppercase text-[#F9A8D4] whitespace-nowrap shadow-xl pointer-events-none">
               ALIEN WORLD • FAR EAST
+            </div>
+          </Html>
+        </group>
+      </DistanceCull>
+
+      {/* Far West: Stone Monument Sector */}
+      <DistanceCull center={[-165, 0, 0]} maxDist={130}>
+        <group position={[-165, 0, 0]}>
+          <pointLight position={[0, 7, 0]} intensity={2.4} distance={26} color="#94A3B8" />
+          <mesh position={[0, 0.06, 0]} receiveShadow>
+            <cylinderGeometry args={[12.8, 13.5, 0.14, 40]} />
+            <meshStandardMaterial color="#111827" metalness={0.4} roughness={0.55} />
+          </mesh>
+          <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[12.7, 0.12, 10, 56]} />
+            <meshStandardMaterial color="#94A3B8" emissive="#64748B" emissiveIntensity={1.4} />
+          </mesh>
+          <group position={[0, 0.14, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="user_cemetery.glb" />
+            </Suspense>
+          </group>
+          <Html position={[0, 7.2, 0]} center distanceFactor={20}>
+            <div className="px-3 py-1 bg-[#0F172A]/90 border-2 border-[#94A3B8] rounded-full text-xs font-display font-bold uppercase text-[#E2E8F0] whitespace-nowrap shadow-xl pointer-events-none">
+              STONE MONUMENT • FAR WEST
             </div>
           </Html>
         </group>

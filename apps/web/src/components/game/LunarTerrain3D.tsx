@@ -27,6 +27,7 @@ const FLAT_PADS: Array<[number, number, number]> = [
   [-105, -28, 11.2], // Abandoned City Street Ruins
   [85, 90, 6.5],     // Obsidian Bastet Temple
   [165, 0, 16.0],    // Far East Alien World Bio-Sector
+  [-165, 0, 16.0],   // Far West Stone Monument
 ];
 
 const CRATERS: Array<[number, number, number, number]> = [
