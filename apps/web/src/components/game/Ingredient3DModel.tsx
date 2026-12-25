@@ -13,23 +13,33 @@ function Ingredient3DModelInner({
 }) {
   const ref = useRef<THREE.Group>(null);
 
+  const isSpaceFloating = position[1] > 1.5;
+
   useFrame(({ clock }) => {
     if (ref.current) {
       const t = clock.getElapsedTime();
-      ref.current.rotation.y = t * 1.4;
-      ref.current.position.y = position[1] + 0.55 + Math.sin(t * 2.6 + position[0]) * 0.1;
+      ref.current.rotation.y = t * (isSpaceFloating ? 1.85 : 1.4);
+      ref.current.position.y =
+        position[1] + (isSpaceFloating ? 0 : 0.55) + Math.sin(t * 2.6 + position[0]) * (isSpaceFloating ? 0.24 : 0.1);
     }
   });
 
   return (
     <group position={[position[0], 0, position[2]]}>
-      {/* Golden Ground Pickup Halo */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
-        <ringGeometry args={[0.42, 0.6, 24]} />
-        <meshBasicMaterial color="#FFD400" transparent opacity={0.78} side={2} />
-      </mesh>
+      {/* Golden Ground Pickup Halo for lunar surface OR Cyan Zero-G Orbit Ring for space items */}
+      {isSpaceFloating ? (
+        <mesh position={[0, position[1], 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.62, 0.78, 24]} />
+          <meshBasicMaterial color="#38BDF8" transparent opacity={0.8} side={2} />
+        </mesh>
+      ) : (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
+          <ringGeometry args={[0.42, 0.6, 24]} />
+          <meshBasicMaterial color="#FFD400" transparent opacity={0.78} side={2} />
+        </mesh>
+      )}
 
-      <group ref={ref} position={[0, 0.55, 0]} scale={1.25}>
+      <group ref={ref} position={[0, isSpaceFloating ? position[1] : 0.55, 0]} scale={isSpaceFloating ? 1.45 : 1.25}>
         {itemId === "crater_tomato" && (
           <group>
             <mesh scale={[1, 0.82, 1]}>

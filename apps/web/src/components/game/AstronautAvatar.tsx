@@ -18,15 +18,7 @@ interface AstronautAvatarProps {
   showCompanionDrone?: boolean;
   isFloating?: boolean;
   isFiring?: boolean;
-  equipBlaster?: boolean;
 }
-
-const _wristWorldPos = new THREE.Vector3();
-const _wristWorldQuat = new THREE.Quaternion();
-const _bodyWorldQuat = new THREE.Quaternion();
-const _gripOffsetLocal = new THREE.Vector3(0.02, -0.02, 0.08);
-const _rotatedGripOffset = new THREE.Vector3();
-const _blasterAlignQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.1, Math.PI * 0.5, 0));
 
 function AnimatedAstronautHq({
   animation,
@@ -125,10 +117,8 @@ function AstronautAvatarInner({
   showCompanionDrone = false,
   isFloating = true,
   isFiring = false,
-  equipBlaster = true,
 }: AstronautAvatarProps) {
   const bodyRef = useRef<THREE.Group>(null);
-  const blasterRef = useRef<THREE.Group>(null);
   const wristBoneRef = useRef<THREE.Object3D | null>(null);
   const droneRef = useRef<THREE.Group>(null);
   const recoilRef = useRef(0);
@@ -161,23 +151,6 @@ function AstronautAvatarInner({
           bodyRef.current.rotation.z = 0;
         }
       }
-
-      // Lock the blaster cleanly to the astronaut's REAL R_Wrist skeletal bone
-      if (blasterRef.current && wristBoneRef.current) {
-        wristBoneRef.current.updateWorldMatrix(false, false);
-        bodyRef.current.updateWorldMatrix(false, false);
-        wristBoneRef.current.getWorldPosition(_wristWorldPos);
-        bodyRef.current.worldToLocal(_wristWorldPos);
-        wristBoneRef.current.getWorldQuaternion(_wristWorldQuat);
-        bodyRef.current.getWorldQuaternion(_bodyWorldQuat);
-        blasterRef.current.quaternion
-          .copy(_bodyWorldQuat)
-          .invert()
-          .multiply(_wristWorldQuat)
-          .multiply(_blasterAlignQuat);
-        _rotatedGripOffset.copy(_gripOffsetLocal).applyQuaternion(blasterRef.current.quaternion);
-        blasterRef.current.position.copy(_wristWorldPos).add(_rotatedGripOffset);
-      }
     }
     if (droneRef.current) {
       droneRef.current.position.y = 1.65 + Math.sin(t * 3.2) * 0.14;
@@ -188,7 +161,7 @@ function AstronautAvatarInner({
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       {label && (
-        <Html position={[0, isFloating ? 2.85 : 2.35, 0]} center>
+        <Html position={[0, isFloating ? 2.85 : 2.35, 0]} center zIndexRange={[10, 0]}>
           <div className="px-2 py-0.5 bg-[#000015]/85 border border-[#D91F40]/70 rounded text-[9px] font-orbitron font-bold uppercase tracking-wider text-white whitespace-nowrap pointer-events-none">
             {label}
           </div>
@@ -206,19 +179,11 @@ function AstronautAvatarInner({
           </Suspense>
         </ModelErrorBoundary>
 
-        {/* Blaster dynamically locked directly into the astronaut's real Right Wrist bone */}
-        {equipBlaster && (
-          <group ref={blasterRef} position={[0.38, 0.98, 0.34]} scale={0.72}>
-            <Suspense fallback={null}>
-              <GlbModel file="sf_hand_blaster.glb" />
-            </Suspense>
-            {isFiring && (
-              <mesh position={[0, 0, 0.6]}>
-                <sphereGeometry args={[0.18, 10, 10]} />
-                <meshStandardMaterial color="#FEF08A" emissive="#38BDF8" emissiveIntensity={4} transparent opacity={0.95} />
-              </mesh>
-            )}
-          </group>
+        {isFiring && (
+          <mesh position={[0.3, 1.15, 0.72]}>
+            <sphereGeometry args={[0.16, 10, 10]} />
+            <meshStandardMaterial color="#FEF08A" emissive="#38BDF8" emissiveIntensity={4} transparent opacity={0.95} />
+          </mesh>
         )}
         {isFloating && (
           <group position={[0, 0.72, -0.32]}>

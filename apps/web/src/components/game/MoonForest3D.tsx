@@ -204,7 +204,7 @@ function MoonForest3DInner({ isCompact = false }: { isCompact?: boolean }) {
         />
       </points>
 
-      <Html position={[0, 7.8, 0]} center>
+      <Html position={[0, 7.8, 0]} center zIndexRange={[10, 0]}>
         <div className="px-3.5 py-1 bg-[#042419]/92 border-2 border-[#10B981] rounded-full text-[11px] font-display font-bold uppercase tracking-wider text-[#6EE7B7] whitespace-nowrap shadow-xl pointer-events-none">
           MOON FOREST • BIO-JUNGLE (N)
         </div>

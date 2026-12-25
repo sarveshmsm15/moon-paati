@@ -563,7 +563,7 @@ function O2City3DInner() {
         </Suspense>
       </group>
 
-      <Html position={[0, 26.2, 0]} center>
+      <Html position={[0, 26.2, 0]} center zIndexRange={[10, 0]}>
         <div className="px-3.5 py-1 bg-[#000015]/90 border-2 border-[#38BDF8] rounded-full text-xs font-display font-bold uppercase text-[#7DD3FC] whitespace-nowrap shadow-xl pointer-events-none">
           NEW O2 WORLD • MEGA METROPOLIS
         </div>

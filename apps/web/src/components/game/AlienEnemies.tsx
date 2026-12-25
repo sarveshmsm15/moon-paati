@@ -46,7 +46,7 @@ function AlienEnemiesInner({ aliens }: { aliens: AlienEnemyState[] }) {
           >
             {/* Compact Floating HP Bar (only mounted when discovered, damaged, or stunned to cut DOM thrashing) */}
             {(alien.discovered || isStunned || alien.hp < alien.maxHp) && (
-              <Html position={[0, 2.1, 0]} center>
+              <Html position={[0, 2.1, 0]} center zIndexRange={[10, 0]}>
                 <div className="flex flex-col items-center gap-0.5 pointer-events-none">
                   <span className="text-[8px] font-orbitron uppercase tracking-wider text-white bg-[#000015]/85 px-1.5 py-0.5 rounded whitespace-nowrap">
                     {alien.name} {isStunned ? "⚡STUNNED" : ""}

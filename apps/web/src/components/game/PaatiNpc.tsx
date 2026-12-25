@@ -18,7 +18,7 @@ function PaatiNpcInner({ position }: { position: [number, number, number] }) {
 
   return (
     <group position={position}>
-      <Html position={[0, 2.25, 0]} center>
+      <Html position={[0, 2.25, 0]} center zIndexRange={[10, 0]}>
         <div className="px-2 py-0.5 bg-[#000015]/88 border border-[#F59E0B]/80 rounded text-[9px] font-orbitron font-bold text-[#FCD052] whitespace-nowrap shadow-lg pointer-events-none">
           PAATI • HEAD CHEF
         </div>

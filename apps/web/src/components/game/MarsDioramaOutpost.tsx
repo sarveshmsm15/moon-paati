@@ -64,7 +64,7 @@ export function MarsDioramaOutpost() {
         </Suspense>
       </ModelErrorBoundary>
 
-      <Html position={[0, 10.5, 0]} center>
+      <Html position={[0, 10.5, 0]} center zIndexRange={[10, 0]}>
         <div className="px-3 py-1 bg-[#1A0D06]/90 border-2 border-[#F97316] rounded-full text-xs font-display font-bold uppercase text-[#FDBA74] whitespace-nowrap shadow-xl pointer-events-none">
           MARS DIORAMA • SE CORNER
         </div>

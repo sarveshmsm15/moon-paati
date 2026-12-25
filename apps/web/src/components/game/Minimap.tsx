@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { AlienEnemyState, Vector3Tuple } from "@moon-paati/shared-types";
 import { getZoneAtPosition } from "@moon-paati/game-core";
 import { WORLD_INTERACTABLES } from "./LunarSettlementScene";
 import { LUNAR_SHOPS } from "./LunarShops3D";
 import { O2_CITY_POS } from "./O2City3D";
 import { MARS_OUTPOST_POS } from "./MarsDioramaOutpost";
-import { Maximize2, Minimize2, Plus, Minus } from "lucide-react";
+import { Maximize2, Minimize2, Plus, Minus, LocateFixed, X } from "lucide-react";
 
 interface MinimapProps {
   playerPos: Vector3Tuple;
@@ -20,7 +20,41 @@ interface MinimapProps {
   onSelectWaypoint?: (pos: [number, number, number] | null, label?: string) => void;
 }
 
-export function Minimap({
+const ITEM_EMOJI: Record<string, string> = {
+  starlight_rice: "🌾",
+  moon_curry_leaves: "🌿",
+  crater_tomato: "🍅",
+  crater_onion: "🧅",
+  green_chili: "🌶️",
+  cooking_oil: "🫙",
+  roasted_moon_beans: "🫘",
+  cosmic_pepper: "🫑",
+  health_kit: "🩹",
+};
+
+const LANDMARKS = [
+  { pos: [0, 0, -7] as [number, number, number], code: "K", name: "PAATI'S KITCHEN", color: "#22C55E", size: "lg" },
+  { pos: [18, 0, -4] as [number, number, number], code: "G", name: "LUNAR GREENHOUSE", color: "#4ADE80", size: "lg" },
+  { pos: [-18, 0, -4] as [number, number, number], code: "S", name: "SCI-FI LAB", color: "#38BDF8", size: "lg" },
+  { pos: [18, 0, 18] as [number, number, number], code: "A", name: "ALIEN TERRITORY", color: "#A855F7", size: "md" },
+  { pos: O2_CITY_POS, code: "O2", name: "O2 MEGA CITY", color: "#7DD3FC", size: "lg" },
+  { pos: MARS_OUTPOST_POS, code: "MARS", name: "MARS DIORAMA", color: "#FDBA74", size: "lg" },
+  { pos: [135, 0, -135] as [number, number, number], code: "LOFT", name: "COMMAND LOFT (NE)", color: "#5EEAD4", size: "md" },
+  { pos: [-135, 0, 135] as [number, number, number], code: "VEL", name: "MIDNIGHT SANCTUARY", color: "#E9D5FF", size: "md" },
+  { pos: [0, 0, 145] as [number, number, number], code: "SWP", name: "SWAMP CABIN (S)", color: "#86EFAC", size: "md" },
+  { pos: [-85, 0, 90] as [number, number, number], code: "CAB", name: "WOODEN CABIN", color: "#FCD34D", size: "md" },
+  { pos: [-105, 0, -28] as [number, number, number], code: "RUN", name: "STREET RUINS (W)", color: "#CBD5E1", size: "md" },
+  { pos: [85, 0, 90] as [number, number, number], code: "CAT", name: "BASTET TEMPLE", color: "#FDE047", size: "md" },
+  { pos: [165, 0, 0] as [number, number, number], code: "ALN", name: "ALIEN WORLD (E)", color: "#F9A8D4", size: "lg" },
+  { pos: [-165, 0, 0] as [number, number, number], code: "CEM", name: "STONE MONUMENT (W)", color: "#E2E8F0", size: "lg" },
+  { pos: [0, 0, -145] as [number, number, number], code: "FOR", name: "MOON FOREST (N)", color: "#6EE7B7", size: "lg" },
+  { pos: [34, 0, -28] as [number, number, number], code: "WOK", name: "NIGHT FOOD STALL", color: "#FDBA74", size: "md" },
+  { pos: [88, 0, -172] as [number, number, number], code: "VIP", name: "VIP MOON CITY", color: "#FFE71C", size: "lg" },
+];
+
+type MapFilter = "all" | "veg" | "space" | "places";
+
+function MinimapInner({
   playerPos,
   playerRotY,
   aliens,
@@ -31,47 +65,38 @@ export function Minimap({
   onSelectWaypoint,
 }: MinimapProps) {
   const [zoom, setZoom] = useState(1);
+  const [fullZoom, setFullZoom] = useState(1.25);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [filter, setFilter] = useState<MapFilter>("all");
   const [isMobile, setIsMobile] = useState(false);
+  const [viewport, setViewport] = useState({ w: 1280, h: 720 });
+  const dragRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
+  const pinchRef = useRef<{ dist: number; z: number } | null>(null);
 
   useEffect(() => {
-    const check = () =>
+    const check = () => {
       setIsMobile(window.innerWidth < 1024 || window.innerHeight < 540);
+      setViewport({ w: window.innerWidth, h: window.innerHeight });
+    };
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  const size = expanded ? (isMobile ? 204 : 300) : isMobile ? 112 : 204;
-  const scale = (expanded ? (isMobile ? 1.05 : 1.55) : isMobile ? 0.58 : 1.05) * zoom;
-
-  const toMap = (wx: number, wz: number) => {
-    const cx = size / 2 + (wx - playerPos.x) * scale;
-    const cy = size / 2 + (wz - playerPos.z) * scale;
-    return { x: cx, y: cy };
-  };
+  // Reset pan smoothly to player when opening full-screen map
+  useEffect(() => {
+    if (expanded) {
+      setPan({ x: playerPos.x, y: playerPos.z });
+      setFullZoom(isMobile ? 0.95 : 1.35);
+    }
+  }, [expanded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const zone = getZoneAtPosition(playerPos.x, playerPos.z);
   const now = Date.now();
+  const ingredientNodes = WORLD_INTERACTABLES.filter(
+    (t) => t.kind === "ingredient" && t.itemId
+  );
 
-  const kitchen = toMap(0, -7);
-  const greenhouse = toMap(18, -4);
-  const supply = toMap(-18, -4);
-  const rover = toMap(-6, 13);
-  const alienZone = toMap(18, 18);
-  const o2City = toMap(O2_CITY_POS[0], O2_CITY_POS[2]);
-  const marsOutpost = toMap(MARS_OUTPOST_POS[0], MARS_OUTPOST_POS[2]);
-  const loftOutpost = toMap(135, -135);
-  const velOutpost = toMap(-135, 135);
-  const swampCabin = toMap(0, 145);
-  const woodenCabin = toMap(-85, 90);
-  const streetRuins = toMap(-105, -28);
-  const bastetStatue = toMap(85, 90);
-  const alienWorld = toMap(165, 0);
-  const stoneMonument = toMap(-165, 0);
-  const moonForest = toMap(0, -145);
-  const foodStall = toMap(34, -28);
-  const vipCity = toMap(88, -172);
-  const wp = activeWaypoint ? toMap(activeWaypoint[0], activeWaypoint[2]) : null;
   const wpDist = activeWaypoint
     ? Math.round(Math.hypot(activeWaypoint[0] - playerPos.x, activeWaypoint[2] - playerPos.z))
     : null;
@@ -85,13 +110,329 @@ export function Minimap({
       })()
     : null;
 
+  // ==========================================================
+  // FULL-SCREEN INTERACTIVE PAN / ZOOM MAP (Desktop & Mobile)
+  // ==========================================================
+  if (expanded) {
+    const mapW = viewport.w;
+    const mapH = viewport.h;
+    const pxPerMeter = (Math.min(mapW, mapH) / 360) * fullZoom;
+
+    const toScreen = (wx: number, wz: number) => ({
+      x: mapW / 2 + (wx - pan.x) * pxPerMeter,
+      y: mapH / 2 + (wz - pan.y) * pxPerMeter,
+    });
+
+    const clampPan = (x: number, y: number) => ({
+      x: Math.max(-240, Math.min(240, x)),
+      y: Math.max(-240, Math.min(240, y)),
+    });
+
+    const handlePointerDown = (e: React.PointerEvent) => {
+      if ((e.target as HTMLElement).closest("button")) return;
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+      dragRef.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y };
+    };
+    const handlePointerMove = (e: React.PointerEvent) => {
+      if (!dragRef.current) return;
+      const dx = (e.clientX - dragRef.current.x) / pxPerMeter;
+      const dy = (e.clientY - dragRef.current.y) / pxPerMeter;
+      setPan(clampPan(dragRef.current.px - dx, dragRef.current.py - dy));
+    };
+    const handlePointerUp = () => {
+      dragRef.current = null;
+    };
+    const handleWheel = (e: React.WheelEvent) => {
+      e.stopPropagation();
+      setFullZoom((z) => {
+        const next = z * (e.deltaY > 0 ? 0.86 : 1.16);
+        return Math.max(0.45, Math.min(5.5, +next.toFixed(2)));
+      });
+    };
+    const handleTouchStart = (e: React.TouchEvent) => {
+      if (e.touches.length === 2) {
+        dragRef.current = null;
+        const d = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        pinchRef.current = { dist: d, z: fullZoom };
+      }
+    };
+    const handleTouchMove = (e: React.TouchEvent) => {
+      if (e.touches.length === 2 && pinchRef.current) {
+        const d = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const ratio = d / Math.max(10, pinchRef.current.dist);
+        setFullZoom(Math.max(0.45, Math.min(5.5, +(pinchRef.current.z * ratio).toFixed(2))));
+      }
+    };
+    const handleTouchEnd = () => {
+      pinchRef.current = null;
+    };
+
+    const playerPt = toScreen(playerPos.x, playerPos.z);
+    const wpPt = activeWaypoint ? toScreen(activeWaypoint[0], activeWaypoint[2]) : null;
+    const showPlaces = filter === "all" || filter === "places";
+    const showVeg = filter === "all" || filter === "veg";
+    const showSpace = filter === "all" || filter === "space";
+
+    return (
+      <div
+        className="fixed inset-0 z-[75] bg-[#040711] select-none touch-none overflow-hidden cursor-grab active:cursor-grabbing"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onWheel={handleWheel}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        {/* Subtle Tactical Grid SVG Background */}
+        <svg width={mapW} height={mapH} className="block absolute inset-0 pointer-events-none">
+          {[-200, -150, -100, -50, 0, 50, 100, 150, 200].map((v) => {
+            const hx = toScreen(v, 0).x;
+            const hy = toScreen(0, v).y;
+            return (
+              <g key={v}>
+                <line x1={hx} y1={0} x2={hx} y2={mapH} stroke={v === 0 ? "rgba(56,189,248,0.28)" : "rgba(148,163,184,0.12)"} strokeWidth={v === 0 ? 1.5 : 1} />
+                <line x1={0} y1={hy} x2={mapW} y2={hy} stroke={v === 0 ? "rgba(56,189,248,0.28)" : "rgba(148,163,184,0.12)"} strokeWidth={v === 0 ? 1.5 : 1} />
+              </g>
+            );
+          })}
+          {/* Moon Boundary Ring */}
+          <circle
+            cx={toScreen(0, 0).x}
+            cy={toScreen(0, 0).y}
+            r={235 * pxPerMeter}
+            fill="rgba(30,41,59,0.22)"
+            stroke="rgba(125,211,252,0.35)"
+            strokeWidth="2"
+            strokeDasharray="10 8"
+          />
+          {/* Route Guidance Line */}
+          {wpPt && (
+            <line
+              x1={playerPt.x}
+              y1={playerPt.y}
+              x2={wpPt.x}
+              y2={wpPt.y}
+              stroke="#FFE71C"
+              strokeWidth="3"
+              strokeDasharray="8 6"
+            />
+          )}
+          {/* Active Waypoint Pulse Ring */}
+          {wpPt && (
+            <circle cx={wpPt.x} cy={wpPt.y} r="18" fill="none" stroke="#FFE71C" strokeWidth="2.5" />
+          )}
+          {/* Discovered Alien Enemy Red Blips */}
+          {aliens.map((a) => {
+            if (!a.discovered || a.defeatedUntil > now) return null;
+            const pt = toScreen(a.position.x, a.position.z);
+            return (
+              <circle key={a.id} cx={pt.x} cy={pt.y} r="6" fill="#EF4444" stroke="#FFFFFF" strokeWidth="1.5" />
+            );
+          })}
+          {/* Player Chevron */}
+          <g transform={`translate(${playerPt.x}, ${playerPt.y}) rotate(${(-playerRotY * 180) / Math.PI + 180})`}>
+            <polygon points="0,-13 9,10 0,5 -9,10" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="2" />
+          </g>
+        </svg>
+
+        {/* Big Bright Interactive Landmark Labels (tap/click to set waypoint!) */}
+        {showPlaces &&
+          LANDMARKS.map((lm) => {
+            const pt = toScreen(lm.pos[0], lm.pos[2]);
+            if (pt.x < -120 || pt.x > mapW + 120 || pt.y < -60 || pt.y > mapH + 60) return null;
+            return (
+              <button
+                key={lm.code}
+                type="button"
+                onClick={() => {
+                  onSelectWaypoint?.(lm.pos, lm.name);
+                  onToggleExpand();
+                }}
+                style={{ left: pt.x, top: pt.y, borderColor: lm.color }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#070B14]/92 border-2 shadow-[0_4px_18px_rgba(0,0,0,0.85)] hover:scale-110 transition-transform cursor-pointer"
+              >
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  style={{ backgroundColor: lm.color }}
+                />
+                <span
+                  className={`font-display font-extrabold uppercase whitespace-nowrap tracking-wide ${
+                    lm.size === "lg" ? "text-[11px] sm:text-sm" : "text-[9px] sm:text-xs"
+                  }`}
+                  style={{ color: lm.color }}
+                >
+                  {lm.name}
+                </span>
+              </button>
+            );
+          })}
+
+        {/* 6 Distant Shops with Big Bright Names */}
+        {showPlaces &&
+          LUNAR_SHOPS.map((shop) => {
+            const pt = toScreen(shop.position[0], shop.position[2]);
+            if (pt.x < -120 || pt.x > mapW + 120 || pt.y < -60 || pt.y > mapH + 60) return null;
+            return (
+              <button
+                key={shop.id}
+                type="button"
+                onClick={() => {
+                  onSelectWaypoint?.(shop.position, shop.name);
+                  onToggleExpand();
+                }}
+                style={{ left: pt.x, top: pt.y, backgroundColor: shop.accent }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md border-2 border-black text-black font-display font-extrabold uppercase text-[10px] sm:text-xs shadow-xl hover:scale-110 transition-transform whitespace-nowrap cursor-pointer"
+              >
+                🏪 {shop.name}
+              </button>
+            );
+          })}
+
+        {/* Moon Surface Veg/Fruit/Ingredients + Floating Zero-G Space Produce Pins */}
+        {ingredientNodes.map((node) => {
+          const isSpace = node.position[1] > 1.5;
+          if (isSpace && !showSpace) return null;
+          if (!isSpace && !showVeg) return null;
+          const pt = toScreen(node.position[0], node.position[2]);
+          if (pt.x < -40 || pt.x > mapW + 40 || pt.y < -40 || pt.y > mapH + 40) return null;
+          const collected = (inventoryMap[node.itemId!] ?? 0) > 0;
+          const emoji = ITEM_EMOJI[node.itemId!] ?? "✨";
+          return (
+            <button
+              key={node.id}
+              type="button"
+              title={node.label}
+              onClick={() => {
+                onSelectWaypoint?.(node.position, node.label);
+                onToggleExpand();
+              }}
+              style={{ left: pt.x, top: pt.y }}
+              className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center border-2 shadow-lg hover:scale-125 transition-transform cursor-pointer ${
+                isSpace
+                  ? "w-7 h-7 sm:w-8 sm:h-8 bg-[#0C4A6E]/95 border-[#38BDF8]"
+                  : collected
+                  ? "w-6 h-6 bg-[#1E293B]/75 border-white/30 opacity-60"
+                  : "w-6 h-6 sm:w-7 sm:h-7 bg-[#FEF08A]/95 border-[#070B14]"
+              }`}
+            >
+              <span className="text-xs sm:text-sm leading-none">{emoji}</span>
+            </button>
+          );
+        })}
+
+        {/* Top Bar: Title, Filter Pills & Close */}
+        <div className="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div className="pointer-events-auto flex flex-wrap items-center gap-2 bg-[#070B14]/92 border-2 border-[#38BDF8]/50 rounded-xl px-3 py-2 shadow-xl">
+            <span className="font-display font-extrabold uppercase text-xs sm:text-sm text-[#FFE71C]">
+              MOON &amp; SPACE MAP
+            </span>
+            <span className="hidden sm:inline text-[10px] font-condensed uppercase text-white/70">
+              Drag to pan • Scroll / Pinch to zoom • Tap any pin to navigate
+            </span>
+          </div>
+
+          <div className="pointer-events-auto flex items-center gap-1.5 bg-[#070B14]/92 border border-white/25 rounded-xl p-1">
+            {[
+              { id: "all" as const, label: "ALL" },
+              { id: "places" as const, label: "PLACES" },
+              { id: "veg" as const, label: "VEG & FRUIT" },
+              { id: "space" as const, label: "SPACE" },
+            ].map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFilter(f.id)}
+                className={`px-2.5 py-1 rounded-lg font-display font-bold text-[10px] uppercase transition-colors ${
+                  filter === f.id
+                    ? "bg-[#FFE71C] text-black"
+                    : "text-white/80 hover:bg-white/10"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            aria-label="Close full-screen map"
+            onClick={onToggleExpand}
+            className="pointer-events-auto flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#D91F40] hover:bg-[#A31730] text-white font-display font-bold text-xs uppercase border-2 border-white/30 shadow-xl"
+          >
+            <X className="w-4 h-4" />
+            <span>Close</span>
+          </button>
+        </div>
+
+        {/* Bottom-Right Zoom & Recenter Controls */}
+        <div className="fixed bottom-4 right-4 z-20 flex flex-col gap-2">
+          <button
+            type="button"
+            aria-label="Center on player"
+            onClick={() => setPan({ x: playerPos.x, y: playerPos.z })}
+            className="w-10 h-10 rounded-xl bg-[#070B14]/92 border-2 border-[#38BDF8] text-[#38BDF8] flex items-center justify-center shadow-xl hover:bg-[#38BDF8] hover:text-black transition-colors"
+          >
+            <LocateFixed className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            aria-label="Zoom in map"
+            onClick={() => setFullZoom((z) => Math.min(5.5, +(z * 1.28).toFixed(2)))}
+            className="w-10 h-10 rounded-xl bg-[#070B14]/92 border-2 border-white/35 text-white flex items-center justify-center shadow-xl hover:bg-[#FFE71C] hover:text-black transition-colors"
+          >
+            <Plus className="w-5 h-5" />
+          </button>
+          <div className="px-2 py-0.5 rounded bg-[#070B14]/90 border border-white/20 text-center font-display text-[10px] font-bold text-[#FFE71C]">
+            {fullZoom.toFixed(1)}×
+          </div>
+          <button
+            type="button"
+            aria-label="Zoom out map"
+            onClick={() => setFullZoom((z) => Math.max(0.45, +(z * 0.78).toFixed(2)))}
+            className="w-10 h-10 rounded-xl bg-[#070B14]/92 border-2 border-white/35 text-white flex items-center justify-center shadow-xl hover:bg-[#FFE71C] hover:text-black transition-colors"
+          >
+            <Minus className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Bottom-Left Compact Legend */}
+        <div className="fixed bottom-4 left-4 z-20 flex flex-wrap items-center gap-2 sm:gap-3 bg-[#070B14]/92 border border-white/25 rounded-xl px-3 py-2 text-[10px] font-condensed uppercase text-white/90">
+          <span>🟡 Surface Veg/Fruit</span>
+          <span className="text-[#38BDF8]">🔵 Floating Space Produce</span>
+          <span className="text-[#EF4444]">● Discovered Aliens</span>
+          <span className="text-[#FFE71C] font-bold">
+            {wpDist !== null && wpDir ? `WAYPOINT: ${wpDist}m ${wpDir}` : zone.label}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================================
+  // COMPACT CORNER RADAR MINIMAP
+  // ==========================================================
+  const size = isMobile ? 112 : 196;
+  const scale = (isMobile ? 0.56 : 1.02) * zoom;
+  const toMap = (wx: number, wz: number) => ({
+    x: size / 2 + (wx - playerPos.x) * scale,
+    y: size / 2 + (wz - playerPos.z) * scale,
+  });
+  const wp = activeWaypoint ? toMap(activeWaypoint[0], activeWaypoint[2]) : null;
+
   return (
     <div className="pointer-events-auto select-none flex flex-col gap-1">
       <div
-        className="relative rounded-xl overflow-hidden border-2 border-[#BDD6E6]/45 bg-[#070B14]/88 backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.75)] transition-all duration-200"
+        className="relative rounded-xl overflow-hidden border-2 border-[#BDD6E6]/45 bg-[#070B14]/90 shadow-[0_8px_28px_rgba(0,0,0,0.75)]"
         style={{ width: size, height: size }}
       >
-        {/* Cardinal Compass Badges (N / S / E / W) */}
         <div className="absolute top-1 left-1/2 -translate-x-1/2 z-10 px-1.5 bg-[#070B14]/90 border border-[#BDD6E6]/35 rounded text-[9px] font-display font-bold text-[#F4EFE6]">
           N
         </div>
@@ -105,20 +446,20 @@ export function Minimap({
           E
         </div>
 
-        {/* Map Controls */}
+        {/* Corner Map Controls */}
         <div className="absolute top-1.5 right-1.5 z-10 flex flex-col gap-1">
           <button
             type="button"
             aria-label="Toggle map size"
             onClick={onToggleExpand}
-            className="w-6 h-6 rounded bg-[#111726]/90 border border-[#BDD6E6]/30 flex items-center justify-center text-[#BDD6E6] hover:text-[#DE8435]"
+            className="w-6 h-6 rounded bg-[#111726]/90 border border-[#FFE71C]/60 flex items-center justify-center text-[#FFE71C] hover:bg-[#FFE71C] hover:text-black transition-colors"
           >
             {expanded ? <Minimize2 className="w-3 h-3" /> : <Maximize2 className="w-3 h-3" />}
           </button>
           <button
             type="button"
             aria-label="Zoom in"
-            onClick={() => setZoom((z) => Math.min(1.8, +(z + 0.25).toFixed(2)))}
+            onClick={() => setZoom((z) => Math.min(2.2, +(z + 0.25).toFixed(2)))}
             className="w-6 h-6 rounded bg-[#111726]/90 border border-[#BDD6E6]/30 flex items-center justify-center text-[#BDD6E6] hover:text-[#DE8435]"
           >
             <Plus className="w-3 h-3" />
@@ -126,179 +467,96 @@ export function Minimap({
           <button
             type="button"
             aria-label="Zoom out"
-            onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.25).toFixed(2)))}
+            onClick={() => setZoom((z) => Math.max(0.45, +(z - 0.25).toFixed(2)))}
             className="w-6 h-6 rounded bg-[#111726]/90 border border-[#BDD6E6]/30 flex items-center justify-center text-[#BDD6E6] hover:text-[#DE8435]"
           >
             <Minus className="w-3 h-3" />
           </button>
         </div>
 
-        <svg width={size} height={size} className="block">
-          {/* Lunar Grid & Roads */}
-          <line x1={toMap(-50, -4).x} y1={toMap(-50, -4).y} x2={toMap(50, -4).x} y2={toMap(50, -4).y} stroke="#1E293B" strokeWidth={4 * zoom} />
-          <line x1={toMap(0, -48).x} y1={toMap(0, -48).y} x2={toMap(0, 48).x} y2={toMap(0, 48).y} stroke="#1E293B" strokeWidth={4 * zoom} />
+        <svg width={size} height={size} className="block cursor-pointer" onClick={onToggleExpand}>
+          {/* Cross-roads */}
+          <line x1={toMap(-50, -4).x} y1={toMap(-50, -4).y} x2={toMap(50, -4).x} y2={toMap(50, -4).y} stroke="#1E293B" strokeWidth={3.5 * zoom} />
+          <line x1={toMap(0, -48).x} y1={toMap(0, -48).y} x2={toMap(0, 48).x} y2={toMap(0, 48).y} stroke="#1E293B" strokeWidth={3.5 * zoom} />
 
-          {/* Zone Circles */}
-          <circle cx={kitchen.x} cy={kitchen.y} r={5 * scale} fill="rgba(222,132,53,0.16)" stroke="#DE8435" strokeWidth="1" />
-          <circle cx={greenhouse.x} cy={greenhouse.y} r={5.4 * scale} fill="rgba(74,222,128,0.16)" stroke="#4ADE80" strokeWidth="1" />
-          <circle cx={supply.x} cy={supply.y} r={5 * scale} fill="rgba(56,189,248,0.16)" stroke="#38BDF8" strokeWidth="1" />
-          <circle cx={alienZone.x} cy={alienZone.y} r={6 * scale} fill="rgba(168,85,247,0.18)" stroke="#A855F7" strokeWidth="1" />
-
-          {/* O2 City Corner Metropolis (Click to set Waypoint) */}
-          <g
-            transform={`translate(${o2City.x}, ${o2City.y})`}
-            className="cursor-pointer"
-            onClick={() => onSelectWaypoint?.(O2_CITY_POS, "O2 City")}
-          >
-            <circle r={Math.max(7, 5 * scale)} fill="rgba(56,189,248,0.22)" stroke="#38BDF8" strokeWidth="1.5" />
-            <text y="3" textAnchor="middle" fontSize="7" fill="#7DD3FC" fontWeight="bold">O2</text>
-          </g>
-
-          {/* Mars Diorama SE Corner Outpost (Click to set Waypoint) */}
-          <g
-            transform={`translate(${marsOutpost.x}, ${marsOutpost.y})`}
-            className="cursor-pointer"
-            onClick={() => onSelectWaypoint?.(MARS_OUTPOST_POS, "Mars Diorama")}
-          >
-            <circle r={Math.max(7, 5 * scale)} fill="rgba(249,115,22,0.24)" stroke="#F97316" strokeWidth="1.5" />
-            <text y="3" textAnchor="middle" fontSize="5.5" fill="#FDBA74" fontWeight="bold">MARS</text>
-          </g>
-
-          {/* Command Loft NE Corner Outpost (Click to set Waypoint) */}
-          <g
-            transform={`translate(${loftOutpost.x}, ${loftOutpost.y})`}
-            className="cursor-pointer"
-            onClick={() => onSelectWaypoint?.([135, 0, -135], "Command Loft (NE)")}
-          >
-            <circle r={Math.max(7, 5 * scale)} fill="rgba(20,184,166,0.24)" stroke="#14B8A6" strokeWidth="1.5" />
-            <text y="3" textAnchor="middle" fontSize="5.5" fill="#5EEAD4" fontWeight="bold">LOFT</text>
-          </g>
-
-          {/* Velnoria SW Corner Midnight Sanctuary (Click to set Waypoint) */}
-          <g
-            transform={`translate(${velOutpost.x}, ${velOutpost.y})`}
-            className="cursor-pointer"
-            onClick={() => onSelectWaypoint?.([-135, 0, 135], "Midnight Sanctuary (SW)")}
-          >
-            <circle r={Math.max(7, 5 * scale)} fill="rgba(168,85,247,0.26)" stroke="#A855F7" strokeWidth="1.5" />
-            <text y="3" textAnchor="middle" fontSize="5.5" fill="#E9D5FF" fontWeight="bold">VEL</text>
-          </g>
-
-          {/* All Remaining Moon Landmarks (Swamp Cabin, Wooden Cabin, Street Ruins, Bastet Statue) */}
-          {[
-            { pt: swampCabin, pos: [0, 0, 145] as [number, number, number], label: "Swamp Cabin (S)", code: "SWP", col: "#22C55E" },
-            { pt: woodenCabin, pos: [-85, 0, 90] as [number, number, number], label: "Wooden Cabin (SW)", code: "CAB", col: "#F59E0B" },
-            { pt: streetRuins, pos: [-105, 0, -28] as [number, number, number], label: "Street Ruins (W)", code: "RUN", col: "#94A3B8" },
-            { pt: bastetStatue, pos: [85, 0, 90] as [number, number, number], label: "Bastet Temple (SE)", code: "CAT", col: "#FACC15" },
-            { pt: alienWorld, pos: [165, 0, 0] as [number, number, number], label: "Alien World (E)", code: "ALN", col: "#EC4899" },
-            { pt: stoneMonument, pos: [-165, 0, 0] as [number, number, number], label: "Stone Monument (W)", code: "CEM", col: "#94A3B8" },
-            { pt: moonForest, pos: [0, 0, -145] as [number, number, number], label: "Moon Forest (N)", code: "FOR", col: "#10B981" },
-            { pt: foodStall, pos: [34, 0, -28] as [number, number, number], label: "Night Food Stall (NE)", code: "WOK", col: "#F97316" },
-            { pt: vipCity, pos: [88, 0, -172] as [number, number, number], label: "VIP Moon City (NE)", code: "VIP", col: "#FACC15" },
-          ].map((lm) => (
-            <g
-              key={lm.code}
-              transform={`translate(${lm.pt.x}, ${lm.pt.y})`}
-              className="cursor-pointer"
-              onClick={() => onSelectWaypoint?.(lm.pos, lm.label)}
-            >
-              <circle r={Math.max(5.5, 4 * scale)} fill="rgba(15,23,42,0.85)" stroke={lm.col} strokeWidth="1.2" />
-              <text y="2.5" textAnchor="middle" fontSize="5" fill={lm.col} fontWeight="bold">{lm.code}</text>
-            </g>
-          ))}
-
-          {/* Route Guidance Line to Active Waypoint */}
+          {/* Route Line */}
           {wp && (
-            <line
-              x1={size / 2}
-              y1={size / 2}
-              x2={wp.x}
-              y2={wp.y}
-              stroke="#FBBF24"
-              strokeWidth="2"
-              strokeDasharray="5 4"
-            />
+            <line x1={size / 2} y1={size / 2} x2={wp.x} y2={wp.y} stroke="#FBBF24" strokeWidth="1.8" strokeDasharray="4 3" />
           )}
 
-          {/* 6 Distant Lunar Shops (Click to set Waypoint) */}
+          {/* Shops */}
           {LUNAR_SHOPS.map((shop) => {
             const pt = toMap(shop.position[0], shop.position[2]);
             return (
-              <g
+              <rect
                 key={shop.id}
-                transform={`translate(${pt.x}, ${pt.y})`}
-                className="cursor-pointer"
-                onClick={() => onSelectWaypoint?.(shop.position, shop.name)}
-              >
-                <rect x="-6.5" y="-6.5" width="13" height="13" rx="3" fill={shop.accent} stroke="#070B14" strokeWidth="1.2" />
-                <text y="3" textAnchor="middle" fontSize="7.5" fill="#070B14" fontWeight="bold">
-                  {shop.name[0]}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* Settlement Landmarks */}
-          <g transform={`translate(${kitchen.x}, ${kitchen.y})`}>
-            <circle r="6" fill="#22C55E" stroke="#fff" strokeWidth="1.2" />
-            <text y="3" textAnchor="middle" fontSize="8" fill="#070B14" fontWeight="bold">K</text>
-          </g>
-          <g transform={`translate(${greenhouse.x}, ${greenhouse.y})`}>
-            <circle r="5.5" fill="#4ADE80" stroke="#070B14" strokeWidth="1" />
-            <text y="3" textAnchor="middle" fontSize="7" fill="#070B14" fontWeight="bold">G</text>
-          </g>
-          <g transform={`translate(${supply.x}, ${supply.y})`}>
-            <circle r="5.5" fill="#38BDF8" stroke="#070B14" strokeWidth="1" />
-            <text y="3" textAnchor="middle" fontSize="7" fill="#070B14" fontWeight="bold">S</text>
-          </g>
-          <rect x={rover.x - 3} y={rover.y - 3} width="6" height="6" fill="#F4EFE6" />
-
-          {/* Ingredient ? Markers */}
-          {WORLD_INTERACTABLES.filter((t) => t.kind === "ingredient" && t.itemId).map((node) => {
-            const pt = toMap(node.position[0], node.position[2]);
-            const collected = (inventoryMap[node.itemId!] ?? 0) > 0;
-            if (collected) return null;
-            return (
-              <g key={node.id} transform={`translate(${pt.x}, ${pt.y})`}>
-                <circle r="5.5" fill="#FBBF24" stroke="#070B14" strokeWidth="1" />
-                <text y="3" textAnchor="middle" fontSize="8" fill="#070B14" fontWeight="bold">?</text>
-              </g>
-            );
-          })}
-
-          {/* Discovered Alien Enemy Red Blips */}
-          {aliens.map((a) => {
-            if (!a.discovered || a.defeatedUntil > now) return null;
-            const pt = toMap(a.position.x, a.position.z);
-            return (
-              <circle
-                key={a.id}
-                cx={pt.x}
-                cy={pt.y}
-                r="4.2"
-                fill="#E40712"
-                stroke="#fff"
+                x={pt.x - 4}
+                y={pt.y - 4}
+                width="8"
+                height="8"
+                rx="2"
+                fill={shop.accent}
+                stroke="#070B14"
                 strokeWidth="1"
               />
             );
           })}
 
-          {/* Active Waypoint Ring */}
-          {wp && (
-            <circle cx={wp.x} cy={wp.y} r="8" fill="none" stroke="#FBBF24" strokeWidth="1.8" />
-          )}
+          {/* Major Landmarks */}
+          {LANDMARKS.map((lm) => {
+            const pt = toMap(lm.pos[0], lm.pos[2]);
+            return (
+              <circle
+                key={lm.code}
+                cx={pt.x}
+                cy={pt.y}
+                r={lm.size === "lg" ? 4.5 : 3.2}
+                fill={lm.color}
+                stroke="#070B14"
+                strokeWidth="1"
+              />
+            );
+          })}
 
-          {/* Live Player Direction Chevron */}
+          {/* Surface (yellow) & Space (cyan) Ingredient Dots */}
+          {ingredientNodes.map((node) => {
+            const pt = toMap(node.position[0], node.position[2]);
+            const isSpace = node.position[1] > 1.5;
+            if ((inventoryMap[node.itemId!] ?? 0) > 0 && !isSpace) return null;
+            return (
+              <circle
+                key={node.id}
+                cx={pt.x}
+                cy={pt.y}
+                r={isSpace ? 3.2 : 2.6}
+                fill={isSpace ? "#38BDF8" : "#FBBF24"}
+                stroke="#070B14"
+                strokeWidth="0.7"
+              />
+            );
+          })}
+
+          {/* Discovered Alien Blips */}
+          {aliens.map((a) => {
+            if (!a.discovered || a.defeatedUntil > now) return null;
+            const pt = toMap(a.position.x, a.position.z);
+            return <circle key={a.id} cx={pt.x} cy={pt.y} r="3.6" fill="#E40712" stroke="#fff" strokeWidth="0.9" />;
+          })}
+
+          {wp && <circle cx={wp.x} cy={wp.y} r="7" fill="none" stroke="#FBBF24" strokeWidth="1.6" />}
+
+          {/* Player Direction Chevron */}
           <g transform={`translate(${size / 2}, ${size / 2}) rotate(${(-playerRotY * 180) / Math.PI + 180})`}>
-            <polygon points="0,-7 5,6 0,3 -5,6" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="1.2" />
+            <polygon points="0,-6.5 4.5,5.5 0,2.5 -4.5,5.5" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="1.2" />
           </g>
         </svg>
 
-        {/* Current Location & Waypoint Direction Footer */}
-        <div className="absolute bottom-0 left-0 right-0 bg-[#070B14]/85 px-2 py-0.5 text-[8px] sm:text-[9px] font-condensed uppercase tracking-wider text-[#BDD6E6] text-center border-t border-[#BDD6E6]/20 truncate">
+        <div className="absolute bottom-0 left-0 right-0 bg-[#070B14]/88 px-2 py-0.5 text-[8px] sm:text-[9px] font-condensed uppercase tracking-wider text-[#BDD6E6] text-center border-t border-[#BDD6E6]/20 truncate">
           {wpDist !== null && wpDir ? `${zone.label} • ${wpDist}m ${wpDir}` : zone.label}
         </div>
       </div>
     </div>
   );
 }
+
+export const Minimap = React.memo(MinimapInner);

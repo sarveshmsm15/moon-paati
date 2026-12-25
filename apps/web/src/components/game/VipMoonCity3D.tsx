@@ -75,7 +75,7 @@ function VipMoonCity3DInner({ isCompact = false }: { isCompact?: boolean }) {
         <Suspense fallback={null}>
           <GlbModel file="user_classic_manor.glb" />
         </Suspense>
-        <Html position={[0, 9.5, 0]} center>
+        <Html position={[0, 9.5, 0]} center zIndexRange={[10, 0]}>
           <div className="px-2.5 py-0.5 bg-[#1B1308]/92 border border-[#D4AF37] rounded-full text-[9px] font-display font-bold uppercase text-[#FDE68A] whitespace-nowrap pointer-events-none">
             CLASSIC MANOR
           </div>
@@ -87,7 +87,7 @@ function VipMoonCity3DInner({ isCompact = false }: { isCompact?: boolean }) {
         <Suspense fallback={null}>
           <GlbModel file="user_mutant_club.glb" />
         </Suspense>
-        <Html position={[0, 8.2, 0]} center>
+        <Html position={[0, 8.2, 0]} center zIndexRange={[10, 0]}>
           <div className="px-2.5 py-0.5 bg-[#1A0726]/92 border border-[#C084FC] rounded-full text-[9px] font-display font-bold uppercase text-[#E9D5FF] whitespace-nowrap pointer-events-none">
             MUTANT CLUB
           </div>
@@ -99,7 +99,7 @@ function VipMoonCity3DInner({ isCompact = false }: { isCompact?: boolean }) {
         <Suspense fallback={null}>
           <GlbModel file="user_clubhouse.glb" />
         </Suspense>
-        <Html position={[0, 7.2, 0]} center>
+        <Html position={[0, 7.2, 0]} center zIndexRange={[10, 0]}>
           <div className="px-2.5 py-0.5 bg-[#0C1929]/92 border border-[#38BDF8] rounded-full text-[9px] font-display font-bold uppercase text-[#7DD3FC] whitespace-nowrap pointer-events-none">
             CLUBHOUSE LOUNGE
           </div>
@@ -115,7 +115,7 @@ function VipMoonCity3DInner({ isCompact = false }: { isCompact?: boolean }) {
           <torusGeometry args={[6.2, 0.14, 10, 48]} />
           <meshStandardMaterial color="#38BDF8" emissive="#0284C7" emissiveIntensity={1.6} />
         </mesh>
-        <Html position={[0, 7.5, 0]} center>
+        <Html position={[0, 7.5, 0]} center zIndexRange={[10, 0]}>
           <div className="px-2.5 py-0.5 bg-[#041C29]/92 border border-[#38BDF8] rounded-full text-[9px] font-display font-bold uppercase text-[#BAE6FD] whitespace-nowrap pointer-events-none">
             FLOATING RESTAURANT
           </div>
@@ -131,7 +131,7 @@ function VipMoonCity3DInner({ isCompact = false }: { isCompact?: boolean }) {
           <torusGeometry args={[8.5, 0.12, 8, 48]} />
           <meshStandardMaterial color="#22C55E" emissive="#16A34A" emissiveIntensity={1.2} />
         </mesh>
-        <Html position={[0, 8.2, 0]} center>
+        <Html position={[0, 8.2, 0]} center zIndexRange={[10, 0]}>
           <div className="px-3 py-0.5 bg-[#052E16]/94 border-2 border-[#22C55E] rounded-full text-[10px] font-display font-bold uppercase text-[#86EFAC] whitespace-nowrap pointer-events-none">
             🛒 MALLY SUPERMARKET
           </div>
@@ -143,7 +143,7 @@ function VipMoonCity3DInner({ isCompact = false }: { isCompact?: boolean }) {
         <Suspense fallback={null}>
           <GlbModel file="user_vip_extra.glb" />
         </Suspense>
-        <Html position={[0, 8.2, 0]} center>
+        <Html position={[0, 8.2, 0]} center zIndexRange={[10, 0]}>
           <div className="px-2.5 py-0.5 bg-[#1F0A14]/92 border border-[#F472B6] rounded-full text-[9px] font-display font-bold uppercase text-[#FBCFE8] whitespace-nowrap pointer-events-none">
             GRAND AUDITORIUM
           </div>
@@ -226,7 +226,7 @@ function VipMoonCity3DInner({ isCompact = false }: { isCompact?: boolean }) {
         </group>
       ))}
 
-      <Html position={[0, 14.5, 0]} center>
+      <Html position={[0, 14.5, 0]} center zIndexRange={[10, 0]}>
         <div className="px-4 py-1 bg-[#1A1306]/95 border-2 border-[#D4AF37] rounded-full text-xs font-display font-bold uppercase tracking-widest text-[#FDE68A] shadow-2xl whitespace-nowrap pointer-events-none">
           👑 VIP MOON CITY • MANOR, CLUB &amp; MARKET
         </div>

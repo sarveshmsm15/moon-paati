@@ -80,6 +80,48 @@ export const WORLD_INTERACTABLES: InteractableTarget[] = [
   { id: "trail_se_2", label: "Collect Crater Tomato", kind: "ingredient", itemId: "crater_tomato", position: [25, 0, 24] },
   { id: "trail_w_1", label: "Collect Green Chili", kind: "ingredient", itemId: "green_chili", position: [-30, 0, 2] },
   { id: "trail_e_1", label: "Collect Crater Onion", kind: "ingredient", itemId: "crater_onion", position: [30, 0, 2] },
+  // Extra Vegetables, Fruits & Cooking Ingredients all over the Moon (all 4 directions & landmarks)
+  { id: "moon_n_rice", label: "Collect Starlight Rice (North)", kind: "ingredient", itemId: "starlight_rice", position: [-6, 0, -42] },
+  { id: "moon_n_tom", label: "Collect Fresh Tomato (North)", kind: "ingredient", itemId: "crater_tomato", position: [8, 0, -48] },
+  { id: "moon_n_chili", label: "Collect Green Chili (Moon Forest)", kind: "ingredient", itemId: "green_chili", position: [4, 0, -118] },
+  { id: "moon_n_curry", label: "Collect Moon Curry (Moon Forest)", kind: "ingredient", itemId: "moon_curry_leaves", position: [-10, 0, -124] },
+  { id: "moon_s_onion", label: "Collect Crater Onion (South)", kind: "ingredient", itemId: "crater_onion", position: [6, 0, 48] },
+  { id: "moon_s_beans", label: "Collect Moon Beans (South)", kind: "ingredient", itemId: "roasted_moon_beans", position: [-10, 0, 56] },
+  { id: "moon_s_oil", label: "Collect Cooking Oil (Swamp Cabin)", kind: "ingredient", itemId: "cooking_oil", position: [4, 0, 128] },
+  { id: "moon_s_rice", label: "Collect Starlight Rice (Swamp)", kind: "ingredient", itemId: "starlight_rice", position: [-8, 0, 132] },
+  { id: "moon_w_tom", label: "Collect Fresh Tomato (West)", kind: "ingredient", itemId: "crater_tomato", position: [-52, 0, 4] },
+  { id: "moon_w_curry", label: "Collect Moon Curry (Street Ruins)", kind: "ingredient", itemId: "moon_curry_leaves", position: [-86, 0, -24] },
+  { id: "moon_w_pepper", label: "Collect Cosmic Pepper (Monument)", kind: "ingredient", itemId: "cosmic_pepper", position: [-142, 0, 6] },
+  { id: "moon_e_beans", label: "Collect Moon Beans (East)", kind: "ingredient", itemId: "roasted_moon_beans", position: [54, 0, 6] },
+  { id: "moon_e_oil", label: "Collect Cooking Oil (CraterOrchard)", kind: "ingredient", itemId: "cooking_oil", position: [78, 0, 12] },
+  { id: "moon_e_chili", label: "Collect Green Chili (Alien World)", kind: "ingredient", itemId: "green_chili", position: [142, 0, 6] },
+  { id: "moon_nw_o2_rice", label: "Collect Starlight Rice (O2 City)", kind: "ingredient", itemId: "starlight_rice", position: [-102, 0, -108] },
+  { id: "moon_nw_o2_tom", label: "Collect Fresh Tomato (O2 City)", kind: "ingredient", itemId: "crater_tomato", position: [-112, 0, -96] },
+  { id: "moon_nw_shop_onion", label: "Collect Crater Onion (MoonBrew)", kind: "ingredient", itemId: "crater_onion", position: [-56, 0, -52] },
+  { id: "moon_ne_vip_curry", label: "Collect Moon Curry (VIP City)", kind: "ingredient", itemId: "moon_curry_leaves", position: [68, 0, -142] },
+  { id: "moon_ne_vip_beans", label: "Collect Moon Beans (VIP City)", kind: "ingredient", itemId: "roasted_moon_beans", position: [78, 0, -138] },
+  { id: "moon_ne_shop_pepper", label: "Collect Cosmic Pepper (OrbitTech)", kind: "ingredient", itemId: "cosmic_pepper", position: [54, 0, -54] },
+  { id: "moon_ne_wok_chili", label: "Collect Green Chili (Food Stall)", kind: "ingredient", itemId: "green_chili", position: [38, 0, -20] },
+  { id: "moon_ne_loft_oil", label: "Collect Cooking Oil (Command Loft)", kind: "ingredient", itemId: "cooking_oil", position: [118, 0, -118] },
+  { id: "moon_sw_pharma_hp", label: "Pick Up Health Kit (LunarPharma)", kind: "ingredient", itemId: "health_kit", position: [-56, 0, 52] },
+  { id: "moon_sw_cabin_onion", label: "Collect Crater Onion (Cabin)", kind: "ingredient", itemId: "crater_onion", position: [-72, 0, 78] },
+  { id: "moon_sw_vel_pepper", label: "Collect Cosmic Pepper (Sanctuary)", kind: "ingredient", itemId: "cosmic_pepper", position: [-118, 0, 118] },
+  { id: "moon_se_mart_rice", label: "Collect Starlight Rice (LunarMart)", kind: "ingredient", itemId: "starlight_rice", position: [56, 0, 52] },
+  { id: "moon_se_cat_oil", label: "Collect Cooking Oil (Bastet)", kind: "ingredient", itemId: "cooking_oil", position: [74, 0, 78] },
+  { id: "moon_se_mars_tom", label: "Collect Fresh Tomato (Mars)", kind: "ingredient", itemId: "crater_tomato", position: [118, 0, 118] },
+  // Floating Zero-G Space Vegetables, Fruits & Spices (high in space orbital lanes!)
+  { id: "space_1_tom", label: "Space Tomato (Zero-G Orbit)", kind: "ingredient", itemId: "crater_tomato", position: [8, 3.2, -16] },
+  { id: "space_2_onion", label: "Space Onion (Zero-G Orbit)", kind: "ingredient", itemId: "crater_onion", position: [-22, 3.4, 18] },
+  { id: "space_3_chili", label: "Space Green Chili (Zero-G)", kind: "ingredient", itemId: "green_chili", position: [22, 3.2, 22] },
+  { id: "space_4_rice", label: "Space Starlight Rice (Zero-G)", kind: "ingredient", itemId: "starlight_rice", position: [0, 3.6, -34] },
+  { id: "space_5_curry", label: "Space Curry Leaf (Zero-G)", kind: "ingredient", itemId: "moon_curry_leaves", position: [-36, 3.5, -28] },
+  { id: "space_6_pepper", label: "Space Cosmic Pepper (Zero-G)", kind: "ingredient", itemId: "cosmic_pepper", position: [42, 3.8, -38] },
+  { id: "space_7_beans", label: "Space Moon Beans (Zero-G)", kind: "ingredient", itemId: "roasted_moon_beans", position: [-42, 3.4, 34] },
+  { id: "space_8_oil", label: "Space Cooking Oil (Zero-G)", kind: "ingredient", itemId: "cooking_oil", position: [44, 3.6, 36] },
+  { id: "space_9_tom", label: "Space Tomato (Far North)", kind: "ingredient", itemId: "crater_tomato", position: [18, 3.8, -88] },
+  { id: "space_10_onion", label: "Space Onion (Far South)", kind: "ingredient", itemId: "crater_onion", position: [-18, 3.8, 88] },
+  { id: "space_11_chili", label: "Space Green Chili (Far West)", kind: "ingredient", itemId: "green_chili", position: [-122, 3.8, -6] },
+  { id: "space_12_rice", label: "Space Starlight Rice (Far East)", kind: "ingredient", itemId: "starlight_rice", position: [122, 3.8, -6] },
   { id: "vehicle_bike_pad", label: "Ride Hover Space Bike", kind: "vehicle_bike", position: [-6.5, 0, 5.5] },
   { id: "vehicle_car_pad", label: "Drive Lunar Rover Car", kind: "vehicle_car", position: [6.8, 0, 5.5] },
   ...LUNAR_SHOPS.map((shop) => ({
@@ -185,7 +227,7 @@ function ZeroGImpactBurst({
           </mesh>
         ))}
       </group>
-      <Html position={[0, 0.9, 0]} center>
+      <Html position={[0, 0.9, 0]} center zIndexRange={[10, 0]}>
         <div
           className={`font-display font-bold text-sm drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] whitespace-nowrap pointer-events-none ${crit ? "text-[#FFD400] scale-125" : "text-[#EF4444]"
             }`}
@@ -610,7 +652,7 @@ function LunarSettlementSceneInner({
     let minScore = 999;
     for (const target of WORLD_INTERACTABLES) {
       const d = Math.hypot(posRef.current.x - target.position[0], posRef.current.z - target.position[2]);
-      const maxRange = target.kind === "shop" ? 7.8 : 3.2;
+      const maxRange = target.kind === "shop" ? 7.8 : target.position[1] > 1.5 ? 4.2 : 3.2;
       if (d < maxRange && d < minScore) {
         minScore = d;
         closest = target;
@@ -790,7 +832,7 @@ function LunarSettlementSceneInner({
               <GlbModel file="user_chinese_food_stall.glb" />
             </Suspense>
           </group>
-          <Html position={[0, 6.2, 0]} center>
+          <Html position={[0, 6.2, 0]} center zIndexRange={[10, 0]}>
             <div className="px-3 py-1 bg-[#220B0B]/92 border-2 border-[#F97316] rounded-full text-[11px] font-display font-bold uppercase tracking-wider text-[#FED7AA] whitespace-nowrap shadow-xl pointer-events-none">
               NIGHT FOOD STALL • NE
             </div>
@@ -965,7 +1007,7 @@ function LunarSettlementSceneInner({
               <GlbModel file="user_swamp_cabin.glb" />
             </Suspense>
           </group>
-          <Html position={[0, 5.5, 0]} center>
+          <Html position={[0, 5.5, 0]} center zIndexRange={[10, 0]}>
             <div className="px-3 py-1 bg-[#071A12]/90 border-2 border-[#22C55E] rounded-full text-xs font-display font-bold uppercase text-[#86EFAC] whitespace-nowrap shadow-xl pointer-events-none">
               SWAMP CABIN • SOUTH BAYOU
             </div>
@@ -989,7 +1031,7 @@ function LunarSettlementSceneInner({
               <GlbModel file="user_loft_office.glb" />
             </Suspense>
           </group>
-          <Html position={[0, 6.2, 0]} center>
+          <Html position={[0, 6.2, 0]} center zIndexRange={[10, 0]}>
             <div className="px-3 py-1 bg-[#041E1C]/90 border-2 border-[#14B8A6] rounded-full text-xs font-display font-bold uppercase text-[#5EEAD4] whitespace-nowrap shadow-xl pointer-events-none">
               LUNAR COMMAND LOFT • NE CORNER
             </div>
@@ -1013,7 +1055,7 @@ function LunarSettlementSceneInner({
               <GlbModel file="user_velnoria.glb" />
             </Suspense>
           </group>
-          <Html position={[0, 3.6, 0]} center>
+          <Html position={[0, 3.6, 0]} center zIndexRange={[10, 0]}>
             <div className="px-3 py-1 bg-[#140724]/90 border-2 border-[#A855F7] rounded-full text-xs font-display font-bold uppercase text-[#E9D5FF] whitespace-nowrap shadow-xl pointer-events-none">
               MIDNIGHT SANCTUARY • SW CORNER
             </div>
@@ -1037,7 +1079,7 @@ function LunarSettlementSceneInner({
               <GlbModel file="user_alien_world.glb" />
             </Suspense>
           </group>
-          <Html position={[0, 7.2, 0]} center>
+          <Html position={[0, 7.2, 0]} center zIndexRange={[10, 0]}>
             <div className="px-3 py-1 bg-[#1D0522]/90 border-2 border-[#EC4899] rounded-full text-xs font-display font-bold uppercase text-[#F9A8D4] whitespace-nowrap shadow-xl pointer-events-none">
               ALIEN WORLD • FAR EAST
             </div>
@@ -1092,7 +1134,7 @@ function LunarSettlementSceneInner({
               <GlbModel file="user_cemetery.glb" />
             </Suspense>
           </group>
-          <Html position={[0, 6.2, 0]} center>
+          <Html position={[0, 6.2, 0]} center zIndexRange={[10, 0]}>
             <div className="px-3.5 py-1 bg-[#141922]/90 border border-[#D6B36A]/80 rounded-full text-[11px] font-display font-bold uppercase tracking-wider text-[#FDE68A] whitespace-nowrap shadow-2xl backdrop-blur-sm pointer-events-none">
               STONE MONUMENT • FAR WEST
             </div>
@@ -1239,7 +1281,7 @@ function LunarSettlementSceneInner({
             )}
           </group>
         )}
-        <Html position={[0, 5.4, 0]} center>
+        <Html position={[0, 5.4, 0]} center zIndexRange={[10, 0]}>
           <div className="px-2.5 py-0.5 bg-[#000015]/85 border border-[#F59E0B]/70 rounded text-[10px] font-orbitron font-bold text-[#FCD052] whitespace-nowrap pointer-events-none">
             PAATI&apos;S KITCHEN
           </div>
@@ -1274,7 +1316,7 @@ function LunarSettlementSceneInner({
           <boxGeometry args={[3.0, 0.22, 1.0]} />
           <meshStandardMaterial color="#22C55E" roughness={0.7} />
         </mesh>
-        <Html position={[0, 5.8, 0]} center>
+        <Html position={[0, 5.8, 0]} center zIndexRange={[10, 0]}>
           <div className="px-2.5 py-0.5 bg-[#000015]/85 border border-[#1DE29B]/70 rounded text-[10px] font-orbitron font-bold text-[#1DE29B] whitespace-nowrap pointer-events-none">
             LUNAR GREENHOUSE
           </div>
@@ -1318,7 +1360,7 @@ function LunarSettlementSceneInner({
           />
         </mesh>
 
-        <Html position={[0, 4.9, 0]} center>
+        <Html position={[0, 4.9, 0]} center zIndexRange={[10, 0]}>
           <div className="px-2.5 py-0.5 bg-[#000015]/85 border border-[#38BDF8]/70 rounded text-[10px] font-orbitron font-bold text-[#38BDF8] whitespace-nowrap pointer-events-none">
             SCI-FI LAB
           </div>
@@ -1337,7 +1379,7 @@ function LunarSettlementSceneInner({
             <GlbModel file="lunar_rover.glb" />
           </Suspense>
         </group>
-        <Html position={[0, 2.8, 0]} center>
+        <Html position={[0, 2.8, 0]} center zIndexRange={[10, 0]}>
           <div className="px-3 py-1 bg-[#111726]/90 border border-[#BDD6E6]/60 text-xs font-display text-[#BDD6E6] whitespace-nowrap">
             CRATER EXPLORATION ZONE
           </div>
@@ -1356,7 +1398,7 @@ function LunarSettlementSceneInner({
             <GlbModel file="crystal.glb" scale={0.85} />
           </Suspense>
         </group>
-        <Html position={[0, 3.4, 0]} center>
+        <Html position={[0, 3.4, 0]} center zIndexRange={[10, 0]}>
           <div className="px-3 py-1 bg-[#111726]/90 border border-[#A855F7] text-xs font-display text-[#C084FC] whitespace-nowrap">
             ALIEN TERRITORY
           </div>
@@ -1366,14 +1408,24 @@ function LunarSettlementSceneInner({
       {/* Settlement Official NPCs */}
       <SettlementCrewNpcs />
 
-      {/* Collectible 3D Vegetables, Spices & Ingredients with Golden Halo Rings */}
-      {WORLD_INTERACTABLES.filter((t) => t.kind === "ingredient" && t.itemId).map((node) => (
-        <Ingredient3DModel
-          key={node.id}
-          itemId={node.itemId!}
-          position={node.position}
-        />
-      ))}
+      {/* Collectible 3D Vegetables, Spices & Ingredients (Near immediate, Far distance-culled for 60 FPS!) */}
+      {WORLD_INTERACTABLES.filter((t) => t.kind === "ingredient" && t.itemId).map((node) => {
+        const distFromOrigin = Math.hypot(node.position[0], node.position[2]);
+        const el = (
+          <Ingredient3DModel
+            key={node.id}
+            itemId={node.itemId!}
+            position={node.position}
+          />
+        );
+        return distFromOrigin > 46 ? (
+          <DistanceCull key={node.id} center={[node.position[0], 0, node.position[2]]} maxDist={78}>
+            {el}
+          </DistanceCull>
+        ) : (
+          el
+        );
+      })}
 
       {/* Active World-Space Waypoint Beam */}
       {activeWaypoint && (
@@ -1403,7 +1455,7 @@ function LunarSettlementSceneInner({
               />
             </mesh>
             {!cleared && (
-              <Html position={[0, 2.75, 0]} center>
+              <Html position={[0, 2.75, 0]} center zIndexRange={[10, 0]}>
                 <div
                   className="px-2 py-0.5 bg-[#000015]/85 border rounded-full text-[9px] font-display font-bold uppercase whitespace-nowrap pointer-events-none"
                   style={{ borderColor: gate.color, color: gate.color }}
@@ -1514,7 +1566,7 @@ function LunarSettlementSceneInner({
             <ringGeometry args={[1.4, 1.65, 32]} />
             <meshBasicMaterial color={bikeUnlocked ? "#22C55E" : "#F59E0B"} transparent opacity={0.8} side={2} />
           </mesh>
-          <Html position={[0, 2.0, 0]} center>
+          <Html position={[0, 2.0, 0]} center zIndexRange={[10, 0]}>
             <div className={`px-2 py-0.5 rounded border text-[9px] font-display font-bold uppercase whitespace-nowrap pointer-events-none ${bikeUnlocked
               ? "bg-[#052E16]/90 border-[#22C55E] text-[#4ADE80]"
               : "bg-[#111726]/90 border-[#F59E0B] text-[#FCD052]"
@@ -1534,7 +1586,7 @@ function LunarSettlementSceneInner({
             <ringGeometry args={[2.1, 2.38, 36]} />
             <meshBasicMaterial color={carUnlocked ? "#22C55E" : "#F59E0B"} transparent opacity={0.8} side={2} />
           </mesh>
-          <Html position={[0, 2.25, 0]} center>
+          <Html position={[0, 2.25, 0]} center zIndexRange={[10, 0]}>
             <div className={`px-2 py-0.5 rounded border text-[9px] font-display font-bold uppercase whitespace-nowrap pointer-events-none ${carUnlocked
               ? "bg-[#052E16]/90 border-[#22C55E] text-[#4ADE80]"
               : "bg-[#111726]/90 border-[#F59E0B] text-[#FCD052]"
@@ -1567,7 +1619,7 @@ function LunarSettlementSceneInner({
             <Suspense fallback={null}>
               <GlbModel file="lunar_car.glb" />
             </Suspense>
-            <Html position={[0, 2.35, 0]} center>
+            <Html position={[0, 2.35, 0]} center zIndexRange={[10, 0]}>
               <div className="px-2 py-0.5 bg-[#000015]/88 border border-[#FFD400] rounded text-[9px] font-orbitron font-bold uppercase text-[#FFD400] whitespace-nowrap pointer-events-none">
                 {displayName} • ROVER
               </div>
