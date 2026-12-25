@@ -12,20 +12,20 @@ const FLAT_PADS: Array<[number, number, number]> = [
   [-18, -4, 8.2],    // Supply & Research Station
   [0, 18, 8.2],      // Crater Exploration Zone + Rover
   [18, 18, 6.5],     // Alien Territory Outpost
-  [-34, -32, 7.2],   // MoonBrew (NW Corner)
-  [34, -32, 7.2],    // OrbitTech (NE Corner)
-  [-34, 32, 7.2],    // LunarPharma (SW Corner)
-  [34, 32, 7.2],     // LunarMart (SE Corner)
-  [-44, 4, 7.2],     // SpiceBazaar (Far West)
-  [44, 4, 7.2],      // CraterOrchard (Far East)
-  [-54, -54, 27.5],  // New O2 World Mega-City (NW Corner)
-  [54, 54, 13.5],    // Mars Diorama Outpost (SE Corner)
-  [54, -54, 11.5],   // Command Loft Outpost (NE Corner)
-  [-54, 54, 10.5],   // Midnight Sanctuary (SW Corner)
-  [0, 62, 10.0],     // Living Swamp Cabin (South Bayou Crater)
-  [-28, 26, 6.2],    // Wooden Frontier Cabin
-  [-42, -16, 10.2],  // Abandoned City Street Ruins
-  [28, 26, 5.5],     // Obsidian Bastet Statue
+  [-68, -64, 8.2],   // MoonBrew (NW Mid)
+  [68, -64, 8.2],    // OrbitTech (NE Mid)
+  [-68, 64, 8.2],    // LunarPharma (SW Mid)
+  [68, 64, 8.2],     // LunarMart (SE Mid)
+  [-92, 8, 8.2],     // SpiceBazaar (Far West)
+  [92, 8, 8.2],      // CraterOrchard (Far East)
+  [-135, -135, 28.5], // New O2 World Mega-City (NW Corner)
+  [135, 135, 14.5],  // Mars Diorama Outpost (SE Corner)
+  [135, -135, 12.5], // Command Loft Outpost (NE Corner)
+  [-135, 135, 11.5], // Midnight Sanctuary (SW Corner)
+  [0, 145, 11.0],    // Living Swamp Cabin (South Bayou Crater)
+  [-85, 90, 7.2],    // Wooden Frontier Cabin
+  [-105, -28, 11.2], // Abandoned City Street Ruins
+  [85, 90, 6.5],     // Obsidian Bastet Temple
 ];
 
 const CRATERS: Array<[number, number, number, number]> = [
@@ -122,15 +122,15 @@ export function LunarTerrain3D({
     return geo;
   }, [isCompactOrTouch]);
 
-  // Precompute Alien Flora transforms scattered all over the Moon (lightweight on mobile/tablet, full 24 on desktop)
+  // Precompute Alien Flora transforms scattered all over the spacious Moon (8 on mobile/tablet, 18 on desktop)
   const alienPlantTransforms = useMemo(() => {
-    const targetCount = isCompactOrTouch ? 8 : 24;
+    const targetCount = isCompactOrTouch ? 8 : 18;
     const list: Array<{ pos: [number, number, number]; rotY: number; scale: number }> = [];
     let seed = 1;
     while (list.length < targetCount && seed < 900) {
       seed++;
       const angle = seededRandom(seed * 3) * Math.PI * 2;
-      const radius = 8 + seededRandom(seed * 5) * 58;
+      const radius = 14 + seededRandom(seed * 5) * 140;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
 

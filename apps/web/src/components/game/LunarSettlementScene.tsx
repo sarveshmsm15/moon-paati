@@ -14,6 +14,7 @@ import { Ingredient3DModel, LunarCoin3D } from "./Ingredient3DModel";
 import { LunarShops3D, LUNAR_SHOPS } from "./LunarShops3D";
 import { O2City3D } from "./O2City3D";
 import { MarsDioramaOutpost } from "./MarsDioramaOutpost";
+import { DistanceCull } from "./DistanceCull";
 import { getAssetPath } from "@/lib/assetPath";
 import { INGREDIENT_CATALOG } from "@moon-paati/game-core";
 import type {
@@ -26,19 +27,19 @@ import type {
 } from "@moon-paati/shared-types";
 
 const SOLID_OBSTACLES: Array<[number, number, number]> = [
-  [-28, 26, 3.6],    // Wooden Frontier Cabin
-  [-42, -16, 6.8],   // Abandoned City Street Ruins
-  [28, 26, 2.2],     // Obsidian Bastet Statue
-  [0, 62, 4.4],      // Living Swamp Cabin
-  [54, -54, 4.5],    // Command Loft Office
+  [-85, 90, 3.6],    // Wooden Frontier Cabin
+  [-105, -28, 6.8],  // Abandoned City Street Ruins
+  [85, 90, 2.2],     // Obsidian Bastet Statue
+  [0, 145, 4.4],     // Living Swamp Cabin
+  [135, -135, 4.5],  // Command Loft Office
   [-18, -4, 3.8],    // Apollo Supply & Research Station
   [0, -8.5, 2.2],    // Paati's Kitchen Stove Counter
-  [-34, -32, 3.2],   // MoonBrew Shop
-  [34, -32, 3.2],    // OrbitTech Shop
-  [-34, 32, 3.2],    // LunarPharma Shop
-  [34, 32, 3.2],     // LunarMart Shop
-  [-44, 4, 3.2],     // SpiceBazaar Shop
-  [44, 4, 3.2],      // CraterOrchard Shop
+  [-68, -64, 3.2],   // MoonBrew Shop
+  [68, -64, 3.2],    // OrbitTech Shop
+  [-68, 64, 3.2],    // LunarPharma Shop
+  [68, 64, 3.2],     // LunarMart Shop
+  [-92, 8, 3.2],     // SpiceBazaar Shop
+  [92, 8, 3.2],      // CraterOrchard Shop
 ];
 
 export interface InteractableTarget {
@@ -455,14 +456,14 @@ export function LunarSettlementScene({
     const isSprinting = Boolean(k["shift"]) || touchSprint;
     const isBoosted = Date.now() < boostUntilRef.current;
     const baseSpeed =
-      activeVehicle === "bike" ? 19.5 : activeVehicle === "car" ? 15.5 : isSprinting ? 8.2 : 5.0;
+      activeVehicle === "bike" ? 24.0 : activeVehicle === "car" ? 19.0 : isSprinting ? 10.5 : 6.0;
     const speed = isBoosted ? baseSpeed * 1.4 : baseSpeed;
 
     if (isMoving) {
       const inputVec = new THREE.Vector3(moveX, 0, moveZ).normalize();
       inputVec.applyAxisAngle(new THREE.Vector3(0, 1, 0), cameraYaw.current);
-      // Seamless toroidal planetoid wrap at ±80m so you can loop all the way around the Moon infinitely!
-      const wrapCoord = (v: number) => ((((v + 80) % 160) + 160) % 160) - 80;
+      // Spacious 480m x 480m toroidal planetoid wrap at ±240m
+      const wrapCoord = (v: number) => ((((v + 240) % 480) + 480) % 480) - 240;
       posRef.current.x = wrapCoord(posRef.current.x + inputVec.x * speed * dt);
       posRef.current.z = wrapCoord(posRef.current.z + inputVec.z * speed * dt);
       rotYRef.current = Math.atan2(inputVec.x, inputVec.z);
@@ -479,8 +480,8 @@ export function LunarSettlementScene({
       }
     }
 
-    // Keep astronaut & vehicles above the elevated Mars Diorama surface at [54, 54]
-    const marsDist = Math.hypot(posRef.current.x - 54, posRef.current.z - 54);
+    // Keep astronaut & vehicles above the elevated Mars Diorama surface at [135, 135]
+    const marsDist = Math.hypot(posRef.current.x - 135, posRef.current.z - 135);
     const floorY =
       marsDist < 12.5
         ? 2.05
@@ -672,21 +673,29 @@ export function LunarSettlementScene({
       {/* 3D Lunar Shop Promenade (MoonBrew, OrbitTech, LunarPharma, LunarMart) */}
       <LunarShops3D />
 
-      {/* Far-Corner Breathable O2 City District */}
-      <O2City3D />
-      <MarsDioramaOutpost />
+      {/* Far-Corner Landmarks & Mega-City (Distance-streamed for smooth 60 FPS on mobile/tablet/desktop) */}
+      <DistanceCull center={[-135, 0, -135]} maxDist={165}>
+        <O2City3D />
+      </DistanceCull>
+      <DistanceCull center={[135, 0, 135]} maxDist={130}>
+        <MarsDioramaOutpost />
+      </DistanceCull>
 
-      {/* User-Uploaded Optimized GLBs: Paati's Recipe Book, Bastet Statue & Abandoned Lunar Cabin */}
+      {/* Paati's Recipe Book (always present inside Kitchen) */}
       <group position={[1.15, 0.96, -8.25]} rotation={[0, 0.35, 0]}>
         <Suspense fallback={null}>
           <GlbModel file="user_recipe_book.glb" />
         </Suspense>
       </group>
-      <group position={[28, 0, 26]} rotation={[0, -0.7, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="user_bastet_statue.glb" />
-        </Suspense>
-      </group>
+
+      {/* Spread-Out Lunar Frontier Landmarks (Distance-streamed) */}
+      <DistanceCull center={[85, 0, 90]} maxDist={115}>
+        <group position={[85, 0, 90]} rotation={[0, -0.7, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="user_bastet_statue.glb" />
+          </Suspense>
+        </group>
+      </DistanceCull>
 
       {/* Sketchfab CC-BY Pragyan Rover, Glowing Crystals & Sci-Fi Control Console */}
       <group position={[-6.5, 0, 14.5]} rotation={[0, 0.65, 0]}>
@@ -709,83 +718,94 @@ export function LunarSettlementScene({
           <GlbModel file="sketchfab_console.glb" />
         </Suspense>
       </group>
-      <group position={[-28, 0, 26]} rotation={[0, 0.65, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="user_wooden_house.glb" />
-        </Suspense>
-      </group>
-      <group position={[-42, 0, -16]} rotation={[0, 0.4, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="user_abandoned_street.glb" />
-        </Suspense>
-      </group>
+
+      <DistanceCull center={[-85, 0, 90]} maxDist={115}>
+        <group position={[-85, 0, 90]} rotation={[0, 0.65, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="user_wooden_house.glb" />
+          </Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[-105, 0, -28]} maxDist={115}>
+        <group position={[-105, 0, -28]} rotation={[0, 0.4, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="user_abandoned_street.glb" />
+          </Suspense>
+        </group>
+      </DistanceCull>
 
       {/* Far South Bayou Crater: Living Swamp Cabin */}
-      <group position={[0, 0, 62]}>
-        <mesh position={[0, 0.06, 0]} receiveShadow>
-          <cylinderGeometry args={[7.2, 7.8, 0.14, 32]} />
-          <meshStandardMaterial color="#0E211A" metalness={0.4} roughness={0.55} />
-        </mesh>
-        <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[7.1, 0.1, 8, 40]} />
-          <meshStandardMaterial color="#22C55E" emissive="#16A34A" emissiveIntensity={1.4} />
-        </mesh>
-        <group position={[0, 0.14, 0]} rotation={[0, 0.3, 0]}>
-          <Suspense fallback={null}>
-            <GlbModel file="user_swamp_cabin.glb" />
-          </Suspense>
+      <DistanceCull center={[0, 0, 145]} maxDist={125}>
+        <group position={[0, 0, 145]}>
+          <mesh position={[0, 0.06, 0]} receiveShadow>
+            <cylinderGeometry args={[7.2, 7.8, 0.14, 32]} />
+            <meshStandardMaterial color="#0E211A" metalness={0.4} roughness={0.55} />
+          </mesh>
+          <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[7.1, 0.1, 8, 40]} />
+            <meshStandardMaterial color="#22C55E" emissive="#16A34A" emissiveIntensity={1.4} />
+          </mesh>
+          <group position={[0, 0.14, 0]} rotation={[0, 0.3, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="user_swamp_cabin.glb" />
+            </Suspense>
+          </group>
+          <Html position={[0, 5.5, 0]} center distanceFactor={18}>
+            <div className="px-3 py-1 bg-[#071A12]/90 border-2 border-[#22C55E] rounded-full text-xs font-display font-bold uppercase text-[#86EFAC] whitespace-nowrap shadow-xl pointer-events-none">
+              SWAMP CABIN • SOUTH BAYOU
+            </div>
+          </Html>
         </group>
-        <Html position={[0, 5.5, 0]} center distanceFactor={18}>
-          <div className="px-3 py-1 bg-[#071A12]/90 border-2 border-[#22C55E] rounded-full text-xs font-display font-bold uppercase text-[#86EFAC] whitespace-nowrap shadow-xl pointer-events-none">
-            SWAMP CABIN • SOUTH BAYOU
-          </div>
-        </Html>
-      </group>
+      </DistanceCull>
 
       {/* NE Corner: Command Loft Office Outpost */}
-      <group position={[54, 0, -54]}>
-        <mesh position={[0, 0.06, 0]} receiveShadow>
-          <cylinderGeometry args={[9.5, 10.2, 0.14, 36]} />
-          <meshStandardMaterial color="#1E293B" metalness={0.5} roughness={0.45} />
-        </mesh>
-        <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[9.4, 0.11, 10, 48]} />
-          <meshStandardMaterial color="#14B8A6" emissive="#14B8A6" emissiveIntensity={1.5} />
-        </mesh>
-        <group position={[0, 0.14, 0]} rotation={[0, -0.75, 0]}>
-          <Suspense fallback={null}>
-            <GlbModel file="user_loft_office.glb" />
-          </Suspense>
+      <DistanceCull center={[135, 0, -135]} maxDist={125}>
+        <group position={[135, 0, -135]}>
+          <mesh position={[0, 0.06, 0]} receiveShadow>
+            <cylinderGeometry args={[9.5, 10.2, 0.14, 36]} />
+            <meshStandardMaterial color="#1E293B" metalness={0.5} roughness={0.45} />
+          </mesh>
+          <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[9.4, 0.11, 10, 48]} />
+            <meshStandardMaterial color="#14B8A6" emissive="#14B8A6" emissiveIntensity={1.5} />
+          </mesh>
+          <group position={[0, 0.14, 0]} rotation={[0, -0.75, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="user_loft_office.glb" />
+            </Suspense>
+          </group>
+          <Html position={[0, 6.2, 0]} center distanceFactor={20}>
+            <div className="px-3 py-1 bg-[#041E1C]/90 border-2 border-[#14B8A6] rounded-full text-xs font-display font-bold uppercase text-[#5EEAD4] whitespace-nowrap shadow-xl pointer-events-none">
+              LUNAR COMMAND LOFT • NE CORNER
+            </div>
+          </Html>
         </group>
-        <Html position={[0, 6.2, 0]} center distanceFactor={20}>
-          <div className="px-3 py-1 bg-[#041E1C]/90 border-2 border-[#14B8A6] rounded-full text-xs font-display font-bold uppercase text-[#5EEAD4] whitespace-nowrap shadow-xl pointer-events-none">
-            LUNAR COMMAND LOFT • NE CORNER
-          </div>
-        </Html>
-      </group>
+      </DistanceCull>
 
       {/* SW Corner: Velnoria Midnight Sanctuary */}
-      <group position={[-54, 0, 54]}>
-        <pointLight position={[0, 5, 0]} intensity={2.4} distance={20} color="#C084FC" />
-        <mesh position={[0, 0.06, 0]} receiveShadow>
-          <cylinderGeometry args={[7.8, 8.4, 0.14, 36]} />
-          <meshStandardMaterial color="#140C24" metalness={0.5} roughness={0.45} />
-        </mesh>
-        <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[7.7, 0.11, 10, 48]} />
-          <meshStandardMaterial color="#A855F7" emissive="#9333EA" emissiveIntensity={1.6} />
-        </mesh>
-        <group position={[0, 0.14, 0]} rotation={[0, 0.75, 0]}>
-          <Suspense fallback={null}>
-            <GlbModel file="user_velnoria.glb" />
-          </Suspense>
+      <DistanceCull center={[-135, 0, 135]} maxDist={125}>
+        <group position={[-135, 0, 135]}>
+          <pointLight position={[0, 5, 0]} intensity={2.4} distance={20} color="#C084FC" />
+          <mesh position={[0, 0.06, 0]} receiveShadow>
+            <cylinderGeometry args={[7.8, 8.4, 0.14, 36]} />
+            <meshStandardMaterial color="#140C24" metalness={0.5} roughness={0.45} />
+          </mesh>
+          <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[7.7, 0.11, 10, 48]} />
+            <meshStandardMaterial color="#A855F7" emissive="#9333EA" emissiveIntensity={1.6} />
+          </mesh>
+          <group position={[0, 0.14, 0]} rotation={[0, 0.75, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="user_velnoria.glb" />
+            </Suspense>
+          </group>
+          <Html position={[0, 3.6, 0]} center distanceFactor={18}>
+            <div className="px-3 py-1 bg-[#140724]/90 border-2 border-[#A855F7] rounded-full text-xs font-display font-bold uppercase text-[#E9D5FF] whitespace-nowrap shadow-xl pointer-events-none">
+              MIDNIGHT SANCTUARY • SW CORNER
+            </div>
+          </Html>
         </group>
-        <Html position={[0, 3.6, 0]} center distanceFactor={18}>
-          <div className="px-3 py-1 bg-[#140724]/90 border-2 border-[#A855F7] rounded-full text-xs font-display font-bold uppercase text-[#E9D5FF] whitespace-nowrap shadow-xl pointer-events-none">
-            MIDNIGHT SANCTUARY • SW CORNER
-          </div>
-        </Html>
-      </group>
+      </DistanceCull>
 
       {/* Embossed 3D Gold Moon Coins along the Settlement Path */}
       {[

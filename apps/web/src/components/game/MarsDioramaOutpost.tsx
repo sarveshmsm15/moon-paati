@@ -5,7 +5,7 @@ import { Html, useAnimations, useGLTF } from "@react-three/drei";
 import type * as THREE from "three";
 import { getAssetPath } from "@/lib/assetPath";
 
-export const MARS_OUTPOST_POS: [number, number, number] = [54, 0, 54];
+export const MARS_OUTPOST_POS: [number, number, number] = [135, 0, 135];
 
 function AnimatedMarsDiorama() {
   const url = getAssetPath("/models/user_mars_diorama.glb");

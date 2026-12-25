@@ -41,8 +41,8 @@ export function Minimap({
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  const size = expanded ? (isMobile ? 196 : 300) : isMobile ? 108 : 204;
-  const scale = (expanded ? (isMobile ? 2.1 : 3.0) : isMobile ? 1.12 : 2.05) * zoom;
+  const size = expanded ? (isMobile ? 204 : 300) : isMobile ? 112 : 204;
+  const scale = (expanded ? (isMobile ? 1.05 : 1.55) : isMobile ? 0.58 : 1.05) * zoom;
 
   const toMap = (wx: number, wz: number) => {
     const cx = size / 2 + (wx - playerPos.x) * scale;
@@ -60,13 +60,25 @@ export function Minimap({
   const alienZone = toMap(18, 18);
   const o2City = toMap(O2_CITY_POS[0], O2_CITY_POS[2]);
   const marsOutpost = toMap(MARS_OUTPOST_POS[0], MARS_OUTPOST_POS[2]);
-  const loftOutpost = toMap(54, -54);
-  const velOutpost = toMap(-54, 54);
-  const swampCabin = toMap(0, 62);
-  const woodenCabin = toMap(-28, 26);
-  const streetRuins = toMap(-42, -16);
-  const bastetStatue = toMap(28, 26);
+  const loftOutpost = toMap(135, -135);
+  const velOutpost = toMap(-135, 135);
+  const swampCabin = toMap(0, 145);
+  const woodenCabin = toMap(-85, 90);
+  const streetRuins = toMap(-105, -28);
+  const bastetStatue = toMap(85, 90);
   const wp = activeWaypoint ? toMap(activeWaypoint[0], activeWaypoint[2]) : null;
+  const wpDist = activeWaypoint
+    ? Math.round(Math.hypot(activeWaypoint[0] - playerPos.x, activeWaypoint[2] - playerPos.z))
+    : null;
+  const wpDir = activeWaypoint
+    ? (() => {
+        const dx = activeWaypoint[0] - playerPos.x;
+        const dz = activeWaypoint[2] - playerPos.z;
+        const ns = dz < -8 ? "N" : dz > 8 ? "S" : "";
+        const ew = dx > 8 ? "E" : dx < -8 ? "W" : "";
+        return ns + ew || "HERE";
+      })()
+    : null;
 
   return (
     <div className="pointer-events-auto select-none flex flex-col gap-1">
@@ -74,9 +86,18 @@ export function Minimap({
         className="relative rounded-xl overflow-hidden border-2 border-[#BDD6E6]/45 bg-[#070B14]/88 backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.75)] transition-all duration-200"
         style={{ width: size, height: size }}
       >
-        {/* North Badge */}
-        <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-10 px-1.5 py-0.2 bg-[#070B14]/90 border border-[#BDD6E6]/35 rounded text-[10px] font-display font-bold text-[#F4EFE6]">
+        {/* Cardinal Compass Badges (N / S / E / W) */}
+        <div className="absolute top-1 left-1/2 -translate-x-1/2 z-10 px-1.5 bg-[#070B14]/90 border border-[#BDD6E6]/35 rounded text-[9px] font-display font-bold text-[#F4EFE6]">
           N
+        </div>
+        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 px-1 bg-[#070B14]/80 rounded text-[8px] font-display font-bold text-[#BDD6E6]/80">
+          S
+        </div>
+        <div className="absolute left-1 top-1/2 -translate-y-1/2 z-10 px-1 bg-[#070B14]/80 rounded text-[8px] font-display font-bold text-[#BDD6E6]/80">
+          W
+        </div>
+        <div className="absolute right-1 top-1/2 -translate-y-1/2 z-10 px-1 bg-[#070B14]/80 rounded text-[8px] font-display font-bold text-[#BDD6E6]/80">
+          E
         </div>
 
         {/* Map Controls */}
@@ -142,7 +163,7 @@ export function Minimap({
           <g
             transform={`translate(${loftOutpost.x}, ${loftOutpost.y})`}
             className="cursor-pointer"
-            onClick={() => onSelectWaypoint?.([54, 0, -54], "Command Loft")}
+            onClick={() => onSelectWaypoint?.([135, 0, -135], "Command Loft (NE)")}
           >
             <circle r={Math.max(7, 5 * scale)} fill="rgba(20,184,166,0.24)" stroke="#14B8A6" strokeWidth="1.5" />
             <text y="3" textAnchor="middle" fontSize="5.5" fill="#5EEAD4" fontWeight="bold">LOFT</text>
@@ -152,7 +173,7 @@ export function Minimap({
           <g
             transform={`translate(${velOutpost.x}, ${velOutpost.y})`}
             className="cursor-pointer"
-            onClick={() => onSelectWaypoint?.([-54, 0, 54], "Midnight Sanctuary")}
+            onClick={() => onSelectWaypoint?.([-135, 0, 135], "Midnight Sanctuary (SW)")}
           >
             <circle r={Math.max(7, 5 * scale)} fill="rgba(168,85,247,0.26)" stroke="#A855F7" strokeWidth="1.5" />
             <text y="3" textAnchor="middle" fontSize="5.5" fill="#E9D5FF" fontWeight="bold">VEL</text>
@@ -160,10 +181,10 @@ export function Minimap({
 
           {/* All Remaining Moon Landmarks (Swamp Cabin, Wooden Cabin, Street Ruins, Bastet Statue) */}
           {[
-            { pt: swampCabin, pos: [0, 0, 62] as [number, number, number], label: "Swamp Cabin", code: "SWP", col: "#22C55E" },
-            { pt: woodenCabin, pos: [-28, 0, 26] as [number, number, number], label: "Wooden Cabin", code: "CAB", col: "#F59E0B" },
-            { pt: streetRuins, pos: [-42, 0, -16] as [number, number, number], label: "Street Ruins", code: "RUN", col: "#94A3B8" },
-            { pt: bastetStatue, pos: [28, 0, 26] as [number, number, number], label: "Bastet Temple", code: "CAT", col: "#FACC15" },
+            { pt: swampCabin, pos: [0, 0, 145] as [number, number, number], label: "Swamp Cabin (S)", code: "SWP", col: "#22C55E" },
+            { pt: woodenCabin, pos: [-85, 0, 90] as [number, number, number], label: "Wooden Cabin (SW)", code: "CAB", col: "#F59E0B" },
+            { pt: streetRuins, pos: [-105, 0, -28] as [number, number, number], label: "Street Ruins (W)", code: "RUN", col: "#94A3B8" },
+            { pt: bastetStatue, pos: [85, 0, 90] as [number, number, number], label: "Bastet Temple (SE)", code: "CAT", col: "#FACC15" },
           ].map((lm) => (
             <g
               key={lm.code}
@@ -263,9 +284,9 @@ export function Minimap({
           </g>
         </svg>
 
-        {/* Current Location Footer */}
-        <div className="absolute bottom-0 left-0 right-0 bg-[#070B14]/85 px-2 py-1 text-[10px] font-condensed uppercase tracking-wider text-[#BDD6E6] text-center border-t border-[#BDD6E6]/20">
-          {zone.label}
+        {/* Current Location & Waypoint Direction Footer */}
+        <div className="absolute bottom-0 left-0 right-0 bg-[#070B14]/85 px-2 py-0.5 text-[8px] sm:text-[9px] font-condensed uppercase tracking-wider text-[#BDD6E6] text-center border-t border-[#BDD6E6]/20 truncate">
+          {wpDist !== null && wpDir ? `${zone.label} • ${wpDist}m ${wpDir}` : zone.label}
         </div>
       </div>
     </div>

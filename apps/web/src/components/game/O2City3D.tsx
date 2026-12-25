@@ -6,7 +6,7 @@ import { Html } from "@react-three/drei";
 import type * as THREE from "three";
 import { GlbModel } from "./GlbModel";
 
-export const O2_CITY_POS: [number, number, number] = [-54, 0, -54];
+export const O2_CITY_POS: [number, number, number] = [-135, 0, -135];
 
 export function O2City3D() {
   const isMobile =
