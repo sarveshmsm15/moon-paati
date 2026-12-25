@@ -43,7 +43,21 @@ import {
   Zap,
   Heart,
   Hand,
+  Settings,
+  X,
 } from "lucide-react";
+
+interface HudSettings {
+  joystickSide: "left" | "right";
+  controlScale: "compact" | "standard" | "large";
+  graphicsMode: "smooth" | "high";
+}
+
+const DEFAULT_HUD_SETTINGS: HudSettings = {
+  joystickSide: "left",
+  controlScale: "standard",
+  graphicsMode: "smooth",
+};
 
 const PlayCanvasWrapper = dynamic(() => import("@/components/game/PlayCanvasWrapper"), {
   ssr: false,
@@ -135,6 +149,30 @@ export default function PlayPage() {
   const [touchMove, setTouchMove] = useState({ x: 0, z: 0 });
   const [touchJump, setTouchJump] = useState(false);
   const [touchSprint, setTouchSprint] = useState(false);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [hudSettings, setHudSettings] = useState<HudSettings>(DEFAULT_HUD_SETTINGS);
+  const [draftSettings, setDraftSettings] = useState<HudSettings>(DEFAULT_HUD_SETTINGS);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("moonpaati_hud_settings_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<HudSettings>;
+        const merged: HudSettings = {
+          joystickSide: parsed.joystickSide === "right" ? "right" : "left",
+          controlScale:
+            parsed.controlScale === "compact" || parsed.controlScale === "large"
+              ? parsed.controlScale
+              : "standard",
+          graphicsMode: parsed.graphicsMode === "high" ? "high" : "smooth",
+        };
+        setHudSettings(merged);
+        setDraftSettings(merged);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -792,27 +830,27 @@ export default function PlayPage() {
         </div>
       </div>
 
-      {/* TOP-RIGHT: LIVE COINS, ELIMINATIONS, COMBO, EXIT & MISSION TRACKER */}
-      <div className="pointer-events-none fixed top-3 right-3 flex flex-col items-end gap-2 z-30">
-        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 bg-[#000015]/90 border border-white/15 px-2 sm:px-2.5 py-1.5 rounded-full backdrop-blur-md shadow-xl">
-          <div className="px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-orbitron font-bold text-[#FCD052]">
+      {/* TOP-RIGHT: LIVE COINS, ELIMINATIONS, COMBO, SETTINGS, EXIT & MISSION TRACKER */}
+      <div className="pointer-events-none fixed top-2 lg:top-3 right-2 lg:right-3 flex flex-col items-end gap-1.5 lg:gap-2 z-30">
+        <div className="pointer-events-auto flex items-center gap-1 lg:gap-2 bg-[#000015]/90 border border-white/15 px-1.5 lg:px-2.5 py-1 lg:py-1.5 rounded-full backdrop-blur-md shadow-xl">
+          <div className="px-1.5 lg:px-2 py-0.5 rounded-full text-[9px] lg:text-xs font-orbitron font-bold text-[#FCD052]">
             🪙 {(user?.lunarCoins ?? 0) + earnedCoins}
           </div>
-          <div className="px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-orbitron font-bold text-[#EF4444]">
+          <div className="px-1.5 lg:px-2 py-0.5 rounded-full text-[9px] lg:text-xs font-orbitron font-bold text-[#EF4444]">
             ⚔️ {eliminations}
           </div>
-          <div className="px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-orbitron font-bold text-[#FFD400]">
+          <div className="px-1.5 lg:px-2 py-0.5 rounded-full text-[9px] lg:text-xs font-orbitron font-bold text-[#FFD400]">
             ★ {starGatesCleared}/4
           </div>
           {combo > 1 && (
-            <div className="px-2 py-0.5 rounded-full bg-[#FFD400] text-[#212121] text-[10px] font-display font-bold uppercase">
+            <div className="px-1.5 py-0.5 rounded-full bg-[#FFD400] text-[#212121] text-[9px] lg:text-[10px] font-display font-bold uppercase">
               {combo}x
             </div>
           )}
           {mode === "duo" && activeRoomCode && (
             <div
               data-testid="duo-room-badge"
-              className="bg-[#070B14]/85 border border-[#4ADE80]/50 px-3 py-1 rounded-full text-xs font-mono text-[#4ADE80]"
+              className="bg-[#070B14]/85 border border-[#4ADE80]/50 px-2 lg:px-3 py-0.5 lg:py-1 rounded-full text-[9px] lg:text-xs font-mono text-[#4ADE80]"
             >
               {activeRoomCode} ({remotePlayers.length + 1})
             </div>
@@ -820,37 +858,57 @@ export default function PlayPage() {
           <button
             type="button"
             onClick={triggerStun}
-            className="hidden sm:flex items-center gap-1 px-3 py-1 bg-[#D91F40] hover:bg-[#A31730] rounded-full text-xs font-orbitron font-bold uppercase text-white transition-colors"
+            className="hidden sm:flex items-center gap-1 px-2.5 lg:px-3 py-0.5 lg:py-1 bg-[#D91F40] hover:bg-[#A31730] rounded-full text-[10px] lg:text-xs font-orbitron font-bold uppercase text-white transition-colors"
           >
-            <Zap className="w-3.5 h-3.5" /> Stun
+            <Zap className="w-3 h-3 lg:w-3.5 lg:h-3.5" /> Stun
+          </button>
+          <button
+            type="button"
+            data-testid="hud-settings-btn"
+            aria-label="Controls and HUD Settings"
+            onClick={() => {
+              setDraftSettings(hudSettings);
+              setShowSettingsModal(true);
+            }}
+            className="p-1 lg:px-2.5 lg:py-1 bg-white/10 hover:bg-white/20 rounded-full text-[10px] lg:text-xs font-orbitron font-bold text-white flex items-center gap-1 transition-colors"
+          >
+            <Settings className="w-3.5 h-3.5" />
           </button>
           <Link
             href="/profile"
-            className="px-3 py-1 bg-white/10 hover:bg-white/20 rounded-full text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
+            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-white/10 hover:bg-white/20 rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
           >
-            <LogOut className="w-3.5 h-3.5" /> Exit
+            <LogOut className="w-3 h-3 lg:w-3.5 lg:h-3.5" /> Exit
           </Link>
         </div>
 
-        {/* Mission Tracker */}
-        <div className="pointer-events-auto bg-[#070B14]/88 border border-[#38BDF8]/40 rounded-lg p-2.5 sm:p-3 w-52 sm:w-64 backdrop-blur-md shadow-xl">
+        {/* Mission Tracker (auto-hidden on small screens while Shop Panel is open to prevent overlap) */}
+        <div
+          className={`pointer-events-auto bg-[#070B14]/88 border border-[#38BDF8]/40 rounded-lg p-2 lg:p-3 w-44 lg:w-64 backdrop-blur-md shadow-xl ${
+            LUNAR_SHOPS.some(
+              (s) => Math.hypot(playerPos.x - s.position[0], playerPos.z - s.position[2]) < 8.5
+            )
+              ? "hidden lg:block"
+              : ""
+          }`}
+        >
           <button
             type="button"
             onClick={() => setTrackerCollapsed((c) => !c)}
             className="w-full flex items-center justify-between text-left"
           >
-            <span className="font-condensed uppercase tracking-wider text-xs font-bold text-[#FBBF24]">
+            <span className="font-condensed uppercase tracking-wider text-[10px] lg:text-xs font-bold text-[#FBBF24]">
               🌙 {MISSIONS[0].title}
             </span>
             {trackerCollapsed ? (
-              <ChevronDown className="w-4 h-4 text-[#BDD6E6]" />
+              <ChevronDown className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-[#BDD6E6]" />
             ) : (
-              <ChevronUp className="w-4 h-4 text-[#BDD6E6]" />
+              <ChevronUp className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-[#BDD6E6]" />
             )}
           </button>
 
           {!trackerCollapsed && (
-            <ul className="mt-2 space-y-1 text-[11px] sm:text-xs">
+            <ul className="mt-1.5 lg:mt-2 space-y-0.5 lg:space-y-1 text-[9px] lg:text-xs">
               <li className={hasRice ? "text-[#4ADE80] line-through" : "text-[#F4EFE6]"}>
                 • Collect Rice: {hasRice ? "1/1" : "0/1"}
               </li>
@@ -863,8 +921,8 @@ export default function PlayPage() {
               <li className={allCollected ? "text-[#FBBF24] font-bold" : "text-[#BDD6E6]/60"}>
                 ▸ {missionCooked ? "✓ Cooked Dosa!" : allCollected ? "Return to Paati & Cook Dosa!" : "Return to Paati"}
               </li>
-              {irrigationDone && <li className="text-[#4ADE80] text-[10px]">✓ Greenhouse Irrigation Active</li>}
-              {repairedLocal && <li className="text-[#4ADE80] text-[10px]">✓ Oxygen &amp; Supply Repaired</li>}
+              {irrigationDone && <li className="text-[#4ADE80] text-[9px] lg:text-[10px]">✓ Greenhouse Irrigation Active</li>}
+              {repairedLocal && <li className="text-[#4ADE80] text-[9px] lg:text-[10px]">✓ Oxygen &amp; Supply Repaired</li>}
             </ul>
           )}
 
@@ -875,7 +933,7 @@ export default function PlayPage() {
                 setCustomWaypoint(null);
                 setCustomWaypointLabel("");
               }}
-              className="mt-2 w-full text-[10px] font-display font-bold uppercase tracking-wider px-2 py-1 rounded bg-[#FBBF24]/15 border border-[#FBBF24]/40 text-[#FBBF24] hover:bg-[#FBBF24]/25"
+              className="mt-1.5 w-full text-[9px] lg:text-[10px] font-display font-bold uppercase tracking-wider px-2 py-0.5 lg:py-1 rounded bg-[#FBBF24]/15 border border-[#FBBF24]/40 text-[#FBBF24] hover:bg-[#FBBF24]/25"
             >
               Route: {customWaypointLabel} (Clear)
             </button>
@@ -883,7 +941,7 @@ export default function PlayPage() {
         </div>
       </div>
 
-      {/* RIGHT-SIDE SHOP INGREDIENT PANEL (Appears when floating near any Lunar Shop) */}
+      {/* RIGHT-SIDE SHOP INGREDIENT PANEL (Cleanly scrollable, zero HUD overlap on mobile & desktop) */}
       {(() => {
         const nearShop = LUNAR_SHOPS.find(
           (shop) => Math.hypot(playerPos.x - shop.position[0], playerPos.z - shop.position[2]) < 8.5
@@ -892,27 +950,27 @@ export default function PlayPage() {
         return (
           <aside
             data-testid="shop-supply-panel"
-            className="pointer-events-auto fixed right-3 top-[226px] sm:top-[234px] z-30 w-56 sm:w-72 bg-[#070B14]/92 border-2 rounded-xl p-3 backdrop-blur-md shadow-2xl space-y-2.5"
+            className="pointer-events-auto fixed right-2 lg:right-3 top-12 lg:top-[226px] z-30 w-56 sm:w-64 lg:w-72 max-h-[calc(100vh-140px)] lg:max-h-[calc(100vh-260px)] overflow-y-auto overscroll-contain bg-[#070B14]/94 border-2 rounded-xl p-2 sm:p-3 backdrop-blur-md shadow-2xl space-y-2"
             style={{ borderColor: nearShop.accent }}
           >
-            <div className="flex items-center justify-between border-b border-white/15 pb-2">
+            <div className="flex items-center justify-between border-b border-white/15 pb-1.5">
               <div>
                 <p
-                  className="font-display text-xs sm:text-sm font-bold uppercase tracking-wider"
+                  className="font-display text-[11px] lg:text-sm font-bold uppercase tracking-wider"
                   style={{ color: nearShop.accent }}
                 >
                   {nearShop.name}
                 </p>
-                <p className="text-[10px] text-[#BDD6E6]/80">{nearShop.subtitle}</p>
+                <p className="text-[9px] lg:text-[10px] text-[#BDD6E6]/80">{nearShop.subtitle}</p>
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-white/10 text-[9px] font-display font-bold uppercase text-[#F4EFE6]">
+              <span className="px-1.5 py-0.5 rounded-full bg-white/10 text-[8px] lg:text-[9px] font-display font-bold uppercase text-[#F4EFE6]">
                 SHOP OPEN
               </span>
             </div>
-            <p className="text-[10px] uppercase tracking-wider text-[#FBBF24] font-semibold">
+            <p className="text-[9px] lg:text-[10px] uppercase tracking-wider text-[#FBBF24] font-semibold">
               Available for Paati — Tap Collect:
             </p>
-            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+            <div className="space-y-1.5 pr-0.5">
               {nearShop.items.map((itemId) => {
                 const meta = INGREDIENT_CATALOG[itemId];
                 if (!meta) return null;
@@ -920,13 +978,13 @@ export default function PlayPage() {
                 return (
                   <div
                     key={itemId}
-                    className="flex items-center justify-between gap-2 bg-[#111726]/90 border border-white/10 rounded-lg px-2.5 py-1.5"
+                    className="flex items-center justify-between gap-2 bg-[#111726]/90 border border-white/10 rounded-lg px-2 py-1"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-base shrink-0">{meta.icon}</span>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="text-sm lg:text-base shrink-0">{meta.icon}</span>
                       <div className="min-w-0">
-                        <p className="text-[11px] font-bold text-[#F4EFE6] truncate">{meta.name}</p>
-                        <p className="text-[10px] text-[#BDD6E6]/75">Owned: {qty}</p>
+                        <p className="text-[10px] lg:text-[11px] font-bold text-[#F4EFE6] truncate">{meta.name}</p>
+                        <p className="text-[9px] lg:text-[10px] text-[#BDD6E6]/75">Owned: {qty}</p>
                       </div>
                     </div>
                     <button
@@ -947,7 +1005,7 @@ export default function PlayPage() {
                           queryClient.invalidateQueries({ queryKey: ["auth-me"] });
                         }
                       }}
-                      className="shrink-0 px-2.5 py-1 rounded-md text-[10px] font-display font-bold uppercase tracking-wider bg-[#FFD400] hover:bg-[#FFE14C] text-[#212121] border border-[#212121] shadow-sm transition-transform active:scale-95"
+                      className="shrink-0 px-2 py-0.5 lg:px-2.5 lg:py-1 rounded-md text-[9px] lg:text-[10px] font-display font-bold uppercase tracking-wider bg-[#FFD400] hover:bg-[#FFE14C] text-[#212121] border border-[#212121] shadow-sm transition-transform active:scale-95"
                     >
                       Collect
                     </button>
@@ -961,18 +1019,18 @@ export default function PlayPage() {
 
       {/* TOAST NOTIFICATION */}
       {toast && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-30 bg-[#111726]/95 border border-[#DE8435] px-5 py-2 text-sm text-[#F4EFE6] shadow-2xl rounded-lg">
+        <div className="fixed top-14 lg:top-20 left-1/2 -translate-x-1/2 z-30 bg-[#111726]/95 border border-[#DE8435] px-3 lg:px-5 py-1.5 lg:py-2 text-xs lg:text-sm text-[#F4EFE6] shadow-2xl rounded-lg">
           {toast}
         </div>
       )}
 
-      {/* PROXIMITY INTERACTION PROMPT */}
+      {/* PROXIMITY INTERACTION PROMPT (PRESS E hidden on mobile where dedicated COLLECT button exists) */}
       {nearTarget && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-2">
+        <div className="fixed bottom-16 lg:bottom-24 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             onClick={() => handleInteract(nearTarget)}
-            className="px-5 py-2.5 bg-[#111726]/95 border-2 border-[#DE8435] rounded-full text-sm font-condensed uppercase tracking-widest text-[#F4EFE6] shadow-[0_0_24px_rgba(222,132,53,0.45)] hover:bg-[#DE8435] hover:text-[#070B14] transition-colors"
+            className="hidden lg:inline-flex px-5 py-2.5 bg-[#111726]/95 border-2 border-[#DE8435] rounded-full text-sm font-condensed uppercase tracking-widest text-[#F4EFE6] shadow-[0_0_24px_rgba(222,132,53,0.45)] hover:bg-[#DE8435] hover:text-[#070B14] transition-colors"
           >
             PRESS E • {nearTarget.label}
           </button>
@@ -984,7 +1042,7 @@ export default function PlayPage() {
                 playSfx("click");
                 setShowCookingModal(true);
               }}
-              className="px-5 py-2.5 bg-[#FFD400] hover:bg-[#FFE14C] border-2 border-[#212121] rounded-full text-sm font-display font-bold uppercase tracking-wider text-[#212121] shadow-xl transition-transform active:scale-95"
+              className="px-3.5 py-1.5 lg:px-5 lg:py-2.5 bg-[#FFD400] hover:bg-[#FFE14C] border-2 border-[#212121] rounded-full text-[11px] lg:text-sm font-display font-bold uppercase tracking-wider text-[#212121] shadow-xl transition-transform active:scale-95"
             >
               🎁 Give Ingredients &amp; Cook
             </button>
@@ -1217,12 +1275,42 @@ export default function PlayPage() {
         </div>
       )}
 
-      {/* MOBILE SINGLE-CIRCLE VIRTUAL JOYSTICK & ACTION BUTTONS */}
-      <div className="fixed bottom-4 left-4 z-20 lg:hidden">
-        <VirtualJoystick onMove={setTouchMove} size={118} />
+      {/* MOBILE SINGLE-CIRCLE VIRTUAL JOYSTICK & ACTION BUTTONS (User-customizable Left/Right & Scale) */}
+      <div
+        style={{
+          transform: `scale(${
+            hudSettings.controlScale === "compact"
+              ? 0.85
+              : hudSettings.controlScale === "large"
+                ? 1.15
+                : 1
+          })`,
+          transformOrigin:
+            hudSettings.joystickSide === "right" ? "bottom right" : "bottom left",
+        }}
+        className={`fixed bottom-3 z-20 lg:hidden ${
+          hudSettings.joystickSide === "right" ? "right-3" : "left-3"
+        }`}
+      >
+        <VirtualJoystick onMove={setTouchMove} size={108} />
       </div>
 
-      <div className="fixed bottom-4 right-4 z-20 lg:hidden flex items-end gap-2.5">
+      <div
+        style={{
+          transform: `scale(${
+            hudSettings.controlScale === "compact"
+              ? 0.85
+              : hudSettings.controlScale === "large"
+                ? 1.15
+                : 1
+          })`,
+          transformOrigin:
+            hudSettings.joystickSide === "right" ? "bottom left" : "bottom right",
+        }}
+        className={`fixed bottom-3 z-20 lg:hidden flex items-end gap-2 ${
+          hudSettings.joystickSide === "right" ? "left-3" : "right-3"
+        }`}
+      >
         {/* Dedicated Mobile COLLECT / INTERACT Button (equivalent to Desktop E) */}
         <button
           type="button"
@@ -1234,13 +1322,13 @@ export default function PlayPage() {
             e.preventDefault();
             if (nearTarget) handleInteract(nearTarget);
           }}
-          className={`w-14 h-14 rounded-full border-2 font-display font-bold text-[9px] uppercase flex flex-col items-center justify-center shadow-xl active:scale-90 transition-all ${
+          className={`w-12 h-12 rounded-full border-2 font-display font-bold text-[8px] uppercase flex flex-col items-center justify-center shadow-xl active:scale-90 transition-all ${
             nearTarget
               ? "bg-gradient-to-br from-[#22C55E] to-[#15803D] border-[#FFD400] text-white shadow-[0_0_20px_rgba(34,197,94,0.65)] animate-pulse"
               : "bg-[#111726]/70 border-[#BDD6E6]/35 text-[#BDD6E6]/60"
           }`}
         >
-          <Hand className="w-5 h-5" />
+          <Hand className="w-4 h-4" />
           {nearTarget?.kind === "stove"
             ? "COOK"
             : nearTarget?.kind === "paati"
@@ -1250,8 +1338,8 @@ export default function PlayPage() {
                 : "COLLECT"}
         </button>
 
-        <div className="flex flex-col items-center gap-2">
-          <div className="flex items-center gap-1.5">
+        <div className="flex flex-col items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onTouchStart={(e) => {
@@ -1260,7 +1348,7 @@ export default function PlayPage() {
               }}
               onTouchEnd={() => setTouchSprint(false)}
               onTouchCancel={() => setTouchSprint(false)}
-              className="px-3 py-2 rounded-full bg-[#111726]/85 border border-[#DE8435]/70 text-[10px] font-condensed uppercase text-[#DE8435] active:scale-95"
+              className="px-2.5 py-1.5 rounded-full bg-[#111726]/85 border border-[#DE8435]/70 text-[9px] font-condensed uppercase text-[#DE8435] active:scale-95"
             >
               Sprint
             </button>
@@ -1272,7 +1360,7 @@ export default function PlayPage() {
               }}
               onTouchEnd={() => setTouchJump(false)}
               onTouchCancel={() => setTouchJump(false)}
-              className="px-3 py-2 rounded-full bg-[#111726]/85 border border-[#BDD6E6]/50 text-[10px] font-condensed uppercase text-white active:scale-95"
+              className="px-2.5 py-1.5 rounded-full bg-[#111726]/85 border border-[#BDD6E6]/50 text-[9px] font-condensed uppercase text-white active:scale-95"
             >
               Jump
             </button>
@@ -1283,9 +1371,9 @@ export default function PlayPage() {
                   setPlayerHp((h) => Math.min(100, h + 45));
                 }
               }}
-              className="w-9 h-9 rounded-full bg-[#22C55E]/20 border border-[#22C55E] text-[#22C55E] flex items-center justify-center active:scale-95"
+              className="w-8 h-8 rounded-full bg-[#22C55E]/20 border border-[#22C55E] text-[#22C55E] flex items-center justify-center active:scale-95"
             >
-              <Heart className="w-4 h-4" />
+              <Heart className="w-3.5 h-3.5" />
             </button>
           </div>
           <button
@@ -1296,13 +1384,117 @@ export default function PlayPage() {
               e.preventDefault();
               triggerStun();
             }}
-            className="w-16 h-16 rounded-full bg-[#D91F40]/92 border-2 border-[#FFD400] text-white font-display font-bold text-[10px] uppercase flex flex-col items-center justify-center shadow-xl active:scale-90"
+            className="w-14 h-14 rounded-full bg-[#D91F40]/92 border-2 border-[#FFD400] text-white font-display font-bold text-[9px] uppercase flex flex-col items-center justify-center shadow-xl active:scale-90"
           >
-            <Zap className="w-5 h-5" />
+            <Zap className="w-4 h-4" />
             FIRE
           </button>
         </div>
       </div>
+
+      {/* HUD & CONTROLS SETTINGS MODAL */}
+      {showSettingsModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div
+            data-testid="hud-settings-modal"
+            className="w-full max-w-sm bg-[#070B14] border-2 border-[#38BDF8]/60 rounded-2xl p-4 shadow-2xl space-y-4 text-[#F4EFE6]"
+          >
+            <div className="flex items-center justify-between border-b border-white/15 pb-2">
+              <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#38BDF8] flex items-center gap-2">
+                <Settings className="w-4 h-4" /> Controls &amp; HUD Settings
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowSettingsModal(false)}
+                className="p-1 rounded-full hover:bg-white/10 text-[#BDD6E6]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <p className="text-[10px] font-display uppercase tracking-wider text-[#FBBF24] mb-1.5">
+                  Mobile Joystick &amp; Action Alignment
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setDraftSettings((s) => ({ ...s, joystickSide: "left" }))}
+                    className={`px-2.5 py-2 rounded-lg border text-[11px] font-semibold ${
+                      draftSettings.joystickSide === "left"
+                        ? "bg-[#38BDF8]/20 border-[#38BDF8] text-white"
+                        : "bg-[#111726] border-white/15 text-[#BDD6E6]/70"
+                    }`}
+                  >
+                    Joystick Left / Fire Right
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDraftSettings((s) => ({ ...s, joystickSide: "right" }))}
+                    className={`px-2.5 py-2 rounded-lg border text-[11px] font-semibold ${
+                      draftSettings.joystickSide === "right"
+                        ? "bg-[#38BDF8]/20 border-[#38BDF8] text-white"
+                        : "bg-[#111726] border-white/15 text-[#BDD6E6]/70"
+                    }`}
+                  >
+                    Fire Left / Joystick Right
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <p className="text-[10px] font-display uppercase tracking-wider text-[#FBBF24] mb-1.5">
+                  Mobile Button Size
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {(["compact", "standard", "large"] as const).map((sz) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => setDraftSettings((s) => ({ ...s, controlScale: sz }))}
+                      className={`px-2 py-1.5 rounded-lg border text-[11px] capitalize font-semibold ${
+                        draftSettings.controlScale === sz
+                          ? "bg-[#FFD400]/20 border-[#FFD400] text-[#FFD400]"
+                          : "bg-[#111726] border-white/15 text-[#BDD6E6]/70"
+                      }`}
+                    >
+                      {sz}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+              <button
+                type="button"
+                onClick={() => setShowSettingsModal(false)}
+                className="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-semibold text-[#BDD6E6]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                data-testid="save-hud-settings-btn"
+                onClick={() => {
+                  setHudSettings(draftSettings);
+                  try {
+                    localStorage.setItem("moonpaati_hud_settings_v1", JSON.stringify(draftSettings));
+                  } catch {
+                    // ignore storage errors
+                  }
+                  setShowSettingsModal(false);
+                  showToast("Controls & HUD layout saved!");
+                }}
+                className="px-4 py-1.5 rounded-lg bg-[#22C55E] hover:bg-[#16A34A] text-xs font-display font-bold uppercase text-white shadow-lg"
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

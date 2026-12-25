@@ -34,14 +34,15 @@ export function Minimap({
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 640);
+    const check = () =>
+      setIsMobile(window.innerWidth < 1024 || window.innerHeight < 540);
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  const size = expanded ? (isMobile ? 220 : 300) : isMobile ? 148 : 204;
-  const scale = (expanded ? (isMobile ? 2.4 : 3.0) : isMobile ? 1.55 : 2.05) * zoom;
+  const size = expanded ? (isMobile ? 196 : 300) : isMobile ? 108 : 204;
+  const scale = (expanded ? (isMobile ? 2.1 : 3.0) : isMobile ? 1.12 : 2.05) * zoom;
 
   const toMap = (wx: number, wz: number) => {
     const cx = size / 2 + (wx - playerPos.x) * scale;

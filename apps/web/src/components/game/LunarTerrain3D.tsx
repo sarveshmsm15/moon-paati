@@ -108,11 +108,16 @@ export function LunarTerrain3D({
     return geo;
   }, []);
 
-  // Precompute 24 Sketchfab Alien Plants Kit transforms scattered all over the Moon (replacing stones)
+  const isMobile =
+    typeof window !== "undefined" &&
+    (window.innerWidth < 1024 || window.innerHeight < 540);
+
+  // Precompute Sketchfab Alien Plants Kit transforms scattered all over the Moon (8 on mobile for smooth FPS, 24 on desktop)
   const alienPlantTransforms = useMemo(() => {
+    const targetCount = isMobile ? 8 : 24;
     const list: Array<{ pos: [number, number, number]; rotY: number; scale: number }> = [];
     let seed = 1;
-    while (list.length < 24 && seed < 900) {
+    while (list.length < targetCount && seed < 900) {
       seed++;
       const angle = seededRandom(seed * 3) * Math.PI * 2;
       const radius = 8 + seededRandom(seed * 5) * 58;
@@ -151,7 +156,7 @@ export function LunarTerrain3D({
       });
     }
     return list;
-  }, []);
+  }, [isMobile]);
 
   // 400 floating lunar dust motes
   const dustGeo = useMemo(() => {
