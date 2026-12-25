@@ -18,11 +18,14 @@ const FLAT_PADS: Array<[number, number, number]> = [
   [34, 32, 7.2],     // LunarMart (SE Corner)
   [-44, 4, 7.2],     // SpiceBazaar (Far West)
   [44, 4, 7.2],      // CraterOrchard (Far East)
-  [-54, -54, 17.5],  // O2 City Breathable Dome (Corner Metropolis)
+  [-54, -54, 27.5],  // New O2 World Mega-City (NW Corner)
   [54, 54, 13.5],    // Mars Diorama Outpost (SE Corner)
   [54, -54, 11.5],   // Command Loft Outpost (NE Corner)
   [-54, 54, 10.5],   // Midnight Sanctuary (SW Corner)
-  [0, 56, 11.0],     // Living Swamp Cabin (South Frontier)
+  [0, 62, 10.0],     // Living Swamp Cabin (South Bayou Crater)
+  [-28, 26, 6.2],    // Wooden Frontier Cabin
+  [-42, -16, 10.2],  // Abandoned City Street Ruins
+  [28, 26, 5.5],     // Obsidian Bastet Statue
 ];
 
 const CRATERS: Array<[number, number, number, number]> = [

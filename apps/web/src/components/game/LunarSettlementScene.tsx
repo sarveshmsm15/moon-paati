@@ -25,6 +25,22 @@ import type {
   Vector3Tuple,
 } from "@moon-paati/shared-types";
 
+const SOLID_OBSTACLES: Array<[number, number, number]> = [
+  [-28, 26, 3.6],    // Wooden Frontier Cabin
+  [-42, -16, 6.8],   // Abandoned City Street Ruins
+  [28, 26, 2.2],     // Obsidian Bastet Statue
+  [0, 62, 4.4],      // Living Swamp Cabin
+  [54, -54, 4.5],    // Command Loft Office
+  [-18, -4, 3.8],    // Apollo Supply & Research Station
+  [0, -8.5, 2.2],    // Paati's Kitchen Stove Counter
+  [-34, -32, 3.2],   // MoonBrew Shop
+  [34, -32, 3.2],    // OrbitTech Shop
+  [-34, 32, 3.2],    // LunarPharma Shop
+  [34, 32, 3.2],     // LunarMart Shop
+  [-44, 4, 3.2],     // SpiceBazaar Shop
+  [44, 4, 3.2],      // CraterOrchard Shop
+];
+
 export interface InteractableTarget {
   id: string;
   label: string;
@@ -450,6 +466,17 @@ export function LunarSettlementScene({
       posRef.current.x = wrapCoord(posRef.current.x + inputVec.x * speed * dt);
       posRef.current.z = wrapCoord(posRef.current.z + inputVec.z * speed * dt);
       rotYRef.current = Math.atan2(inputVec.x, inputVec.z);
+
+      // Push astronaut cleanly around solid building colliders (no clipping inside buildings!)
+      for (const [ox, oz, rad] of SOLID_OBSTACLES) {
+        const dx = posRef.current.x - ox;
+        const dz = posRef.current.z - oz;
+        const d = Math.hypot(dx, dz);
+        if (d > 0.001 && d < rad) {
+          posRef.current.x = ox + (dx / d) * rad;
+          posRef.current.z = oz + (dz / d) * rad;
+        }
+      }
     }
 
     // Keep astronaut & vehicles above the elevated Mars Diorama surface at [54, 54]
@@ -655,20 +682,64 @@ export function LunarSettlementScene({
           <GlbModel file="user_recipe_book.glb" />
         </Suspense>
       </group>
-      <group position={[21.5, 0, 16.5]} rotation={[0, -0.7, 0]}>
+      <group position={[28, 0, 26]} rotation={[0, -0.7, 0]}>
         <Suspense fallback={null}>
           <GlbModel file="user_bastet_statue.glb" />
         </Suspense>
       </group>
-      <group position={[-15.5, 0, 19.5]} rotation={[0, 0.65, 0]}>
+
+      {/* Sketchfab CC-BY Pragyan Rover, Glowing Crystals & Sci-Fi Control Console */}
+      <group position={[-6.5, 0, 14.5]} rotation={[0, 0.65, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_pragyan_rover.glb" />
+        </Suspense>
+      </group>
+      <group position={[18.5, 0, 19.5]} rotation={[0, 0.4, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_crystals.glb" />
+        </Suspense>
+      </group>
+      <group position={[22.5, 0, 15.0]} rotation={[0, -0.8, 0]} scale={[0.85, 0.85, 0.85]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_crystals.glb" />
+        </Suspense>
+      </group>
+      <group position={[-16.2, 0.14, -4.5]} rotation={[0, -0.45, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_console.glb" />
+        </Suspense>
+      </group>
+      <group position={[-28, 0, 26]} rotation={[0, 0.65, 0]}>
         <Suspense fallback={null}>
           <GlbModel file="user_wooden_house.glb" />
         </Suspense>
       </group>
-      <group position={[-26, 0, 14.5]} rotation={[0, 0.4, 0]}>
+      <group position={[-42, 0, -16]} rotation={[0, 0.4, 0]}>
         <Suspense fallback={null}>
           <GlbModel file="user_abandoned_street.glb" />
         </Suspense>
+      </group>
+
+      {/* Far South Bayou Crater: Living Swamp Cabin */}
+      <group position={[0, 0, 62]}>
+        <mesh position={[0, 0.06, 0]} receiveShadow>
+          <cylinderGeometry args={[7.2, 7.8, 0.14, 32]} />
+          <meshStandardMaterial color="#0E211A" metalness={0.4} roughness={0.55} />
+        </mesh>
+        <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[7.1, 0.1, 8, 40]} />
+          <meshStandardMaterial color="#22C55E" emissive="#16A34A" emissiveIntensity={1.4} />
+        </mesh>
+        <group position={[0, 0.14, 0]} rotation={[0, 0.3, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="user_swamp_cabin.glb" />
+          </Suspense>
+        </group>
+        <Html position={[0, 5.5, 0]} center distanceFactor={18}>
+          <div className="px-3 py-1 bg-[#071A12]/90 border-2 border-[#22C55E] rounded-full text-xs font-display font-bold uppercase text-[#86EFAC] whitespace-nowrap shadow-xl pointer-events-none">
+            SWAMP CABIN • SOUTH BAYOU
+          </div>
+        </Html>
       </group>
 
       {/* NE Corner: Command Loft Office Outpost */}
@@ -712,29 +783,6 @@ export function LunarSettlementScene({
         <Html position={[0, 3.6, 0]} center distanceFactor={18}>
           <div className="px-3 py-1 bg-[#140724]/90 border-2 border-[#A855F7] rounded-full text-xs font-display font-bold uppercase text-[#E9D5FF] whitespace-nowrap shadow-xl pointer-events-none">
             MIDNIGHT SANCTUARY • SW CORNER
-          </div>
-        </Html>
-      </group>
-
-      {/* South Frontier: Living Swamp Cabin Outpost */}
-      <group position={[0, 0, 56]}>
-        <pointLight position={[0, 5.5, 0]} intensity={2.2} distance={22} color="#34D399" />
-        <mesh position={[0, 0.06, 0]} receiveShadow>
-          <cylinderGeometry args={[8.8, 9.4, 0.14, 36]} />
-          <meshStandardMaterial color="#10211B" metalness={0.45} roughness={0.5} />
-        </mesh>
-        <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[8.7, 0.11, 10, 48]} />
-          <meshStandardMaterial color="#10B981" emissive="#059669" emissiveIntensity={1.5} />
-        </mesh>
-        <group position={[0, 0.14, 0]} rotation={[0, Math.PI, 0]}>
-          <Suspense fallback={null}>
-            <GlbModel file="user_swamp_cabin.glb" />
-          </Suspense>
-        </group>
-        <Html position={[0, 6.2, 0]} center distanceFactor={20}>
-          <div className="px-3 py-1 bg-[#06221B]/90 border-2 border-[#10B981] rounded-full text-xs font-display font-bold uppercase text-[#A7F3D0] whitespace-nowrap shadow-xl pointer-events-none">
-            LIVING SWAMP CABIN • SOUTH
           </div>
         </Html>
       </group>

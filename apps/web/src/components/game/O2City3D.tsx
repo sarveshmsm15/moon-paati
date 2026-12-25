@@ -25,6 +25,7 @@ export function O2City3D() {
   const heroMoonRef = useRef<THREE.Group>(null);
   const asteroidRef = useRef<THREE.Group>(null);
   const biomeOrbRef = useRef<THREE.Group>(null);
+  const spaceStationRef = useRef<THREE.Group>(null);
   const lakeRef = useRef<THREE.Mesh>(null);
 
   useFrame(({ clock }) => {
@@ -80,6 +81,12 @@ export function O2City3D() {
       biomeOrbRef.current.rotation.y = t * 0.22;
       biomeOrbRef.current.position.y = 8.5 + Math.cos(t * 0.8) * 0.45;
     }
+    if (spaceStationRef.current) {
+      spaceStationRef.current.position.x = Math.cos(t * 0.08) * 22;
+      spaceStationRef.current.position.z = Math.sin(t * 0.08) * 22;
+      spaceStationRef.current.position.y = 34 + Math.sin(t * 0.35) * 1.1;
+      spaceStationRef.current.rotation.y = t * 0.14;
+    }
     if (lakeRef.current) {
       lakeRef.current.position.y = 0.14 + Math.sin(t * 2.0) * 0.015;
     }
@@ -89,29 +96,29 @@ export function O2City3D() {
     <group position={O2_CITY_POS}>
       <pointLight position={[0, 10, 0]} intensity={3.2} distance={34} color="#7DD3FC" />
 
-      {/* City Foundation Deck */}
+      {/* Mega O2 City Foundation Deck (Expanded New O2 World!) */}
       <mesh position={[0, 0.06, 0]} receiveShadow>
-        <cylinderGeometry args={[15.5, 16.5, 0.14, 48]} />
+        <cylinderGeometry args={[25.0, 26.2, 0.14, 56]} />
         <meshStandardMaterial color="#1E293B" metalness={0.5} roughness={0.45} />
       </mesh>
       <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[15.4, 0.12, 10, 64]} />
+        <torusGeometry args={[24.9, 0.16, 10, 72]} />
         <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.6} />
       </mesh>
 
-      {/* Pressurized Breathable O2 Geodesic Dome */}
+      {/* Mega Pressurized Breathable O2 Geodesic Dome */}
       <mesh>
-        <sphereGeometry args={[15.2, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshPhysicalMaterial color="#38BDF8" transparent opacity={0.12} roughness={0.1} side={2} />
+        <sphereGeometry args={[24.6, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshPhysicalMaterial color="#38BDF8" transparent opacity={0.11} roughness={0.1} side={2} />
       </mesh>
       <mesh>
-        <sphereGeometry args={[15.25, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <sphereGeometry args={[24.68, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
         <meshBasicMaterial color="#7DD3FC" wireframe transparent opacity={0.22} />
       </mesh>
 
-      {/* Central Space Lake */}
+      {/* Expanded Central Space Lake */}
       <mesh ref={lakeRef} position={[0, 0.14, 1.5]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[4.4, 36]} />
+        <circleGeometry args={[6.4, 36]} />
         <meshPhysicalMaterial
           color="#0EA5E9"
           emissive="#0284C7"
@@ -201,6 +208,11 @@ export function O2City3D() {
           </Suspense>
         </group>
       </group>
+      <group position={[-14.5, 0.14, 6.5]} rotation={[0, 0.4, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_simple_dome.glb" />
+        </Suspense>
+      </group>
       <group position={[-5.5, 0.14, -7.2]} rotation={[0, 0.3, 0]}>
         <Suspense fallback={null}>
           <GlbModel file="original_cyber_kitchen.glb" />
@@ -229,30 +241,30 @@ export function O2City3D() {
         </Suspense>
       </group>
 
-      {/* Sketchfab CC-BY Space Station, Vegetable Stand, Rice & Vegetables, Alien Plants & Modern Astronaut (desktop high-detail) */}
+      {/* Sketchfab CC-BY Orbiting Space Station (FLOATING HIGH IN SPACE, never on the ground!) + Desktop Market Props */}
       {!isMobile && (
         <>
-          <group position={[22, 0, -22]} rotation={[0, -0.8, 0]}>
+          <group ref={spaceStationRef} position={[0, 34, 0]} scale={[1.45, 1.45, 1.45]}>
             <Suspense fallback={null}>
               <GlbModel file="sketchfab_space_station.glb" />
             </Suspense>
           </group>
-          <group position={[5.2, 0.14, -1.8]} rotation={[0, -0.6, 0]}>
+          <group position={[8.2, 0.14, -4.2]} rotation={[0, -0.6, 0]}>
             <Suspense fallback={null}>
               <GlbModel file="sketchfab_vegetable_stand.glb" />
             </Suspense>
           </group>
-          <group position={[4.2, 1.0, -1.8]}>
+          <group position={[7.2, 1.0, -4.2]}>
             <Suspense fallback={null}>
               <GlbModel file="sketchfab_rice_vegetables.glb" />
             </Suspense>
           </group>
-          <group position={[-6.8, 0.14, -1.8]} rotation={[0, 0.8, 0]}>
+          <group position={[-10.8, 0.14, -2.5]} rotation={[0, 0.8, 0]}>
             <Suspense fallback={null}>
               <GlbModel file="sketchfab_alien_plants.glb" />
             </Suspense>
           </group>
-          <group position={[1.8, 0.14, 9.6]} rotation={[0, 0.25, 0]}>
+          <group position={[2.8, 0.14, 14.5]} rotation={[0, 0.25, 0]}>
             <Suspense fallback={null}>
               <GlbModel file="sketchfab_modern_astronaut.glb" />
             </Suspense>
@@ -470,9 +482,9 @@ export function O2City3D() {
         </Suspense>
       </group>
 
-      <Html position={[0, 16.5, 0]} center distanceFactor={20}>
-        <div className="px-3 py-1 bg-[#000015]/90 border-2 border-[#38BDF8] rounded-full text-xs font-display font-bold uppercase text-[#7DD3FC] whitespace-nowrap shadow-xl pointer-events-none">
-          O2 CITY • BREATHABLE DOME
+      <Html position={[0, 26.2, 0]} center distanceFactor={22}>
+        <div className="px-3.5 py-1 bg-[#000015]/90 border-2 border-[#38BDF8] rounded-full text-xs font-display font-bold uppercase text-[#7DD3FC] whitespace-nowrap shadow-xl pointer-events-none">
+          NEW O2 WORLD • MEGA METROPOLIS
         </div>
       </Html>
     </group>

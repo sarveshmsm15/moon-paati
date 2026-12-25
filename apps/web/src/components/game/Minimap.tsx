@@ -62,7 +62,10 @@ export function Minimap({
   const marsOutpost = toMap(MARS_OUTPOST_POS[0], MARS_OUTPOST_POS[2]);
   const loftOutpost = toMap(54, -54);
   const velOutpost = toMap(-54, 54);
-  const cabinOutpost = toMap(0, 56);
+  const swampCabin = toMap(0, 62);
+  const woodenCabin = toMap(-28, 26);
+  const streetRuins = toMap(-42, -16);
+  const bastetStatue = toMap(28, 26);
   const wp = activeWaypoint ? toMap(activeWaypoint[0], activeWaypoint[2]) : null;
 
   return (
@@ -155,15 +158,23 @@ export function Minimap({
             <text y="3" textAnchor="middle" fontSize="5.5" fill="#E9D5FF" fontWeight="bold">VEL</text>
           </g>
 
-          {/* Living Swamp Cabin South Outpost (Click to set Waypoint) */}
-          <g
-            transform={`translate(${cabinOutpost.x}, ${cabinOutpost.y})`}
-            className="cursor-pointer"
-            onClick={() => onSelectWaypoint?.([0, 0, 56], "Swamp Cabin")}
-          >
-            <circle r={Math.max(7, 5 * scale)} fill="rgba(16,185,129,0.26)" stroke="#10B981" strokeWidth="1.5" />
-            <text y="3" textAnchor="middle" fontSize="5" fill="#A7F3D0" fontWeight="bold">CABIN</text>
-          </g>
+          {/* All Remaining Moon Landmarks (Swamp Cabin, Wooden Cabin, Street Ruins, Bastet Statue) */}
+          {[
+            { pt: swampCabin, pos: [0, 0, 62] as [number, number, number], label: "Swamp Cabin", code: "SWP", col: "#22C55E" },
+            { pt: woodenCabin, pos: [-28, 0, 26] as [number, number, number], label: "Wooden Cabin", code: "CAB", col: "#F59E0B" },
+            { pt: streetRuins, pos: [-42, 0, -16] as [number, number, number], label: "Street Ruins", code: "RUN", col: "#94A3B8" },
+            { pt: bastetStatue, pos: [28, 0, 26] as [number, number, number], label: "Bastet Temple", code: "CAT", col: "#FACC15" },
+          ].map((lm) => (
+            <g
+              key={lm.code}
+              transform={`translate(${lm.pt.x}, ${lm.pt.y})`}
+              className="cursor-pointer"
+              onClick={() => onSelectWaypoint?.(lm.pos, lm.label)}
+            >
+              <circle r={Math.max(5.5, 4 * scale)} fill="rgba(15,23,42,0.85)" stroke={lm.col} strokeWidth="1.2" />
+              <text y="2.5" textAnchor="middle" fontSize="5" fill={lm.col} fontWeight="bold">{lm.code}</text>
+            </g>
+          ))}
 
           {/* Route Guidance Line to Active Waypoint */}
           {wp && (
