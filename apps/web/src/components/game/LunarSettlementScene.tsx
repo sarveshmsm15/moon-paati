@@ -452,15 +452,24 @@ export function LunarSettlementScene({
       rotYRef.current = Math.atan2(inputVec.x, inputVec.z);
     }
 
-    if ((k[" "] || touchJump) && posRef.current.y <= 0.01) {
+    // Keep astronaut & vehicles above the elevated Mars Diorama surface at [54, 54]
+    const marsDist = Math.hypot(posRef.current.x - 54, posRef.current.z - 54);
+    const floorY =
+      marsDist < 12.5
+        ? 2.05
+        : marsDist < 16.5
+          ? 2.05 * (1 - (marsDist - 12.5) / 4.0)
+          : 0;
+
+    if ((k[" "] || touchJump) && posRef.current.y <= floorY + 0.02) {
       velYRef.current = 5.6;
     }
     velYRef.current -= 8.0 * dt;
-    posRef.current.y = Math.max(0, posRef.current.y + velYRef.current * dt);
-    if (posRef.current.y === 0 && velYRef.current < 0) velYRef.current = 0;
+    posRef.current.y = Math.max(floorY, posRef.current.y + velYRef.current * dt);
+    if (posRef.current.y <= floorY && velYRef.current < 0) velYRef.current = 0;
 
     const nextAnim: AnimationState =
-      posRef.current.y > 0.12 ? "jump" : isMoving ? (isSprinting ? "run" : "walk") : "idle";
+      posRef.current.y > floorY + 0.12 ? "jump" : isMoving ? (isSprinting ? "run" : "walk") : "idle";
     if (nextAnim !== animRef.current) {
       animRef.current = nextAnim;
       setAnimState(nextAnim);

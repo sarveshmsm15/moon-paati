@@ -79,19 +79,21 @@ class SceneErrorBoundary extends Component<
 }
 
 export default function PlayCanvasWrapper(props: PlayCanvasWrapperProps) {
-  const isMobile =
+  const isTouchOrCompact =
     typeof window !== "undefined" &&
-    (window.innerWidth < 1024 ||
-      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches));
+    (window.innerWidth < 1280 ||
+      window.innerHeight < 600 ||
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+      navigator.maxTouchPoints > 0);
 
   return (
     <SceneErrorBoundary>
       <Canvas
-        shadows={!isMobile}
+        shadows={!isTouchOrCompact}
         camera={{ position: [0, 5, 10], fov: 50 }}
-        dpr={isMobile ? [0.75, 1] : [1, 1.25]}
+        dpr={isTouchOrCompact ? 0.75 : [1, 1.25]}
         gl={{
-          antialias: !isMobile,
+          antialias: !isTouchOrCompact,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.12,

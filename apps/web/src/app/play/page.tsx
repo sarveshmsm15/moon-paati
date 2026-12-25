@@ -51,12 +51,14 @@ interface HudSettings {
   joystickSide: "left" | "right";
   controlScale: "compact" | "standard" | "large";
   graphicsMode: "smooth" | "high";
+  touchControlsMode: "auto" | "on" | "off";
 }
 
 const DEFAULT_HUD_SETTINGS: HudSettings = {
   joystickSide: "left",
   controlScale: "standard",
   graphicsMode: "smooth",
+  touchControlsMode: "auto",
 };
 
 const PlayCanvasWrapper = dynamic(() => import("@/components/game/PlayCanvasWrapper"), {
@@ -152,6 +154,21 @@ export default function PlayPage() {
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [hudSettings, setHudSettings] = useState<HudSettings>(DEFAULT_HUD_SETTINGS);
   const [draftSettings, setDraftSettings] = useState<HudSettings>(DEFAULT_HUD_SETTINGS);
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
+
+  useEffect(() => {
+    const checkTouch = () => {
+      const coarse =
+        (typeof window.matchMedia === "function" &&
+          window.matchMedia("(pointer: coarse)").matches) ||
+        navigator.maxTouchPoints > 0 ||
+        window.innerWidth < 1024;
+      setIsTouchDevice(coarse);
+    };
+    checkTouch();
+    window.addEventListener("resize", checkTouch);
+    return () => window.removeEventListener("resize", checkTouch);
+  }, []);
 
   useEffect(() => {
     try {
@@ -165,6 +182,10 @@ export default function PlayPage() {
               ? parsed.controlScale
               : "standard",
           graphicsMode: parsed.graphicsMode === "high" ? "high" : "smooth",
+          touchControlsMode:
+            parsed.touchControlsMode === "on" || parsed.touchControlsMode === "off"
+              ? parsed.touchControlsMode
+              : "auto",
         };
         setHudSettings(merged);
         setDraftSettings(merged);
@@ -173,6 +194,10 @@ export default function PlayPage() {
       // ignore storage errors
     }
   }, []);
+
+  const showTouchControls =
+    hudSettings.touchControlsMode === "on" ||
+    (hudSettings.touchControlsMode === "auto" && isTouchDevice);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -1275,122 +1300,126 @@ export default function PlayPage() {
         </div>
       )}
 
-      {/* MOBILE SINGLE-CIRCLE VIRTUAL JOYSTICK & ACTION BUTTONS (User-customizable Left/Right & Scale) */}
-      <div
-        style={{
-          transform: `scale(${
-            hudSettings.controlScale === "compact"
-              ? 0.85
-              : hudSettings.controlScale === "large"
-                ? 1.15
-                : 1
-          })`,
-          transformOrigin:
-            hudSettings.joystickSide === "right" ? "bottom right" : "bottom left",
-        }}
-        className={`fixed bottom-3 z-20 lg:hidden ${
-          hudSettings.joystickSide === "right" ? "right-3" : "left-3"
-        }`}
-      >
-        <VirtualJoystick onMove={setTouchMove} size={108} />
-      </div>
-
-      <div
-        style={{
-          transform: `scale(${
-            hudSettings.controlScale === "compact"
-              ? 0.85
-              : hudSettings.controlScale === "large"
-                ? 1.15
-                : 1
-          })`,
-          transformOrigin:
-            hudSettings.joystickSide === "right" ? "bottom left" : "bottom right",
-        }}
-        className={`fixed bottom-3 z-20 lg:hidden flex items-end gap-2 ${
-          hudSettings.joystickSide === "right" ? "left-3" : "right-3"
-        }`}
-      >
-        {/* Dedicated Mobile COLLECT / INTERACT Button (equivalent to Desktop E) */}
-        <button
-          type="button"
-          data-testid="mobile-collect-btn"
-          onClick={() => {
-            if (nearTarget) handleInteract(nearTarget);
-          }}
-          onTouchStart={(e) => {
-            e.preventDefault();
-            if (nearTarget) handleInteract(nearTarget);
-          }}
-          className={`w-12 h-12 rounded-full border-2 font-display font-bold text-[8px] uppercase flex flex-col items-center justify-center shadow-xl active:scale-90 transition-all ${
-            nearTarget
-              ? "bg-gradient-to-br from-[#22C55E] to-[#15803D] border-[#FFD400] text-white shadow-[0_0_20px_rgba(34,197,94,0.65)] animate-pulse"
-              : "bg-[#111726]/70 border-[#BDD6E6]/35 text-[#BDD6E6]/60"
-          }`}
-        >
-          <Hand className="w-4 h-4" />
-          {nearTarget?.kind === "stove"
-            ? "COOK"
-            : nearTarget?.kind === "paati"
-              ? "TALK"
-              : nearTarget?.kind === "vehicle_car" || nearTarget?.kind === "vehicle_bike"
-                ? "RIDE"
-                : "COLLECT"}
-        </button>
-
-        <div className="flex flex-col items-center gap-1.5">
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onTouchStart={(e) => {
-                e.preventDefault();
-                setTouchSprint(true);
-              }}
-              onTouchEnd={() => setTouchSprint(false)}
-              onTouchCancel={() => setTouchSprint(false)}
-              className="px-2.5 py-1.5 rounded-full bg-[#111726]/85 border border-[#DE8435]/70 text-[9px] font-condensed uppercase text-[#DE8435] active:scale-95"
-            >
-              Sprint
-            </button>
-            <button
-              type="button"
-              onTouchStart={(e) => {
-                e.preventDefault();
-                setTouchJump(true);
-              }}
-              onTouchEnd={() => setTouchJump(false)}
-              onTouchCancel={() => setTouchJump(false)}
-              className="px-2.5 py-1.5 rounded-full bg-[#111726]/85 border border-[#BDD6E6]/50 text-[9px] font-condensed uppercase text-white active:scale-95"
-            >
-              Jump
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (playerHp < 100 && (invMap["health_kit"] ?? 0) > 0) {
-                  setPlayerHp((h) => Math.min(100, h + 45));
-                }
-              }}
-              className="w-8 h-8 rounded-full bg-[#22C55E]/20 border border-[#22C55E] text-[#22C55E] flex items-center justify-center active:scale-95"
-            >
-              <Heart className="w-3.5 h-3.5" />
-            </button>
-          </div>
-          <button
-            type="button"
-            data-testid="mobile-fire-btn"
-            onClick={triggerStun}
-            onTouchStart={(e) => {
-              e.preventDefault();
-              triggerStun();
+      {/* MOBILE & TABLET SINGLE-CIRCLE VIRTUAL JOYSTICK & ACTION BUTTONS (User-customizable Left/Right & Scale) */}
+      {showTouchControls && (
+        <>
+          <div
+            style={{
+              transform: `scale(${
+                hudSettings.controlScale === "compact"
+                  ? 0.85
+                  : hudSettings.controlScale === "large"
+                    ? 1.15
+                    : 1
+              })`,
+              transformOrigin:
+                hudSettings.joystickSide === "right" ? "bottom right" : "bottom left",
             }}
-            className="w-14 h-14 rounded-full bg-[#D91F40]/92 border-2 border-[#FFD400] text-white font-display font-bold text-[9px] uppercase flex flex-col items-center justify-center shadow-xl active:scale-90"
+            className={`fixed bottom-3 z-20 ${
+              hudSettings.joystickSide === "right" ? "right-3" : "left-3"
+            }`}
           >
-            <Zap className="w-4 h-4" />
-            FIRE
-          </button>
-        </div>
-      </div>
+            <VirtualJoystick onMove={setTouchMove} size={108} />
+          </div>
+
+          <div
+            style={{
+              transform: `scale(${
+                hudSettings.controlScale === "compact"
+                  ? 0.85
+                  : hudSettings.controlScale === "large"
+                    ? 1.15
+                    : 1
+              })`,
+              transformOrigin:
+                hudSettings.joystickSide === "right" ? "bottom left" : "bottom right",
+            }}
+            className={`fixed bottom-3 z-20 flex items-end gap-2 ${
+              hudSettings.joystickSide === "right" ? "left-3" : "right-3"
+            }`}
+          >
+            {/* Dedicated Mobile/Tablet COLLECT / INTERACT Button (equivalent to Desktop E) */}
+            <button
+              type="button"
+              data-testid="mobile-collect-btn"
+              onClick={() => {
+                if (nearTarget) handleInteract(nearTarget);
+              }}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                if (nearTarget) handleInteract(nearTarget);
+              }}
+              className={`w-12 h-12 rounded-full border-2 font-display font-bold text-[8px] uppercase flex flex-col items-center justify-center shadow-xl active:scale-90 transition-all ${
+                nearTarget
+                  ? "bg-gradient-to-br from-[#22C55E] to-[#15803D] border-[#FFD400] text-white shadow-[0_0_20px_rgba(34,197,94,0.65)] animate-pulse"
+                  : "bg-[#111726]/70 border-[#BDD6E6]/35 text-[#BDD6E6]/60"
+              }`}
+            >
+              <Hand className="w-4 h-4" />
+              {nearTarget?.kind === "stove"
+                ? "COOK"
+                : nearTarget?.kind === "paati"
+                  ? "TALK"
+                  : nearTarget?.kind === "vehicle_car" || nearTarget?.kind === "vehicle_bike"
+                    ? "RIDE"
+                    : "COLLECT"}
+            </button>
+
+            <div className="flex flex-col items-center gap-1.5">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onTouchStart={(e) => {
+                    e.preventDefault();
+                    setTouchSprint(true);
+                  }}
+                  onTouchEnd={() => setTouchSprint(false)}
+                  onTouchCancel={() => setTouchSprint(false)}
+                  className="px-2.5 py-1.5 rounded-full bg-[#111726]/85 border border-[#DE8435]/70 text-[9px] font-condensed uppercase text-[#DE8435] active:scale-95"
+                >
+                  Sprint
+                </button>
+                <button
+                  type="button"
+                  onTouchStart={(e) => {
+                    e.preventDefault();
+                    setTouchJump(true);
+                  }}
+                  onTouchEnd={() => setTouchJump(false)}
+                  onTouchCancel={() => setTouchJump(false)}
+                  className="px-2.5 py-1.5 rounded-full bg-[#111726]/85 border border-[#BDD6E6]/50 text-[9px] font-condensed uppercase text-white active:scale-95"
+                >
+                  Jump
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (playerHp < 100 && (invMap["health_kit"] ?? 0) > 0) {
+                      setPlayerHp((h) => Math.min(100, h + 45));
+                    }
+                  }}
+                  className="w-8 h-8 rounded-full bg-[#22C55E]/20 border border-[#22C55E] text-[#22C55E] flex items-center justify-center active:scale-95"
+                >
+                  <Heart className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <button
+                type="button"
+                data-testid="mobile-fire-btn"
+                onClick={triggerStun}
+                onTouchStart={(e) => {
+                  e.preventDefault();
+                  triggerStun();
+                }}
+                className="w-14 h-14 rounded-full bg-[#D91F40]/92 border-2 border-[#FFD400] text-white font-display font-bold text-[9px] uppercase flex flex-col items-center justify-center shadow-xl active:scale-90"
+              >
+                <Zap className="w-4 h-4" />
+                FIRE
+              </button>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* HUD & CONTROLS SETTINGS MODAL */}
       {showSettingsModal && (
@@ -1460,6 +1489,28 @@ export default function PlayPage() {
                       }`}
                     >
                       {sz}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-[10px] font-display uppercase tracking-wider text-[#FBBF24] mb-1.5">
+                  Touch Joystick (Phone &amp; Tablet)
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {(["auto", "on", "off"] as const).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setDraftSettings((s) => ({ ...s, touchControlsMode: m }))}
+                      className={`px-2 py-1.5 rounded-lg border text-[11px] capitalize font-semibold ${
+                        draftSettings.touchControlsMode === m
+                          ? "bg-[#22C55E]/20 border-[#22C55E] text-[#4ADE80]"
+                          : "bg-[#111726] border-white/15 text-[#BDD6E6]/70"
+                      }`}
+                    >
+                      {m === "auto" ? "Auto" : m === "on" ? "Always On" : "Off"}
                     </button>
                   ))}
                 </div>

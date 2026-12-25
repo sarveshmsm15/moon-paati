@@ -11,7 +11,10 @@ export const O2_CITY_POS: [number, number, number] = [-54, 0, -54];
 export function O2City3D() {
   const isMobile =
     typeof window !== "undefined" &&
-    (window.innerWidth < 1024 || window.innerHeight < 540);
+    (window.innerWidth < 1280 ||
+      window.innerHeight < 600 ||
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+      navigator.maxTouchPoints > 0);
   const ringShipRef = useRef<THREE.Group>(null);
   const satRef = useRef<THREE.Group>(null);
   const mothershipRef = useRef<THREE.Group>(null);

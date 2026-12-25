@@ -94,9 +94,17 @@ export function LunarTerrain3D({
   const terrainNormalScale = useMemo(() => new THREE.Vector2(1.4, 1.4), []);
   const apronNormalScale = useMemo(() => new THREE.Vector2(1.1, 1.1), []);
 
-  // 3D displaced regolith geometry
+  const isCompactOrTouch =
+    typeof window !== "undefined" &&
+    (window.innerWidth < 1280 ||
+      window.innerHeight < 600 ||
+      (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+      navigator.maxTouchPoints > 0);
+
+  // 3D displaced regolith geometry (lighter mesh on mobile/tablet for 60 FPS)
   const terrainGeo = useMemo(() => {
-    const geo = new THREE.PlaneGeometry(140, 140, 108, 108);
+    const segs = isCompactOrTouch ? 56 : 108;
+    const geo = new THREE.PlaneGeometry(140, 140, segs, segs);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position;
     for (let i = 0; i < pos.count; i++) {
@@ -106,15 +114,11 @@ export function LunarTerrain3D({
     }
     geo.computeVertexNormals();
     return geo;
-  }, []);
+  }, [isCompactOrTouch]);
 
-  const isMobile =
-    typeof window !== "undefined" &&
-    (window.innerWidth < 1024 || window.innerHeight < 540);
-
-  // Precompute Sketchfab Alien Plants Kit transforms scattered all over the Moon (8 on mobile for smooth FPS, 24 on desktop)
+  // Precompute Alien Flora transforms scattered all over the Moon (lightweight on mobile/tablet, full 24 on desktop)
   const alienPlantTransforms = useMemo(() => {
-    const targetCount = isMobile ? 8 : 24;
+    const targetCount = isCompactOrTouch ? 8 : 24;
     const list: Array<{ pos: [number, number, number]; rotY: number; scale: number }> = [];
     let seed = 1;
     while (list.length < targetCount && seed < 900) {
@@ -156,7 +160,7 @@ export function LunarTerrain3D({
       });
     }
     return list;
-  }, [isMobile]);
+  }, [isCompactOrTouch]);
 
   // 400 floating lunar dust motes
   const dustGeo = useMemo(() => {
@@ -207,11 +211,13 @@ export function LunarTerrain3D({
         />
       </mesh>
 
-      {/* Sketchfab CC-BY Alien Plants Kit Scattered All Over the Moon (replacing grey stones) */}
+      {/* Alien Plants Scattered All Over the Moon (lightweight 97 KB GLB on mobile/tablet, full kit on desktop) */}
       <Suspense fallback={null}>
         {alienPlantTransforms.map((p, idx) => (
           <group key={`moon-plant-${idx}`} position={p.pos} rotation={[0, p.rotY, 0]} scale={p.scale}>
-            <GlbModel file="sketchfab_alien_plants.glb" />
+            <GlbModel
+              file={isCompactOrTouch ? "original_alien_flora.glb" : "sketchfab_alien_plants.glb"}
+            />
           </group>
         ))}
       </Suspense>
