@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { GlbModel } from "./GlbModel";
 
 const FLAT_PADS: Array<[number, number, number]> = [
   [0, 0, 5.5],       // Spawn pad
@@ -18,6 +19,7 @@ const FLAT_PADS: Array<[number, number, number]> = [
   [-44, 4, 7.2],     // SpiceBazaar (Far West)
   [44, 4, 7.2],      // CraterOrchard (Far East)
   [-54, -54, 17.5],  // O2 City Breathable Dome (Corner Metropolis)
+  [54, 54, 13.5],    // Mars Diorama Outpost (SE Corner)
 ];
 
 const CRATERS: Array<[number, number, number, number]> = [
@@ -88,7 +90,6 @@ export function LunarTerrain3D({
   surfaceTex: THREE.Texture | null;
   normalTex: THREE.Texture | null;
 }) {
-  const rocksRef = useRef<THREE.InstancedMesh>(null);
   const dustRef = useRef<THREE.Points>(null);
   const terrainNormalScale = useMemo(() => new THREE.Vector2(1.4, 1.4), []);
   const apronNormalScale = useMemo(() => new THREE.Vector2(1.1, 1.1), []);
@@ -107,57 +108,50 @@ export function LunarTerrain3D({
     return geo;
   }, []);
 
-  // Precompute 150 lunar rock transforms outside roads/pads
-  const rockTransforms = useMemo(() => {
-    const list: Array<{ pos: [number, number, number]; rot: [number, number, number]; scale: [number, number, number] }> = [];
+  // Precompute 24 Sketchfab Alien Plants Kit transforms scattered all over the Moon (replacing stones)
+  const alienPlantTransforms = useMemo(() => {
+    const list: Array<{ pos: [number, number, number]; rotY: number; scale: number }> = [];
     let seed = 1;
-    while (list.length < 150 && seed < 900) {
+    while (list.length < 24 && seed < 900) {
       seed++;
       const angle = seededRandom(seed * 3) * Math.PI * 2;
-      const radius = 6 + seededRandom(seed * 5) * 56;
+      const radius = 8 + seededRandom(seed * 5) * 58;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
 
       // Skip pads and roads
       let blocked = false;
       for (const [px, pz, pr] of FLAT_PADS) {
-        if (Math.hypot(x - px, z - pz) < pr + 0.8) {
+        if (Math.hypot(x - px, z - pz) < pr + 1.8) {
           blocked = true;
           break;
         }
       }
       if (blocked) continue;
-      if (Math.abs(z + 4) < 2.6 && Math.abs(x) < 22) continue;
-      if (Math.abs(x) < 2.6 && z > -14 && z < 20) continue;
-      if (Math.abs(z + 14.5) < 3.6 && Math.abs(x) < 16.5) continue;
+      if (Math.abs(z + 4) < 3.2 && Math.abs(x) < 22) continue;
+      if (Math.abs(x) < 3.2 && z > -14 && z < 20) continue;
+      if (Math.abs(z + 14.5) < 3.8 && Math.abs(x) < 16.5) continue;
 
-      const y = terrainHeight(x, z) + 0.08;
-      const s = 0.2 + seededRandom(seed * 7) * 0.65;
+      // Keep minimum spacing so plant kits don't overlap each other
+      let tooClose = false;
+      for (const existing of list) {
+        if (Math.hypot(x - existing.pos[0], z - existing.pos[2]) < 9.5) {
+          tooClose = true;
+          break;
+        }
+      }
+      if (tooClose) continue;
+
+      const y = terrainHeight(x, z);
+      const scale = 0.72 + seededRandom(seed * 7) * 0.55;
       list.push({
         pos: [x, y, z],
-        rot: [
-          seededRandom(seed * 11) * Math.PI,
-          seededRandom(seed * 13) * Math.PI,
-          seededRandom(seed * 17) * Math.PI,
-        ],
-        scale: [s * 1.25, s * 0.72, s],
+        rotY: seededRandom(seed * 13) * Math.PI * 2,
+        scale,
       });
     }
     return list;
   }, []);
-
-  useEffect(() => {
-    if (!rocksRef.current) return;
-    const dummy = new THREE.Object3D();
-    rockTransforms.forEach((r, idx) => {
-      dummy.position.set(r.pos[0], r.pos[1], r.pos[2]);
-      dummy.rotation.set(r.rot[0], r.rot[1], r.rot[2]);
-      dummy.scale.set(r.scale[0], r.scale[1], r.scale[2]);
-      dummy.updateMatrix();
-      rocksRef.current!.setMatrixAt(idx, dummy.matrix);
-    });
-    rocksRef.current.instanceMatrix.needsUpdate = true;
-  }, [rockTransforms]);
 
   // 400 floating lunar dust motes
   const dustGeo = useMemo(() => {
@@ -208,20 +202,14 @@ export function LunarTerrain3D({
         />
       </mesh>
 
-      {/* Instanced 3D Lunar Boulders & Rocks (1 Draw Call, Matte Basalt PBR) */}
-      <instancedMesh
-        ref={rocksRef}
-        args={[undefined, undefined, rockTransforms.length]}
-        castShadow
-        receiveShadow
-      >
-        <dodecahedronGeometry args={[1, 1]} />
-        <meshStandardMaterial
-          color="#6B7280"
-          roughness={0.94}
-          metalness={0.05}
-        />
-      </instancedMesh>
+      {/* Sketchfab CC-BY Alien Plants Kit Scattered All Over the Moon (replacing grey stones) */}
+      <Suspense fallback={null}>
+        {alienPlantTransforms.map((p, idx) => (
+          <group key={`moon-plant-${idx}`} position={p.pos} rotation={[0, p.rotY, 0]} scale={p.scale}>
+            <GlbModel file="sketchfab_alien_plants.glb" />
+          </group>
+        ))}
+      </Suspense>
 
       {/* Sculpted 3D Crater Rim Rings */}
       {CRATERS.map(([cx, cz, cr, depth], idx) => (

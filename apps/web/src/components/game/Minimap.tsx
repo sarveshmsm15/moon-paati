@@ -6,6 +6,7 @@ import { getZoneAtPosition } from "@moon-paati/game-core";
 import { WORLD_INTERACTABLES } from "./LunarSettlementScene";
 import { LUNAR_SHOPS } from "./LunarShops3D";
 import { O2_CITY_POS } from "./O2City3D";
+import { MARS_OUTPOST_POS } from "./MarsDioramaOutpost";
 import { Maximize2, Minimize2, Plus, Minus } from "lucide-react";
 
 interface MinimapProps {
@@ -57,6 +58,7 @@ export function Minimap({
   const rover = toMap(-6, 13);
   const alienZone = toMap(18, 18);
   const o2City = toMap(O2_CITY_POS[0], O2_CITY_POS[2]);
+  const marsOutpost = toMap(MARS_OUTPOST_POS[0], MARS_OUTPOST_POS[2]);
   const wp = activeWaypoint ? toMap(activeWaypoint[0], activeWaypoint[2]) : null;
 
   return (
@@ -117,6 +119,16 @@ export function Minimap({
           >
             <circle r={Math.max(7, 5 * scale)} fill="rgba(56,189,248,0.22)" stroke="#38BDF8" strokeWidth="1.5" />
             <text y="3" textAnchor="middle" fontSize="7" fill="#7DD3FC" fontWeight="bold">O2</text>
+          </g>
+
+          {/* Mars Diorama SE Corner Outpost (Click to set Waypoint) */}
+          <g
+            transform={`translate(${marsOutpost.x}, ${marsOutpost.y})`}
+            className="cursor-pointer"
+            onClick={() => onSelectWaypoint?.(MARS_OUTPOST_POS, "Mars Diorama")}
+          >
+            <circle r={Math.max(7, 5 * scale)} fill="rgba(249,115,22,0.24)" stroke="#F97316" strokeWidth="1.5" />
+            <text y="3" textAnchor="middle" fontSize="5.5" fill="#FDBA74" fontWeight="bold">MARS</text>
           </g>
 
           {/* Route Guidance Line to Active Waypoint */}

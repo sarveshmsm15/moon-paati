@@ -13,6 +13,7 @@ import { LunarTerrain3D } from "./LunarTerrain3D";
 import { Ingredient3DModel, LunarCoin3D } from "./Ingredient3DModel";
 import { LunarShops3D, LUNAR_SHOPS } from "./LunarShops3D";
 import { O2City3D } from "./O2City3D";
+import { MarsDioramaOutpost } from "./MarsDioramaOutpost";
 import { getAssetPath } from "@/lib/assetPath";
 import { INGREDIENT_CATALOG } from "@moon-paati/game-core";
 import type {
@@ -637,6 +638,7 @@ export function LunarSettlementScene({
 
       {/* Far-Corner Breathable O2 City District */}
       <O2City3D />
+      <MarsDioramaOutpost />
 
       {/* Embossed 3D Gold Moon Coins along the Settlement Path */}
       {[
