@@ -17,6 +17,7 @@ import { MarsDioramaOutpost } from "./MarsDioramaOutpost";
 import { DistanceCull } from "./DistanceCull";
 import { FloatingEarth3D, MilkyWayGalaxy3D, NeedSomeSpace3D } from "./SpacePointClouds";
 import { MoonForest3D } from "./MoonForest3D";
+import { VipMoonCity3D } from "./VipMoonCity3D";
 import { getAssetPath } from "@/lib/assetPath";
 import { INGREDIENT_CATALOG } from "@moon-paati/game-core";
 import type {
@@ -734,6 +735,9 @@ export function LunarSettlementScene({
       <DistanceCull center={[0, 0, -145]} maxDist={145}>
         <MoonForest3D isCompact={isCompact} />
       </DistanceCull>
+      <DistanceCull center={[88, 0, -172]} maxDist={155}>
+        <VipMoonCity3D isCompact={isCompact} />
+      </DistanceCull>
 
       {/* NE Night Market: Chinese Food Stall Plaza */}
       <DistanceCull center={[34, 0, -28]} maxDist={115}>
@@ -1174,12 +1178,13 @@ export function LunarSettlementScene({
               </mesh>
             ))}
             {[
-              { file: "sf_dish_samosa.glb", x: -1.35, z: 0.12, ry: 0.2 },
-              { file: "sf_dish_gulab_jamun.glb", x: -0.78, z: -0.14, ry: -0.3 },
-              { file: "sf_dish_dal_thali.glb", x: -0.18, z: 0.1, ry: 0.5 },
-              { file: "sf_dish_curry.glb", x: 0.46, z: -0.12, ry: -0.4 },
-              { file: "sf_dish_chapati.glb", x: 1.0, z: 0.14, ry: 0.15 },
-              { file: "sf_dish_naan.glb", x: 1.42, z: -0.1, ry: -0.2 },
+              { file: "sf_dish_samosa.glb", x: -1.45, z: 0.12, ry: 0.2 },
+              { file: "sf_dish_gulab_jamun.glb", x: -0.95, z: -0.14, ry: -0.3 },
+              { file: "sf_dish_dal_thali.glb", x: -0.45, z: 0.1, ry: 0.5 },
+              { file: "sf_dish_curry.glb", x: 0.08, z: -0.12, ry: -0.4 },
+              { file: "sf_dish_tandoori_prawn.glb", x: 0.58, z: 0.12, ry: 0.35 },
+              { file: "sf_dish_chapati.glb", x: 1.06, z: -0.12, ry: 0.15 },
+              { file: "sf_dish_naan.glb", x: 1.48, z: 0.1, ry: -0.2 },
             ].map((d) => (
               <group key={d.file} position={[d.x, 0.51, d.z]} rotation={[0, d.ry, 0]} scale={0.78}>
                 <Suspense fallback={null}>
@@ -1254,54 +1259,19 @@ export function LunarSettlementScene({
           />
         </mesh>
 
-        {/* Detailed Research Habitat Module (White Composite + Gold MLI Foil + Glowing Airlock) */}
-        <group position={[-1.5, 0, -2.5]}>
-          {/* Main White Composite Hull */}
-          <mesh position={[0, 1.45, 0]} castShadow receiveShadow>
-            <boxGeometry args={[3.6, 2.6, 2.8]} />
-            <meshStandardMaterial color="#E2E8F0" metalness={0.35} roughness={0.38} />
-          </mesh>
-          {/* Gold Thermal Foil Lower Band */}
-          <mesh position={[0, 0.45, 0]} castShadow>
-            <boxGeometry args={[3.68, 0.55, 2.88]} />
-            <meshStandardMaterial color="#F59E0B" metalness={0.85} roughness={0.25} />
-          </mesh>
-          {/* Roof Equipment Deck */}
-          <mesh position={[0, 2.85, 0]} castShadow>
-            <boxGeometry args={[3.1, 0.25, 2.3]} />
-            <meshStandardMaterial color="#475569" metalness={0.6} roughness={0.4} />
-          </mesh>
-          {/* Glowing Cyan Airlock Door */}
-          <mesh position={[0, 1.15, 1.43]}>
-            <boxGeometry args={[1.1, 1.8, 0.08]} />
-            <meshStandardMaterial color="#0F172A" metalness={0.7} roughness={0.2} />
-          </mesh>
-          <mesh position={[0, 2.15, 1.45]}>
-            <boxGeometry args={[1.25, 0.1, 0.06]} />
-            <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.6} />
-          </mesh>
-          {/* Solar Panel Wing */}
-          <mesh position={[2.7, 1.8, 0]} rotation={[0.35, 0, 0]} castShadow>
-            <boxGeometry args={[1.8, 0.06, 1.3]} />
-            <meshStandardMaterial color="#1D4ED8" metalness={0.7} roughness={0.2} />
-          </mesh>
-          {/* Dish Mast & Parabolic Dish */}
-          <mesh position={[0, 3.3, 0]} castShadow>
-            <cylinderGeometry args={[0.1, 0.14, 0.9, 12]} />
-            <meshStandardMaterial color="#CBD5E1" metalness={0.7} roughness={0.3} />
-          </mesh>
-          <mesh position={[0, 3.85, 0]} rotation={[0.55, 0.3, 0]} castShadow>
-            <coneGeometry args={[1.15, 0.55, 24, 1, true]} />
-            <meshStandardMaterial color="#F8FAFC" metalness={0.6} roughness={0.25} side={2} />
-          </mesh>
+        {/* User-uploaded Sci-fi Lab GLB (replaces primitive Research Habitat box) */}
+        <group position={[0, 0.14, -1.2]} rotation={[0, 0, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="user_scifi_lab.glb" />
+          </Suspense>
         </group>
 
         {/* Oxygen & Power Console */}
-        <mesh position={[0.4, 0.75, 0.2]} castShadow>
+        <mesh position={[0.4, 0.75, 2.4]} castShadow>
           <boxGeometry args={[1.3, 1.4, 0.7]} />
           <meshStandardMaterial color="#CBD5E1" metalness={0.55} roughness={0.35} />
         </mesh>
-        <mesh position={[0.4, 1.05, 0.57]}>
+        <mesh position={[0.4, 1.05, 2.77]}>
           <planeGeometry args={[0.85, 0.45]} />
           <meshStandardMaterial
             color={worldState?.oxygenRepaired ? "#1DE29B" : "#38BDF8"}
@@ -1312,7 +1282,7 @@ export function LunarSettlementScene({
 
         <Html position={[0, 4.9, 0]} center distanceFactor={14}>
           <div className="px-2.5 py-0.5 bg-[#000015]/85 border border-[#38BDF8]/70 rounded text-[10px] font-orbitron font-bold text-[#38BDF8] whitespace-nowrap pointer-events-none">
-            RESEARCH STATION
+            SCI-FI LAB
           </div>
         </Html>
       </group>
@@ -1468,6 +1438,17 @@ export function LunarSettlementScene({
       <group position={[18.8, 0.14, -5.8]}>
         <Suspense fallback={null}>
           <GlbModel file="sketchfab_carrot.glb" />
+        </Suspense>
+      </group>
+      {/* Fresh Fruit & Vegetable Crates outside Greenhouse */}
+      <group position={[14.2, 0.14, -2.5]} rotation={[0, 0.65, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sf_pear_crate.glb" />
+        </Suspense>
+      </group>
+      <group position={[15.5, 0.14, -1.6]} rotation={[0, -0.4, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sf_fruit_mango.glb" />
         </Suspense>
       </group>
       <group position={[-12, 0, 8.5]} rotation={[0, 0.55, 0]}>

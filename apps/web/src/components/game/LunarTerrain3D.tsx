@@ -30,6 +30,7 @@ const FLAT_PADS: Array<[number, number, number]> = [
   [-165, 0, 16.0],   // Far West Stone Monument
   [0, -145, 22.0],   // North Moon Forest Bio-Jungle
   [34, -28, 9.5],    // Lunar Night Food Stall Plaza
+  [88, -172, 41.0],  // Grand VIP Moon City
 ];
 
 const CRATERS: Array<[number, number, number, number]> = [

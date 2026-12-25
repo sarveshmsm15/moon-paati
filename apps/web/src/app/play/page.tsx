@@ -27,6 +27,7 @@ import {
   type InteractableTarget,
 } from "@/components/game/LunarSettlementScene";
 import { LUNAR_SHOPS } from "@/components/game/LunarShops3D";
+import { MALLY_MARKET_WORLD_POS, SUPERMARKET_ITEMS } from "@/components/game/VipMoonCity3D";
 import { Minimap } from "@/components/game/Minimap";
 import { VirtualJoystick } from "@/components/game/VirtualJoystick";
 import { ButtonDnd } from "@/components/ui/ButtonDnd";
@@ -373,7 +374,8 @@ export default function PlayPage() {
       playSfx("success");
       setEliminations((e) => e + 1);
       setEarnedCoins((c) => c + 25);
-      showToast(`Eliminated ${alien.name}! +25 Coins • +30 XP`);
+      setPlayerHp((h) => Math.min(100, h + 15));
+      showToast(`Eliminated ${alien.name}! +25 Coins • +15 HP • +30 XP`);
       if (alien.dropsItemId) {
         setGuestInventory((prev) => ({
           ...prev,
@@ -1109,6 +1111,7 @@ export default function PlayPage() {
             { id: "palak_paneer", icon: "🥬", name: "Palak Paneer", desc: "Fresh spinach & paneer", hp: 30, coins: 12 },
             { id: "dal_thali", icon: "🥣", name: "Dal Makhani Thali", desc: "Lentils & chapati", hp: 32, coins: 12 },
             { id: "curry", icon: "🌶️", name: "Spicy Indian Curry", desc: "Moon-spiced masala bowl", hp: 28, coins: 10 },
+            { id: "tandoori_prawn", icon: "🦐", name: "Tandoori Prawn", desc: "Char-grilled coastal spice", hp: 36, coins: 16 },
             { id: "samosa", icon: "🥟", name: "Crispy Samosa", desc: "Spiced potato pastry", hp: 20, coins: 7 },
             { id: "chapati", icon: "🫓", name: "Warm Chapati", desc: "Hand-rolled flatbread", hp: 18, coins: 6 },
             { id: "naan", icon: "🥖", name: "Garlic Butter Naan", desc: "Fluffy tandoor naan", hp: 22, coins: 8 },
@@ -1129,7 +1132,7 @@ export default function PlayPage() {
                     🍛 Paati&apos;s Kitchen Menu
                   </p>
                   <p className="text-[9px] text-[#FDE68A]/75 truncate">
-                    Swipe or scroll • 11 specials
+                    Swipe or scroll • 12 specials
                   </p>
                 </div>
                 <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-[#F59E0B]/20 text-[8px] font-display font-bold uppercase text-[#FCD052]">
@@ -1178,6 +1181,95 @@ export default function PlayPage() {
                     </button>
                   </div>
                 ))}
+              </div>
+            </aside>
+          );
+        })()}
+
+        {/* RIGHT-SIDE MALLY SUPERMARKET PANEL (Spend Alien-Drop Coins on Butter, Ghee, Fruits & Supplies!) */}
+        {(() => {
+          const nearMarket =
+            Math.hypot(
+              playerPos.x - MALLY_MARKET_WORLD_POS[0],
+              playerPos.z - MALLY_MARKET_WORLD_POS[2]
+            ) < 13.0;
+          if (!nearMarket) return null;
+          const totalCoins = (user?.lunarCoins ?? 0) + earnedCoins;
+          return (
+            <aside
+              data-testid="vip-supermarket-panel"
+              onWheel={(e) => e.stopPropagation()}
+              onPointerDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
+              className="pointer-events-auto flex-1 min-h-0 flex flex-col w-60 sm:w-68 lg:w-76 max-h-[60vh] overflow-hidden bg-[#061810]/95 border border-[#22C55E]/80 rounded-xl backdrop-blur-md shadow-2xl"
+            >
+              <div className="shrink-0 flex items-center justify-between border-b border-[#22C55E]/30 px-2.5 py-2 bg-[#082418]/95">
+                <div className="min-w-0">
+                  <p className="font-display text-[11px] lg:text-xs font-bold uppercase tracking-wider text-[#86EFAC] truncate">
+                    🛒 Mally Supermarket (VIP)
+                  </p>
+                  <p className="text-[9px] text-[#BBF7D0]/80 truncate">
+                    Spend alien coins • Balance: 🪙 {totalCoins}
+                  </p>
+                </div>
+                <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-[#22C55E]/20 text-[8px] font-display font-bold uppercase text-[#86EFAC]">
+                  OPEN
+                </span>
+              </div>
+              <div
+                style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 py-2 space-y-1.5 [scrollbar-width:thin] [scrollbar-color:rgba(34,197,94,0.55)_transparent]"
+              >
+                {SUPERMARKET_ITEMS.map((item) => {
+                  const canAfford = totalCoins >= item.price;
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-2 bg-[#05120C]/90 border border-[#22C55E]/25 rounded-lg px-2 py-1.5"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-base lg:text-lg shrink-0">{item.icon}</span>
+                        <div className="min-w-0">
+                          <p className="text-[10px] lg:text-xs font-bold text-[#ECFDF5] truncate">
+                            {item.name}
+                          </p>
+                          <p className="text-[8px] lg:text-[9px] text-[#BBF7D0]/70 truncate">
+                            {item.desc}
+                          </p>
+                          <span className="inline-block mt-0.5 px-1 py-[1px] rounded bg-[#22C55E]/15 text-[#86EFAC] text-[8px] font-mono font-bold">
+                            +{item.hp} HP
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!canAfford) {
+                            playSfx("click");
+                            showToast(`Need ${item.price} coins — defeat aliens (+25 coins each)!`);
+                            return;
+                          }
+                          playSfx("success");
+                          setEarnedCoins((c) => c - item.price);
+                          setPlayerHp((h) => Math.min(100, h + item.hp));
+                          setGuestInventory((prev) => ({
+                            ...prev,
+                            [item.id]: (prev[item.id] ?? 0) + 1,
+                          }));
+                          showToast(`Bought ${item.name} (-${item.price} coins, +${item.hp} HP)!`);
+                        }}
+                        className={`shrink-0 px-2 py-1 rounded-md text-[9px] lg:text-[10px] font-display font-bold uppercase border border-[#212121] shadow-sm transition-transform active:scale-95 ${
+                          canAfford
+                            ? "bg-[#22C55E] hover:bg-[#4ADE80] text-[#052E16]"
+                            : "bg-white/10 text-white/45"
+                        }`}
+                      >
+                        🪙 {item.price}
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             </aside>
           );

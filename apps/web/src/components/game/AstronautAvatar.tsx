@@ -162,6 +162,12 @@ export function AstronautAvatar({
             <AnimatedAstronautHq animation={animation} isFloating={isFloating} />
           </Suspense>
         </ModelErrorBoundary>
+        {/* Equipped Sketchfab CC-BY 4.0 Blaster in Astronaut's Right Hand */}
+        <group position={[0.42, 0.98, 0.44]} rotation={[0.04, 0, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_hand_blaster.glb" />
+          </Suspense>
+        </group>
         {isFiring && (
           <mesh position={[0.36, 0.96, 0.92]}>
             <sphereGeometry args={[0.16, 12, 12]} />
