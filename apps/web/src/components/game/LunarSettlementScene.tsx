@@ -15,7 +15,8 @@ import { LunarShops3D, LUNAR_SHOPS } from "./LunarShops3D";
 import { O2City3D } from "./O2City3D";
 import { MarsDioramaOutpost } from "./MarsDioramaOutpost";
 import { DistanceCull } from "./DistanceCull";
-import { MilkyWayGalaxy3D, NeedSomeSpace3D } from "./SpacePointClouds";
+import { FloatingEarth3D, MilkyWayGalaxy3D, NeedSomeSpace3D } from "./SpacePointClouds";
+import { MoonForest3D } from "./MoonForest3D";
 import { getAssetPath } from "@/lib/assetPath";
 import { INGREDIENT_CATALOG } from "@moon-paati/game-core";
 import type {
@@ -171,13 +172,12 @@ function ZeroGImpactBurst({
         {droplets.current.map((d, i) => (
           <mesh key={i}>
             <sphereGeometry args={[d.size, 10, 10]} />
-            <meshPhysicalMaterial
+            <meshStandardMaterial
               color={i % 3 === 0 ? "#991B1B" : "#DC2626"}
               emissive="#7F1D1D"
               emissiveIntensity={0.9}
-              roughness={0.12}
-              metalness={0.1}
-              clearcoat={1}
+              roughness={0.18}
+              metalness={0.15}
               transparent
               opacity={0.92}
             />
@@ -691,13 +691,16 @@ export function LunarSettlementScene({
         pointSize={2.45}
       />
 
-      <hemisphereLight args={["#E2E8F0", "#3B4252", 0.85]} />
+      {/* Floating 3D Earth suspended alone far out in deep space (from earth_8k.glb -> 1.47 MB user_earth.glb) */}
+      <FloatingEarth3D offset={[175, 118, -320]} scale={26} />
+
+      <hemisphereLight args={["#E2E8F0", "#3B4252", 0.92]} />
       <directionalLight
         position={[24, 30, 18]}
         intensity={2.2}
         color="#FFFDF5"
-        castShadow
-        shadow-mapSize={[2048, 2048]}
+        castShadow={!isCompact}
+        shadow-mapSize={isCompact ? [512, 512] : [1024, 1024]}
         shadow-camera-left={-32}
         shadow-camera-right={32}
         shadow-camera-top={32}
@@ -727,6 +730,9 @@ export function LunarSettlementScene({
       </DistanceCull>
       <DistanceCull center={[135, 0, 135]} maxDist={130}>
         <MarsDioramaOutpost />
+      </DistanceCull>
+      <DistanceCull center={[0, 0, -145]} maxDist={145}>
+        <MoonForest3D isCompact={isCompact} />
       </DistanceCull>
 
       {/* Paati's Recipe Book (always present inside Kitchen) */}
@@ -1053,8 +1059,8 @@ export function LunarSettlementScene({
           <meshStandardMaterial color="#F59E0B" emissive="#F59E0B" emissiveIntensity={0.6} metalness={0.7} />
         </mesh>
         <mesh>
-          <sphereGeometry args={[5.0, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshPhysicalMaterial color="#FDE68A" transparent opacity={0.14} roughness={0.15} side={2} />
+          <sphereGeometry args={[5.0, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshStandardMaterial color="#FDE68A" transparent opacity={0.14} roughness={0.18} side={2} />
         </mesh>
         <mesh>
           <sphereGeometry args={[5.02, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
@@ -1086,8 +1092,8 @@ export function LunarSettlementScene({
           <meshStandardMaterial color="#1DE29B" emissive="#1DE29B" emissiveIntensity={0.6} />
         </mesh>
         <mesh>
-          <sphereGeometry args={[5.4, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshPhysicalMaterial color="#4ADE80" transparent opacity={0.14} roughness={0.15} side={2} />
+          <sphereGeometry args={[5.4, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshStandardMaterial color="#4ADE80" transparent opacity={0.14} roughness={0.18} side={2} />
         </mesh>
         <mesh>
           <sphereGeometry args={[5.42, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />

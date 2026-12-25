@@ -129,7 +129,7 @@ export function Ingredient3DModel({
           <group>
             <mesh position={[0, -0.05, 0]} castShadow>
               <cylinderGeometry args={[0.13, 0.15, 0.32, 16]} />
-              <meshPhysicalMaterial color="#FBBF24" roughness={0.12} transmission={0.35} transparent opacity={0.9} />
+              <meshStandardMaterial color="#FBBF24" roughness={0.14} metalness={0.35} transparent opacity={0.9} emissive="#D97706" emissiveIntensity={0.25} />
             </mesh>
             <mesh position={[0, 0.18, 0]}>
               <cylinderGeometry args={[0.055, 0.1, 0.14, 12]} />

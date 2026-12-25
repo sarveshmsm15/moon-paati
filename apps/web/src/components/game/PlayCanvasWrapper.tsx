@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Component, Suspense } from "react";
+import React, { Component, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import type {
@@ -81,6 +81,10 @@ class SceneErrorBoundary extends Component<
 }
 
 export default function PlayCanvasWrapper(props: PlayCanvasWrapperProps) {
+  const [contextLost, setContextLost] = useState(false);
+  const [canvasKey, setCanvasKey] = useState(0);
+  const cleanupRef = useRef<(() => void) | null>(null);
+
   const isTouchOrCompact =
     typeof window !== "undefined" &&
     (window.innerWidth < 1280 ||
@@ -88,18 +92,72 @@ export default function PlayCanvasWrapper(props: PlayCanvasWrapperProps) {
       (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
       navigator.maxTouchPoints > 0);
 
+  useEffect(() => {
+    return () => {
+      cleanupRef.current?.();
+    };
+  }, []);
+
+  const handleCreated = useCallback(
+    ({ gl }: { gl: THREE.WebGLRenderer }) => {
+      cleanupRef.current?.();
+      const canvas = gl.domElement;
+      const onLost = (e: Event) => {
+        e.preventDefault();
+        setContextLost(true);
+      };
+      const onRestored = () => {
+        setContextLost(false);
+      };
+      canvas.addEventListener("webglcontextlost", onLost, false);
+      canvas.addEventListener("webglcontextrestored", onRestored, false);
+      cleanupRef.current = () => {
+        canvas.removeEventListener("webglcontextlost", onLost);
+        canvas.removeEventListener("webglcontextrestored", onRestored);
+      };
+    },
+    []
+  );
+
+  if (contextLost) {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center bg-[#01030D] text-white p-6 text-center gap-4">
+        <h2 className="font-display text-xl sm:text-2xl font-bold text-[#FFD400]">
+          Recovering Lunar 3D View…
+        </h2>
+        <p className="text-xs sm:text-sm text-white/75 max-w-sm">
+          Your device temporarily paused WebGL to free graphics memory. Tap below to resume cleanly.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setContextLost(false);
+            setCanvasKey((k) => k + 1);
+          }}
+          className="sp-btn-yellow px-6 py-2.5 text-xs uppercase"
+        >
+          Resume 3D World
+        </button>
+      </div>
+    );
+  }
+
   return (
     <SceneErrorBoundary>
       <Canvas
+        key={canvasKey}
         shadows={!isTouchOrCompact}
-        camera={{ position: [0, 5, 10], fov: 50, near: 0.2, far: 950 }}
-        dpr={isTouchOrCompact ? 0.85 : [1, 1.35]}
+        camera={{ position: [0, 5, 10], fov: 50, near: 0.25, far: 1150 }}
+        dpr={isTouchOrCompact ? 0.72 : [1, 1.25]}
         gl={{
           antialias: !isTouchOrCompact,
-          powerPreference: "high-performance",
+          powerPreference: isTouchOrCompact ? "default" : "high-performance",
+          failIfMajorPerformanceCaveat: false,
+          stencil: false,
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.12,
         }}
+        onCreated={handleCreated}
       >
         <Suspense fallback={null}>
           <LunarSettlementScene {...props} isCompact={isTouchOrCompact} />

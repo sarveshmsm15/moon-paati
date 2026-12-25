@@ -28,6 +28,7 @@ const FLAT_PADS: Array<[number, number, number]> = [
   [85, 90, 6.5],     // Obsidian Bastet Temple
   [165, 0, 16.0],    // Far East Alien World Bio-Sector
   [-165, 0, 16.0],   // Far West Stone Monument
+  [0, -145, 22.0],   // North Moon Forest Bio-Jungle
 ];
 
 const CRATERS: Array<[number, number, number, number]> = [
@@ -111,7 +112,7 @@ export function LunarTerrain3D({
 
   // 3D displaced regolith geometry (lighter mesh on mobile/tablet for 60 FPS)
   const terrainGeo = useMemo(() => {
-    const segs = isCompactOrTouch ? 56 : 108;
+    const segs = isCompactOrTouch ? 40 : 104;
     const geo = new THREE.PlaneGeometry(140, 140, segs, segs);
     geo.rotateX(-Math.PI / 2);
     const pos = geo.attributes.position;
@@ -170,9 +171,9 @@ export function LunarTerrain3D({
     return list;
   }, [isCompactOrTouch]);
 
-  // 400 floating lunar dust motes
+  // Floating lunar dust motes (lighter on mobile for buttery FPS)
   const dustGeo = useMemo(() => {
-    const count = 400;
+    const count = isCompactOrTouch ? 140 : 380;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       positions[i * 3] = (seededRandom(i * 3 + 1) - 0.5) * 76;
@@ -205,9 +206,9 @@ export function LunarTerrain3D({
         />
       </mesh>
 
-      {/* Vast Seamless Infinite Horizon Regolith Floor (zero square edges, blends into space fog) */}
+      {/* Vast Seamless Infinite Horizon Regolith Ring (hollow center prevents poking through crater bowls!) */}
       <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[1000, 1000]} />
+        <ringGeometry args={[68, 560, 48, 2]} />
         <meshStandardMaterial
           key={surfaceTex && normalTex ? "apron-pbr" : surfaceTex ? "apron-tex" : "apron-raw"}
           map={surfaceTex}

@@ -1,9 +1,9 @@
 "use client";
 
-import React, { Suspense, useRef } from "react";
+import React, { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
-import type * as THREE from "three";
+import * as THREE from "three";
 import { GlbModel } from "./GlbModel";
 
 export const O2_CITY_POS: [number, number, number] = [-135, 0, -135];
@@ -27,6 +27,16 @@ export function O2City3D() {
   const biomeOrbRef = useRef<THREE.Group>(null);
   const spaceStationRef = useRef<THREE.Group>(null);
   const lakeRef = useRef<THREE.Mesh>(null);
+  const skylineData = useMemo(
+    () =>
+      Array.from({ length: 16 }, (_, i) => {
+        const ang = (i / 16) * Math.PI * 2;
+        const r = 29.5 + (i % 3) * 3.5;
+        const h = 8 + (i % 5) * 4.5;
+        return { x: Math.cos(ang) * r, z: Math.sin(ang) * r, h, w: 2.0 + (i % 2) * 0.9, rot: -ang };
+      }),
+    []
+  );
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
@@ -106,25 +116,51 @@ export function O2City3D() {
         <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.6} />
       </mesh>
 
-      {/* Mega Pressurized Breathable O2 Geodesic Dome */}
+      {/* Mega Pressurized Breathable O2 Geodesic Dome (fast StandardMaterial for mobile WebGL stability) */}
       <mesh>
-        <sphereGeometry args={[24.6, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshPhysicalMaterial color="#38BDF8" transparent opacity={0.11} roughness={0.1} side={2} />
+        <sphereGeometry args={[24.6, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color="#38BDF8" transparent opacity={0.11} roughness={0.15} side={2} />
       </mesh>
       <mesh>
-        <sphereGeometry args={[24.68, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <sphereGeometry args={[24.68, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
         <meshBasicMaterial color="#7DD3FC" wireframe transparent opacity={0.22} />
       </mesh>
 
+      {/* GPU-Instanced Outer Moon City Skyline Skyscrapers (1 draw call!) */}
+      <instancedMesh
+        ref={(mesh) => {
+          if (!mesh) return;
+          const d = new THREE.Object3D();
+          skylineData.forEach((b, i) => {
+            d.position.set(b.x, b.h * 0.5, b.z);
+            d.rotation.set(0, b.rot, 0);
+            d.scale.set(b.w, b.h, b.w);
+            d.updateMatrix();
+            mesh.setMatrixAt(i, d.matrix);
+          });
+          mesh.instanceMatrix.needsUpdate = true;
+        }}
+        args={[undefined, undefined, skylineData.length]}
+      >
+        <boxGeometry args={[1, 1, 1]} />
+        <meshStandardMaterial
+          color="#1E293B"
+          emissive="#0284C7"
+          emissiveIntensity={0.28}
+          metalness={0.65}
+          roughness={0.3}
+        />
+      </instancedMesh>
+
       {/* Expanded Central Space Lake */}
       <mesh ref={lakeRef} position={[0, 0.14, 1.5]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[6.4, 36]} />
-        <meshPhysicalMaterial
+        <circleGeometry args={[6.4, 32]} />
+        <meshStandardMaterial
           color="#0EA5E9"
           emissive="#0284C7"
-          emissiveIntensity={0.4}
-          roughness={0.08}
-          metalness={0.2}
+          emissiveIntensity={0.42}
+          roughness={0.12}
+          metalness={0.35}
           transparent
           opacity={0.86}
         />

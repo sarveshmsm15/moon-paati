@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { getAssetPath } from "@/lib/assetPath";
+import { GlbModel } from "./GlbModel";
 
 const MAGIC_PSD3 = 0x33445350;
 
@@ -112,7 +113,7 @@ export function NeedSomeSpace3D({
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const { camera } = useThree();
-  const geometry = useBinaryPointCloud("user_need_space.bin", compact ? 16000 : 30000);
+  const geometry = useBinaryPointCloud("user_need_space.bin", compact ? 8000 : 28000);
   const sprite = useMemo(() => makeStarSpriteTexture(), []);
 
   useEffect(() => () => sprite.dispose(), [sprite]);
@@ -130,7 +131,7 @@ export function NeedSomeSpace3D({
       <points geometry={geometry} frustumCulled={false}>
         <pointsMaterial
           map={sprite}
-          size={compact ? pointSize * 1.15 : pointSize}
+          size={compact ? pointSize * 1.45 : pointSize}
           sizeAttenuation
           vertexColors
           transparent
@@ -168,7 +169,7 @@ export function MilkyWayGalaxy3D({
   const anchorRef = useRef<THREE.Group>(null);
   const spinRef = useRef<THREE.Points>(null);
   const { camera } = useThree();
-  const geometry = useBinaryPointCloud("user_milky_way.bin", compact ? 18000 : 42000);
+  const geometry = useBinaryPointCloud("user_milky_way.bin", compact ? 8000 : 38000);
   const sprite = useMemo(() => makeStarSpriteTexture(), []);
 
   useEffect(() => () => sprite.dispose(), [sprite]);
@@ -200,7 +201,7 @@ export function MilkyWayGalaxy3D({
       <points ref={spinRef} geometry={geometry} frustumCulled={false}>
         <pointsMaterial
           map={sprite}
-          size={compact ? pointSize * 1.15 : pointSize}
+          size={compact ? pointSize * 1.45 : pointSize}
           sizeAttenuation
           vertexColors
           transparent
@@ -210,6 +211,59 @@ export function MilkyWayGalaxy3D({
           fog={false}
         />
       </points>
+    </group>
+  );
+}
+
+/**
+ * Floating 3D Earth (optimized from user-uploaded earth_8k.glb -> 1.47 MB user_earth.glb)
+ * suspended alone far out in deep space, gently tracking camera distance with slow planetary spin.
+ */
+export function FloatingEarth3D({
+  offset = [175, 118, -320] as [number, number, number],
+  scale = 26,
+}: {
+  offset?: [number, number, number];
+  scale?: number;
+}) {
+  const anchorRef = useRef<THREE.Group>(null);
+  const spinRef = useRef<THREE.Group>(null);
+  const { camera } = useThree();
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    if (anchorRef.current) {
+      anchorRef.current.position.set(
+        camera.position.x + offset[0],
+        camera.position.y + offset[1],
+        camera.position.z + offset[2]
+      );
+    }
+    if (spinRef.current) {
+      spinRef.current.rotation.y += dt * 0.035;
+    }
+  });
+
+  return (
+    <group ref={anchorRef} position={offset} renderOrder={-8}>
+      <group ref={spinRef} scale={scale} rotation={[0.18, 0.4, 0.22]}>
+        <Suspense fallback={null}>
+          <GlbModel file="user_earth.glb" />
+        </Suspense>
+      </group>
+      {/* Subtle atmospheric corona glow around the distant Earth */}
+      <mesh scale={scale * 1.07}>
+        <sphereGeometry args={[1, 24, 24]} />
+        <meshBasicMaterial
+          color="#60A5FA"
+          transparent
+          opacity={0.12}
+          side={THREE.BackSide}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          fog={false}
+        />
+      </mesh>
     </group>
   );
 }
