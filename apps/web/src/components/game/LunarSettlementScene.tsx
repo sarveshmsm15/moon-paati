@@ -40,6 +40,8 @@ const SOLID_OBSTACLES: Array<[number, number, number]> = [
   [68, 64, 3.2],     // LunarMart Shop
   [-92, 8, 3.2],     // SpiceBazaar Shop
   [92, 8, 3.2],      // CraterOrchard Shop
+  [-46, -52, 2.8],   // Radio Relay Tower
+  [0, -125, 3.2],    // North Portal Gateway
 ];
 
 export interface InteractableTarget {
@@ -718,6 +720,66 @@ export function LunarSettlementScene({
           <GlbModel file="sketchfab_console.glb" />
         </Suspense>
       </group>
+      <group position={[-1.1, 0.96, -8.2]} rotation={[0, 0.25, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_cloud_tea.glb" />
+        </Suspense>
+      </group>
+      <group position={[-21, 0.14, -7]} rotation={[0, 0.4, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_scifi_box.glb" />
+        </Suspense>
+      </group>
+      <group position={[24, 0, -10]} rotation={[0, -0.3, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_solar_panel.glb" />
+        </Suspense>
+      </group>
+      <group position={[27, 0, -10]} rotation={[0, -0.3, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_solar_panel.glb" />
+        </Suspense>
+      </group>
+      <group position={[52, 0, 44]} rotation={[0, 0.6, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_mushrooms.glb" />
+        </Suspense>
+      </group>
+      <group position={[44, 0, 52]} rotation={[0, -0.5, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sketchfab_mushrooms.glb" />
+        </Suspense>
+      </group>
+
+      {/* Distant Spacious Moon Landmarks (Distance-streamed for smooth 60 FPS) */}
+      <DistanceCull center={[-46, 0, -52]} maxDist={115}>
+        <group position={[-46, 0, -52]} rotation={[0, 0.3, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sketchfab_radio_tower.glb" />
+          </Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[48, 0, -92]} maxDist={120}>
+        <group position={[48, 0, -92]} rotation={[0, -0.6, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sketchfab_starship.glb" />
+          </Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[0, 0, -125]} maxDist={120}>
+        <group position={[0, 0, -125]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sketchfab_portal_gateway.glb" />
+          </Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[-126, 0, -130]} maxDist={130}>
+        <group position={[-126, 1.2, -130]} rotation={[0, 0.8, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sketchfab_buster_drone.glb" />
+          </Suspense>
+        </group>
+      </DistanceCull>
 
       <DistanceCull center={[-85, 0, 90]} maxDist={115}>
         <group position={[-85, 0, 90]} rotation={[0, 0.65, 0]}>
