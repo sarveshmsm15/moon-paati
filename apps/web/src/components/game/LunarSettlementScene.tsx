@@ -526,14 +526,22 @@ export function LunarSettlementScene({
       }
     }
 
-    // Keep astronaut & vehicles above the elevated Mars Diorama surface at [135, 135]
+    // Keep astronaut & vehicles above elevated Mars Diorama [135, 135] & Stone Monument [-165, 0]
     const marsDist = Math.hypot(posRef.current.x - 135, posRef.current.z - 135);
-    const floorY =
+    const marsFloor =
       marsDist < 12.5
         ? 2.05
         : marsDist < 16.5
           ? 2.05 * (1 - (marsDist - 12.5) / 4.0)
           : 0;
+    const cemDist = Math.hypot(posRef.current.x + 165, posRef.current.z);
+    const cemFloor =
+      cemDist < 12.8
+        ? 1.15
+        : cemDist < 15.8
+          ? 1.15 * (1 - (cemDist - 12.8) / 3.0)
+          : 0;
+    const floorY = Math.max(marsFloor, cemFloor);
 
     if ((k[" "] || touchJump) && posRef.current.y <= floorY + 0.02) {
       velYRef.current = 5.6;
@@ -945,25 +953,57 @@ export function LunarSettlementScene({
         </group>
       </DistanceCull>
 
-      {/* Far West: Stone Monument Sector */}
-      <DistanceCull center={[-165, 0, 0]} maxDist={130}>
+      {/* Far West: Stone Monument Sector (Museum-grade granite & champagne-gold sanctuary terrace) */}
+      <DistanceCull center={[-165, 0, 0]} maxDist={135}>
         <group position={[-165, 0, 0]}>
-          <pointLight position={[0, 7, 0]} intensity={2.4} distance={26} color="#94A3B8" />
-          <mesh position={[0, 0.06, 0]} receiveShadow>
-            <cylinderGeometry args={[12.8, 13.5, 0.14, 40]} />
-            <meshStandardMaterial color="#111827" metalness={0.4} roughness={0.55} />
+          <pointLight position={[0, 8.5, 0]} intensity={3.2} distance={34} color="#FDE68A" />
+          <pointLight position={[0, 5.5, 9]} intensity={1.8} distance={22} color="#E2E8F0" />
+          {/* Lower stepped basalt plinth */}
+          <mesh position={[0, 0.05, 0]} receiveShadow>
+            <cylinderGeometry args={[14.8, 15.6, 0.14, 48]} />
+            <meshStandardMaterial color="#252C36" metalness={0.22} roughness={0.72} />
           </mesh>
-          <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[12.7, 0.12, 10, 56]} />
-            <meshStandardMaterial color="#94A3B8" emissive="#64748B" emissiveIntensity={1.4} />
+          {/* Inner brushed granite deck */}
+          <mesh position={[0, 0.14, 0]} receiveShadow>
+            <cylinderGeometry args={[13.2, 13.7, 0.14, 48]} />
+            <meshStandardMaterial color="#333C49" metalness={0.18} roughness={0.78} />
           </mesh>
-          <group position={[0, 0.14, 0]}>
+          {/* Subtle champagne-gold memorial trim ring */}
+          <mesh position={[0, 0.22, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[13.25, 0.09, 12, 64]} />
+            <meshStandardMaterial color="#D6B36A" emissive="#9A722A" emissiveIntensity={0.7} metalness={0.65} roughness={0.32} />
+          </mesh>
+          {/* Outer understated stone rim */}
+          <mesh position={[0, 0.13, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[14.82, 0.07, 10, 64]} />
+            <meshStandardMaterial color="#64748B" metalness={0.4} roughness={0.55} />
+          </mesh>
+          {/* 4 Architectural Warm Stone-Lantern Pillars */}
+          {[
+            [10.2, 0, 10.2],
+            [-10.2, 0, 10.2],
+            [10.2, 0, -10.2],
+            [-10.2, 0, -10.2],
+          ].map(([px, py, pz], idx) => (
+            <group key={idx} position={[px, py + 0.18, pz]}>
+              <mesh position={[0, 0.85, 0]}>
+                <cylinderGeometry args={[0.16, 0.24, 1.7, 8]} />
+                <meshStandardMaterial color="#475569" roughness={0.65} metalness={0.25} />
+              </mesh>
+              <mesh position={[0, 1.82, 0]}>
+                <octahedronGeometry args={[0.24, 0]} />
+                <meshStandardMaterial color="#FEF3C7" emissive="#D6B36A" emissiveIntensity={2.0} />
+              </mesh>
+            </group>
+          ))}
+          {/* Leveled 3D Photogrammetry Stone Monument (inset cleanly inside the 13.25m gold ring) */}
+          <group position={[0, 0.2, 0]} rotation={[0, 0.35, 0]} scale={0.84}>
             <Suspense fallback={null}>
               <GlbModel file="user_cemetery.glb" />
             </Suspense>
           </group>
-          <Html position={[0, 7.2, 0]} center distanceFactor={20}>
-            <div className="px-3 py-1 bg-[#0F172A]/90 border-2 border-[#94A3B8] rounded-full text-xs font-display font-bold uppercase text-[#E2E8F0] whitespace-nowrap shadow-xl pointer-events-none">
+          <Html position={[0, 6.2, 0]} center distanceFactor={22}>
+            <div className="px-3.5 py-1 bg-[#141922]/90 border border-[#D6B36A]/80 rounded-full text-[11px] font-display font-bold uppercase tracking-wider text-[#FDE68A] whitespace-nowrap shadow-2xl backdrop-blur-sm pointer-events-none">
               STONE MONUMENT • FAR WEST
             </div>
           </Html>
