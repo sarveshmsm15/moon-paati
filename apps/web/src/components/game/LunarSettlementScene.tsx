@@ -665,6 +665,11 @@ export function LunarSettlementScene({
           <GlbModel file="user_wooden_house.glb" />
         </Suspense>
       </group>
+      <group position={[-26, 0, 14.5]} rotation={[0, 0.4, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="user_abandoned_street.glb" />
+        </Suspense>
+      </group>
 
       {/* Embossed 3D Gold Moon Coins along the Settlement Path */}
       {[
