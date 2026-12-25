@@ -17,6 +17,8 @@ export function O2City3D() {
   const floraGroupRef = useRef<THREE.Group>(null);
   const earthRef = useRef<THREE.Group>(null);
   const heroMoonRef = useRef<THREE.Group>(null);
+  const asteroidRef = useRef<THREE.Group>(null);
+  const biomeOrbRef = useRef<THREE.Group>(null);
   const lakeRef = useRef<THREE.Mesh>(null);
 
   useFrame(({ clock }) => {
@@ -62,6 +64,15 @@ export function O2City3D() {
     if (heroMoonRef.current) {
       heroMoonRef.current.rotation.y = t * 0.06;
       heroMoonRef.current.position.y = 32 + Math.cos(t * 0.25) * 0.4;
+    }
+    if (asteroidRef.current) {
+      asteroidRef.current.rotation.x = t * 0.18;
+      asteroidRef.current.rotation.y = t * 0.24;
+      asteroidRef.current.position.y = 14 + Math.sin(t * 0.7) * 0.7;
+    }
+    if (biomeOrbRef.current) {
+      biomeOrbRef.current.rotation.y = t * 0.22;
+      biomeOrbRef.current.position.y = 8.5 + Math.cos(t * 0.8) * 0.45;
     }
     if (lakeRef.current) {
       lakeRef.current.position.y = 0.14 + Math.sin(t * 2.0) * 0.015;
@@ -166,24 +177,40 @@ export function O2City3D() {
         </group>
       ))}
 
-      {/* Rocket Gantry Launch Site (just east of the dome) */}
-      <group position={[18.5, 0, 4]}>
-        <mesh position={[0, 0.2, 0]} receiveShadow>
-          <boxGeometry args={[6.5, 0.4, 6.5]} />
-          <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.5} />
-        </mesh>
-        <mesh position={[0, 5.5, 0]} castShadow>
-          <cylinderGeometry args={[0.75, 0.95, 10.5, 24]} />
-          <meshStandardMaterial color="#F8FAFC" metalness={0.4} roughness={0.35} />
-        </mesh>
-        <mesh position={[0, 11.4, 0]}>
-          <coneGeometry args={[0.75, 1.8, 24]} />
-          <meshStandardMaterial color="#E61A66" metalness={0.3} roughness={0.35} />
-        </mesh>
-        <mesh position={[-2.1, 5.2, 0]}>
-          <boxGeometry args={[0.6, 10.4, 0.6]} />
-          <meshStandardMaterial color="#F59E0B" metalness={0.75} roughness={0.3} />
-        </mesh>
+      {/* Original Blender 5.3.0 Rocket Gantry Launch Site (just east of the dome) */}
+      <group position={[18.5, 0, 4]} scale={[1.35, 1.35, 1.35]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_rocket_gantry.glb" />
+        </Suspense>
+      </group>
+
+      {/* Original Blender 5.3.0 Space Diner, Cyber Kitchen & Art Gallery Pavilions */}
+      <group position={[-19.5, 0, -14.5]} rotation={[0, 0.55, 0]} scale={[1.2, 1.2, 1.2]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_space_diner.glb" />
+        </Suspense>
+      </group>
+      <group position={[-5.5, 0.14, -7.2]} rotation={[0, 0.3, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_cyber_kitchen.glb" />
+        </Suspense>
+      </group>
+      <group position={[12.5, 0.14, 12.5]} rotation={[0, -0.7, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_art_gallery.glb" />
+        </Suspense>
+      </group>
+
+      {/* Floating Animated Asteroid & Biosphere Terrarium Orb */}
+      <group ref={asteroidRef} position={[-26, 14, 18]} scale={[1.6, 1.6, 1.6]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_asteroid.glb" />
+        </Suspense>
+      </group>
+      <group ref={biomeOrbRef} position={[8, 8.5, 14]} scale={[1.35, 1.35, 1.35]}>
+        <Suspense fallback={null}>
+          <GlbModel file="original_biome_orb.glb" />
+        </Suspense>
       </group>
 
       {/* Sketchfab CC-BY Space Station, Vegetable Stand, Rice & Vegetables, Alien Plants & Modern Astronaut */}

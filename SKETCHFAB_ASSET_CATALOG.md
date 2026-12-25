@@ -45,6 +45,14 @@ For view-only or oversized (`> 25 MB`) Sketchfab categories, we do **not** rip g
 - `original_lunar_tree.glb` (`19 KB`) — Stylized dome conifer tree in planter (`O2City3D`)
 - `original_earth_globe.glb` (`96 KB`) — Rotating Earth globe hovering in the lunar sky (`O2City3D`)
 
+### Original Blender 5.3.0 World Pack #4 (`blender/scripts/build_original_world_pack_4.py`)
+- `original_asteroid.glb` (`59 KB`) — Tumbling deep-space basalt asteroid with gold ore veins (`O2City3D` sky)
+- `original_rocket_gantry.glb` (`52 KB`) — Lattice launch gantry tower & twin-booster lunar rocket (`O2City3D` east pad)
+- `original_space_diner.glb` (`50 KB`) — Retro-futuristic Moon Café pod with glowing counter (`O2City3D`)
+- `original_cyber_kitchen.glb` (`13 KB`) — Titanium sci-fi cryo-fridge & LED prep wall unit (`O2City3D`)
+- `original_art_gallery.glb` (`32 KB`) — Illuminated circular lunar art pavilion (`O2City3D`)
+- `original_biome_orb.glb` (`60 KB`) — Floating glass biosphere terrarium orb (`O2City3D`)
+
 All user-submitted Sketchfab references are organized below. Because Sketchfab downloads require a signed-in account and per-model license verification (CC-BY, CC0, etc.), download only the licensed `.glb`/`.gltf` files you want into `blender/sketchfab_imports/` and optimize them with `EL4CTEO/blender-skills` (`qa_check`, `auto_retopo`, `make_lods`) before placing them into `apps/web/public/models/`.
 
 ## Space, Moon & O2 City Architecture
