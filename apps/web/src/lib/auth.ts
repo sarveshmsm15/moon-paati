@@ -5,7 +5,14 @@ import { prisma } from "./prisma";
 const SESSION_COOKIE = "mp_session";
 
 function getSecret(): string {
-  return process.env.AUTH_SECRET || "moon-paati-dev-only-fallback-secret-do-not-use-in-prod";
+  const envSecret = process.env.AUTH_SECRET;
+  if (envSecret && envSecret.length >= 32) {
+    return envSecret;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET environment variable (min 32 chars) must be set in production.");
+  }
+  return envSecret || "moon-paati-dev-only-fallback-secret-do-not-use-in-prod";
 }
 
 export function hashPassword(password: string): string {

@@ -16,6 +16,15 @@ interface ConnectedClient {
   playerId: string;
   roomCode: string | null;
   lastChatAt: number;
+  interactWindowStart: number;
+  interactCount: number;
+  lastCreateAt: number;
+}
+
+const VALID_PLAYER_ID = /^[a-zA-Z0-9_-]{2,64}$/;
+const MAX_COORD = 320;
+function isFiniteCoord(v: unknown): v is number {
+  return typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= MAX_COORD;
 }
 
 interface Room {
@@ -41,7 +50,7 @@ function createInitialWorld(): SharedWorldState {
 }
 
 export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4001)) {
-  const wss = new WebSocketServer({ port });
+  const wss = new WebSocketServer({ port, maxPayload: 8192 });
   const rooms = new Map<string, Room>();
   const clientMap = new Map<WebSocket, ConnectedClient>();
 
@@ -96,6 +105,9 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
       playerId: "",
       roomCode: null,
       lastChatAt: 0,
+      interactWindowStart: 0,
+      interactCount: 0,
+      lastCreateAt: 0,
     };
     clientMap.set(ws, client);
 
@@ -109,6 +121,16 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
       }
 
       if (msg.type === "create_room") {
+        const now = Date.now();
+        if (now - client.lastCreateAt < 1500) {
+          send(ws, { type: "error", code: "RATE_LIMIT", message: "Please wait before creating another room." });
+          return;
+        }
+        client.lastCreateAt = now;
+        if (typeof msg.playerId !== "string" || !VALID_PLAYER_ID.test(msg.playerId)) {
+          send(ws, { type: "error", code: "INVALID_PLAYER_ID", message: "Invalid player ID format." });
+          return;
+        }
         cleanupClient(client);
         let code = generateRoomCode();
         while (rooms.has(code)) {
@@ -119,7 +141,7 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
 
         const playerState: RemotePlayerState = {
           playerId: msg.playerId,
-          displayName: msg.displayName.slice(0, 24),
+          displayName: String(msg.displayName || "Astronaut").trim().slice(0, 24) || "Astronaut",
           position: { x: 0, y: 0, z: 4 },
           rotationY: 0,
           animation: "idle",
@@ -146,7 +168,11 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
       }
 
       if (msg.type === "join_room") {
-        const normalized = msg.roomCode.trim().toUpperCase();
+        if (typeof msg.playerId !== "string" || !VALID_PLAYER_ID.test(msg.playerId)) {
+          send(ws, { type: "error", code: "INVALID_PLAYER_ID", message: "Invalid player ID format." });
+          return;
+        }
+        const normalized = String(msg.roomCode || "").trim().toUpperCase();
         if (!isValidRoomCode(normalized)) {
           send(ws, { type: "error", code: "INVALID_CODE", message: "Invalid room code format." });
           return;
@@ -154,6 +180,11 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
         const room = rooms.get(normalized);
         if (!room) {
           send(ws, { type: "error", code: "ROOM_NOT_FOUND", message: "Room not found." });
+          return;
+        }
+        const existingOwner = room.clients.get(msg.playerId);
+        if (existingOwner && existingOwner.ws !== ws) {
+          send(ws, { type: "error", code: "PLAYER_ID_TAKEN", message: "Player ID already active in room." });
           return;
         }
         if (room.players.size >= 4 && !room.players.has(msg.playerId)) {
@@ -167,7 +198,7 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
 
         const playerState: RemotePlayerState = {
           playerId: msg.playerId,
-          displayName: msg.displayName.slice(0, 24),
+          displayName: String(msg.displayName || "Astronaut").trim().slice(0, 24) || "Astronaut",
           position: { x: 2, y: 0, z: 4 },
           rotationY: 0,
           animation: "idle",
@@ -196,15 +227,37 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
       if (msg.type === "player_update") {
         const existing = room.players.get(client.playerId);
         if (!existing) return;
-        existing.position = msg.position;
+        const pos = msg.position;
+        if (
+          !pos ||
+          !isFiniteCoord(pos.x) ||
+          !isFiniteCoord(pos.y) ||
+          !isFiniteCoord(pos.z) ||
+          typeof msg.rotationY !== "number" ||
+          !Number.isFinite(msg.rotationY)
+        ) {
+          return;
+        }
+        existing.position = { x: pos.x, y: pos.y, z: pos.z };
         existing.rotationY = msg.rotationY;
         existing.animation = msg.animation;
-        existing.carryingItem = msg.carryingItem ?? null;
+        existing.carryingItem = typeof msg.carryingItem === "string" ? msg.carryingItem.slice(0, 48) : null;
         broadcast(room, { type: "player_state", player: existing }, client.playerId);
         return;
       }
 
       if (msg.type === "world_interact") {
+        const now = Date.now();
+        if (now - client.interactWindowStart >= 1000) {
+          client.interactWindowStart = now;
+          client.interactCount = 1;
+        } else {
+          client.interactCount += 1;
+          if (client.interactCount > 15) {
+            send(ws, { type: "error", code: "RATE_LIMIT", message: "Too many actions. Please slow down." });
+            return;
+          }
+        }
         const actor = room.players.get(client.playerId);
         const actorName = actor?.displayName ?? "Astronaut";
         let eventText = "";

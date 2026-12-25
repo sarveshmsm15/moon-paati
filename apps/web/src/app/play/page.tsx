@@ -861,8 +861,8 @@ export default function PlayPage() {
         </div>
       </div>
 
-      {/* TOP-RIGHT: LIVE COINS, ELIMINATIONS, COMBO, SETTINGS, EXIT & MISSION TRACKER */}
-      <div className="pointer-events-none fixed top-2 lg:top-3 right-2 lg:right-3 flex flex-col items-end gap-1.5 lg:gap-2 z-30">
+      {/* TOP-RIGHT: LIVE COINS, ELIMINATIONS, COMBO, SETTINGS, EXIT, MISSION TRACKER, ZOOM & PANELS */}
+      <div className="pointer-events-none fixed top-2 lg:top-3 right-2 lg:right-3 bottom-2 lg:bottom-3 flex flex-col items-end gap-1.5 lg:gap-2 z-30">
         <div className="pointer-events-auto flex items-center gap-1 lg:gap-2 bg-[#000015]/90 border border-white/15 px-1.5 lg:px-2.5 py-1 lg:py-1.5 rounded-full backdrop-blur-md shadow-xl">
           <div className="px-1.5 lg:px-2 py-0.5 rounded-full text-[9px] lg:text-xs font-orbitron font-bold text-[#FCD052]">
             🪙 {(user?.lunarCoins ?? 0) + earnedCoins}
@@ -974,7 +974,7 @@ export default function PlayPage() {
         {/* Luxury Smooth Camera Zoom Control (Mobile, Tablet & Desktop) */}
         <div
           data-testid="camera-zoom-controls"
-          className={`pointer-events-auto flex items-center gap-1 rounded-full bg-[#070B14]/86 border border-[#BDD6E6]/30 px-1.5 py-1 backdrop-blur-md shadow-xl ${
+          className={`pointer-events-auto shrink-0 flex items-center gap-1 rounded-full bg-[#070B14]/86 border border-[#BDD6E6]/30 px-1.5 py-1 backdrop-blur-md shadow-xl ${
             LUNAR_SHOPS.some(
               (s) => Math.hypot(playerPos.x - s.position[0], playerPos.z - s.position[2]) < 8.5
             )
@@ -1010,157 +1010,179 @@ export default function PlayPage() {
             +
           </button>
         </div>
-      </div>
 
-      {/* RIGHT-SIDE SHOP INGREDIENT PANEL (Cleanly scrollable, zero HUD overlap on mobile & desktop) */}
-      {(() => {
-        const nearShop = LUNAR_SHOPS.find(
-          (shop) => Math.hypot(playerPos.x - shop.position[0], playerPos.z - shop.position[2]) < 8.5
-        );
-        if (!nearShop) return null;
-        return (
-          <aside
-            data-testid="shop-supply-panel"
-            className="pointer-events-auto fixed right-2 lg:right-3 top-12 lg:top-[226px] z-30 w-56 sm:w-64 lg:w-72 max-h-[calc(100vh-140px)] lg:max-h-[calc(100vh-260px)] overflow-y-auto overscroll-contain bg-[#070B14]/94 border-2 rounded-xl p-2 sm:p-3 backdrop-blur-md shadow-2xl space-y-2"
-            style={{ borderColor: nearShop.accent }}
-          >
-            <div className="flex items-center justify-between border-b border-white/15 pb-1.5">
-              <div>
-                <p
-                  className="font-display text-[11px] lg:text-sm font-bold uppercase tracking-wider"
-                  style={{ color: nearShop.accent }}
-                >
-                  {nearShop.name}
-                </p>
-                <p className="text-[9px] lg:text-[10px] text-[#BDD6E6]/80">{nearShop.subtitle}</p>
-              </div>
-              <span className="px-1.5 py-0.5 rounded-full bg-white/10 text-[8px] lg:text-[9px] font-display font-bold uppercase text-[#F4EFE6]">
-                SHOP OPEN
-              </span>
-            </div>
-            <p className="text-[9px] lg:text-[10px] uppercase tracking-wider text-[#FBBF24] font-semibold">
-              Available for Paati — Tap Collect:
-            </p>
-            <div className="space-y-1.5 pr-0.5">
-              {nearShop.items.map((itemId) => {
-                const meta = INGREDIENT_CATALOG[itemId];
-                if (!meta) return null;
-                const qty = invMap[itemId] ?? 0;
-                return (
-                  <div
-                    key={itemId}
-                    className="flex items-center justify-between gap-2 bg-[#111726]/90 border border-white/10 rounded-lg px-2 py-1"
+        {/* RIGHT-SIDE SHOP INGREDIENT PANEL (Stacked cleanly inside flex column — ZERO overlap, smooth touch scroll) */}
+        {(() => {
+          const nearShop = LUNAR_SHOPS.find(
+            (shop) => Math.hypot(playerPos.x - shop.position[0], playerPos.z - shop.position[2]) < 8.5
+          );
+          if (!nearShop) return null;
+          return (
+            <aside
+              data-testid="shop-supply-panel"
+              onWheel={(e) => e.stopPropagation()}
+              onPointerDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
+              className="pointer-events-auto flex-1 min-h-0 flex flex-col w-56 sm:w-64 lg:w-72 max-h-[60vh] overflow-hidden bg-[#070B14]/94 border-2 rounded-xl backdrop-blur-md shadow-2xl"
+              style={{ borderColor: nearShop.accent }}
+            >
+              <div className="shrink-0 flex items-center justify-between border-b border-white/15 px-2.5 py-2">
+                <div className="min-w-0">
+                  <p
+                    className="font-display text-[11px] lg:text-sm font-bold uppercase tracking-wider truncate"
+                    style={{ color: nearShop.accent }}
                   >
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-sm lg:text-base shrink-0">{meta.icon}</span>
+                    {nearShop.name}
+                  </p>
+                  <p className="text-[9px] lg:text-[10px] text-[#BDD6E6]/80 truncate">{nearShop.subtitle}</p>
+                </div>
+                <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-white/10 text-[8px] lg:text-[9px] font-display font-bold uppercase text-[#F4EFE6]">
+                  SHOP OPEN
+                </span>
+              </div>
+              <p className="shrink-0 px-2.5 pt-1.5 pb-1 text-[9px] lg:text-[10px] uppercase tracking-wider text-[#FBBF24] font-semibold">
+                Available for Paati — Tap Collect:
+              </p>
+              <div
+                style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2.5 pb-2.5 space-y-1.5 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.28)_transparent]"
+              >
+                {nearShop.items.map((itemId) => {
+                  const meta = INGREDIENT_CATALOG[itemId];
+                  if (!meta) return null;
+                  const qty = invMap[itemId] ?? 0;
+                  return (
+                    <div
+                      key={itemId}
+                      className="flex items-center justify-between gap-2 bg-[#111726]/90 border border-white/10 rounded-lg px-2 py-1"
+                    >
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-sm lg:text-base shrink-0">{meta.icon}</span>
+                        <div className="min-w-0">
+                          <p className="text-[10px] lg:text-[11px] font-bold text-[#F4EFE6] truncate">{meta.name}</p>
+                          <p className="text-[9px] lg:text-[10px] text-[#BDD6E6]/75">Owned: {qty}</p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playSfx("collect");
+                          setGuestInventory((prev) => ({
+                            ...prev,
+                            [itemId]: (prev[itemId] ?? 0) + 1,
+                          }));
+                          showToast(`Collected ${meta.name} from ${nearShop.name} for Paati!`);
+                          if (user) {
+                            fetch("/api/game/collect", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({ itemId, amount: 1 }),
+                            }).catch(() => { });
+                            queryClient.invalidateQueries({ queryKey: ["auth-me"] });
+                          }
+                        }}
+                        className="shrink-0 px-2 py-0.5 lg:px-2.5 lg:py-1 rounded-md text-[9px] lg:text-[10px] font-display font-bold uppercase tracking-wider bg-[#FFD400] hover:bg-[#FFE14C] text-[#212121] border border-[#212121] shadow-sm transition-transform active:scale-95"
+                      >
+                        Collect
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </aside>
+          );
+        })()}
+
+        {/* RIGHT-SIDE PAATI'S KITCHEN MENU (11 authentic 3D dishes — sticky header + smooth hand/touch scroll) */}
+        {(() => {
+          const nearPaati = Math.hypot(playerPos.x, playerPos.z + 7) < 7.8;
+          const nearAnyShop = LUNAR_SHOPS.some(
+            (shop) => Math.hypot(playerPos.x - shop.position[0], playerPos.z - shop.position[2]) < 8.5
+          );
+          if (!nearPaati || nearAnyShop) return null;
+          const PAATI_MENU = [
+            { id: "thali", icon: "🍱", name: "Royal Indian Thali", desc: "Roti, Dal, Raita & Kheera", hp: 35, coins: 12 },
+            { id: "idli", icon: "⚪", name: "South Indian Idli", desc: "Soft steamed rice cakes", hp: 25, coins: 8 },
+            { id: "biryani", icon: "🍛", name: "Lunar Dum Biryani", desc: "Fragrant saffron masala rice", hp: 40, coins: 15 },
+            { id: "butter_chicken", icon: "🍲", name: "Butter Chicken Set", desc: "Creamy tomato gravy & rice", hp: 45, coins: 18 },
+            { id: "palak_paneer", icon: "🥬", name: "Palak Paneer", desc: "Fresh spinach & paneer", hp: 30, coins: 12 },
+            { id: "dal_thali", icon: "🥣", name: "Dal Makhani Thali", desc: "Lentils & chapati", hp: 32, coins: 12 },
+            { id: "curry", icon: "🌶️", name: "Spicy Indian Curry", desc: "Moon-spiced masala bowl", hp: 28, coins: 10 },
+            { id: "samosa", icon: "🥟", name: "Crispy Samosa", desc: "Spiced potato pastry", hp: 20, coins: 7 },
+            { id: "chapati", icon: "🫓", name: "Warm Chapati", desc: "Hand-rolled flatbread", hp: 18, coins: 6 },
+            { id: "naan", icon: "🥖", name: "Garlic Butter Naan", desc: "Fluffy tandoor naan", hp: 22, coins: 8 },
+            { id: "gulab_jamun", icon: "🍯", name: "Gulab Jamun", desc: "Cardamom syrup dessert", hp: 24, coins: 10 },
+          ];
+          return (
+            <aside
+              data-testid="paati-kitchen-menu"
+              onWheel={(e) => e.stopPropagation()}
+              onPointerDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchMove={(e) => e.stopPropagation()}
+              className="pointer-events-auto flex-1 min-h-0 flex flex-col w-60 sm:w-68 lg:w-76 max-h-[60vh] overflow-hidden bg-[#140E07]/95 border border-[#F59E0B]/80 rounded-xl backdrop-blur-md shadow-2xl"
+            >
+              <div className="shrink-0 flex items-center justify-between border-b border-[#F59E0B]/30 px-2.5 py-2 bg-[#1B1209]/95">
+                <div className="min-w-0">
+                  <p className="font-display text-[11px] lg:text-xs font-bold uppercase tracking-wider text-[#FCD052] truncate">
+                    🍛 Paati&apos;s Kitchen Menu
+                  </p>
+                  <p className="text-[9px] text-[#FDE68A]/75 truncate">
+                    Swipe or scroll • 11 specials
+                  </p>
+                </div>
+                <span className="shrink-0 px-1.5 py-0.5 rounded-full bg-[#F59E0B]/20 text-[8px] font-display font-bold uppercase text-[#FCD052]">
+                  OPEN
+                </span>
+              </div>
+              <div
+                style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
+                className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 py-2 space-y-1.5 [scrollbar-width:thin] [scrollbar-color:rgba(212,175,55,0.55)_transparent]"
+              >
+                {PAATI_MENU.map((dish) => (
+                  <div
+                    key={dish.id}
+                    className="flex items-center justify-between gap-2 bg-[#0E0A06]/90 border border-[#F59E0B]/20 hover:border-[#F59E0B]/55 rounded-lg px-2 py-1.5 transition-colors"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-base lg:text-lg shrink-0">{dish.icon}</span>
                       <div className="min-w-0">
-                        <p className="text-[10px] lg:text-[11px] font-bold text-[#F4EFE6] truncate">{meta.name}</p>
-                        <p className="text-[9px] lg:text-[10px] text-[#BDD6E6]/75">Owned: {qty}</p>
+                        <p className="text-[10px] lg:text-xs font-bold text-[#FFFBEB] truncate">
+                          {dish.name}
+                        </p>
+                        <p className="text-[8px] lg:text-[9px] text-[#FDE68A]/70 truncate">
+                          {dish.desc}
+                        </p>
+                        <div className="flex items-center gap-1 mt-0.5">
+                          <span className="px-1 py-[1px] rounded bg-[#22C55E]/15 text-[#86EFAC] text-[8px] font-mono font-bold">
+                            +{dish.hp} HP
+                          </span>
+                          <span className="px-1 py-[1px] rounded bg-[#F59E0B]/15 text-[#FCD052] text-[8px] font-mono font-bold">
+                            +{dish.coins} 🪙
+                          </span>
+                        </div>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => {
-                        playSfx("collect");
-                        setGuestInventory((prev) => ({
-                          ...prev,
-                          [itemId]: (prev[itemId] ?? 0) + 1,
-                        }));
-                        showToast(`Collected ${meta.name} from ${nearShop.name} for Paati!`);
-                        if (user) {
-                          fetch("/api/game/collect", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ itemId, amount: 1 }),
-                          }).catch(() => { });
-                          queryClient.invalidateQueries({ queryKey: ["auth-me"] });
-                        }
+                        playSfx("success");
+                        setPlayerHp((h) => Math.min(100, h + dish.hp));
+                        setEarnedCoins((c) => c + dish.coins);
+                        showToast(`Paati: "Suda suda ${dish.name}! +${dish.hp} HP & +${dish.coins} coins!"`);
                       }}
-                      className="shrink-0 px-2 py-0.5 lg:px-2.5 lg:py-1 rounded-md text-[9px] lg:text-[10px] font-display font-bold uppercase tracking-wider bg-[#FFD400] hover:bg-[#FFE14C] text-[#212121] border border-[#212121] shadow-sm transition-transform active:scale-95"
+                      className="shrink-0 px-2 py-1 lg:px-2.5 lg:py-1 rounded-md text-[9px] lg:text-[10px] font-display font-bold uppercase tracking-wider bg-[#F59E0B] hover:bg-[#FBBF24] text-[#1A0F05] border border-[#212121] shadow-sm transition-transform active:scale-95"
                     >
-                      Collect
+                      Serve
                     </button>
                   </div>
-                );
-              })}
-            </div>
-          </aside>
-        );
-      })()}
-
-      {/* RIGHT-SIDE PAATI'S KITCHEN MENU (11 authentic 3D dishes when visiting Paati) */}
-      {(() => {
-        const nearPaati = Math.hypot(playerPos.x, playerPos.z + 7) < 7.8;
-        const nearAnyShop = LUNAR_SHOPS.some(
-          (shop) => Math.hypot(playerPos.x - shop.position[0], playerPos.z - shop.position[2]) < 8.5
-        );
-        if (!nearPaati || nearAnyShop) return null;
-        const PAATI_MENU = [
-          { id: "thali", icon: "🍱", name: "Royal Indian Thali", desc: "Roti, Dal, Raita & Kheera", hp: 35, coins: 12 },
-          { id: "idli", icon: "⚪", name: "South Indian Idli", desc: "Soft steamed rice cakes", hp: 25, coins: 8 },
-          { id: "biryani", icon: "🍛", name: "Lunar Dum Biryani", desc: "Fragrant saffron masala rice", hp: 40, coins: 15 },
-          { id: "butter_chicken", icon: "🍲", name: "Butter Chicken Set", desc: "Creamy tomato gravy & rice", hp: 45, coins: 18 },
-          { id: "palak_paneer", icon: "🥬", name: "Palak Paneer", desc: "Fresh spinach & cottage cheese", hp: 30, coins: 12 },
-          { id: "dal_thali", icon: "🥣", name: "Dal Makhani Thali", desc: "Slow-simmered lentils & chapati", hp: 32, coins: 12 },
-          { id: "curry", icon: "🌶️", name: "Spicy Indian Curry", desc: "Hot moon-spiced masala bowl", hp: 28, coins: 10 },
-          { id: "samosa", icon: "🥟", name: "Crispy Samosa", desc: "Golden spiced potato pastry", hp: 20, coins: 7 },
-          { id: "chapati", icon: "🫓", name: "Warm Chapati", desc: "Hand-rolled whole wheat flatbread", hp: 18, coins: 6 },
-          { id: "naan", icon: "🥖", name: "Garlic Butter Naan", desc: "Tandoor-baked fluffy naan", hp: 22, coins: 8 },
-          { id: "gulab_jamun", icon: "🍯", name: "Gulab Jamun", desc: "Sweet cardamom syrup dessert", hp: 24, coins: 10 },
-        ];
-        return (
-          <aside
-            data-testid="paati-kitchen-menu"
-            className="pointer-events-auto fixed right-2 lg:right-3 top-12 lg:top-[226px] z-30 w-56 sm:w-64 lg:w-72 max-h-[calc(100vh-140px)] lg:max-h-[calc(100vh-260px)] overflow-y-auto overscroll-contain bg-[#160F08]/94 border-2 border-[#F59E0B] rounded-xl p-2 sm:p-3 backdrop-blur-md shadow-2xl space-y-2"
-          >
-            <div className="flex items-center justify-between border-b border-[#F59E0B]/30 pb-1.5">
-              <div>
-                <p className="font-display text-[11px] lg:text-sm font-bold uppercase tracking-wider text-[#FCD052]">
-                  🍛 Paati&apos;s Kitchen Menu
-                </p>
-                <p className="text-[9px] lg:text-[10px] text-[#FDE68A]/80">
-                  11 Fresh 3D Lunar Specials
-                </p>
+                ))}
               </div>
-              <span className="px-1.5 py-0.5 rounded-full bg-[#F59E0B]/20 text-[8px] lg:text-[9px] font-display font-bold uppercase text-[#FCD052]">
-                OPEN
-              </span>
-            </div>
-            <div className="space-y-1.5 pr-0.5">
-              {PAATI_MENU.map((dish) => (
-                <div
-                  key={dish.id}
-                  className="flex items-center justify-between gap-2 bg-[#0E0A06]/90 border border-[#F59E0B]/25 rounded-lg px-2 py-1.5"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-base lg:text-lg shrink-0">{dish.icon}</span>
-                    <div className="min-w-0">
-                      <p className="text-[10px] lg:text-xs font-bold text-[#FFFBEB] truncate">
-                        {dish.name}
-                      </p>
-                      <p className="text-[8px] lg:text-[9px] text-[#FDE68A]/70 truncate">
-                        {dish.desc} • +{dish.hp} HP
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playSfx("success");
-                      setPlayerHp((h) => Math.min(100, h + dish.hp));
-                      setEarnedCoins((c) => c + dish.coins);
-                      showToast(`Paati: "Suda suda ${dish.name}! +${dish.hp} HP & +${dish.coins} coins!"`);
-                    }}
-                    className="shrink-0 px-2 py-0.5 lg:px-2.5 lg:py-1 rounded-md text-[9px] lg:text-[10px] font-display font-bold uppercase tracking-wider bg-[#F59E0B] hover:bg-[#FBBF24] text-[#1A0F05] border border-[#212121] shadow-sm transition-transform active:scale-95"
-                  >
-                    Serve
-                  </button>
-                </div>
-              ))}
-            </div>
-          </aside>
-        );
-      })()}
+            </aside>
+          );
+        })()}
+      </div>
 
       {/* TOAST NOTIFICATION */}
       {toast && (

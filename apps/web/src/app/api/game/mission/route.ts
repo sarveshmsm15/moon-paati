@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit, safeJson } from "@/lib/security";
 import { calculateLevelFromXp, MISSIONS } from "@moon-paati/game-core";
 
 export async function POST(req: Request) {
@@ -9,49 +10,79 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = (await req.json()) as { missionId?: string; isDuo?: boolean };
-  const missionId = body.missionId;
-
-  if (body.isDuo) {
-    const newXp = user.xp + 300;
-    const newLevel = calculateLevelFromXp(newXp);
-    const updated = await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        xp: newXp,
-        level: newLevel,
-        lunarCoins: { increment: 125 },
-      },
-    });
-    await prisma.achievementUnlock.upsert({
-      where: { userId_achievementId: { userId: user.id, achievementId: "duo_lunar_team" } },
-      update: {},
-      create: {
-        userId: user.id,
-        achievementId: "duo_lunar_team",
-        title: "Zero-G Kitchen Duo",
-      },
-    });
-    return NextResponse.json({ xp: updated.xp, level: updated.level, lunarCoins: updated.lunarCoins });
+  const rl = checkRateLimit(`mission:${user.id}`, 10, 60_000);
+  if (!rl.ok) {
+    return NextResponse.json(
+      { error: "Too many mission requests." },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } }
+    );
   }
 
-  const mission = MISSIONS.find((m) => m.id === missionId);
+  const body = await safeJson<{ missionId?: string; isDuo?: boolean }>(req);
+  if (!body) {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
+
+  if (body.isDuo) {
+    // Idempotent reward grant prevents unlimited XP/coin farming via repeated POST { isDuo: true }
+    const duoMissionId = "mission_duo_co_op";
+    const result = await prisma.$transaction(async (tx) => {
+      const existing = await tx.missionProgress.findUnique({
+        where: { userId_missionId: { userId: user.id, missionId: duoMissionId } },
+      });
+      if (existing?.status === "COMPLETED") {
+        return { alreadyCompleted: true, xp: user.xp, level: user.level, lunarCoins: user.lunarCoins };
+      }
+      await tx.missionProgress.upsert({
+        where: { userId_missionId: { userId: user.id, missionId: duoMissionId } },
+        update: { status: "COMPLETED", completedAt: new Date() },
+        create: {
+          userId: user.id,
+          missionId: duoMissionId,
+          status: "COMPLETED",
+          completedAt: new Date(),
+        },
+      });
+      const newXp = user.xp + 300;
+      const newLevel = calculateLevelFromXp(newXp);
+      const updated = await tx.user.update({
+        where: { id: user.id },
+        data: {
+          xp: newXp,
+          level: newLevel,
+          lunarCoins: { increment: 125 },
+        },
+      });
+      await tx.achievementUnlock.upsert({
+        where: { userId_achievementId: { userId: user.id, achievementId: "duo_lunar_team" } },
+        update: {},
+        create: {
+          userId: user.id,
+          achievementId: "duo_lunar_team",
+          title: "Zero-G Kitchen Duo",
+        },
+      });
+      return { alreadyCompleted: false, xp: updated.xp, level: updated.level, lunarCoins: updated.lunarCoins };
+    });
+    return NextResponse.json(result);
+  }
+
+  const mission = MISSIONS.find((m) => m.id === body.missionId);
   if (!mission) {
     return NextResponse.json({ error: "Mission not found." }, { status: 404 });
   }
 
-  const existing = await prisma.missionProgress.findUnique({
-    where: { userId_missionId: { userId: user.id, missionId: mission.id } },
-  });
+  const result = await prisma.$transaction(async (tx) => {
+    const existing = await tx.missionProgress.findUnique({
+      where: { userId_missionId: { userId: user.id, missionId: mission.id } },
+    });
+    if (existing?.status === "COMPLETED") {
+      return { alreadyCompleted: true, xp: user.xp, level: user.level, lunarCoins: user.lunarCoins };
+    }
 
-  if (existing?.status === "COMPLETED") {
-    return NextResponse.json({ alreadyCompleted: true, xp: user.xp, level: user.level, lunarCoins: user.lunarCoins });
-  }
+    const newXp = user.xp + mission.rewardXp;
+    const newLevel = calculateLevelFromXp(newXp);
 
-  const newXp = user.xp + mission.rewardXp;
-  const newLevel = calculateLevelFromXp(newXp);
-
-  await prisma.$transaction(async (tx) => {
     await tx.missionProgress.upsert({
       where: { userId_missionId: { userId: user.id, missionId: mission.id } },
       update: { status: "COMPLETED", completedAt: new Date() },
@@ -63,7 +94,7 @@ export async function POST(req: Request) {
       },
     });
 
-    await tx.user.update({
+    const updated = await tx.user.update({
       where: { id: user.id },
       data: {
         xp: newXp,
@@ -81,14 +112,16 @@ export async function POST(req: Request) {
         title: `Completed: ${mission.title}`,
       },
     });
+
+    return {
+      completed: mission.id,
+      rewardXp: mission.rewardXp,
+      rewardCoins: mission.rewardCoins,
+      xp: updated.xp,
+      level: updated.level,
+      lunarCoins: updated.lunarCoins,
+    };
   });
 
-  return NextResponse.json({
-    completed: mission.id,
-    rewardXp: mission.rewardXp,
-    rewardCoins: mission.rewardCoins,
-    xp: newXp,
-    level: newLevel,
-    lunarCoins: user.lunarCoins + mission.rewardCoins,
-  });
+  return NextResponse.json(result);
 }
