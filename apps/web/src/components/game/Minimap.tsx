@@ -60,6 +60,7 @@ export function Minimap({
   const alienZone = toMap(18, 18);
   const o2City = toMap(O2_CITY_POS[0], O2_CITY_POS[2]);
   const marsOutpost = toMap(MARS_OUTPOST_POS[0], MARS_OUTPOST_POS[2]);
+  const loftOutpost = toMap(54, -54);
   const wp = activeWaypoint ? toMap(activeWaypoint[0], activeWaypoint[2]) : null;
 
   return (
@@ -130,6 +131,16 @@ export function Minimap({
           >
             <circle r={Math.max(7, 5 * scale)} fill="rgba(249,115,22,0.24)" stroke="#F97316" strokeWidth="1.5" />
             <text y="3" textAnchor="middle" fontSize="5.5" fill="#FDBA74" fontWeight="bold">MARS</text>
+          </g>
+
+          {/* Command Loft NE Corner Outpost (Click to set Waypoint) */}
+          <g
+            transform={`translate(${loftOutpost.x}, ${loftOutpost.y})`}
+            className="cursor-pointer"
+            onClick={() => onSelectWaypoint?.([54, 0, -54], "Command Loft")}
+          >
+            <circle r={Math.max(7, 5 * scale)} fill="rgba(20,184,166,0.24)" stroke="#14B8A6" strokeWidth="1.5" />
+            <text y="3" textAnchor="middle" fontSize="5.5" fill="#5EEAD4" fontWeight="bold">LOFT</text>
           </g>
 
           {/* Route Guidance Line to Active Waypoint */}

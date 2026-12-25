@@ -671,6 +671,28 @@ export function LunarSettlementScene({
         </Suspense>
       </group>
 
+      {/* NE Corner: Command Loft Office Outpost */}
+      <group position={[54, 0, -54]}>
+        <mesh position={[0, 0.06, 0]} receiveShadow>
+          <cylinderGeometry args={[9.5, 10.2, 0.14, 36]} />
+          <meshStandardMaterial color="#1E293B" metalness={0.5} roughness={0.45} />
+        </mesh>
+        <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[9.4, 0.11, 10, 48]} />
+          <meshStandardMaterial color="#14B8A6" emissive="#14B8A6" emissiveIntensity={1.5} />
+        </mesh>
+        <group position={[0, 0.14, 0]} rotation={[0, -0.75, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="user_loft_office.glb" />
+          </Suspense>
+        </group>
+        <Html position={[0, 6.2, 0]} center distanceFactor={20}>
+          <div className="px-3 py-1 bg-[#041E1C]/90 border-2 border-[#14B8A6] rounded-full text-xs font-display font-bold uppercase text-[#5EEAD4] whitespace-nowrap shadow-xl pointer-events-none">
+            LUNAR COMMAND LOFT • NE CORNER
+          </div>
+        </Html>
+      </group>
+
       {/* Embossed 3D Gold Moon Coins along the Settlement Path */}
       {[
         [4, 0, -2],

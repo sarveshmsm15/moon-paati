@@ -195,6 +195,11 @@ export function O2City3D() {
         <Suspense fallback={null}>
           <GlbModel file="original_space_diner.glb" />
         </Suspense>
+        <group position={[2.2, 0.14, 1.6]} rotation={[0, 0.45, 0]} scale={[0.85, 0.85, 0.85]}>
+          <Suspense fallback={null}>
+            <GlbModel file="user_retro_waiter.glb" />
+          </Suspense>
+        </group>
       </group>
       <group position={[-5.5, 0.14, -7.2]} rotation={[0, 0.3, 0]}>
         <Suspense fallback={null}>
