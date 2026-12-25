@@ -62,11 +62,10 @@ function terrainHeight(x: number, z: number): number {
     }
   }
 
-  // Outer perimeter lunar ridge hills
+  // Smoothly blend outer perimeter back down to y = 0 so terrain joins the infinite apron seamlessly
   const distFromCenter = Math.hypot(x, z);
-  if (distFromCenter > 48) {
-    h += Math.min(5.2, (distFromCenter - 48) * 0.22);
-  }
+  const edgeFade =
+    distFromCenter > 52 ? Math.max(0, 1 - (distFromCenter - 52) / 16) : 1;
 
   // Smooth blend near pads so there is no sharp step
   let minPadDist = 999;
@@ -74,7 +73,7 @@ function terrainHeight(x: number, z: number): number {
     minPadDist = Math.min(minPadDist, Math.max(0, Math.hypot(x - px, z - pz) - pr));
   }
   const blend = Math.min(1, minPadDist / 3.5);
-  return h * blend;
+  return h * blend * edgeFade;
 }
 
 function seededRandom(seed: number): number {
@@ -84,11 +83,15 @@ function seededRandom(seed: number): number {
 
 export function LunarTerrain3D({
   surfaceTex,
+  normalTex,
 }: {
   surfaceTex: THREE.Texture | null;
+  normalTex: THREE.Texture | null;
 }) {
   const rocksRef = useRef<THREE.InstancedMesh>(null);
   const dustRef = useRef<THREE.Points>(null);
+  const terrainNormalScale = useMemo(() => new THREE.Vector2(1.4, 1.4), []);
+  const apronNormalScale = useMemo(() => new THREE.Vector2(1.1, 1.1), []);
 
   // 3D displaced regolith geometry
   const terrainGeo = useMemo(() => {
@@ -178,28 +181,30 @@ export function LunarTerrain3D({
 
   return (
     <group>
-      {/* 3D Displaced Apollo Lunar Regolith Terrain */}
+      {/* 3D Displaced Seamless Procedural Lunar Regolith Terrain */}
       <mesh geometry={terrainGeo} receiveShadow>
         <meshStandardMaterial
-          key={surfaceTex ? "terrain-tex" : "terrain-raw"}
+          key={surfaceTex && normalTex ? "terrain-pbr" : surfaceTex ? "terrain-tex" : "terrain-raw"}
           map={surfaceTex}
-          bumpMap={surfaceTex}
-          bumpScale={0.85}
-          color={surfaceTex ? "#FFFFFF" : "#6B7280"}
-          roughness={0.95}
-          metalness={0.04}
+          normalMap={normalTex}
+          normalScale={terrainNormalScale}
+          color={surfaceTex ? "#CBD5E1" : "#6B7280"}
+          roughness={0.94}
+          metalness={0.05}
         />
       </mesh>
 
-      {/* Vast Infinite Horizon Regolith Apron (prevents ever seeing Moon's edge) */}
-      <mesh position={[0, -0.35, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[360, 360]} />
+      {/* Vast Seamless Infinite Horizon Regolith Floor (zero square edges, blends into space fog) */}
+      <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[1000, 1000]} />
         <meshStandardMaterial
-          key={surfaceTex ? "apron-tex" : "apron-raw"}
+          key={surfaceTex && normalTex ? "apron-pbr" : surfaceTex ? "apron-tex" : "apron-raw"}
           map={surfaceTex}
-          color={surfaceTex ? "#CBD5E1" : "#4B5563"}
-          roughness={0.97}
-          metalness={0.02}
+          normalMap={normalTex}
+          normalScale={apronNormalScale}
+          color={surfaceTex ? "#B8C4D4" : "#4B5563"}
+          roughness={0.96}
+          metalness={0.03}
         />
       </mesh>
 

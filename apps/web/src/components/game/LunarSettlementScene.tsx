@@ -321,18 +321,26 @@ export function LunarSettlementScene({
   }, [onAliensUpdate, onEnemyDefeated, onCombatHit]);
 
   const [surfaceTex, setSurfaceTex] = useState<THREE.Texture | null>(null);
+  const [normalTex, setNormalTex] = useState<THREE.Texture | null>(null);
   const [skyMoonTex, setSkyMoonTex] = useState<THREE.Texture | null>(null);
   const [nebulaTex, setNebulaTex] = useState<THREE.Texture | null>(null);
 
   useEffect(() => {
     const loader = new THREE.TextureLoader();
-    loader.load(getAssetPath("/images/moon-surface.jpg"), (tex) => {
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(10, 10);
-      tex.anisotropy = 8;
+    loader.load(getAssetPath("/images/user_moon_surface.jpg"), (tex) => {
+      tex.wrapS = THREE.MirroredRepeatWrapping;
+      tex.wrapT = THREE.MirroredRepeatWrapping;
+      tex.repeat.set(8, 8);
+      tex.anisotropy = 4;
       tex.colorSpace = THREE.SRGBColorSpace;
       setSurfaceTex(tex);
+    });
+    loader.load(getAssetPath("/images/user_moon_normal.jpg"), (tex) => {
+      tex.wrapS = THREE.MirroredRepeatWrapping;
+      tex.wrapT = THREE.MirroredRepeatWrapping;
+      tex.repeat.set(14, 14);
+      tex.anisotropy = 4;
+      setNormalTex(tex);
     });
     loader.load(getAssetPath("/images/full-moon.png"), (tex) => {
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -342,7 +350,7 @@ export function LunarSettlementScene({
       tex.wrapS = THREE.MirroredRepeatWrapping;
       tex.wrapT = THREE.MirroredRepeatWrapping;
       tex.repeat.set(2, 2);
-      tex.anisotropy = 8;
+      tex.anisotropy = 4;
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.needsUpdate = true;
       setNebulaTex(tex);
@@ -575,7 +583,7 @@ export function LunarSettlementScene({
   return (
     <>
       <color attach="background" args={["#020412"]} />
-      <fog attach="fog" args={["#020412", 52, 134]} />
+      <fog attach="fog" args={["#030616", 48, 128]} />
 
       {/* Seamless 360° Deep-Space Starfield Sky Dome */}
       <mesh>
@@ -657,7 +665,7 @@ export function LunarSettlementScene({
       </mesh>
 
       {/* 3D Displaced Apollo Lunar Surface, Craters, Rocks & Dust Particles */}
-      <LunarTerrain3D surfaceTex={surfaceTex} />
+      <LunarTerrain3D surfaceTex={surfaceTex} normalTex={normalTex} />
 
       {/* Titanium Base Walkways with Glowing Edge Strips */}
       <mesh position={[0, 0.03, -4]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
