@@ -5,7 +5,7 @@ import { Html } from "@react-three/drei";
 import type { AlienEnemyState } from "@moon-paati/shared-types";
 import { GlbModel } from "./GlbModel";
 
-export function AlienEnemies({ aliens }: { aliens: AlienEnemyState[] }) {
+function AlienEnemiesInner({ aliens }: { aliens: AlienEnemyState[] }) {
   const now = Date.now();
 
   return (
@@ -44,20 +44,22 @@ export function AlienEnemies({ aliens }: { aliens: AlienEnemyState[] }) {
             rotation={[0, alien.rotationY, 0]}
             scale={scale}
           >
-            {/* Compact Floating HP Bar */}
-            <Html position={[0, 2.1, 0]} center distanceFactor={9}>
-              <div className="flex flex-col items-center gap-0.5 pointer-events-none">
-                <span className="text-[8px] font-orbitron uppercase tracking-wider text-white bg-[#000015]/85 px-1.5 py-0.5 rounded whitespace-nowrap">
-                  {alien.name} {isStunned ? "⚡STUNNED" : ""}
-                </span>
-                <div className="w-12 h-1 bg-black/85 border border-white/25 overflow-hidden rounded-full">
-                  <div
-                    className="h-full bg-[#D91F40] transition-all"
-                    style={{ width: `${hpPct}%` }}
-                  />
+            {/* Compact Floating HP Bar (only mounted when discovered, damaged, or stunned to cut DOM thrashing) */}
+            {(alien.discovered || isStunned || alien.hp < alien.maxHp) && (
+              <Html position={[0, 2.1, 0]} center>
+                <div className="flex flex-col items-center gap-0.5 pointer-events-none">
+                  <span className="text-[8px] font-orbitron uppercase tracking-wider text-white bg-[#000015]/85 px-1.5 py-0.5 rounded whitespace-nowrap">
+                    {alien.name} {isStunned ? "⚡STUNNED" : ""}
+                  </span>
+                  <div className="w-12 h-1 bg-black/85 border border-white/25 overflow-hidden rounded-full">
+                    <div
+                      className="h-full bg-[#D91F40] transition-all"
+                      style={{ width: `${hpPct}%` }}
+                    />
+                  </div>
                 </div>
-              </div>
-            </Html>
+              </Html>
+            )}
 
             {/* Blender GLB Alien Character for ALL alien classes + class-specific 3D gear */}
             <Suspense fallback={null}>
@@ -89,7 +91,7 @@ export function AlienEnemies({ aliens }: { aliens: AlienEnemyState[] }) {
             )}
 
             {alien.type === "armored_rock" && (
-              <mesh position={[0, 0.95, 0]} castShadow>
+              <mesh position={[0, 0.95, 0]}>
                 <torusGeometry args={[0.45, 0.1, 8, 16]} />
                 <meshStandardMaterial
                   color="#64748B"
@@ -126,3 +128,5 @@ export function AlienEnemies({ aliens }: { aliens: AlienEnemyState[] }) {
     </group>
   );
 }
+
+export const AlienEnemies = React.memo(AlienEnemiesInner);

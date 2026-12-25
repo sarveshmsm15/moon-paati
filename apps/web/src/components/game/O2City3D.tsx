@@ -119,8 +119,6 @@ function O2City3DInner() {
 
   return (
     <group position={O2_CITY_POS}>
-      <pointLight position={[0, 10, 0]} intensity={3.2} distance={34} color="#7DD3FC" />
-
       {/* Mega O2 City Foundation Deck (Expanded New O2 World!) */}
       <mesh position={[0, 0.06, 0]} receiveShadow>
         <cylinderGeometry args={[25.0, 26.2, 0.14, 56]} />
@@ -565,7 +563,7 @@ function O2City3DInner() {
         </Suspense>
       </group>
 
-      <Html position={[0, 26.2, 0]} center distanceFactor={22}>
+      <Html position={[0, 26.2, 0]} center>
         <div className="px-3.5 py-1 bg-[#000015]/90 border-2 border-[#38BDF8] rounded-full text-xs font-display font-bold uppercase text-[#7DD3FC] whitespace-nowrap shadow-xl pointer-events-none">
           NEW O2 WORLD • MEGA METROPOLIS
         </div>

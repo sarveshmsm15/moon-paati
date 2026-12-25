@@ -148,15 +148,15 @@ function PlayCanvasWrapperInner(props: PlayCanvasWrapperProps) {
         key={canvasKey}
         shadows={!isTouchOrCompact}
         camera={{ position: [0, 5, 10], fov: 50, near: 0.25, far: 1150 }}
-        // Crisp native resolution on mobile & tablet (eliminates blur!) while capping peak Retina fill-rate
-        dpr={isTouchOrCompact ? [1, 1.25] : [1, 1.5]}
+        // Crisp anti-aliased resolution with capped fill-rate so desktop, tablet & mobile stay locked smooth
+        dpr={isTouchOrCompact ? [1, 1.1] : [1, 1.25]}
         gl={{
           antialias: true,
           powerPreference: "high-performance",
           failIfMajorPerformanceCaveat: false,
           stencil: false,
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.15,
+          toneMappingExposure: 1.18,
         }}
         onCreated={handleCreated}
       >

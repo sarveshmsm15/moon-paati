@@ -127,9 +127,9 @@ function LunarTerrain3DInner({
     return geo;
   }, [isCompactOrTouch]);
 
-  // Precompute Alien Flora transforms scattered all over the spacious Moon (8 on mobile/tablet, 18 on desktop)
+  // Precompute Alien Flora transforms scattered all over the spacious Moon (6 lightweight on mobile/tablet, 8 on desktop)
   const alienPlantTransforms = useMemo(() => {
-    const targetCount = isCompactOrTouch ? 8 : 18;
+    const targetCount = isCompactOrTouch ? 6 : 8;
     const list: Array<{ pos: [number, number, number]; rotY: number; scale: number }> = [];
     let seed = 1;
     while (list.length < targetCount && seed < 900) {
@@ -209,7 +209,7 @@ function LunarTerrain3DInner({
       </mesh>
 
       {/* Vast Seamless Infinite Horizon Regolith Ring (hollow center prevents poking through crater bowls!) */}
-      <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[68, 560, 48, 2]} />
         <meshStandardMaterial
           key={surfaceTex && normalTex ? "apron-pbr" : surfaceTex ? "apron-tex" : "apron-raw"}
@@ -239,7 +239,6 @@ function LunarTerrain3DInner({
           key={idx}
           position={[cx, 0.05, cz]}
           rotation={[Math.PI / 2, 0, 0]}
-          receiveShadow
         >
           <torusGeometry args={[cr * 0.92, depth * 0.22, 10, 32]} />
           <meshStandardMaterial

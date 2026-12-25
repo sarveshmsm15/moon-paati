@@ -185,7 +185,7 @@ function ZeroGImpactBurst({
           </mesh>
         ))}
       </group>
-      <Html position={[0, 0.9, 0]} center distanceFactor={10}>
+      <Html position={[0, 0.9, 0]} center>
         <div
           className={`font-display font-bold text-sm drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] whitespace-nowrap pointer-events-none ${crit ? "text-[#FFD400] scale-125" : "text-[#EF4444]"
             }`}
@@ -388,7 +388,7 @@ function LunarSettlementSceneInner({
       tex.wrapS = THREE.MirroredRepeatWrapping;
       tex.wrapT = THREE.MirroredRepeatWrapping;
       tex.repeat.set(8, 8);
-      tex.anisotropy = 4;
+      tex.anisotropy = 2;
       tex.colorSpace = THREE.SRGBColorSpace;
       setSurfaceTex(tex);
     });
@@ -396,7 +396,7 @@ function LunarSettlementSceneInner({
       tex.wrapS = THREE.MirroredRepeatWrapping;
       tex.wrapT = THREE.MirroredRepeatWrapping;
       tex.repeat.set(14, 14);
-      tex.anisotropy = 4;
+      tex.anisotropy = 2;
       setNormalTex(tex);
     });
   }, []);
@@ -713,7 +713,6 @@ function LunarSettlementSceneInner({
 
   return (
     <>
-      <color attach="background" args={["#01020A"]} />
       <fog attach="fog" args={["#020410", 60, 175]} />
 
       {/* Full 360° Real 3D Space Starfield (from need-some-space.zip) */}
@@ -731,20 +730,20 @@ function LunarSettlementSceneInner({
       {/* Floating 3D Earth suspended alone far out in deep space (from earth_8k.glb -> 1.47 MB user_earth.glb) */}
       <FloatingEarth3D offset={[175, 118, -320]} scale={26} />
 
-      <hemisphereLight args={["#E2E8F0", "#3B4252", 0.92]} />
+      <hemisphereLight args={["#E2E8F0", "#3B4252", 1.25]} />
       <directionalLight
         position={[24, 30, 18]}
-        intensity={2.2}
+        intensity={2.45}
         color="#FFFDF5"
         castShadow={!isCompact}
-        shadow-mapSize={isCompact ? [512, 512] : [1024, 1024]}
-        shadow-camera-left={-32}
-        shadow-camera-right={32}
-        shadow-camera-top={32}
-        shadow-camera-bottom={-32}
-        shadow-bias={-0.0004}
+        shadow-mapSize={[512, 512]}
+        shadow-camera-left={-28}
+        shadow-camera-right={28}
+        shadow-camera-top={28}
+        shadow-camera-bottom={-28}
+        shadow-bias={-0.0005}
       />
-      <directionalLight position={[-18, 10, -16]} intensity={0.45} color="#60A5FA" />
+      <directionalLight position={[-18, 10, -16]} intensity={0.62} color="#60A5FA" />
 
       {/* Blender-Exported Lunar Lander Shuttle & Indian Flag (Images 1 & 2) */}
       <group position={[-10, 0, -11]} rotation={[0, 0.5, 0]}>
@@ -778,7 +777,6 @@ function LunarSettlementSceneInner({
       {/* NE Night Market: Chinese Food Stall Plaza */}
       <DistanceCull center={[34, 0, -28]} maxDist={115}>
         <group position={[34, 0, -28]}>
-          <pointLight position={[0, 5.2, 1.5]} intensity={2.6} distance={22} color="#FDBA74" />
           <mesh position={[0, 0.06, 0]} receiveShadow>
             <cylinderGeometry args={[7.4, 7.9, 0.14, 32]} />
             <meshStandardMaterial color="#1F171A" roughness={0.78} metalness={0.18} />
@@ -792,7 +790,7 @@ function LunarSettlementSceneInner({
               <GlbModel file="user_chinese_food_stall.glb" />
             </Suspense>
           </group>
-          <Html position={[0, 6.2, 0]} center distanceFactor={20}>
+          <Html position={[0, 6.2, 0]} center>
             <div className="px-3 py-1 bg-[#220B0B]/92 border-2 border-[#F97316] rounded-full text-[11px] font-display font-bold uppercase tracking-wider text-[#FED7AA] whitespace-nowrap shadow-xl pointer-events-none">
               NIGHT FOOD STALL • NE
             </div>
@@ -967,7 +965,7 @@ function LunarSettlementSceneInner({
               <GlbModel file="user_swamp_cabin.glb" />
             </Suspense>
           </group>
-          <Html position={[0, 5.5, 0]} center distanceFactor={18}>
+          <Html position={[0, 5.5, 0]} center>
             <div className="px-3 py-1 bg-[#071A12]/90 border-2 border-[#22C55E] rounded-full text-xs font-display font-bold uppercase text-[#86EFAC] whitespace-nowrap shadow-xl pointer-events-none">
               SWAMP CABIN • SOUTH BAYOU
             </div>
@@ -991,7 +989,7 @@ function LunarSettlementSceneInner({
               <GlbModel file="user_loft_office.glb" />
             </Suspense>
           </group>
-          <Html position={[0, 6.2, 0]} center distanceFactor={20}>
+          <Html position={[0, 6.2, 0]} center>
             <div className="px-3 py-1 bg-[#041E1C]/90 border-2 border-[#14B8A6] rounded-full text-xs font-display font-bold uppercase text-[#5EEAD4] whitespace-nowrap shadow-xl pointer-events-none">
               LUNAR COMMAND LOFT • NE CORNER
             </div>
@@ -1002,7 +1000,6 @@ function LunarSettlementSceneInner({
       {/* SW Corner: Velnoria Midnight Sanctuary */}
       <DistanceCull center={[-135, 0, 135]} maxDist={125}>
         <group position={[-135, 0, 135]}>
-          <pointLight position={[0, 5, 0]} intensity={2.4} distance={20} color="#C084FC" />
           <mesh position={[0, 0.06, 0]} receiveShadow>
             <cylinderGeometry args={[7.8, 8.4, 0.14, 36]} />
             <meshStandardMaterial color="#140C24" metalness={0.5} roughness={0.45} />
@@ -1016,7 +1013,7 @@ function LunarSettlementSceneInner({
               <GlbModel file="user_velnoria.glb" />
             </Suspense>
           </group>
-          <Html position={[0, 3.6, 0]} center distanceFactor={18}>
+          <Html position={[0, 3.6, 0]} center>
             <div className="px-3 py-1 bg-[#140724]/90 border-2 border-[#A855F7] rounded-full text-xs font-display font-bold uppercase text-[#E9D5FF] whitespace-nowrap shadow-xl pointer-events-none">
               MIDNIGHT SANCTUARY • SW CORNER
             </div>
@@ -1027,7 +1024,6 @@ function LunarSettlementSceneInner({
       {/* Far East: Alien World Bio-Sector */}
       <DistanceCull center={[165, 0, 0]} maxDist={130}>
         <group position={[165, 0, 0]}>
-          <pointLight position={[0, 7, 0]} intensity={2.8} distance={26} color="#EC4899" />
           <mesh position={[0, 0.06, 0]} receiveShadow>
             <cylinderGeometry args={[12.8, 13.5, 0.14, 40]} />
             <meshStandardMaterial color="#180822" metalness={0.45} roughness={0.5} />
@@ -1041,7 +1037,7 @@ function LunarSettlementSceneInner({
               <GlbModel file="user_alien_world.glb" />
             </Suspense>
           </group>
-          <Html position={[0, 7.2, 0]} center distanceFactor={20}>
+          <Html position={[0, 7.2, 0]} center>
             <div className="px-3 py-1 bg-[#1D0522]/90 border-2 border-[#EC4899] rounded-full text-xs font-display font-bold uppercase text-[#F9A8D4] whitespace-nowrap shadow-xl pointer-events-none">
               ALIEN WORLD • FAR EAST
             </div>
@@ -1052,8 +1048,6 @@ function LunarSettlementSceneInner({
       {/* Far West: Stone Monument Sector (Museum-grade granite & champagne-gold sanctuary terrace) */}
       <DistanceCull center={[-165, 0, 0]} maxDist={135}>
         <group position={[-165, 0, 0]}>
-          <pointLight position={[0, 8.5, 0]} intensity={3.2} distance={34} color="#FDE68A" />
-          <pointLight position={[0, 5.5, 9]} intensity={1.8} distance={22} color="#E2E8F0" />
           {/* Lower stepped basalt plinth */}
           <mesh position={[0, 0.05, 0]} receiveShadow>
             <cylinderGeometry args={[14.8, 15.6, 0.14, 48]} />
@@ -1098,7 +1092,7 @@ function LunarSettlementSceneInner({
               <GlbModel file="user_cemetery.glb" />
             </Suspense>
           </group>
-          <Html position={[0, 6.2, 0]} center distanceFactor={22}>
+          <Html position={[0, 6.2, 0]} center>
             <div className="px-3.5 py-1 bg-[#141922]/90 border border-[#D6B36A]/80 rounded-full text-[11px] font-display font-bold uppercase tracking-wider text-[#FDE68A] whitespace-nowrap shadow-2xl backdrop-blur-sm pointer-events-none">
               STONE MONUMENT • FAR WEST
             </div>
@@ -1138,7 +1132,6 @@ function LunarSettlementSceneInner({
 
       {/* ZONE 0: PAATI'S LUNAR KITCHEN */}
       <group position={[0, 0, -7]}>
-        <pointLight position={[0, 3.6, 0]} intensity={2.4} distance={16} color="#FDE68A" />
         {/* Titanium Pad + Gold Thermal Trim */}
         <mesh position={[0, 0.06, 0]} receiveShadow>
           <cylinderGeometry args={[5.1, 5.4, 0.14, 36]} />
@@ -1246,7 +1239,7 @@ function LunarSettlementSceneInner({
             )}
           </group>
         )}
-        <Html position={[0, 5.4, 0]} center distanceFactor={14}>
+        <Html position={[0, 5.4, 0]} center>
           <div className="px-2.5 py-0.5 bg-[#000015]/85 border border-[#F59E0B]/70 rounded text-[10px] font-orbitron font-bold text-[#FCD052] whitespace-nowrap pointer-events-none">
             PAATI&apos;S KITCHEN
           </div>
@@ -1256,7 +1249,6 @@ function LunarSettlementSceneInner({
 
       {/* LOCATION A: LUNAR GREENHOUSE */}
       <group position={[18, 0, -4]}>
-        <pointLight position={[0, 3.6, 0]} intensity={2.4} distance={16} color="#4ADE80" />
         <mesh position={[0, 0.06, 0]} receiveShadow>
           <cylinderGeometry args={[5.4, 5.7, 0.14, 36]} />
           <meshStandardMaterial color="#94A3B8" metalness={0.5} roughness={0.4} />
@@ -1282,7 +1274,7 @@ function LunarSettlementSceneInner({
           <boxGeometry args={[3.0, 0.22, 1.0]} />
           <meshStandardMaterial color="#22C55E" roughness={0.7} />
         </mesh>
-        <Html position={[0, 5.8, 0]} center distanceFactor={14}>
+        <Html position={[0, 5.8, 0]} center>
           <div className="px-2.5 py-0.5 bg-[#000015]/85 border border-[#1DE29B]/70 rounded text-[10px] font-orbitron font-bold text-[#1DE29B] whitespace-nowrap pointer-events-none">
             LUNAR GREENHOUSE
           </div>
@@ -1291,12 +1283,6 @@ function LunarSettlementSceneInner({
 
       {/* LOCATION C: APOLLO-STYLE SUPPLY & RESEARCH HABITAT */}
       <group position={[-18, 0, -4]}>
-        <pointLight
-          position={[0, 4.2, 1.5]}
-          intensity={2.6}
-          distance={18}
-          color={worldState?.oxygenRepaired ? "#1DE29B" : "#38BDF8"}
-        />
         {/* Metallic Titanium Landing Pad + Hazard Rim */}
         <mesh position={[0, 0.06, 0]} receiveShadow>
           <cylinderGeometry args={[5.2, 5.5, 0.14, 36]} />
@@ -1332,7 +1318,7 @@ function LunarSettlementSceneInner({
           />
         </mesh>
 
-        <Html position={[0, 4.9, 0]} center distanceFactor={14}>
+        <Html position={[0, 4.9, 0]} center>
           <div className="px-2.5 py-0.5 bg-[#000015]/85 border border-[#38BDF8]/70 rounded text-[10px] font-orbitron font-bold text-[#38BDF8] whitespace-nowrap pointer-events-none">
             SCI-FI LAB
           </div>
@@ -1351,7 +1337,7 @@ function LunarSettlementSceneInner({
             <GlbModel file="lunar_rover.glb" />
           </Suspense>
         </group>
-        <Html position={[0, 2.8, 0]} center distanceFactor={20}>
+        <Html position={[0, 2.8, 0]} center>
           <div className="px-3 py-1 bg-[#111726]/90 border border-[#BDD6E6]/60 text-xs font-display text-[#BDD6E6] whitespace-nowrap">
             CRATER EXPLORATION ZONE
           </div>
@@ -1360,7 +1346,6 @@ function LunarSettlementSceneInner({
 
       {/* LOCATION D: ALIEN TERRITORY (Blender Glowing Crystals & Alien Mushrooms) */}
       <group position={[18, 0, 18]}>
-        <pointLight position={[0, 3.0, 0]} intensity={2.2} distance={15} color="#A855F7" />
         <group position={[-2.5, 0, -1.5]}>
           <Suspense fallback={null}>
             <GlbModel file="crystal.glb" />
@@ -1371,7 +1356,7 @@ function LunarSettlementSceneInner({
             <GlbModel file="crystal.glb" scale={0.85} />
           </Suspense>
         </group>
-        <Html position={[0, 3.4, 0]} center distanceFactor={20}>
+        <Html position={[0, 3.4, 0]} center>
           <div className="px-3 py-1 bg-[#111726]/90 border border-[#A855F7] text-xs font-display text-[#C084FC] whitespace-nowrap">
             ALIEN TERRITORY
           </div>
@@ -1418,7 +1403,7 @@ function LunarSettlementSceneInner({
               />
             </mesh>
             {!cleared && (
-              <Html position={[0, 2.75, 0]} center distanceFactor={14}>
+              <Html position={[0, 2.75, 0]} center>
                 <div
                   className="px-2 py-0.5 bg-[#000015]/85 border rounded-full text-[9px] font-display font-bold uppercase whitespace-nowrap pointer-events-none"
                   style={{ borderColor: gate.color, color: gate.color }}
@@ -1441,25 +1426,29 @@ function LunarSettlementSceneInner({
         <ZeroGImpactBurst key={fx.id} position={fx.pos} dmg={fx.dmg} crit={fx.crit} />
       ))}
 
-      {/* Allied Squad Astronauts defending the Moon Base perimeter */}
-      <AstronautAvatar
-        position={[9.5, 0, 12.5]}
-        rotationY={0.8}
-        animation="walk"
-        customization={kabirCustomization}
-        label="SQUAD • KABIR"
-        isFloating
-        isFiring={false}
-      />
-      <AstronautAvatar
-        position={[-10.5, 0, 10.5]}
-        rotationY={-0.6}
-        animation="walk"
-        customization={meeraCustomization}
-        label="SQUAD • MEERA-2"
-        isFloating
-        isFiring={false}
-      />
+      {/* Allied Squad Astronauts defending the Moon Base perimeter (desktop only for 3x faster mobile/tablet FPS) */}
+      {!isCompact && (
+        <>
+          <AstronautAvatar
+            position={[9.5, 0, 12.5]}
+            rotationY={0.8}
+            animation="walk"
+            customization={kabirCustomization}
+            label="SQUAD • KABIR"
+            isFloating
+            isFiring={false}
+          />
+          <AstronautAvatar
+            position={[-10.5, 0, 10.5]}
+            rotationY={-0.6}
+            animation="walk"
+            customization={meeraCustomization}
+            label="SQUAD • MEERA-2"
+            isFloating
+            isFiring={false}
+          />
+        </>
+      )}
 
       {/* 5 Stylized Alien Enemies */}
       <AlienEnemies aliens={aliens} />
@@ -1525,7 +1514,7 @@ function LunarSettlementSceneInner({
             <ringGeometry args={[1.4, 1.65, 32]} />
             <meshBasicMaterial color={bikeUnlocked ? "#22C55E" : "#F59E0B"} transparent opacity={0.8} side={2} />
           </mesh>
-          <Html position={[0, 2.0, 0]} center distanceFactor={13}>
+          <Html position={[0, 2.0, 0]} center>
             <div className={`px-2 py-0.5 rounded border text-[9px] font-display font-bold uppercase whitespace-nowrap pointer-events-none ${bikeUnlocked
               ? "bg-[#052E16]/90 border-[#22C55E] text-[#4ADE80]"
               : "bg-[#111726]/90 border-[#F59E0B] text-[#FCD052]"
@@ -1545,7 +1534,7 @@ function LunarSettlementSceneInner({
             <ringGeometry args={[2.1, 2.38, 36]} />
             <meshBasicMaterial color={carUnlocked ? "#22C55E" : "#F59E0B"} transparent opacity={0.8} side={2} />
           </mesh>
-          <Html position={[0, 2.25, 0]} center distanceFactor={13}>
+          <Html position={[0, 2.25, 0]} center>
             <div className={`px-2 py-0.5 rounded border text-[9px] font-display font-bold uppercase whitespace-nowrap pointer-events-none ${carUnlocked
               ? "bg-[#052E16]/90 border-[#22C55E] text-[#4ADE80]"
               : "bg-[#111726]/90 border-[#F59E0B] text-[#FCD052]"
@@ -1578,7 +1567,7 @@ function LunarSettlementSceneInner({
             <Suspense fallback={null}>
               <GlbModel file="lunar_car.glb" />
             </Suspense>
-            <Html position={[0, 2.35, 0]} center distanceFactor={11}>
+            <Html position={[0, 2.35, 0]} center>
               <div className="px-2 py-0.5 bg-[#000015]/88 border border-[#FFD400] rounded text-[9px] font-orbitron font-bold uppercase text-[#FFD400] whitespace-nowrap pointer-events-none">
                 {displayName} • ROVER
               </div>

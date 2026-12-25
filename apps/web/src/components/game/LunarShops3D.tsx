@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { getAssetPath } from "@/lib/assetPath";
 import { Ingredient3DModel } from "./Ingredient3DModel";
 import { GlbModel } from "./GlbModel";
+import { DistanceCull } from "./DistanceCull";
 
 export interface ShopConfig {
   id: string;
@@ -105,8 +106,7 @@ function ShopKiosk({ shop }: { shop: ShopConfig }) {
         <Suspense fallback={null}>
           <GlbModel file={glbFile} />
         </Suspense>
-        <pointLight position={[0, 2.8, 2.2]} intensity={2.2} distance={11} color={shop.accent} />
-        <Html position={[0, 4.35, 0]} center distanceFactor={14}>
+        <Html position={[0, 4.35, 0]} center>
           <div
             className="px-2.5 py-0.5 bg-[#000015]/88 border rounded text-[10px] font-display font-bold uppercase whitespace-nowrap pointer-events-none"
             style={{ borderColor: shop.accent, color: shop.accent }}
@@ -179,10 +179,7 @@ function ShopKiosk({ shop }: { shop: ShopConfig }) {
         <meshStandardMaterial color={shop.accent} emissive={shop.accent} emissiveIntensity={1.4} />
       </mesh>
 
-      {/* Warm Kiosk Interior Light */}
-      <pointLight position={[0, 2.8, 1.8]} intensity={1.8} distance={9} color={shop.accent} />
-
-      <Html position={[0, 4.1, 0]} center distanceFactor={13}>
+      <Html position={[0, 4.1, 0]} center>
         <div
           className="px-2.5 py-0.5 bg-[#000015]/85 border rounded text-[10px] font-display font-bold uppercase whitespace-nowrap pointer-events-none"
           style={{ borderColor: shop.accent, color: shop.accent }}
@@ -194,12 +191,16 @@ function ShopKiosk({ shop }: { shop: ShopConfig }) {
   );
 }
 
-export function LunarShops3D() {
+function LunarShops3DInner() {
   return (
     <group>
       {LUNAR_SHOPS.map((shop) => (
-        <ShopKiosk key={shop.id} shop={shop} />
+        <DistanceCull key={shop.id} center={shop.position} maxDist={90}>
+          <ShopKiosk shop={shop} />
+        </DistanceCull>
       ))}
     </group>
   );
 }
+
+export const LunarShops3D = React.memo(LunarShops3DInner);

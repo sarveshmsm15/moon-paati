@@ -102,10 +102,10 @@ function useBinaryPointCloud(file: string, maxPoints?: number): THREE.BufferGeom
  * Full 360° 3D deep-space starfield from user-supplied need-some-space.zip (model.ply).
  * Tracks the camera position so the player can never reach the edge of space.
  */
-export function NeedSomeSpace3D({
+function NeedSomeSpace3DInner({
   compact = false,
   scale = 1,
-  pointSize = 2.6,
+  pointSize = 1.9,
 }: {
   compact?: boolean;
   scale?: number;
@@ -113,7 +113,7 @@ export function NeedSomeSpace3D({
 }) {
   const groupRef = useRef<THREE.Group>(null);
   const { camera } = useThree();
-  const geometry = useBinaryPointCloud("user_need_space.bin", compact ? 8000 : 28000);
+  const geometry = useBinaryPointCloud("user_need_space.bin", compact ? 3200 : 8500);
   const sprite = useMemo(() => makeStarSpriteTexture(), []);
 
   useEffect(() => () => sprite.dispose(), [sprite]);
@@ -149,12 +149,12 @@ export function NeedSomeSpace3D({
  * Monumental 3D spiral galaxy from user-supplied our-milky-way-galaxy.zip (milkyway_natural.ply).
  * Follows the camera softly so it arches overhead across the entire infinite lunar world.
  */
-export function MilkyWayGalaxy3D({
+function MilkyWayGalaxy3DInner({
   compact = false,
   position = [-30, 92, -165] as [number, number, number],
   rotation = [1.08, 0.28, -0.42] as [number, number, number],
   scale = 1.9,
-  pointSize = 2.35,
+  pointSize = 1.85,
   followCamera = true,
   driftSpeed = 0.012,
 }: {
@@ -169,7 +169,7 @@ export function MilkyWayGalaxy3D({
   const anchorRef = useRef<THREE.Group>(null);
   const spinRef = useRef<THREE.Points>(null);
   const { camera } = useThree();
-  const geometry = useBinaryPointCloud("user_milky_way.bin", compact ? 8000 : 38000);
+  const geometry = useBinaryPointCloud("user_milky_way.bin", compact ? 3200 : 10000);
   const sprite = useMemo(() => makeStarSpriteTexture(), []);
 
   useEffect(() => () => sprite.dispose(), [sprite]);
@@ -219,7 +219,7 @@ export function MilkyWayGalaxy3D({
  * Floating 3D Earth (optimized from user-uploaded earth_8k.glb -> 1.47 MB user_earth.glb)
  * suspended alone far out in deep space, gently tracking camera distance with slow planetary spin.
  */
-export function FloatingEarth3D({
+function FloatingEarth3DInner({
   offset = [175, 118, -320] as [number, number, number],
   scale = 26,
 }: {
@@ -267,3 +267,7 @@ export function FloatingEarth3D({
     </group>
   );
 }
+
+export const NeedSomeSpace3D = React.memo(NeedSomeSpace3DInner);
+export const MilkyWayGalaxy3D = React.memo(MilkyWayGalaxy3DInner);
+export const FloatingEarth3D = React.memo(FloatingEarth3DInner);

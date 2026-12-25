@@ -46,8 +46,8 @@ function AnimatedAstronautHq({
     copy.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
+        mesh.castShadow = false;
+        mesh.receiveShadow = false;
         mesh.frustumCulled = false;
         if (mesh.material && !Array.isArray(mesh.material)) {
           const mat = mesh.material as THREE.MeshStandardMaterial;
@@ -162,10 +162,10 @@ function AstronautAvatarInner({
         }
       }
 
-      // Lock the blaster cleanly to the astronaut's REAL R_Wrist skeletal bone every frame!
+      // Lock the blaster cleanly to the astronaut's REAL R_Wrist skeletal bone
       if (blasterRef.current && wristBoneRef.current) {
-        wristBoneRef.current.updateWorldMatrix(true, false);
-        bodyRef.current.updateWorldMatrix(true, false);
+        wristBoneRef.current.updateWorldMatrix(false, false);
+        bodyRef.current.updateWorldMatrix(false, false);
         wristBoneRef.current.getWorldPosition(_wristWorldPos);
         bodyRef.current.worldToLocal(_wristWorldPos);
         wristBoneRef.current.getWorldQuaternion(_wristWorldQuat);
@@ -188,7 +188,7 @@ function AstronautAvatarInner({
   return (
     <group position={position} rotation={[0, rotationY, 0]}>
       {label && (
-        <Html position={[0, isFloating ? 2.85 : 2.35, 0]} center distanceFactor={10}>
+        <Html position={[0, isFloating ? 2.85 : 2.35, 0]} center>
           <div className="px-2 py-0.5 bg-[#000015]/85 border border-[#D91F40]/70 rounded text-[9px] font-orbitron font-bold uppercase tracking-wider text-white whitespace-nowrap pointer-events-none">
             {label}
           </div>

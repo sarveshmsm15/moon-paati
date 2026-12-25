@@ -47,8 +47,6 @@ function AnimatedMarsDiorama() {
 export function MarsDioramaOutpost() {
   return (
     <group position={MARS_OUTPOST_POS}>
-      <pointLight position={[0, 8, 0]} intensity={2.6} distance={28} color="#FB923C" />
-
       {/* Mars Outpost Landing Deck */}
       <mesh position={[0, 0.06, 0]} receiveShadow>
         <cylinderGeometry args={[11.5, 12.2, 0.14, 40]} />
@@ -66,7 +64,7 @@ export function MarsDioramaOutpost() {
         </Suspense>
       </ModelErrorBoundary>
 
-      <Html position={[0, 10.5, 0]} center distanceFactor={20}>
+      <Html position={[0, 10.5, 0]} center>
         <div className="px-3 py-1 bg-[#1A0D06]/90 border-2 border-[#F97316] rounded-full text-xs font-display font-bold uppercase text-[#FDBA74] whitespace-nowrap shadow-xl pointer-events-none">
           MARS DIORAMA • SE CORNER
         </div>

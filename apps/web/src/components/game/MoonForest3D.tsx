@@ -87,8 +87,6 @@ function MoonForest3DInner({ isCompact = false }: { isCompact?: boolean }) {
 
   return (
     <group position={MOON_FOREST_POS}>
-      <pointLight position={[0, 7.5, 0]} intensity={2.8} distance={32} color="#34D399" />
-
       {/* Mossy Lunar Jungle Floor Disc */}
       <mesh position={[0, 0.06, 0]} receiveShadow>
         <cylinderGeometry args={[20.5, 21.6, 0.14, 44]} />
@@ -206,7 +204,7 @@ function MoonForest3DInner({ isCompact = false }: { isCompact?: boolean }) {
         />
       </points>
 
-      <Html position={[0, 7.8, 0]} center distanceFactor={24}>
+      <Html position={[0, 7.8, 0]} center>
         <div className="px-3.5 py-1 bg-[#042419]/92 border-2 border-[#10B981] rounded-full text-[11px] font-display font-bold uppercase tracking-wider text-[#6EE7B7] whitespace-nowrap shadow-xl pointer-events-none">
           MOON FOREST • BIO-JUNGLE (N)
         </div>
