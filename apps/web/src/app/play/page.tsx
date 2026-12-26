@@ -35,6 +35,8 @@ import { FoodDeliveryModal, type DeliveryContract } from "@/components/game/Food
 import { Phase7HubModal, type HubTab } from "@/components/game/Phase7HubModal";
 import { Phase8HubModal } from "@/components/game/Phase8HubModal";
 import { SportsStudioModal } from "@/components/game/SportsStudioModal";
+import { EnvironmentPanelModal, type VehicleStyle } from "@/components/game/EnvironmentPanelModal";
+import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
   AnimationState,
@@ -142,6 +144,11 @@ export default function PlayPage() {
   const [showWorldHub, setShowWorldHub] = useState(false);
   const [showPhase8Hub, setShowPhase8Hub] = useState(false);
   const [showStudioModal, setShowStudioModal] = useState(false);
+  const [showAtmosModal, setShowAtmosModal] = useState(false);
+  const [quality, setQuality] = useState<QualityTier>("high");
+  const [timeMode, setTimeMode] = useState<TimeOfDayMode>("auto");
+  const [weather, setWeather] = useState<WeatherMode>("aurora");
+  const [vehicleStyle, setVehicleStyle] = useState<VehicleStyle>({ underglow: "#38BDF8", boostTier: 1 });
   const [savedPainting, setSavedPainting] = useState<string | null>(null);
   const [playerEmote, setPlayerEmote] = useState<string | null>(null);
   const [parkTickets, setParkTickets] = useState(20);
@@ -347,10 +354,34 @@ export default function PlayPage() {
     try {
       const p = localStorage.getItem("moonpaati_painting_v1");
       if (p) setSavedPainting(p);
+      const env = localStorage.getItem("moonpaati_phase9_v1");
+      if (env) {
+        const parsed = JSON.parse(env) as {
+          quality?: QualityTier;
+          timeMode?: TimeOfDayMode;
+          weather?: WeatherMode;
+          vehicleStyle?: VehicleStyle;
+        };
+        if (parsed.quality) setQuality(parsed.quality);
+        if (parsed.timeMode) setTimeMode(parsed.timeMode);
+        if (parsed.weather) setWeather(parsed.weather);
+        if (parsed.vehicleStyle) setVehicleStyle(parsed.vehicleStyle);
+      }
     } catch {
       // ignore
     }
   }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "moonpaati_phase9_v1",
+        JSON.stringify({ quality, timeMode, weather, vehicleStyle })
+      );
+    } catch {
+      // ignore
+    }
+  }, [quality, timeMode, weather, vehicleStyle]);
 
   // Persist Phase 7 progression (reputation, restaurant upgrades, bot mode)
   useEffect(() => {
@@ -442,10 +473,34 @@ export default function PlayPage() {
     try {
       const p = localStorage.getItem("moonpaati_painting_v1");
       if (p) setSavedPainting(p);
+      const env = localStorage.getItem("moonpaati_phase9_v1");
+      if (env) {
+        const parsed = JSON.parse(env) as {
+          quality?: QualityTier;
+          timeMode?: TimeOfDayMode;
+          weather?: WeatherMode;
+          vehicleStyle?: VehicleStyle;
+        };
+        if (parsed.quality) setQuality(parsed.quality);
+        if (parsed.timeMode) setTimeMode(parsed.timeMode);
+        if (parsed.weather) setWeather(parsed.weather);
+        if (parsed.vehicleStyle) setVehicleStyle(parsed.vehicleStyle);
+      }
     } catch {
       // ignore
     }
   }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "moonpaati_phase9_v1",
+        JSON.stringify({ quality, timeMode, weather, vehicleStyle })
+      );
+    } catch {
+      // ignore
+    }
+  }, [quality, timeMode, weather, vehicleStyle]);
 
   // Persist Phase 7 progression (reputation, restaurant upgrades, bot mode)
   useEffect(() => {
@@ -1199,6 +1254,10 @@ export default function PlayPage() {
         openedChestIds={openedChestIds}
         paintingUrl={savedPainting}
         playerEmote={playerEmote}
+        quality={quality}
+        timeMode={timeMode}
+        weather={weather}
+        vehicleStyle={vehicleStyle}
         onEnemyDefeated={handleEnemyDefeated}
         onCombatHit={handleCombatHit}
         onStarGatePassed={handleStarGatePassed}
@@ -1345,6 +1404,17 @@ export default function PlayPage() {
               {activeRoomCode} ({remotePlayers.length + 1})
             </div>
           )}
+          <button
+            type="button"
+            data-testid="atmos-hub-btn"
+            onClick={() => {
+              playSfx("click");
+              setShowAtmosModal(true);
+            }}
+            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-[#4F46E5] hover:bg-[#6366F1] rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
+          >
+            ✨ <span className="hidden sm:inline">Atmos</span>
+          </button>
           <button
             type="button"
             data-testid="studio-hub-btn"
@@ -2285,6 +2355,21 @@ export default function PlayPage() {
             }
           }}
           onClose={() => setShowStudioModal(false)}
+        />
+      )}
+
+      {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}
+      {showAtmosModal && (
+        <EnvironmentPanelModal
+          quality={quality}
+          timeMode={timeMode}
+          weather={weather}
+          vehicleStyle={vehicleStyle}
+          onChangeQuality={setQuality}
+          onChangeTimeMode={setTimeMode}
+          onChangeWeather={setWeather}
+          onChangeVehicleStyle={setVehicleStyle}
+          onClose={() => setShowAtmosModal(false)}
         />
       )}
 

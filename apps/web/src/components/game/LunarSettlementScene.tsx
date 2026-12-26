@@ -52,6 +52,14 @@ import {
   WATER_PARK_POS,
 } from "./Phase9World3D";
 import {
+  DynamicAtmosphere,
+  OrbitalMegacityBackdrop3D,
+  type QualityTier,
+  type TimeOfDayMode,
+  type WeatherMode,
+} from "./AtmosphereAndSkyline3D";
+import type { VehicleStyle } from "./EnvironmentPanelModal";
+import {
   AMUSEMENT_PARK_POS,
   HOME_PLOT_POS,
   LIVING_NPCS,
@@ -229,6 +237,10 @@ interface LunarSettlementSceneProps {
   openedChestIds?: string[];
   paintingUrl?: string | null;
   playerEmote?: string | null;
+  quality?: QualityTier;
+  timeMode?: TimeOfDayMode;
+  weather?: WeatherMode;
+  vehicleStyle?: VehicleStyle;
   bikeUnlocked?: boolean;
   carUnlocked?: boolean;
   collectedNodeIds?: string[];
@@ -379,6 +391,10 @@ function LunarSettlementSceneInner({
   openedChestIds = [],
   paintingUrl = null,
   playerEmote = null,
+  quality = "high",
+  timeMode = "auto",
+  weather = "aurora",
+  vehicleStyle = { underglow: "#38BDF8", boostTier: 1 },
   bikeUnlocked = false,
   carUnlocked = false,
   collectedNodeIds = [],
@@ -676,7 +692,11 @@ function LunarSettlementSceneInner({
               : isSprinting
                 ? 15.0
                 : 8.5;
-    const speed = isBoosted ? baseSpeed * 1.4 : baseSpeed;
+    const tuneMult =
+      activeVehicle !== "none"
+        ? 1 + (vehicleStyle.boostTier - 1) * 0.15
+        : 1.0;
+    const speed = (isBoosted ? baseSpeed * 1.4 : baseSpeed) * tuneMult;
 
     if (isMoving) {
       _inputVec.set(moveX, 0, moveZ).normalize();
@@ -902,7 +922,7 @@ function LunarSettlementSceneInner({
 
   return (
     <>
-      <fog attach="fog" args={["#020410", 110, 310]} />
+      <DynamicAtmosphere timeMode={timeMode} weather={weather} quality={quality} />
 
       {/* Full 360° Real 3D Space Starfield (from need-some-space.zip) */}
       <NeedSomeSpace3D compact={isCompact} />
@@ -916,23 +936,11 @@ function LunarSettlementSceneInner({
         pointSize={2.45}
       />
 
+      {/* Colossal Neon Orbital Megacity Skyline Backdrop (inspired by concept art) */}
+      <OrbitalMegacityBackdrop3D quality={quality} />
+
       {/* Floating 3D Earth suspended alone far out in deep space (from earth_8k.glb -> 1.47 MB user_earth.glb) */}
       <FloatingEarth3D offset={[175, 118, -320]} scale={26} />
-
-      <hemisphereLight args={["#E2E8F0", "#3B4252", 1.25]} />
-      <directionalLight
-        position={[24, 30, 18]}
-        intensity={2.45}
-        color="#FFFDF5"
-        castShadow={!isCompact}
-        shadow-mapSize={[512, 512]}
-        shadow-camera-left={-28}
-        shadow-camera-right={28}
-        shadow-camera-top={28}
-        shadow-camera-bottom={-28}
-        shadow-bias={-0.0005}
-      />
-      <directionalLight position={[-18, 10, -16]} intensity={0.62} color="#60A5FA" />
 
       {/* Blender-Exported Lunar Lander Shuttle & Indian Flag (Images 1 & 2) */}
       <group position={[-10, 0, -11]} rotation={[0, 0.5, 0]}>
@@ -1803,6 +1811,12 @@ function LunarSettlementSceneInner({
 
       {/* Local Player Astronaut OR Driven Vehicle */}
       <group ref={playerWrapperRef} position={[0, 0, 2]}>
+        {activeVehicle !== "none" && (
+          <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[1.25, 1.72, 32]} />
+            <meshBasicMaterial color={vehicleStyle.underglow} transparent opacity={0.85} side={2} />
+          </mesh>
+        )}
         {activeVehicle === "bike" ? (
           <group position={[0, 0.25, 0]}>
             <Suspense fallback={null}>

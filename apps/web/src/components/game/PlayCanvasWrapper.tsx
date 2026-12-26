@@ -16,6 +16,12 @@ import type {
   OwnedPet,
   PlacedFurniture,
 } from "@moon-paati/game-core";
+import type {
+  QualityTier,
+  TimeOfDayMode,
+  WeatherMode,
+} from "./AtmosphereAndSkyline3D";
+import type { VehicleStyle } from "./EnvironmentPanelModal";
 import {
   LunarSettlementScene,
   type InteractableTarget,
@@ -52,6 +58,10 @@ interface PlayCanvasWrapperProps {
   openedChestIds?: string[];
   paintingUrl?: string | null;
   playerEmote?: string | null;
+  quality?: QualityTier;
+  timeMode?: TimeOfDayMode;
+  weather?: WeatherMode;
+  vehicleStyle?: VehicleStyle;
   bikeUnlocked?: boolean;
   carUnlocked?: boolean;
   collectedNodeIds?: string[];
@@ -159,21 +169,31 @@ function PlayCanvasWrapperInner(props: PlayCanvasWrapperProps) {
     );
   }
 
+  const qTier = props.quality ?? (isTouchOrCompact ? "medium" : "high");
+  const dprRange: [number, number] =
+    qTier === "low"
+      ? [0.75, 0.9]
+      : qTier === "medium"
+        ? [1, 1.1]
+        : qTier === "high"
+          ? [1, 1.25]
+          : [1, 1.5];
+
   return (
     <SceneErrorBoundary>
       <Canvas
         key={canvasKey}
-        shadows={!isTouchOrCompact}
+        shadows={qTier === "high" || qTier === "ultra"}
         camera={{ position: [0, 5, 10], fov: 50, near: 0.25, far: 1650 }}
-        // Crisp anti-aliased resolution with capped fill-rate so desktop, tablet & mobile stay locked smooth
-        dpr={isTouchOrCompact ? [1, 1.1] : [1, 1.25]}
+        // Scalable resolution profiles (LOW/MEDIUM/HIGH/ULTRA) for smooth FPS across all hardware
+        dpr={dprRange}
         gl={{
-          antialias: true,
+          antialias: qTier !== "low",
           powerPreference: "high-performance",
           failIfMajorPerformanceCaveat: false,
           stencil: false,
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.18,
+          toneMappingExposure: qTier === "ultra" ? 1.24 : 1.18,
         }}
         onCreated={handleCreated}
       >
