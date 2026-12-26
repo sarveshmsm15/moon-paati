@@ -27,6 +27,11 @@ import {
   PET_WORLD_POS,
   generateExpeditionSites,
 } from "@moon-paati/game-core";
+import {
+  MUSIC_STUDIO_POS,
+  SPORTS_COMPLEX_POS,
+  WATER_PARK_POS,
+} from "./Phase9World3D";
 import { Maximize2, Minimize2, Plus, Minus, LocateFixed, X } from "lucide-react";
 
 interface MinimapProps {
@@ -82,6 +87,9 @@ const LANDMARKS = [
   { pos: AMUSEMENT_PARK_POS, code: "PARK", name: "AMUSEMENT PARK", color: "#F5D0FE", size: "lg" },
   { pos: PET_WORLD_POS, code: "PETS", name: "MOON PET WORLD", color: "#FBCFE8", size: "lg" },
   { pos: HOME_PLOT_POS, code: "HOME", name: "MY MOON HOME", color: "#BAE6FD", size: "lg" },
+  { pos: SPORTS_COMPLEX_POS, code: "SPRT", name: "SPORTS COMPLEX", color: "#FED7AA", size: "lg" },
+  { pos: WATER_PARK_POS, code: "WATR", name: "LUNAR WATER PARK", color: "#A5F3FC", size: "lg" },
+  { pos: MUSIC_STUDIO_POS, code: "DJ", name: "MUSIC & ART STUDIO", color: "#F3E8FF", size: "lg" },
   ...generateExpeditionSites(2026).map((s) => ({
     pos: s.pos,
     code: "CAVE",

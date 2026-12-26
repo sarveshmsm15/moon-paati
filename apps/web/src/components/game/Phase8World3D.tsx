@@ -1,9 +1,12 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html } from "@react-three/drei";
-import type * as THREE from "three";
+import { Html, useAnimations, useGLTF } from "@react-three/drei";
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import * as THREE from "three";
+import { getAssetPath } from "@/lib/assetPath";
+import { GlbModel } from "./GlbModel";
 import {
   AMUSEMENT_PARK_POS,
   FURNITURE_CATALOG,
@@ -14,6 +17,49 @@ import {
   type OwnedPet,
   type PlacedFurniture,
 } from "@moon-paati/game-core";
+
+function AnimatedFerrisWheel() {
+  const url = getAssetPath("/models/sf_ferris_wheel.glb");
+  const { scene, animations } = useGLTF(url);
+  const ref = useRef<THREE.Group>(null);
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+  const { actions, names } = useAnimations(animations, ref);
+  useEffect(() => {
+    if (!names.length) return;
+    const act = actions[names[0]];
+    act?.reset().fadeIn(0.2).play();
+    return () => {
+      act?.fadeOut(0.15);
+    };
+  }, [actions, names]);
+  return (
+    <group ref={ref}>
+      <primitive object={cloned} />
+    </group>
+  );
+}
+
+function AnimatedPetCat() {
+  const url = getAssetPath("/models/sf_pet_cat.glb");
+  const { scene, animations } = useGLTF(url);
+  const ref = useRef<THREE.Group>(null);
+  const cloned = useMemo(() => cloneSkinned(scene) as THREE.Group, [scene]);
+  const { actions, names } = useAnimations(animations, ref);
+  useEffect(() => {
+    if (!names.length) return;
+    const clip = names.find((n) => /jump/i.test(n)) || names[0];
+    const act = actions[clip];
+    act?.reset().fadeIn(0.2).play();
+    return () => {
+      act?.fadeOut(0.15);
+    };
+  }, [actions, names]);
+  return (
+    <group ref={ref}>
+      <primitive object={cloned} />
+    </group>
+  );
+}
 
 /**
  * PHASE 8A: Colorful Futuristic Lunar Amusement Park at [145, 0, -210].
@@ -55,34 +101,11 @@ function LunarAmusementPark3DInner() {
         <meshStandardMaterial color="#E879F9" emissive="#C026D3" emissiveIntensity={1.6} />
       </mesh>
 
-      {/* Giant Spinning Ferris Wheel */}
+      {/* Real Sketchfab CC-BY Animated Ferris Wheel (sf_ferris_wheel.glb • 816 KB) */}
       <group position={[-11, 0.14, -8]}>
-        <mesh position={[-3.2, 7.5, -2.5]} rotation={[0, 0, -0.25]}>
-          <boxGeometry args={[0.8, 16, 0.8]} />
-          <meshStandardMaterial color="#CBD5E1" metalness={0.7} roughness={0.3} />
-        </mesh>
-        <mesh position={[3.2, 7.5, -2.5]} rotation={[0, 0, 0.25]}>
-          <boxGeometry args={[0.8, 16, 0.8]} />
-          <meshStandardMaterial color="#CBD5E1" metalness={0.7} roughness={0.3} />
-        </mesh>
-        <group ref={ferrisRef} position={[0, 14.5, 0]}>
-          <mesh>
-            <torusGeometry args={[10.5, 0.42, 10, 40]} />
-            <meshStandardMaterial color="#38BDF8" emissive="#0284C7" emissiveIntensity={1.7} />
-          </mesh>
-          {cabins.map((ang, i) => (
-            <group key={i} position={[Math.cos(ang) * 10.5, Math.sin(ang) * 10.5, 0]}>
-              <mesh>
-                <boxGeometry args={[1.6, 1.4, 1.5]} />
-                <meshStandardMaterial
-                  color={i % 2 === 0 ? "#FACC15" : "#F472B6"}
-                  emissive={i % 2 === 0 ? "#CA8A04" : "#DB2777"}
-                  emissiveIntensity={0.85}
-                />
-              </mesh>
-            </group>
-          ))}
-        </group>
+        <Suspense fallback={null}>
+          <AnimatedFerrisWheel />
+        </Suspense>
       </group>
 
       {/* Spinning Space Carousel */}
@@ -198,20 +221,11 @@ function MoonPetWorld3DInner() {
         <coneGeometry args={[3.4, 1.8, 4]} />
         <meshStandardMaterial color="#F472B6" roughness={0.5} />
       </mesh>
-      {/* Playful Floating Mascot Pets */}
-      <group ref={hopRef} position={[3.2, 0.7, 2.5]}>
-        <mesh>
-          <sphereGeometry args={[0.85, 14, 12]} />
-          <meshStandardMaterial color="#C084FC" emissive="#9333EA" emissiveIntensity={0.6} />
-        </mesh>
-        <mesh position={[-0.4, 0.85, 0]}>
-          <coneGeometry args={[0.25, 0.7, 8]} />
-          <meshStandardMaterial color="#F472B6" />
-        </mesh>
-        <mesh position={[0.4, 0.85, 0]}>
-          <coneGeometry args={[0.25, 0.7, 8]} />
-          <meshStandardMaterial color="#F472B6" />
-        </mesh>
+      {/* Real Sketchfab CC-BY Animated Stylized Cat Mascot (sf_pet_cat.glb) */}
+      <group position={[3.2, 0.16, 2.5]} scale={1.85}>
+        <Suspense fallback={null}>
+          <AnimatedPetCat />
+        </Suspense>
       </group>
       <Html position={[0, 15.5, 0]} center zIndexRange={[10, 0]}>
         <div className="px-3.5 py-1 bg-[#4A044E]/92 border-2 border-[#F472B6] rounded-full text-xs font-display font-bold uppercase text-[#FBCFE8] whitespace-nowrap shadow-xl pointer-events-none">
@@ -232,11 +246,30 @@ function PlayerHomePlot3DInner({
   styleId,
   wallColor,
   furniture,
+  paintingUrl = null,
 }: {
   styleId: string;
   wallColor: string;
   furniture: PlacedFurniture[];
+  paintingUrl?: string | null;
 }) {
+  const [paintTex, setPaintTex] = useState<THREE.Texture | null>(null);
+  useEffect(() => {
+    if (!paintingUrl) {
+      setPaintTex(null);
+      return;
+    }
+    const loader = new THREE.TextureLoader();
+    let cancelled = false;
+    loader.load(paintingUrl, (tex) => {
+      if (cancelled) return;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      setPaintTex(tex);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [paintingUrl]);
   return (
     <group position={HOME_PLOT_POS}>
       <mesh position={[0, 0.06, 0]}>
@@ -296,13 +329,36 @@ function PlayerHomePlot3DInner({
         const fz = 3.2 + f.gz * 2.1;
         return (
           <group key={f.uid} position={[fx, 0.14, fz]} rotation={[0, f.rot * (Math.PI / 2), 0]}>
-            <mesh position={[0, def.height * 0.5, 0]}>
-              <boxGeometry args={[1.35, def.height, 1.05]} />
-              <meshStandardMaterial color={def.color} roughness={0.45} metalness={0.2} />
-            </mesh>
+            {f.itemId === "sofa" || f.itemId === "bed" ? (
+              <Suspense fallback={null}>
+                <GlbModel file="sf_sofa.glb" />
+              </Suspense>
+            ) : (
+              <mesh position={[0, def.height * 0.5, 0]}>
+                <boxGeometry args={[1.35, def.height, 1.05]} />
+                <meshStandardMaterial color={def.color} roughness={0.45} metalness={0.2} />
+              </mesh>
+            )}
           </group>
         );
       })}
+
+      {/* Live Framed Gallery Wall displaying player's Creative Studio Painting */}
+      <group position={[8.6, 2.6, 1.8]} rotation={[0, -0.45, 0]}>
+        <mesh>
+          <boxGeometry args={[4.4, 2.9, 0.25]} />
+          <meshStandardMaterial color="#F59E0B" metalness={0.65} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 0, 0.14]}>
+          <planeGeometry args={[3.9, 2.45]} />
+          <meshStandardMaterial
+            key={paintTex ? "has-art" : "no-art"}
+            map={paintTex}
+            color={paintTex ? "#FFFFFF" : "#1E293B"}
+            roughness={0.45}
+          />
+        </mesh>
+      </group>
 
       <Html position={[0, 10.5, 0]} center zIndexRange={[10, 0]}>
         <div className="px-3.5 py-1 bg-[#0F172A]/94 border-2 border-[#7DD3FC] rounded-full text-xs font-display font-bold uppercase text-[#E0F2FE] whitespace-nowrap shadow-xl pointer-events-none">
@@ -351,19 +407,10 @@ function ActivePetFollower3DInner({
 
   return (
     <group ref={ref}>
-      <mesh>
-        <sphereGeometry args={[0.32, 12, 10]} />
-        <meshStandardMaterial color={spec.color} emissive={spec.color} emissiveIntensity={0.45} roughness={0.4} />
-      </mesh>
-      <mesh position={[-0.14, 0.28, 0.04]}>
-        <coneGeometry args={[0.1, 0.26, 6]} />
-        <meshStandardMaterial color={spec.color} />
-      </mesh>
-      <mesh position={[0.14, 0.28, 0.04]}>
-        <coneGeometry args={[0.1, 0.26, 6]} />
-        <meshStandardMaterial color={spec.color} />
-      </mesh>
-      <Html position={[0, 0.72, 0]} center zIndexRange={[10, 0]}>
+      <Suspense fallback={null}>
+        <AnimatedPetCat />
+      </Suspense>
+      <Html position={[0, 1.25, 0]} center zIndexRange={[10, 0]}>
         <div
           className="px-1.5 py-0.5 bg-[#070B14]/88 border rounded-full text-[8px] font-display font-bold whitespace-nowrap pointer-events-none"
           style={{ borderColor: spec.color, color: spec.color }}

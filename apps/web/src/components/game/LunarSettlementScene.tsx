@@ -44,6 +44,14 @@ import {
   PlayerHomePlot3D,
 } from "./Phase8World3D";
 import {
+  LunarSportsComplex3D,
+  LunarWaterPark3D,
+  MUSIC_STUDIO_POS,
+  MusicStudio3D,
+  SPORTS_COMPLEX_POS,
+  WATER_PARK_POS,
+} from "./Phase9World3D";
+import {
   AMUSEMENT_PARK_POS,
   HOME_PLOT_POS,
   LIVING_NPCS,
@@ -219,6 +227,8 @@ interface LunarSettlementSceneProps {
   furniture?: PlacedFurniture[];
   expeditions?: ExpeditionSiteDef[];
   openedChestIds?: string[];
+  paintingUrl?: string | null;
+  playerEmote?: string | null;
   bikeUnlocked?: boolean;
   carUnlocked?: boolean;
   collectedNodeIds?: string[];
@@ -367,6 +377,8 @@ function LunarSettlementSceneInner({
   furniture = [],
   expeditions = [],
   openedChestIds = [],
+  paintingUrl = null,
+  playerEmote = null,
   bikeUnlocked = false,
   carUnlocked = false,
   collectedNodeIds = [],
@@ -976,7 +988,21 @@ function LunarSettlementSceneInner({
         <MoonPetWorld3D />
       </DistanceCull>
       <DistanceCull center={HOME_PLOT_POS} maxDist={180}>
-        <PlayerHomePlot3D styleId={homeStyleId} wallColor={wallColor} furniture={furniture} />
+        <PlayerHomePlot3D
+          styleId={homeStyleId}
+          wallColor={wallColor}
+          furniture={furniture}
+          paintingUrl={paintingUrl}
+        />
+      </DistanceCull>
+      <DistanceCull center={SPORTS_COMPLEX_POS} maxDist={200}>
+        <LunarSportsComplex3D />
+      </DistanceCull>
+      <DistanceCull center={WATER_PARK_POS} maxDist={200}>
+        <LunarWaterPark3D />
+      </DistanceCull>
+      <DistanceCull center={MUSIC_STUDIO_POS} maxDist={190}>
+        <MusicStudio3D />
       </DistanceCull>
       {expeditions.length > 0 && (
         <ExpeditionCaves3D sites={expeditions} openedIds={openedChestIds} />
@@ -1836,7 +1862,7 @@ function LunarSettlementSceneInner({
             rotationY={0}
             animation={animState}
             customization={customization}
-            label={displayName}
+            label={playerEmote ? `${displayName} • ${playerEmote}` : displayName}
             showCompanionDrone
             isFloating={isPlayerFloating}
             isFiring={isFiring}

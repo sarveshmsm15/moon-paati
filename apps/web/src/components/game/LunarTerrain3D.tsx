@@ -41,6 +41,9 @@ const FLAT_PADS: Array<[number, number, number]> = [
   [145, -210, 38.0],   // Lunar Amusement Park
   [-140, -215, 24.0],  // Moon Pet World Sanctuary
   [-105, 245, 22.0],   // Player-Owned Home Plot
+  [270, 85, 36.0],     // Lunar Sports Complex
+  [-275, -90, 32.0],   // Lunar Water Park
+  [105, 260, 24.0],    // Music & Creative Studio
 ];
 
 const CRATERS: Array<[number, number, number, number]> = [

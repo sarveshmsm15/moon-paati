@@ -50,6 +50,8 @@ interface PlayCanvasWrapperProps {
   furniture?: PlacedFurniture[];
   expeditions?: ExpeditionSiteDef[];
   openedChestIds?: string[];
+  paintingUrl?: string | null;
+  playerEmote?: string | null;
   bikeUnlocked?: boolean;
   carUnlocked?: boolean;
   collectedNodeIds?: string[];

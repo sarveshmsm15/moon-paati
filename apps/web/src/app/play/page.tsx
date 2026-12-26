@@ -34,6 +34,7 @@ import { CircuitRepairModal } from "@/components/game/CircuitRepairModal";
 import { FoodDeliveryModal, type DeliveryContract } from "@/components/game/FoodDeliveryModal";
 import { Phase7HubModal, type HubTab } from "@/components/game/Phase7HubModal";
 import { Phase8HubModal } from "@/components/game/Phase8HubModal";
+import { SportsStudioModal } from "@/components/game/SportsStudioModal";
 import type {
   AlienEnemyState,
   AnimationState,
@@ -140,6 +141,9 @@ export default function PlayPage() {
   const [botMode, setBotMode] = useState<"patrol" | "follow">("follow");
   const [showWorldHub, setShowWorldHub] = useState(false);
   const [showPhase8Hub, setShowPhase8Hub] = useState(false);
+  const [showStudioModal, setShowStudioModal] = useState(false);
+  const [savedPainting, setSavedPainting] = useState<string | null>(null);
+  const [playerEmote, setPlayerEmote] = useState<string | null>(null);
   const [parkTickets, setParkTickets] = useState(20);
   const [pets, setPets] = useState<OwnedPet[]>([
     { uid: "pet_starter_dog", speciesId: "pet_dog", name: "Luna", happiness: 88, energy: 92, level: 1 },
@@ -339,6 +343,15 @@ export default function PlayPage() {
     if (collectedNodeIds.length >= 8) grantAchievement("collector_pro");
   }, [collectedNodeIds.length, grantAchievement]);
 
+  useEffect(() => {
+    try {
+      const p = localStorage.getItem("moonpaati_painting_v1");
+      if (p) setSavedPainting(p);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   // Persist Phase 7 progression (reputation, restaurant upgrades, bot mode)
   useEffect(() => {
     try {
@@ -424,6 +437,15 @@ export default function PlayPage() {
       }
     }
   }, [expeditions, openedChestIds, playerPos.x, playerPos.z, showToast]);
+
+  useEffect(() => {
+    try {
+      const p = localStorage.getItem("moonpaati_painting_v1");
+      if (p) setSavedPainting(p);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   // Persist Phase 7 progression (reputation, restaurant upgrades, bot mode)
   useEffect(() => {
@@ -1175,6 +1197,8 @@ export default function PlayPage() {
         furniture={furniture}
         expeditions={expeditions}
         openedChestIds={openedChestIds}
+        paintingUrl={savedPainting}
+        playerEmote={playerEmote}
         onEnemyDefeated={handleEnemyDefeated}
         onCombatHit={handleCombatHit}
         onStarGatePassed={handleStarGatePassed}
@@ -1321,6 +1345,17 @@ export default function PlayPage() {
               {activeRoomCode} ({remotePlayers.length + 1})
             </div>
           )}
+          <button
+            type="button"
+            data-testid="studio-hub-btn"
+            onClick={() => {
+              playSfx("click");
+              setShowStudioModal(true);
+            }}
+            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-[#0891B2] hover:bg-[#22D3EE] hover:text-[#051021] rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
+          >
+            🎵 <span className="hidden sm:inline">Studio</span>
+          </button>
           <button
             type="button"
             data-testid="phase8-hub-btn"
@@ -2221,6 +2256,35 @@ export default function PlayPage() {
             showToast(`🧭 Waypoint set to ${site.name}!`);
           }}
           onClose={() => setShowPhase8Hub(false)}
+        />
+      )}
+
+      {/* SPORTS, WATER PARK, MUSIC & CREATIVE STUDIO MODAL */}
+      {showStudioModal && (
+        <SportsStudioModal
+          savedPainting={savedPainting}
+          onReward={(label, xp, coins, tix) => {
+            setSessionXp((x) => x + xp);
+            setEarnedCoins((c) => c + coins);
+            setParkTickets((t) => t + tix);
+            showToast(`🏅 ${label}! +${xp} XP • +${coins} 🪙 • +${tix} 🎟️`);
+          }}
+          onEmote={(em) => {
+            setPlayerEmote(em);
+            setShowStudioModal(false);
+            showToast(`${em}`);
+            setTimeout(() => setPlayerEmote((cur) => (cur === em ? null : cur)), 4500);
+          }}
+          onSavePainting={(dataUrl) => {
+            setSavedPainting(dataUrl);
+            try {
+              if (dataUrl) localStorage.setItem("moonpaati_painting_v1", dataUrl);
+              else localStorage.removeItem("moonpaati_painting_v1");
+            } catch {
+              // ignore storage quota errors
+            }
+          }}
+          onClose={() => setShowStudioModal(false)}
         />
       )}
 
