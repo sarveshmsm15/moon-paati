@@ -61,6 +61,48 @@ function AnimatedPetCat() {
   );
 }
 
+function AnimatedPetDog() {
+  const url = getAssetPath("/models/sf_pet_dog.glb");
+  const { scene, animations } = useGLTF(url);
+  const ref = useRef<THREE.Group>(null);
+  const cloned = useMemo(() => cloneSkinned(scene) as THREE.Group, [scene]);
+  const { actions, names } = useAnimations(animations, ref);
+  useEffect(() => {
+    if (!names.length) return;
+    const act = actions[names[0]];
+    act?.reset().fadeIn(0.2).play();
+    return () => {
+      act?.fadeOut(0.15);
+    };
+  }, [actions, names]);
+  return (
+    <group ref={ref}>
+      <primitive object={cloned} />
+    </group>
+  );
+}
+
+function AnimatedCarousel() {
+  const url = getAssetPath("/models/sf_carousel.glb");
+  const { scene, animations } = useGLTF(url);
+  const ref = useRef<THREE.Group>(null);
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+  const { actions, names } = useAnimations(animations, ref);
+  useEffect(() => {
+    if (!names.length) return;
+    const act = actions[names[0]];
+    act?.reset().fadeIn(0.2).play();
+    return () => {
+      act?.fadeOut(0.15);
+    };
+  }, [actions, names]);
+  return (
+    <group ref={ref}>
+      <primitive object={cloned} />
+    </group>
+  );
+}
+
 /**
  * PHASE 8A: Colorful Futuristic Lunar Amusement Park at [145, 0, -210].
  * Animated Giant Ferris Wheel, Space Carousel, Roller Coaster track + moving car & Zero-G Trampoline.
@@ -108,27 +150,18 @@ function LunarAmusementPark3DInner() {
         </Suspense>
       </group>
 
-      {/* Spinning Space Carousel */}
+      {/* Real Sketchfab CC-BY 4.0 Animated Merry-Go-Round Carousel (sf_carousel.glb) */}
       <group position={[12, 0.14, 9]}>
-        <mesh position={[0, 0.35, 0]}>
-          <cylinderGeometry args={[6.4, 6.8, 0.7, 28]} />
-          <meshStandardMaterial color="#F472B6" roughness={0.4} metalness={0.3} />
-        </mesh>
-        <group ref={carouselRef}>
-          <mesh position={[0, 5.2, 0]}>
-            <coneGeometry args={[6.6, 2.8, 16]} />
-            <meshStandardMaterial color="#FACC15" emissive="#D97706" emissiveIntensity={0.75} />
-          </mesh>
-          {[0, 1, 2, 3, 4, 5].map((i) => {
-            const a = (i / 6) * Math.PI * 2;
-            return (
-              <mesh key={i} position={[Math.cos(a) * 4.4, 2.2, Math.sin(a) * 4.4]}>
-                <capsuleGeometry args={[0.45, 0.9, 6, 8]} />
-                <meshStandardMaterial color={i % 2 === 0 ? "#38BDF8" : "#4ADE80"} emissive="#0EA5E9" emissiveIntensity={0.4} />
-              </mesh>
-            );
-          })}
-        </group>
+        <Suspense
+          fallback={
+            <mesh position={[0, 3.2, 0]}>
+              <cylinderGeometry args={[6.4, 6.8, 0.7, 28]} />
+              <meshStandardMaterial color="#F472B6" roughness={0.4} metalness={0.3} />
+            </mesh>
+          }
+        >
+          <AnimatedCarousel />
+        </Suspense>
       </group>
 
       {/* Flying Swing Tower */}
@@ -221,10 +254,15 @@ function MoonPetWorld3DInner() {
         <coneGeometry args={[3.4, 1.8, 4]} />
         <meshStandardMaterial color="#F472B6" roughness={0.5} />
       </mesh>
-      {/* Real Sketchfab CC-BY Animated Stylized Cat Mascot (sf_pet_cat.glb) */}
+      {/* Real Sketchfab CC-BY Animated Stylized Cat & Puppy Mascots */}
       <group position={[3.2, 0.16, 2.5]} scale={1.85}>
         <Suspense fallback={null}>
           <AnimatedPetCat />
+        </Suspense>
+      </group>
+      <group position={[0.4, 0.16, 4.6]} scale={1.6} rotation={[0, 0.55, 0]}>
+        <Suspense fallback={null}>
+          <AnimatedPetDog />
         </Suspense>
       </group>
       <Html position={[0, 15.5, 0]} center zIndexRange={[10, 0]}>

@@ -1,18 +1,20 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
+import React, { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { GlbModel } from "./GlbModel";
 
 /**
- * Autonomous Flying Taxi Traffic + Elevated Glowing Lunar Metro Express Train.
+ * Autonomous Flying Taxi Traffic (Sketchfab CC BY 4.0: Sky Cab by Helsingr)
+ * + Elevated Glowing Lunar Metro Express Train (Sketchfab CC BY 4.0: AVEENG by dannzjs).
  * Pure ref-driven motion inside useFrame (zero React re-renders, zero extra pointLights).
  */
 function CityTrafficAndMetro3DInner({ isCompact = false }: { isCompact?: boolean }) {
   const taxiRefs = useRef<Array<THREE.Group | null>>([]);
   const metroRef = useRef<THREE.Group>(null);
 
-  const taxiCount = isCompact ? 4 : 6;
+  const taxiCount = isCompact ? 3 : 6;
   const taxiConfigs = useMemo(
     () =>
       Array.from({ length: taxiCount }, (_, i) => ({
@@ -48,7 +50,7 @@ function CityTrafficAndMetro3DInner({ isCompact = false }: { isCompact?: boolean
       const a = t * 0.16;
       metroRef.current.position.set(
         Math.cos(a) * metroRadius,
-        8.2,
+        7.95,
         Math.sin(a) * metroRadius
       );
       metroRef.current.rotation.y = -a;
@@ -63,23 +65,29 @@ function CityTrafficAndMetro3DInner({ isCompact = false }: { isCompact?: boolean
         <meshBasicMaterial color="#38BDF8" transparent opacity={0.55} />
       </mesh>
 
-      {/* Live Animated 3-Car Hovering Metro Express Train */}
+      {/* Live Animated Futuristic Metro Express Train (sf_metro_train.glb) */}
       <group ref={metroRef}>
-        {[-5.2, 0, 5.2].map((oz, idx) => (
-          <group key={idx} position={[0, 0, oz]}>
-            <mesh>
-              <boxGeometry args={[2.6, 2.0, 4.6]} />
-              <meshStandardMaterial color="#E2E8F0" metalness={0.65} roughness={0.28} />
-            </mesh>
-            <mesh position={[0, 0.25, 0]}>
-              <boxGeometry args={[2.66, 0.6, 3.8]} />
-              <meshBasicMaterial color="#38BDF8" />
-            </mesh>
-          </group>
-        ))}
+        <Suspense fallback={null}>
+          <GlbModel
+            file="sf_metro_train.glb"
+            scale={1.25}
+            rotation={[0, Math.PI / 2, 0]}
+            fallback={
+              <mesh>
+                <boxGeometry args={[2.2, 2.0, 11.2]} />
+                <meshStandardMaterial color="#E2E8F0" metalness={0.65} roughness={0.28} />
+              </mesh>
+            }
+          />
+        </Suspense>
+        {/* Subtle cyan maglev rail glow strip */}
+        <mesh position={[0, -0.08, 0]}>
+          <boxGeometry args={[1.4, 0.16, 12.8]} />
+          <meshBasicMaterial color="#38BDF8" />
+        </mesh>
       </group>
 
-      {/* Autonomous Flying Neon Taxis */}
+      {/* Autonomous Flying Neon Taxis (sf_flying_taxi.glb) */}
       {taxiConfigs.map((cfg, i) => (
         <group
           key={i}
@@ -87,17 +95,27 @@ function CityTrafficAndMetro3DInner({ isCompact = false }: { isCompact?: boolean
             taxiRefs.current[i] = el;
           }}
         >
-          <mesh>
-            <boxGeometry args={[2.2, 1.05, 4.2]} />
-            <meshStandardMaterial color="#1E293B" metalness={0.72} roughness={0.26} />
+          <Suspense fallback={null}>
+            <GlbModel
+              file="sf_flying_taxi.glb"
+              scale={0.95}
+              rotation={[0, Math.PI, 0]}
+              fallback={
+                <mesh>
+                  <boxGeometry args={[2.2, 1.05, 4.2]} />
+                  <meshStandardMaterial color="#1E293B" metalness={0.72} roughness={0.26} />
+                </mesh>
+              }
+            />
+          </Suspense>
+          {/* Neon thruster underglow & roof beacon for skyline readability */}
+          <mesh position={[0, -0.05, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.9, 1.35, 16]} />
+            <meshBasicMaterial color={cfg.accent} side={THREE.DoubleSide} transparent opacity={0.6} />
           </mesh>
-          <mesh position={[0, 0.62, -0.2]}>
-            <boxGeometry args={[1.65, 0.55, 2.2]} />
+          <mesh position={[0, 1.92, 0]}>
+            <boxGeometry args={[0.9, 0.16, 0.4]} />
             <meshBasicMaterial color={cfg.accent} />
-          </mesh>
-          <mesh position={[0, -0.45, -2.0]}>
-            <boxGeometry args={[1.4, 0.28, 0.5]} />
-            <meshBasicMaterial color="#22D3EE" />
           </mesh>
         </group>
       ))}

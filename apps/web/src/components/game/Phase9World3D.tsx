@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
+import React, { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
+import { GlbModel } from "./GlbModel";
 
 export const SPORTS_COMPLEX_POS: [number, number, number] = [270, 0, 85];
 export const WATER_PARK_POS: [number, number, number] = [-275, 0, -90];
@@ -52,21 +53,21 @@ function LunarSportsComplex3DInner() {
           <planeGeometry args={[14, 22]} />
           <meshStandardMaterial color="#C2410C" roughness={0.7} />
         </mesh>
-        {/* Hoops */}
+        {/* Real Sketchfab CC-BY 4.0 Basketball Hoops (sf_basketball_hoop.glb) */}
         {[-10, 10].map((hz) => (
-          <group key={hz} position={[0, 0, hz]}>
-            <mesh position={[0, 2.8, 0]}>
-              <cylinderGeometry args={[0.16, 0.2, 5.6, 8]} />
-              <meshStandardMaterial color="#CBD5E1" metalness={0.7} roughness={0.3} />
-            </mesh>
-            <mesh position={[0, 5.2, hz > 0 ? -0.4 : 0.4]}>
-              <boxGeometry args={[2.6, 1.6, 0.12]} />
-              <meshStandardMaterial color="#F8FAFC" roughness={0.25} />
-            </mesh>
-            <mesh position={[0, 4.7, hz > 0 ? -0.9 : 0.9]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.55, 0.06, 8, 20]} />
-              <meshStandardMaterial color="#F97316" emissive="#F97316" emissiveIntensity={1.5} />
-            </mesh>
+          <group key={hz} position={[0, 0, hz]} rotation={[0, hz > 0 ? Math.PI : 0, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel
+                file="sf_basketball_hoop.glb"
+                scale={1.0}
+                fallback={
+                  <mesh position={[0, 2.8, 0]}>
+                    <cylinderGeometry args={[0.16, 0.2, 5.6, 8]} />
+                    <meshStandardMaterial color="#CBD5E1" metalness={0.7} roughness={0.3} />
+                  </mesh>
+                }
+              />
+            </Suspense>
           </group>
         ))}
       </group>
@@ -214,15 +215,29 @@ function MusicStudio3DInner() {
         <meshStandardMaterial color="#A855F7" emissive="#9333EA" emissiveIntensity={1.65} />
       </mesh>
 
-      {/* DJ Stage Deck */}
+      {/* DJ Stage Deck + Real Sketchfab CC-BY 4.0 DJ Controller Console (sf_dj_booth.glb) */}
       <mesh position={[0, 0.75, -5]}>
         <boxGeometry args={[12, 1.4, 6.5]} />
         <meshStandardMaterial color="#0F172A" metalness={0.6} roughness={0.3} />
       </mesh>
-      <mesh position={[0, 1.9, -4.5]}>
-        <boxGeometry args={[4.2, 1.1, 1.4]} />
-        <meshStandardMaterial color="#F472B6" emissive="#DB2777" emissiveIntensity={1.1} />
+      <mesh position={[0, 1.75, -4.5]}>
+        <boxGeometry args={[4.4, 0.65, 1.5]} />
+        <meshStandardMaterial color="#1E1B4B" metalness={0.7} roughness={0.28} />
       </mesh>
+      <group position={[0, 2.08, -4.5]}>
+        <Suspense fallback={null}>
+          <GlbModel
+            file="sf_dj_booth.glb"
+            scale={0.55}
+            fallback={
+              <mesh position={[0, 0.25, 0]}>
+                <boxGeometry args={[3.4, 0.35, 1.4]} />
+                <meshStandardMaterial color="#F472B6" emissive="#DB2777" emissiveIntensity={1.1} />
+              </mesh>
+            }
+          />
+        </Suspense>
+      </group>
 
       {/* Pulsing Equalizer Pillars */}
       <group ref={eqRef} position={[0, 3.2, -7.8]}>
