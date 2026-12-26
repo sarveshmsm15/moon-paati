@@ -35,6 +35,24 @@ import {
   PERSIAN_CITY_POS,
   PersianCity3D,
 } from "./ExpandedCities3D";
+import {
+  ARCTIC_POS,
+  ArcticStation3D,
+  CASTLE_POS,
+  CITADEL_POS,
+  DesertCitadel3D,
+  DomeStadium3D,
+  FantasyCastle3D,
+  LIGHTHOUSE_POS,
+  LighthouseHarbor3D,
+  MINING_POS,
+  MiningOutpost3D,
+  NEO_TOKYO_POS,
+  NeoTokyoCity3D,
+  SPACEPORT_POS,
+  STADIUM_POS,
+  SpaceportBase3D,
+} from "./MegaCitiesExpansion3D";
 import { LivingWorld3D } from "./LivingWorld3D";
 import {
   ActivePetFollower3D,
@@ -1036,6 +1054,32 @@ function LunarSettlementSceneInner({
       </DistanceCull>
       <DistanceCull center={JAPANESE_TEMPLE_POS} maxDist={200}>
         <JapaneseTemple3D />
+      </DistanceCull>
+
+      {/* 8 Brand-New Outer-Ring Lunar Mega Cities & Districts (distance-culled for 60 FPS!) */}
+      <DistanceCull center={NEO_TOKYO_POS} maxDist={230}>
+        <NeoTokyoCity3D />
+      </DistanceCull>
+      <DistanceCull center={CITADEL_POS} maxDist={220}>
+        <DesertCitadel3D />
+      </DistanceCull>
+      <DistanceCull center={SPACEPORT_POS} maxDist={220}>
+        <SpaceportBase3D />
+      </DistanceCull>
+      <DistanceCull center={CASTLE_POS} maxDist={220}>
+        <FantasyCastle3D />
+      </DistanceCull>
+      <DistanceCull center={STADIUM_POS} maxDist={220}>
+        <DomeStadium3D />
+      </DistanceCull>
+      <DistanceCull center={MINING_POS} maxDist={220}>
+        <MiningOutpost3D />
+      </DistanceCull>
+      <DistanceCull center={LIGHTHOUSE_POS} maxDist={210}>
+        <LighthouseHarbor3D />
+      </DistanceCull>
+      <DistanceCull center={ARCTIC_POS} maxDist={210}>
+        <ArcticStation3D />
       </DistanceCull>
 
       {/* NE Night Market: Chinese Food Stall Plaza (1.5× spacious!) */}

@@ -28,6 +28,16 @@ import {
   PERSIAN_CITY_POS,
 } from "./ExpandedCities3D";
 import {
+  ARCTIC_POS,
+  CASTLE_POS,
+  CITADEL_POS,
+  LIGHTHOUSE_POS,
+  MINING_POS,
+  NEO_TOKYO_POS,
+  SPACEPORT_POS,
+  STADIUM_POS,
+} from "./MegaCitiesExpansion3D";
+import {
   MUSIC_STUDIO_POS,
   SPORTS_COMPLEX_POS,
   WATER_PARK_POS,
@@ -108,6 +118,14 @@ const FOOTPRINT_RINGS: Array<{
   { id: "fp_alien", pos: [340, 0, 0], r: 34, fill: "rgba(244,114,182,0.09)", stroke: "rgba(249,168,212,0.45)", dashed: true },
   { id: "fp_cem", pos: [-340, 0, 0], r: 34, fill: "rgba(148,163,184,0.08)", stroke: "rgba(226,232,240,0.4)", dashed: true },
   { id: "fp_mars", pos: MARS_OUTPOST_POS, r: 36, fill: "rgba(251,146,60,0.10)", stroke: "rgba(253,186,116,0.48)" },
+  { id: "fp_neo_tokyo", pos: NEO_TOKYO_POS, r: 48, fill: "rgba(56,189,248,0.10)", stroke: "rgba(125,211,252,0.52)" },
+  { id: "fp_citadel", pos: CITADEL_POS, r: 44, fill: "rgba(251,191,36,0.10)", stroke: "rgba(253,230,138,0.52)" },
+  { id: "fp_spaceport", pos: SPACEPORT_POS, r: 44, fill: "rgba(249,115,22,0.10)", stroke: "rgba(254,215,170,0.52)" },
+  { id: "fp_castle", pos: CASTLE_POS, r: 46, fill: "rgba(167,139,250,0.11)", stroke: "rgba(221,214,254,0.52)" },
+  { id: "fp_stadium", pos: STADIUM_POS, r: 44, fill: "rgba(34,211,238,0.10)", stroke: "rgba(165,243,252,0.52)" },
+  { id: "fp_mining", pos: MINING_POS, r: 44, fill: "rgba(250,204,21,0.09)", stroke: "rgba(254,240,138,0.5)" },
+  { id: "fp_lighthouse", pos: LIGHTHOUSE_POS, r: 38, fill: "rgba(103,232,249,0.10)", stroke: "rgba(207,250,254,0.52)" },
+  { id: "fp_arctic", pos: ARCTIC_POS, r: 40, fill: "rgba(147,197,253,0.12)", stroke: "rgba(219,234,254,0.55)" },
 ];
 
 const LANDMARKS: MapLandmark[] = [
@@ -126,6 +144,14 @@ const LANDMARKS: MapLandmark[] = [
   { id: "hub_park", pos: AMUSEMENT_PARK_POS, code: "PARK", name: "AMUSEMENT PARK", shortName: "Amusement Park", color: "#F5D0FE", tier: "hub", category: "parks" },
   { id: "hub_pets", pos: PET_WORLD_POS, code: "PETS", name: "MOON PET WORLD", shortName: "Pet World", color: "#FBCFE8", tier: "hub", category: "parks" },
   { id: "hub_home", pos: HOME_PLOT_POS, code: "HOME", name: "MY MOON HOME", shortName: "My Moon Home", color: "#BAE6FD", tier: "hub", category: "cities" },
+  { id: "hub_neo_tokyo", pos: NEO_TOKYO_POS, code: "NEO", name: "NEO-LUNAR METROPOLIS", shortName: "Neo Metropolis", color: "#7DD3FC", tier: "hub", category: "cities" },
+  { id: "hub_citadel", pos: CITADEL_POS, code: "CIT", name: "ANCIENT CITADEL RUINS", shortName: "Citadel Ruins", color: "#FDE68A", tier: "hub", category: "cities" },
+  { id: "hub_spaceport", pos: SPACEPORT_POS, code: "PORT", name: "LUNAR SPACEPORT", shortName: "Lunar Spaceport", color: "#FED7AA", tier: "hub", category: "cities" },
+  { id: "hub_castle", pos: CASTLE_POS, code: "CSTL", name: "SKYHOLD CASTLE", shortName: "Skyhold Castle", color: "#DDD6FE", tier: "hub", category: "cities" },
+  { id: "hub_stadium", pos: STADIUM_POS, code: "STAD", name: "STAR DOME STADIUM", shortName: "Star Dome", color: "#A5F3FC", tier: "hub", category: "parks" },
+  { id: "hub_mining", pos: MINING_POS, code: "MINE", name: "TITAN MINING OUTPOST", shortName: "Mining Outpost", color: "#FEF08A", tier: "hub", category: "cities" },
+  { id: "hub_lighthouse", pos: LIGHTHOUSE_POS, code: "LHSE", name: "LIGHTHOUSE HARBOR", shortName: "Lighthouse", color: "#CFFAFE", tier: "hub", category: "parks" },
+  { id: "hub_arctic", pos: ARCTIC_POS, code: "ARCT", name: "ARCTIC RESEARCH BASE", shortName: "Arctic Base", color: "#DBEAFE", tier: "hub", category: "cities" },
 
   // Districts & Attractions (clean beacon dots when zoomed out, full labels when zoomed in or hovered)
   { id: "dst_greenhouse", pos: [18, 0, -4], code: "G", name: "LUNAR GREENHOUSE", shortName: "Greenhouse", color: "#4ADE80", tier: "district", category: "parks" },
