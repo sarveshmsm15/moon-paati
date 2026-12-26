@@ -1698,6 +1698,7 @@ function LunarSettlementSceneInner({
               animation="idle"
               customization={customization}
               label={`${displayName} • BIKE`}
+              showCompanionDrone
               isFloating={false}
               isFiring={isFiring}
             />

@@ -108,6 +108,44 @@ function AnimatedAstronautHq({
   );
 }
 
+function AnimatedBotVipe() {
+  const url = getAssetPath("/models/sf_bot_vipe.glb");
+  const { scene, animations } = useGLTF(url);
+  const groupRef = useRef<THREE.Group>(null);
+
+  const clonedScene = useMemo(() => {
+    const copy = cloneSkinned(scene) as THREE.Group;
+    copy.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const mesh = obj as THREE.Mesh;
+        mesh.castShadow = false;
+        mesh.receiveShadow = false;
+        mesh.frustumCulled = false;
+      }
+    });
+    return copy;
+  }, [scene]);
+
+  const { actions, names } = useAnimations(animations, groupRef);
+
+  useEffect(() => {
+    if (!names.length) return;
+    const targetClip = names.find((n) => /vipe/i.test(n)) || names[0];
+    const active = actions[targetClip];
+    if (!active) return;
+    active.reset().fadeIn(0.2).play();
+    return () => {
+      active.fadeOut(0.15);
+    };
+  }, [actions, names]);
+
+  return (
+    <group ref={groupRef}>
+      <primitive object={clonedScene} />
+    </group>
+  );
+}
+
 function AstronautAvatarInner({
   position,
   rotationY,
@@ -171,8 +209,12 @@ function AstronautAvatarInner({
     }
 
     if (droneRef.current) {
-      droneRef.current.position.y = 1.65 + fb * 0.35 + Math.sin(t * 3.0) * 0.13;
-      droneRef.current.rotation.y = Math.sin(t * 0.9) * 0.25;
+      const targetDroneY = 1.48 + fb * 0.42 + Math.sin(t * 2.8) * 0.14;
+      droneRef.current.position.y += (targetDroneY - droneRef.current.position.y) * (1 - Math.exp(-6 * dt));
+      droneRef.current.position.x = -1.12 + Math.sin(t * 1.15) * 0.08;
+      droneRef.current.position.z = -0.18 + Math.cos(t * 1.15) * 0.08;
+      droneRef.current.rotation.y = Math.sin(t * 0.85) * 0.22;
+      droneRef.current.rotation.x = (animation === "run" ? 0.2 : animation === "walk" ? 0.1 : 0.02) * fb;
     }
   });
 
@@ -226,15 +268,17 @@ function AstronautAvatarInner({
         />
       </mesh>
 
-      {/* Hovering Companion Drone Bot */}
+      {/* Animated Companion Bot Vipe (CC BY 4.0 by OSCAR CREATIVO, sf_bot_vipe.glb) */}
       {showCompanionDrone && (
-        <group ref={droneRef} position={[-0.95, 1.65, -0.3]}>
-          <Suspense fallback={null}>
-            <GlbModel file="drone.glb" />
-          </Suspense>
-          <mesh position={[0, -0.32, 0]} rotation={[Math.PI, 0, 0]}>
-            <coneGeometry args={[0.09, 0.22, 10]} />
-            <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.6} transparent opacity={0.85} />
+        <group ref={droneRef} position={[-1.12, 1.48, -0.18]}>
+          <ModelErrorBoundary fallback={<GlbModel file="drone.glb" />}>
+            <Suspense fallback={<GlbModel file="drone.glb" />}>
+              <AnimatedBotVipe />
+            </Suspense>
+          </ModelErrorBoundary>
+          <mesh position={[0, -0.12, 0]} rotation={[Math.PI, 0, 0]}>
+            <coneGeometry args={[0.1, 0.28, 10]} />
+            <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.8} transparent opacity={0.78} />
           </mesh>
         </group>
       )}
