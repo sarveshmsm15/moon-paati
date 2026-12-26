@@ -19,10 +19,12 @@ interface ConnectedClient {
   interactWindowStart: number;
   interactCount: number;
   lastCreateAt: number;
+  lastMoveBroadcastAt: number;
 }
 
 const VALID_PLAYER_ID = /^[a-zA-Z0-9_-]{2,64}$/;
-const MAX_COORD = 320;
+const MAX_COORD = 1250;
+const MOVE_BROADCAST_MIN_MS = 50; // 20Hz max per-player snapshot broadcast
 function isFiniteCoord(v: unknown): v is number {
   return typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= MAX_COORD;
 }
@@ -108,6 +110,7 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
       interactWindowStart: 0,
       interactCount: 0,
       lastCreateAt: 0,
+      lastMoveBroadcastAt: 0,
     };
     clientMap.set(ws, client);
 
@@ -238,11 +241,26 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
         ) {
           return;
         }
+        const dx = Math.abs(pos.x - existing.position.x);
+        const dy = Math.abs(pos.y - existing.position.y);
+        const dz = Math.abs(pos.z - existing.position.z);
+        const dRot = Math.abs(msg.rotationY - existing.rotationY);
+        const animChanged = msg.animation !== existing.animation;
+        const carryNext = typeof msg.carryingItem === "string" ? msg.carryingItem.slice(0, 48) : null;
+        const carryChanged = carryNext !== existing.carryingItem;
+        const deltaSignificant = dx > 0.06 || dy > 0.06 || dz > 0.06 || dRot > 0.04 || animChanged || carryChanged;
+        if (!deltaSignificant) return;
+
         existing.position = { x: pos.x, y: pos.y, z: pos.z };
         existing.rotationY = msg.rotationY;
         existing.animation = msg.animation;
-        existing.carryingItem = typeof msg.carryingItem === "string" ? msg.carryingItem.slice(0, 48) : null;
-        broadcast(room, { type: "player_state", player: existing }, client.playerId);
+        existing.carryingItem = carryNext;
+
+        const now = Date.now();
+        if (animChanged || carryChanged || now - client.lastMoveBroadcastAt >= MOVE_BROADCAST_MIN_MS) {
+          client.lastMoveBroadcastAt = now;
+          broadcast(room, { type: "player_state", player: existing }, client.playerId);
+        }
         return;
       }
 

@@ -1,8 +1,20 @@
 "use client";
 
 import React, { useRef } from "react";
-import { useFrame } from "@react-three/fiber";
-import type * as THREE from "three";
+import { useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+
+// Shared module-level GPU geometries & materials (cuts dozens of duplicate draw states!)
+const _yellowRingGeo = new THREE.RingGeometry(0.42, 0.6, 20);
+const _yellowRingMat = new THREE.MeshBasicMaterial({ color: "#FFD400", transparent: true, opacity: 0.78, side: THREE.DoubleSide });
+const _cyanRingGeo = new THREE.RingGeometry(0.62, 0.78, 20);
+const _cyanRingMat = new THREE.MeshBasicMaterial({ color: "#38BDF8", transparent: true, opacity: 0.8, side: THREE.DoubleSide });
+const _coinBodyGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.07, 16);
+const _coinRimGeo = new THREE.TorusGeometry(0.32, 0.035, 6, 16);
+const _coinBodyMat = new THREE.MeshStandardMaterial({ color: "#FFD400", emissive: "#F59E0B", emissiveIntensity: 0.25, metalness: 0.85, roughness: 0.18 });
+const _coinRimMat = new THREE.MeshStandardMaterial({ color: "#F59E0B", metalness: 0.9, roughness: 0.2 });
+
+const ANIMATE_DIST_SQ = 90 * 90;
 
 function Ingredient3DModelInner({
   itemId,
@@ -12,31 +24,28 @@ function Ingredient3DModelInner({
   position: [number, number, number];
 }) {
   const ref = useRef<THREE.Group>(null);
+  const { camera } = useThree();
 
   const isSpaceFloating = position[1] > 1.5;
 
   useFrame(({ clock }) => {
-    if (ref.current) {
-      const t = clock.getElapsedTime();
-      ref.current.rotation.y = t * (isSpaceFloating ? 1.85 : 1.4);
-      ref.current.position.y =
-        position[1] + (isSpaceFloating ? 0 : 0.55) + Math.sin(t * 2.6 + position[0]) * (isSpaceFloating ? 0.24 : 0.1);
-    }
+    if (!ref.current) return;
+    const dx = camera.position.x - position[0];
+    const dz = camera.position.z - position[2];
+    if (dx * dx + dz * dz > ANIMATE_DIST_SQ) return;
+    const t = clock.getElapsedTime();
+    ref.current.rotation.y = t * (isSpaceFloating ? 1.85 : 1.4);
+    ref.current.position.y =
+      position[1] + (isSpaceFloating ? 0 : 0.55) + Math.sin(t * 2.6 + position[0]) * (isSpaceFloating ? 0.24 : 0.1);
   });
 
   return (
     <group position={[position[0], 0, position[2]]}>
       {/* Golden Ground Pickup Halo for lunar surface OR Cyan Zero-G Orbit Ring for space items */}
       {isSpaceFloating ? (
-        <mesh position={[0, position[1], 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.62, 0.78, 24]} />
-          <meshBasicMaterial color="#38BDF8" transparent opacity={0.8} side={2} />
-        </mesh>
+        <mesh position={[0, position[1], 0]} rotation={[Math.PI / 2, 0, 0]} geometry={_cyanRingGeo} material={_cyanRingMat} />
       ) : (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
-          <ringGeometry args={[0.42, 0.6, 24]} />
-          <meshBasicMaterial color="#FFD400" transparent opacity={0.78} side={2} />
-        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]} geometry={_yellowRingGeo} material={_yellowRingMat} />
       )}
 
       <group ref={ref} position={[0, isSpaceFloating ? position[1] : 0.55, 0]} scale={isSpaceFloating ? 1.45 : 1.25}>
@@ -209,26 +218,23 @@ function Ingredient3DModelInner({
 
 function LunarCoin3DInner({ position }: { position: [number, number, number] }) {
   const ref = useRef<THREE.Group>(null);
+  const { camera } = useThree();
 
   useFrame(({ clock }) => {
-    if (ref.current) {
-      const t = clock.getElapsedTime();
-      ref.current.rotation.y = t * 2.2;
-      ref.current.position.y = 0.65 + Math.sin(t * 3 + position[0]) * 0.08;
-    }
+    if (!ref.current) return;
+    const dx = camera.position.x - position[0];
+    const dz = camera.position.z - position[2];
+    if (dx * dx + dz * dz > ANIMATE_DIST_SQ) return;
+    const t = clock.getElapsedTime();
+    ref.current.rotation.y = t * 2.2;
+    ref.current.position.y = 0.65 + Math.sin(t * 3 + position[0]) * 0.08;
   });
 
   return (
     <group position={[position[0], 0, position[2]]}>
       <group ref={ref} position={[0, 0.65, 0]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.32, 0.32, 0.07, 24]} />
-          <meshStandardMaterial color="#FFD400" emissive="#F59E0B" emissiveIntensity={0.25} metalness={0.85} roughness={0.18} />
-        </mesh>
-        <mesh rotation={[0, 0, 0]}>
-          <torusGeometry args={[0.32, 0.035, 8, 24]} />
-          <meshStandardMaterial color="#F59E0B" metalness={0.9} roughness={0.2} />
-        </mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]} geometry={_coinBodyGeo} material={_coinBodyMat} />
+        <mesh geometry={_coinRimGeo} material={_coinRimMat} />
       </group>
     </group>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { Component, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import type {
   AlienEnemyState,
@@ -67,6 +67,65 @@ interface PlayCanvasWrapperProps {
   collectedNodeIds?: string[];
   collectedCoinIds?: string[];
   onCoinCollected?: (coinId: string) => void;
+}
+
+function AdaptiveQualityMonitor({
+  minDpr,
+  maxDpr,
+  isCompact,
+}: {
+  minDpr: number;
+  maxDpr: number;
+  isCompact: boolean;
+}) {
+  const { gl } = useThree();
+  const samplesRef = useRef<number[]>([]);
+  const dprRef = useRef(maxDpr);
+  const accRef = useRef(0);
+
+  useFrame((_, delta) => {
+    const ms = Math.min(delta * 1000, 250);
+    samplesRef.current.push(ms);
+    if (samplesRef.current.length > 60) samplesRef.current.shift();
+
+    accRef.current += delta;
+    if (accRef.current < 1.25 || samplesRef.current.length < 15) return;
+    accRef.current = 0;
+
+    const arr = samplesRef.current;
+    const sum = arr.reduce((a, b) => a + b, 0);
+    const avgMs = sum / arr.length;
+    const sorted = [...arr].sort((a, b) => b - a);
+    const p99Ms = sorted[0] ?? avgMs;
+    const fps = avgMs > 0 ? Math.min(120, Math.round(1000 / avgMs)) : 60;
+    const low1 = p99Ms > 0 ? Math.min(fps, Math.round(1000 / p99Ms)) : fps;
+
+    // Smooth adaptive DPR governor (zero React re-renders)
+    const lowTarget = isCompact ? 28 : 44;
+    const highTarget = isCompact ? 50 : 56;
+    if (fps < lowTarget && dprRef.current > minDpr) {
+      dprRef.current = Math.max(minDpr, +(dprRef.current - 0.1).toFixed(2));
+      gl.setPixelRatio(dprRef.current);
+    } else if (fps > highTarget && dprRef.current < maxDpr) {
+      dprRef.current = Math.min(maxDpr, +(dprRef.current + 0.05).toFixed(2));
+      gl.setPixelRatio(dprRef.current);
+    }
+
+    const perfMem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+    (window as unknown as { __MP_PERF__?: Record<string, number> }).__MP_PERF__ = {
+      fps,
+      low1,
+      frameMs: +avgMs.toFixed(1),
+      calls: gl.info.render.calls,
+      triangles: gl.info.render.triangles,
+      geometries: gl.info.memory.geometries,
+      textures: gl.info.memory.textures,
+      heapMB: perfMem ? Math.round(perfMem.usedJSHeapSize / 1048576) : 0,
+      dpr: dprRef.current,
+    };
+  });
+
+  return null;
 }
 
 class SceneErrorBoundary extends Component<
@@ -198,6 +257,11 @@ function PlayCanvasWrapperInner(props: PlayCanvasWrapperProps) {
         onCreated={handleCreated}
       >
         <color attach="background" args={["#020512"]} />
+        <AdaptiveQualityMonitor
+          minDpr={qTier === "low" ? 0.65 : isTouchOrCompact ? 0.72 : 0.85}
+          maxDpr={dprRange[1]}
+          isCompact={isTouchOrCompact}
+        />
         <Suspense fallback={null}>
           <LunarSettlementScene {...props} isCompact={isTouchOrCompact} />
         </Suspense>

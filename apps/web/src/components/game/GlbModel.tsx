@@ -1,10 +1,48 @@
 "use client";
 
-import React, { Component, useMemo } from "react";
+import React, { Component, useEffect, useMemo } from "react";
 import { useGLTF } from "@react-three/drei";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import { getAssetPath } from "@/lib/assetPath";
+
+// Lightweight ref-counted LRU tracker for safe GPU VRAM eviction across 197 GLBs
+const modelRefCounts = new Map<string, number>();
+const modelLastUsed = new Map<string, number>();
+const patchedMaterials = new WeakSet<THREE.Material>();
+
+const isCompactEnv = () =>
+  typeof window !== "undefined" &&
+  (window.innerWidth < 1280 ||
+    window.innerHeight < 600 ||
+    navigator.maxTouchPoints > 0);
+
+function evictUnusedModelsIfNeeded() {
+  const maxCached = isCompactEnv() ? 18 : 36;
+  if (modelLastUsed.size <= maxCached) return;
+
+  // Sort unused (refCount === 0) entries oldest-first and clear safely
+  const candidates: Array<[string, number]> = [];
+  modelLastUsed.forEach((ts, url) => {
+    if ((modelRefCounts.get(url) ?? 0) === 0) {
+      candidates.push([url, ts]);
+    }
+  });
+  candidates.sort((a, b) => a[1] - b[1]);
+
+  let excess = modelLastUsed.size - maxCached;
+  for (let i = 0; i < candidates.length && excess > 0; i++) {
+    const [url] = candidates[i];
+    try {
+      useGLTF.clear(url);
+    } catch {
+      // ignore if already cleared
+    }
+    modelLastUsed.delete(url);
+    modelRefCounts.delete(url);
+    excess--;
+  }
+}
 
 function getModelUrl(file: string): string {
   return getAssetPath(`/models/${file}`);
@@ -51,6 +89,17 @@ function GlbModelInner({
   const url = getModelUrl(file);
   const { scene } = useGLTF(url);
 
+  useEffect(() => {
+    modelRefCounts.set(url, (modelRefCounts.get(url) ?? 0) + 1);
+    modelLastUsed.set(url, Date.now());
+    return () => {
+      const next = Math.max(0, (modelRefCounts.get(url) ?? 1) - 1);
+      modelRefCounts.set(url, next);
+      modelLastUsed.set(url, Date.now());
+      evictUnusedModelsIfNeeded();
+    };
+  }, [url]);
+
   const cloned = useMemo(() => {
     let hasSkinned = false;
     scene.traverse((obj) => {
@@ -64,14 +113,13 @@ function GlbModelInner({
         const mesh = obj as THREE.Mesh;
         mesh.castShadow = castShadow;
         mesh.receiveShadow = false;
-        if ((mesh as THREE.SkinnedMesh).isSkinnedMesh) {
-          mesh.frustumCulled = false;
-        }
-        if (mesh.material && !Array.isArray(mesh.material)) {
+        mesh.frustumCulled = !(mesh as THREE.SkinnedMesh).isSkinnedMesh;
+        if (mesh.material && !Array.isArray(mesh.material) && !patchedMaterials.has(mesh.material)) {
           const mat = mesh.material as THREE.MeshStandardMaterial;
           if ("envMapIntensity" in mat) {
             mat.envMapIntensity = 1.15;
           }
+          patchedMaterials.add(mesh.material);
         }
       }
     });
