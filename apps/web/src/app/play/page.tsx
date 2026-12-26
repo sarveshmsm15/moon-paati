@@ -18,10 +18,14 @@ import {
   calculateLevelFromXp,
   canCookRecipe,
   createInitialAliens,
+  generateExpeditionSites,
   generateInfiniteMission,
+  PET_CATALOG,
   type CharacterAbility,
   type GeneratedMission,
   type LunarEventDef,
+  type OwnedPet,
+  type PlacedFurniture,
 } from "@moon-paati/game-core";
 import { CookingChallengeModal } from "@/components/game/CookingChallengeModal";
 import { PartyMinigamesModal } from "@/components/game/PartyMinigamesModal";
@@ -29,6 +33,7 @@ import { GreenhouseModal, type HydroSlot } from "@/components/game/GreenhouseMod
 import { CircuitRepairModal } from "@/components/game/CircuitRepairModal";
 import { FoodDeliveryModal, type DeliveryContract } from "@/components/game/FoodDeliveryModal";
 import { Phase7HubModal, type HubTab } from "@/components/game/Phase7HubModal";
+import { Phase8HubModal } from "@/components/game/Phase8HubModal";
 import type {
   AlienEnemyState,
   AnimationState,
@@ -134,6 +139,25 @@ export default function PlayPage() {
   const [activeVehicle, setActiveVehicle] = useState<"none" | "bike" | "car" | "scooter" | "drone">("none");
   const [botMode, setBotMode] = useState<"patrol" | "follow">("follow");
   const [showWorldHub, setShowWorldHub] = useState(false);
+  const [showPhase8Hub, setShowPhase8Hub] = useState(false);
+  const [parkTickets, setParkTickets] = useState(20);
+  const [pets, setPets] = useState<OwnedPet[]>([
+    { uid: "pet_starter_dog", speciesId: "pet_dog", name: "Luna", happiness: 88, energy: 92, level: 1 },
+  ]);
+  const [activePetUid, setActivePetUid] = useState<string | null>("pet_starter_dog");
+  const [homeStyleId, setHomeStyleId] = useState("pod");
+  const [ownedHomeStyles, setOwnedHomeStyles] = useState<string[]>(["pod"]);
+  const [wallColor, setWallColor] = useState("#E2E8F0");
+  const [furniture, setFurniture] = useState<PlacedFurniture[]>([
+    { uid: "starter_bed", itemId: "bed", gx: 1, gz: 1, rot: 0 },
+    { uid: "starter_plant", itemId: "plant", gx: 3, gz: 1, rot: 0 },
+  ]);
+  const [openedChestIds, setOpenedChestIds] = useState<string[]>([]);
+  const expeditions = useMemo(() => generateExpeditionSites(2026), []);
+  const activePet = useMemo(
+    () => pets.find((p) => p.uid === activePetUid) ?? null,
+    [pets, activePetUid]
+  );
   const [worldHubTab, setWorldHubTab] = useState<HubTab>("missions");
   const [missionSeed, setMissionSeed] = useState(10);
   const [activeInfMission, setActiveInfMission] = useState<GeneratedMission | null>(null);
@@ -314,6 +338,92 @@ export default function PlayPage() {
   useEffect(() => {
     if (collectedNodeIds.length >= 8) grantAchievement("collector_pro");
   }, [collectedNodeIds.length, grantAchievement]);
+
+  // Persist Phase 7 progression (reputation, restaurant upgrades, bot mode)
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("moonpaati_phase8_v1");
+      if (raw) {
+        const p = JSON.parse(raw) as {
+          parkTickets?: number;
+          pets?: OwnedPet[];
+          activePetUid?: string | null;
+          homeStyleId?: string;
+          ownedHomeStyles?: string[];
+          wallColor?: string;
+          furniture?: PlacedFurniture[];
+          openedChestIds?: string[];
+        };
+        if (typeof p.parkTickets === "number") setParkTickets(p.parkTickets);
+        if (Array.isArray(p.pets)) setPets(p.pets);
+        if (p.activePetUid !== undefined) setActivePetUid(p.activePetUid);
+        if (typeof p.homeStyleId === "string") setHomeStyleId(p.homeStyleId);
+        if (Array.isArray(p.ownedHomeStyles)) setOwnedHomeStyles(p.ownedHomeStyles);
+        if (typeof p.wallColor === "string") setWallColor(p.wallColor);
+        if (Array.isArray(p.furniture)) setFurniture(p.furniture);
+        if (Array.isArray(p.openedChestIds)) setOpenedChestIds(p.openedChestIds);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "moonpaati_phase8_v1",
+        JSON.stringify({
+          parkTickets,
+          pets,
+          activePetUid,
+          homeStyleId,
+          ownedHomeStyles,
+          wallColor,
+          furniture,
+          openedChestIds,
+        })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [parkTickets, pets, activePetUid, homeStyleId, ownedHomeStyles, wallColor, furniture, openedChestIds]);
+
+  // Auto-discover hidden caves & open Treasure Chests (zero duplicate claims!)
+  useEffect(() => {
+    for (const site of expeditions) {
+      if (openedChestIds.includes(site.id)) continue;
+      const d = Math.hypot(playerPos.x - site.pos[0], playerPos.z - site.pos[2]);
+      if (d <= 16) {
+        setOpenedChestIds((prev) => (prev.includes(site.id) ? prev : [...prev, site.id]));
+        setEarnedCoins((c) => c + site.rewardCoins);
+        setParkTickets((t) => t + site.rewardTickets);
+        setSessionXp((x) => x + site.rewardXp);
+        playSfx("success");
+        if (site.grantsPetSpeciesId) {
+          const spec = PET_CATALOG.find((s) => s.id === site.grantsPetSpeciesId);
+          if (spec) {
+            setPets((prev) => {
+              if (prev.some((p) => p.speciesId === spec.id)) return prev;
+              return [
+                ...prev,
+                {
+                  uid: `pet_cave_${spec.id}`,
+                  speciesId: spec.id,
+                  name: spec.species.split(" ")[1] || spec.species,
+                  happiness: 95,
+                  energy: 100,
+                  level: 1,
+                },
+              ];
+            });
+            showToast(`🎉 FOUND ${site.name}! Unlocked ${spec.emoji} ${spec.species}! +${site.rewardCoins} 🪙`);
+            return;
+          }
+        }
+        showToast(`💎 Treasure Found: ${site.artefact}! +${site.rewardCoins} 🪙 • +${site.rewardTickets} 🎟️`);
+      }
+    }
+  }, [expeditions, openedChestIds, playerPos.x, playerPos.z, showToast]);
 
   // Persist Phase 7 progression (reputation, restaurant upgrades, bot mode)
   useEffect(() => {
@@ -1059,6 +1169,12 @@ export default function PlayPage() {
         onPlayerMoveSync={handlePlayerMoveSync}
         activeVehicle={activeVehicle}
         botMode={botMode}
+        activePet={activePet}
+        homeStyleId={homeStyleId}
+        wallColor={wallColor}
+        furniture={furniture}
+        expeditions={expeditions}
+        openedChestIds={openedChestIds}
         onEnemyDefeated={handleEnemyDefeated}
         onCombatHit={handleCombatHit}
         onStarGatePassed={handleStarGatePassed}
@@ -1205,6 +1321,17 @@ export default function PlayPage() {
               {activeRoomCode} ({remotePlayers.length + 1})
             </div>
           )}
+          <button
+            type="button"
+            data-testid="phase8-hub-btn"
+            onClick={() => {
+              playSfx("click");
+              setShowPhase8Hub(true);
+            }}
+            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-[#C026D3] hover:bg-[#E879F9] hover:text-[#1E1033] rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
+          >
+            🎡 <span className="hidden sm:inline">Park</span>
+          </button>
           <button
             type="button"
             data-testid="world-hub-btn"
@@ -2010,6 +2137,90 @@ export default function PlayPage() {
             showToast(`🪙 Collected +${amount} Lunar Coins from Paati's Empire!`);
           }}
           onClose={() => setShowWorldHub(false)}
+        />
+      )}
+
+      {/* PHASE 8: AMUSEMENT PARK, PET WORLD, PLAYER HOME & HIDDEN CAVES */}
+      {showPhase8Hub && (
+        <Phase8HubModal
+          coins={(user?.lunarCoins ?? 0) + earnedCoins}
+          tickets={parkTickets}
+          pets={pets}
+          activePetUid={activePetUid}
+          homeStyleId={homeStyleId}
+          ownedHomeStyles={ownedHomeStyles}
+          wallColor={wallColor}
+          furniture={furniture}
+          expeditions={expeditions}
+          openedChestIds={openedChestIds}
+          onRideComplete={(ride, tix, cns, xp) => {
+            setParkTickets((t) => t + tix);
+            setEarnedCoins((c) => c + cns);
+            setSessionXp((x) => x + xp);
+            showToast(`${ride.emoji} Great ride on ${ride.name}! +${tix} 🎟️ • +${cns} 🪙 • +${xp} XP`);
+          }}
+          onAdoptPet={(speciesId, name, cost) => {
+            if ((user?.lunarCoins ?? 0) + earnedCoins < cost) return;
+            setEarnedCoins((c) => c - cost);
+            const uid = `pet_${Date.now()}`;
+            setPets((prev) => [...prev, { uid, speciesId, name, happiness: 90, energy: 95, level: 1 }]);
+            setActivePetUid(uid);
+            playSfx("success");
+            showToast(`🐾 Adopted ${name}! They're hopping right beside you!`);
+          }}
+          onSetActivePet={(uid) => {
+            setActivePetUid(uid);
+            playSfx("click");
+          }}
+          onCarePet={(uid, action) => {
+            setPets((prev) =>
+              prev.map((p) =>
+                p.uid !== uid
+                  ? p
+                  : {
+                      ...p,
+                      happiness: Math.min(100, p.happiness + (action === "play" ? 14 : 10)),
+                      energy: Math.min(100, p.energy + (action === "feed" ? 18 : -6)),
+                      level: action === "play" ? p.level + 1 : p.level,
+                    }
+              )
+            );
+            playSfx("collect");
+            showToast(action === "feed" ? "🍎 Pet fed! Energy restored!" : "🎾 Playtime! Pet leveled up!");
+          }}
+          onBuyHomeStyle={(styleId, cost) => {
+            if (cost > 0) {
+              if ((user?.lunarCoins ?? 0) + earnedCoins < cost) return;
+              setEarnedCoins((c) => c - cost);
+              setOwnedHomeStyles((prev) => (prev.includes(styleId) ? prev : [...prev, styleId]));
+            }
+            setHomeStyleId(styleId);
+            playSfx("success");
+            showToast(`🏡 Moon Home updated! Visit your plot SW to admire it in 3D!`);
+          }}
+          onChangeWallColor={(color) => {
+            setWallColor(color);
+            playSfx("click");
+          }}
+          onSaveFurniture={setFurniture}
+          onBuyFurniture={(coinCost, ticketCost) => {
+            if ((user?.lunarCoins ?? 0) + earnedCoins < coinCost || parkTickets < ticketCost) {
+              playSfx("error");
+              showToast(`Need ${coinCost} Coins and ${ticketCost} Park Tickets!`);
+              return false;
+            }
+            setEarnedCoins((c) => c - coinCost);
+            setParkTickets((t) => t - ticketCost);
+            return true;
+          }}
+          onTrackExpedition={(site) => {
+            setCustomWaypoint(site.pos);
+            setCustomWaypointLabel(`CAVE: ${site.name}`);
+            setShowPhase8Hub(false);
+            playSfx("success");
+            showToast(`🧭 Waypoint set to ${site.name}!`);
+          }}
+          onClose={() => setShowPhase8Hub(false)}
         />
       )}
 

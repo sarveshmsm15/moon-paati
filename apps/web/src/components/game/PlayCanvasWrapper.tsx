@@ -11,6 +11,11 @@ import type {
   SharedWorldState,
   Vector3Tuple,
 } from "@moon-paati/shared-types";
+import type {
+  ExpeditionSiteDef,
+  OwnedPet,
+  PlacedFurniture,
+} from "@moon-paati/game-core";
 import {
   LunarSettlementScene,
   type InteractableTarget,
@@ -39,6 +44,12 @@ interface PlayCanvasWrapperProps {
   onStarGatePassed?: (gateId: number, totalPassed: number) => void;
   activeVehicle?: "none" | "bike" | "car" | "scooter" | "drone";
   botMode?: "patrol" | "follow";
+  activePet?: OwnedPet | null;
+  homeStyleId?: string;
+  wallColor?: string;
+  furniture?: PlacedFurniture[];
+  expeditions?: ExpeditionSiteDef[];
+  openedChestIds?: string[];
   bikeUnlocked?: boolean;
   carUnlocked?: boolean;
   collectedNodeIds?: string[];

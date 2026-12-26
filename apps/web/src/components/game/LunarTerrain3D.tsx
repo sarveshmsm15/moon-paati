@@ -38,6 +38,9 @@ const FLAT_PADS: Array<[number, number, number]> = [
   [-420, -200, 44.0],  // Dockside Harbor City
   [-400, 390, 48.0],   // Neo-Lunar Cyber City 2099
   [415, -395, 32.0],   // Japanese Pagoda Temple
+  [145, -210, 38.0],   // Lunar Amusement Park
+  [-140, -215, 24.0],  // Moon Pet World Sanctuary
+  [-105, 245, 22.0],   // Player-Owned Home Plot
 ];
 
 const CRATERS: Array<[number, number, number, number]> = [

@@ -21,6 +21,12 @@ import {
   JAPANESE_TEMPLE_POS,
   PERSIAN_CITY_POS,
 } from "./ExpandedCities3D";
+import {
+  AMUSEMENT_PARK_POS,
+  HOME_PLOT_POS,
+  PET_WORLD_POS,
+  generateExpeditionSites,
+} from "@moon-paati/game-core";
 import { Maximize2, Minimize2, Plus, Minus, LocateFixed, X } from "lucide-react";
 
 interface MinimapProps {
@@ -73,6 +79,16 @@ const LANDMARKS = [
   { pos: DOCKSIDE_CITY_POS, code: "DOCK", name: "DOCKSIDE HARBOR", color: "#7DD3FC", size: "lg" },
   { pos: CYBER_CITY_POS, code: "CYBR", name: "CYBER CITY 2099", color: "#F5D0FE", size: "lg" },
   { pos: JAPANESE_TEMPLE_POS, code: "TPL", name: "JAPANESE TEMPLE", color: "#FECACA", size: "lg" },
+  { pos: AMUSEMENT_PARK_POS, code: "PARK", name: "AMUSEMENT PARK", color: "#F5D0FE", size: "lg" },
+  { pos: PET_WORLD_POS, code: "PETS", name: "MOON PET WORLD", color: "#FBCFE8", size: "lg" },
+  { pos: HOME_PLOT_POS, code: "HOME", name: "MY MOON HOME", color: "#BAE6FD", size: "lg" },
+  ...generateExpeditionSites(2026).map((s) => ({
+    pos: s.pos,
+    code: "CAVE",
+    name: s.name.toUpperCase(),
+    color: "#FDE68A",
+    size: "md" as const,
+  })),
 ];
 
 type MapFilter = "all" | "veg" | "space" | "places";

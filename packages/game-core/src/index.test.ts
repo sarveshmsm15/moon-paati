@@ -3,12 +3,16 @@ import {
   calculateLevelFromXp,
   canCookRecipe,
   createInitialAliens,
+  generateExpeditionSites,
   generateInfiniteMission,
   generateRoomCode,
   getZoneAtPosition,
+  HOME_STYLES,
   isValidRoomCode,
   LIVING_NPCS,
   LUNAR_EVENTS,
+  PARK_RIDES,
+  PET_CATALOG,
   RECIPES,
   RESTAURANT_UPGRADES,
 } from "./index";
@@ -60,5 +64,16 @@ describe("game-core", () => {
     expect(LIVING_NPCS.length).toBe(8);
     expect(LUNAR_EVENTS.length).toBe(10);
     expect(RESTAURANT_UPGRADES.length).toBe(4);
+  });
+
+  it("provides Phase 8 park rides, pets, homes & deterministic expedition caves", () => {
+    expect(PARK_RIDES.length).toBe(10);
+    expect(PET_CATALOG.length).toBe(8);
+    expect(HOME_STYLES.length).toBe(6);
+    const e1 = generateExpeditionSites(2026);
+    const e2 = generateExpeditionSites(2026);
+    expect(e1.length).toBe(6);
+    expect(e1[0].pos).toEqual(e2[0].pos);
+    expect(e1.some((s) => s.grantsPetSpeciesId === "pet_dragon")).toBe(true);
   });
 });

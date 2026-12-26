@@ -36,7 +36,22 @@ import {
   PersianCity3D,
 } from "./ExpandedCities3D";
 import { LivingWorld3D } from "./LivingWorld3D";
-import { LIVING_NPCS } from "@moon-paati/game-core";
+import {
+  ActivePetFollower3D,
+  ExpeditionCaves3D,
+  LunarAmusementPark3D,
+  MoonPetWorld3D,
+  PlayerHomePlot3D,
+} from "./Phase8World3D";
+import {
+  AMUSEMENT_PARK_POS,
+  HOME_PLOT_POS,
+  LIVING_NPCS,
+  PET_WORLD_POS,
+  type ExpeditionSiteDef,
+  type OwnedPet,
+  type PlacedFurniture,
+} from "@moon-paati/game-core";
 import { getAssetPath } from "@/lib/assetPath";
 import { INGREDIENT_CATALOG } from "@moon-paati/game-core";
 import type {
@@ -198,6 +213,12 @@ interface LunarSettlementSceneProps {
   onStarGatePassed?: (gateId: number, totalPassed: number) => void;
   activeVehicle?: "none" | "bike" | "car" | "scooter" | "drone";
   botMode?: "patrol" | "follow";
+  activePet?: OwnedPet | null;
+  homeStyleId?: string;
+  wallColor?: string;
+  furniture?: PlacedFurniture[];
+  expeditions?: ExpeditionSiteDef[];
+  openedChestIds?: string[];
   bikeUnlocked?: boolean;
   carUnlocked?: boolean;
   collectedNodeIds?: string[];
@@ -340,6 +361,12 @@ function LunarSettlementSceneInner({
   onStarGatePassed,
   activeVehicle = "none",
   botMode = "patrol",
+  activePet = null,
+  homeStyleId = "pod",
+  wallColor = "#E2E8F0",
+  furniture = [],
+  expeditions = [],
+  openedChestIds = [],
   bikeUnlocked = false,
   carUnlocked = false,
   collectedNodeIds = [],
@@ -941,6 +968,19 @@ function LunarSettlementSceneInner({
         botMode={botMode}
         activeWaypoint={activeWaypoint}
       />
+      <ActivePetFollower3D pet={activePet} playerPosRef={posRef} />
+      <DistanceCull center={AMUSEMENT_PARK_POS} maxDist={220}>
+        <LunarAmusementPark3D />
+      </DistanceCull>
+      <DistanceCull center={PET_WORLD_POS} maxDist={190}>
+        <MoonPetWorld3D />
+      </DistanceCull>
+      <DistanceCull center={HOME_PLOT_POS} maxDist={180}>
+        <PlayerHomePlot3D styleId={homeStyleId} wallColor={wallColor} furniture={furniture} />
+      </DistanceCull>
+      {expeditions.length > 0 && (
+        <ExpeditionCaves3D sites={expeditions} openedIds={openedChestIds} />
+      )}
       <DistanceCull center={[-278, 0, -262]} maxDist={160}>
         <CityDeliveryPartner position={[-278, 0.14, -262]} label="O2 DELIVERY DROP-OFF" />
       </DistanceCull>
