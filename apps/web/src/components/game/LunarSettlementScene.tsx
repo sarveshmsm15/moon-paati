@@ -53,6 +53,30 @@ import {
   STADIUM_POS,
   SpaceportBase3D,
 } from "./MegaCitiesExpansion3D";
+import {
+  ACROPOLIS_POS,
+  AcropolisCity3D,
+  BIODOME_POS,
+  BiodomeColony3D,
+  CARGO_PORT_POS,
+  CATHEDRAL_POS,
+  CargoPortCity3D,
+  CathedralRuins3D,
+  MayanPyramidCity3D,
+  NEON_MARKET_POS,
+  NeonMarketCity3D,
+  PYRAMID_POS,
+  ROADSIDE_LANDMARKS,
+  RoadsideLandmark3D,
+  SKY_ISLAND_POS,
+  SOLAR_FARM_POS,
+  STEAMPUNK_POS,
+  SkyIslandCity3D,
+  SolarFarmCity3D,
+  SteampunkCity3D,
+  WINDMILL_POS,
+  WindmillVillage3D,
+} from "./FrontierCities3D";
 import { LivingWorld3D } from "./LivingWorld3D";
 import {
   ActivePetFollower3D,
@@ -720,8 +744,8 @@ function LunarSettlementSceneInner({
     if (isMoving) {
       _inputVec.set(moveX, 0, moveZ).normalize();
       _inputVec.applyAxisAngle(_upAxis, cameraYaw.current);
-      // Colossal 1200m x 1200m infinite toroidal planetoid wrap at ±600m
-      const wrapCoord = (v: number) => ((((v + 600) % 1200) + 1200) % 1200) - 600;
+      // Colossal 2400m x 2400m infinite toroidal planetoid wrap at ±1200m
+      const wrapCoord = (v: number) => ((((v + 1200) % 2400) + 2400) % 2400) - 1200;
       posRef.current.x = wrapCoord(posRef.current.x + _inputVec.x * speed * dt);
       posRef.current.z = wrapCoord(posRef.current.z + _inputVec.z * speed * dt);
       rotYRef.current = Math.atan2(_inputVec.x, _inputVec.z);
@@ -1081,6 +1105,45 @@ function LunarSettlementSceneInner({
       <DistanceCull center={ARCTIC_POS} maxDist={210}>
         <ArcticStation3D />
       </DistanceCull>
+
+      {/* 10 Brand-New Far-Frontier Wonder Cities (r = 980–1140m, distance-culled for 60 FPS!) */}
+      <DistanceCull center={ACROPOLIS_POS} maxDist={240}>
+        <AcropolisCity3D />
+      </DistanceCull>
+      <DistanceCull center={STEAMPUNK_POS} maxDist={220}>
+        <SteampunkCity3D />
+      </DistanceCull>
+      <DistanceCull center={SKY_ISLAND_POS} maxDist={240}>
+        <SkyIslandCity3D />
+      </DistanceCull>
+      <DistanceCull center={PYRAMID_POS} maxDist={240}>
+        <MayanPyramidCity3D />
+      </DistanceCull>
+      <DistanceCull center={CARGO_PORT_POS} maxDist={240}>
+        <CargoPortCity3D />
+      </DistanceCull>
+      <DistanceCull center={SOLAR_FARM_POS} maxDist={220}>
+        <SolarFarmCity3D />
+      </DistanceCull>
+      <DistanceCull center={WINDMILL_POS} maxDist={220}>
+        <WindmillVillage3D />
+      </DistanceCull>
+      <DistanceCull center={BIODOME_POS} maxDist={240}>
+        <BiodomeColony3D />
+      </DistanceCull>
+      <DistanceCull center={CATHEDRAL_POS} maxDist={240}>
+        <CathedralRuins3D />
+      </DistanceCull>
+      <DistanceCull center={NEON_MARKET_POS} maxDist={240}>
+        <NeonMarketCity3D />
+      </DistanceCull>
+
+      {/* 10 Unique Roadside Journey Landmarks along every route between cities */}
+      {ROADSIDE_LANDMARKS.map((item) => (
+        <DistanceCull key={item.id} center={item.pos} maxDist={195}>
+          <RoadsideLandmark3D item={item} />
+        </DistanceCull>
+      ))}
 
       {/* NE Night Market: Chinese Food Stall Plaza (1.5× spacious!) */}
       <DistanceCull center={[62, 0, -50]} maxDist={130}>

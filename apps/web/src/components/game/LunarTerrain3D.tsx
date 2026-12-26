@@ -221,9 +221,9 @@ function LunarTerrain3DInner({
         />
       </mesh>
 
-      {/* Vast Seamless Infinite Horizon Regolith Ring (1150m radius infinite feel!) */}
+      {/* Vast Seamless Infinite Horizon Regolith Ring (1650m radius for 2400m×2400m Moon!) */}
       <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[68, 1150, 56, 3]} />
+        <ringGeometry args={[68, 1650, 64, 3]} />
         <meshStandardMaterial
           key={surfaceTex && normalTex ? "apron-pbr" : surfaceTex ? "apron-tex" : "apron-raw"}
           map={surfaceTex}

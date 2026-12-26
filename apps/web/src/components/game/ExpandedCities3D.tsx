@@ -4,10 +4,10 @@ import React, { Suspense } from "react";
 import { Html } from "@react-three/drei";
 import { GlbModel } from "./GlbModel";
 
-export const PERSIAN_CITY_POS: [number, number, number] = [420, 0, 185];
-export const DOCKSIDE_CITY_POS: [number, number, number] = [-420, 0, -200];
-export const CYBER_CITY_POS: [number, number, number] = [-400, 0, 390];
-export const JAPANESE_TEMPLE_POS: [number, number, number] = [415, 0, -395];
+export const PERSIAN_CITY_POS: [number, number, number] = [650, 0, 260];
+export const DOCKSIDE_CITY_POS: [number, number, number] = [-660, 0, -270];
+export const CYBER_CITY_POS: [number, number, number] = [-620, 0, 560];
+export const JAPANESE_TEMPLE_POS: [number, number, number] = [640, 0, -580];
 
 /**
  * Persian Desert Oasis City (Far SE-E) — sourced from persian-city.zip, Blender 5.3.0 optimized.

@@ -38,6 +38,19 @@ import {
   STADIUM_POS,
 } from "./MegaCitiesExpansion3D";
 import {
+  ACROPOLIS_POS,
+  BIODOME_POS,
+  CARGO_PORT_POS,
+  CATHEDRAL_POS,
+  NEON_MARKET_POS,
+  PYRAMID_POS,
+  ROADSIDE_LANDMARKS,
+  SKY_ISLAND_POS,
+  SOLAR_FARM_POS,
+  STEAMPUNK_POS,
+  WINDMILL_POS,
+} from "./FrontierCities3D";
+import {
   MUSIC_STUDIO_POS,
   SPORTS_COMPLEX_POS,
   WATER_PARK_POS,
@@ -126,6 +139,16 @@ const FOOTPRINT_RINGS: Array<{
   { id: "fp_mining", pos: MINING_POS, r: 44, fill: "rgba(250,204,21,0.09)", stroke: "rgba(254,240,138,0.5)" },
   { id: "fp_lighthouse", pos: LIGHTHOUSE_POS, r: 38, fill: "rgba(103,232,249,0.10)", stroke: "rgba(207,250,254,0.52)" },
   { id: "fp_arctic", pos: ARCTIC_POS, r: 40, fill: "rgba(147,197,253,0.12)", stroke: "rgba(219,234,254,0.55)" },
+  { id: "fp_acropolis", pos: ACROPOLIS_POS, r: 48, fill: "rgba(253,230,138,0.10)", stroke: "rgba(253,230,138,0.52)" },
+  { id: "fp_steampunk", pos: STEAMPUNK_POS, r: 36, fill: "rgba(251,146,60,0.10)", stroke: "rgba(253,186,116,0.52)" },
+  { id: "fp_sky_island", pos: SKY_ISLAND_POS, r: 42, fill: "rgba(56,189,248,0.11)", stroke: "rgba(186,230,253,0.55)" },
+  { id: "fp_pyramid", pos: PYRAMID_POS, r: 46, fill: "rgba(245,158,11,0.11)", stroke: "rgba(253,230,138,0.52)" },
+  { id: "fp_cargo_port", pos: CARGO_PORT_POS, r: 46, fill: "rgba(34,211,238,0.10)", stroke: "rgba(207,250,254,0.52)" },
+  { id: "fp_solar_farm", pos: SOLAR_FARM_POS, r: 36, fill: "rgba(96,165,250,0.11)", stroke: "rgba(219,234,254,0.52)" },
+  { id: "fp_windmill", pos: WINDMILL_POS, r: 36, fill: "rgba(134,239,172,0.11)", stroke: "rgba(220,252,231,0.52)" },
+  { id: "fp_biodome", pos: BIODOME_POS, r: 42, fill: "rgba(52,211,153,0.12)", stroke: "rgba(167,243,208,0.55)" },
+  { id: "fp_cathedral", pos: CATHEDRAL_POS, r: 48, fill: "rgba(233,213,255,0.10)", stroke: "rgba(243,232,255,0.55)" },
+  { id: "fp_neon_market", pos: NEON_MARKET_POS, r: 44, fill: "rgba(244,114,182,0.11)", stroke: "rgba(251,207,232,0.55)" },
 ];
 
 const LANDMARKS: MapLandmark[] = [
@@ -152,6 +175,16 @@ const LANDMARKS: MapLandmark[] = [
   { id: "hub_mining", pos: MINING_POS, code: "MINE", name: "TITAN MINING OUTPOST", shortName: "Mining Outpost", color: "#FEF08A", tier: "hub", category: "cities" },
   { id: "hub_lighthouse", pos: LIGHTHOUSE_POS, code: "LHSE", name: "LIGHTHOUSE HARBOR", shortName: "Lighthouse", color: "#CFFAFE", tier: "hub", category: "parks" },
   { id: "hub_arctic", pos: ARCTIC_POS, code: "ARCT", name: "ARCTIC RESEARCH BASE", shortName: "Arctic Base", color: "#DBEAFE", tier: "hub", category: "cities" },
+  { id: "hub_acropolis", pos: ACROPOLIS_POS, code: "ACRO", name: "ACROPOLIS PARTHENON", shortName: "Acropolis", color: "#FEF3C7", tier: "hub", category: "cities" },
+  { id: "hub_steampunk", pos: STEAMPUNK_POS, code: "STMP", name: "STEAMPUNK MANOR", shortName: "Steampunk", color: "#FED7AA", tier: "hub", category: "cities" },
+  { id: "hub_sky_island", pos: SKY_ISLAND_POS, code: "CLUD", name: "CLOUD STATION", shortName: "Cloud Station", color: "#BAE6FD", tier: "hub", category: "cities" },
+  { id: "hub_pyramid", pos: PYRAMID_POS, code: "PYRM", name: "MAYAN PYRAMID", shortName: "Mayan Pyramid", color: "#FDE68A", tier: "hub", category: "cities" },
+  { id: "hub_cargo_port", pos: CARGO_PORT_POS, code: "CRGO", name: "CARGO HARBOR PORT", shortName: "Cargo Port", color: "#CFFAFE", tier: "hub", category: "cities" },
+  { id: "hub_solar_farm", pos: SOLAR_FARM_POS, code: "SOLR", name: "SOLAR ENERGY ARRAY", shortName: "Solar Array", color: "#DBEAFE", tier: "hub", category: "cities" },
+  { id: "hub_windmill", pos: WINDMILL_POS, code: "WIND", name: "WINDMILL VILLAGE", shortName: "Windmill Town", color: "#DCFCE7", tier: "hub", category: "parks" },
+  { id: "hub_biodome", pos: BIODOME_POS, code: "BIOD", name: "GLASS BIODOME", shortName: "Glass Biodome", color: "#A7F3D0", tier: "hub", category: "parks" },
+  { id: "hub_cathedral", pos: CATHEDRAL_POS, code: "CATH", name: "ST. ANDREWS CATHEDRAL", shortName: "Cathedral", color: "#F3E8FF", tier: "hub", category: "cities" },
+  { id: "hub_neon_market", pos: NEON_MARKET_POS, code: "NMKT", name: "NEON ASIAN MARKET", shortName: "Neon Market", color: "#FBCFE8", tier: "hub", category: "cities" },
 
   // Districts & Attractions (clean beacon dots when zoomed out, full labels when zoomed in or hovered)
   { id: "dst_greenhouse", pos: [18, 0, -4], code: "G", name: "LUNAR GREENHOUSE", shortName: "Greenhouse", color: "#4ADE80", tier: "district", category: "parks" },
@@ -170,6 +203,16 @@ const LANDMARKS: MapLandmark[] = [
   { id: "dst_sports", pos: SPORTS_COMPLEX_POS, code: "SPRT", name: "SPORTS COMPLEX", shortName: "Sports Complex", color: "#FED7AA", tier: "district", category: "parks" },
   { id: "dst_water", pos: WATER_PARK_POS, code: "WATR", name: "LUNAR WATER PARK", shortName: "Water Park", color: "#A5F3FC", tier: "district", category: "parks" },
   { id: "dst_dj", pos: MUSIC_STUDIO_POS, code: "DJ", name: "MUSIC & ART STUDIO", shortName: "Music Studio", color: "#F3E8FF", tier: "district", category: "parks" },
+  ...ROADSIDE_LANDMARKS.map((r, idx) => ({
+    id: r.id,
+    pos: r.pos,
+    code: `R${idx + 1}`,
+    name: r.name,
+    shortName: r.shortName,
+    color: r.color,
+    tier: "district" as const,
+    category: "parks" as const,
+  })),
 
   // Unique-ID Seeded Expedition Caves (fixes duplicate key="CAVE" ghosting bug!)
   ...generateExpeditionSites(2026).map((s, idx) => ({
@@ -328,7 +371,7 @@ function MinimapInner({
   if (expanded) {
     const mapW = viewport.w;
     const mapH = viewport.h;
-    const pxPerMeter = (Math.min(mapW, mapH) / 960) * fullZoom;
+    const pxPerMeter = (Math.min(mapW, mapH) / 1840) * fullZoom;
 
     const toScreen = (wx: number, wz: number) => ({
       x: mapW / 2 + (wx - pan.x) * pxPerMeter,
@@ -336,8 +379,8 @@ function MinimapInner({
     });
 
     const clampPan = (x: number, y: number) => ({
-      x: Math.max(-580, Math.min(580, x)),
-      y: Math.max(-580, Math.min(580, y)),
+      x: Math.max(-1160, Math.min(1160, x)),
+      y: Math.max(-1160, Math.min(1160, y)),
     });
 
     const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -527,12 +570,12 @@ function MinimapInner({
           <circle
             cx={originPt.x}
             cy={originPt.y}
-            r={Math.max(40, 620 * pxPerMeter)}
+            r={Math.max(40, 1240 * pxPerMeter)}
             fill="url(#atlasAtmosphere)"
           />
 
           {/* Subtle Cartesian Grid */}
-          {[-600, -450, -300, -150, 0, 150, 300, 450, 600].map((v) => {
+          {[-1200, -900, -600, -300, 0, 300, 600, 900, 1200].map((v) => {
             const hx = toScreen(v, 0).x;
             const hy = toScreen(0, v).y;
             const isAxis = v === 0;
@@ -559,9 +602,9 @@ function MinimapInner({
           })}
 
           {/* Concentric Range Rings */}
-          {[150, 300, 450, 585].map((radius) => {
+          {[300, 600, 900, 1185].map((radius) => {
             const rPx = radius * pxPerMeter;
-            const isBoundary = radius === 585;
+            const isBoundary = radius === 1185;
             return (
               <g key={radius}>
                 <circle
@@ -582,7 +625,7 @@ function MinimapInner({
                     fontFamily="ui-monospace, SFMono-Regular, monospace"
                     letterSpacing="0.08em"
                   >
-                    {isBoundary ? "LUNAR BOUNDARY • 600M" : `${radius}M`}
+                    {isBoundary ? "LUNAR BOUNDARY • 1200M" : `${radius}M`}
                   </text>
                 )}
               </g>
@@ -675,10 +718,10 @@ function MinimapInner({
 
           {/* Cardinal Compass Markers */}
           {[
-            { label: "N", x: originPt.x, y: originPt.y - 585 * pxPerMeter - 12 },
-            { label: "S", x: originPt.x, y: originPt.y + 585 * pxPerMeter + 20 },
-            { label: "W", x: originPt.x - 585 * pxPerMeter - 16, y: originPt.y + 4 },
-            { label: "E", x: originPt.x + 585 * pxPerMeter + 16, y: originPt.y + 4 },
+            { label: "N", x: originPt.x, y: originPt.y - 1185 * pxPerMeter - 12 },
+            { label: "S", x: originPt.x, y: originPt.y + 1185 * pxPerMeter + 20 },
+            { label: "W", x: originPt.x - 1185 * pxPerMeter - 16, y: originPt.y + 4 },
+            { label: "E", x: originPt.x + 1185 * pxPerMeter + 16, y: originPt.y + 4 },
           ].map((c) => (
             <text
               key={c.label}
@@ -897,7 +940,7 @@ function MinimapInner({
                 LUNAR ATLAS
               </span>
               <span className="hidden sm:inline text-[9px] font-mono uppercase text-white/55 tracking-wider">
-                1200M × 1200M • Drag / Scroll / Pinch • Click any beacon
+                2400M × 2400M • Drag / Scroll / Pinch • Click any beacon
               </span>
             </div>
           </div>

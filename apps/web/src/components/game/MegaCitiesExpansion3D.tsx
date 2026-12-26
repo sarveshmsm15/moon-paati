@@ -7,15 +7,15 @@ import * as THREE from "three";
 import { getAssetPath } from "@/lib/assetPath";
 import { GlbModel } from "./GlbModel";
 
-// 8 Brand-New Wide-Open Outer-Ring Lunar Cities & Major Districts
-export const NEO_TOKYO_POS: [number, number, number] = [0, 0, -445];
-export const CITADEL_POS: [number, number, number] = [0, 0, 455];
-export const SPACEPORT_POS: [number, number, number] = [-180, 0, -460];
-export const CASTLE_POS: [number, number, number] = [195, 0, -455];
-export const STADIUM_POS: [number, number, number] = [480, 0, -140];
-export const MINING_POS: [number, number, number] = [-495, 0, 145];
-export const LIGHTHOUSE_POS: [number, number, number] = [320, 0, 400];
-export const ARCTIC_POS: [number, number, number] = [-185, 0, 465];
+// 8 Brand-New Wide-Open Outer-Ring Lunar Cities & Major Districts (spread for 2400m×2400m Moon!)
+export const NEO_TOKYO_POS: [number, number, number] = [0, 0, -790];
+export const CITADEL_POS: [number, number, number] = [0, 0, 810];
+export const SPACEPORT_POS: [number, number, number] = [-350, 0, -800];
+export const CASTLE_POS: [number, number, number] = [360, 0, -790];
+export const STADIUM_POS: [number, number, number] = [830, 0, -210];
+export const MINING_POS: [number, number, number] = [-830, 0, 210];
+export const LIGHTHOUSE_POS: [number, number, number] = [530, 0, 660];
+export const ARCTIC_POS: [number, number, number] = [-350, 0, 800];
 
 function AnimatedGlb({ file, scale = 1, clipHint }: { file: string; scale?: number; clipHint?: RegExp }) {
   const url = getAssetPath(`/models/${file}`);
