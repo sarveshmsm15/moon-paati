@@ -58,6 +58,7 @@ import {
   type TimeOfDayMode,
   type WeatherMode,
 } from "./AtmosphereAndSkyline3D";
+import { CityTrafficAndMetro3D } from "./CityTrafficAndMetro3D";
 import type { VehicleStyle } from "./EnvironmentPanelModal";
 import {
   AMUSEMENT_PARK_POS,
@@ -938,6 +939,9 @@ function LunarSettlementSceneInner({
 
       {/* Colossal Neon Orbital Megacity Skyline Backdrop (inspired by concept art) */}
       <OrbitalMegacityBackdrop3D quality={quality} />
+
+      {/* Autonomous Flying Taxi Traffic & Elevated Glowing Lunar Metro Express */}
+      <CityTrafficAndMetro3D isCompact={isCompact} />
 
       {/* Floating 3D Earth suspended alone far out in deep space (from earth_8k.glb -> 1.47 MB user_earth.glb) */}
       <FloatingEarth3D offset={[175, 118, -320]} scale={26} />

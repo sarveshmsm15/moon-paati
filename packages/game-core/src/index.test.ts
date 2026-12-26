@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  BOT_VIPE_UPGRADES,
   BUSINESS_CATALOG,
   calculateLevelFromXp,
   canCookRecipe,
@@ -15,6 +16,7 @@ import {
   LUNAR_EVENTS,
   PARK_RIDES,
   PET_CATALOG,
+  PLANETARY_DESTINATIONS,
   RECIPES,
   RESTAURANT_UPGRADES,
   STORY_CHAPTERS,
@@ -86,5 +88,10 @@ describe("game-core", () => {
     expect(WILDLIFE_PHOTO_TARGETS.length).toBe(8);
     expect(STORY_CHAPTERS.length).toBe(5);
     expect(BUSINESS_CATALOG.length).toBe(4);
+  });
+
+  it("provides planetary exploration destinations & Bot Vipe upgrades", () => {
+    expect(PLANETARY_DESTINATIONS.length).toBe(7);
+    expect(BOT_VIPE_UPGRADES.length).toBe(3);
   });
 });

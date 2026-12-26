@@ -38,6 +38,7 @@ import { Phase8HubModal } from "@/components/game/Phase8HubModal";
 import { SportsStudioModal } from "@/components/game/SportsStudioModal";
 import { EnvironmentPanelModal, type VehicleStyle } from "@/components/game/EnvironmentPanelModal";
 import { Phase9LifeModal } from "@/components/game/Phase9LifeModal";
+import { BotVipeAndPlanetsModal } from "@/components/game/BotVipeAndPlanetsModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -148,6 +149,9 @@ export default function PlayPage() {
   const [showStudioModal, setShowStudioModal] = useState(false);
   const [showAtmosModal, setShowAtmosModal] = useState(false);
   const [showLifeModal, setShowLifeModal] = useState(false);
+  const [showBotModal, setShowBotModal] = useState(false);
+  const [botUpgrades, setBotUpgrades] = useState<string[]>([]);
+  const [exploredPlanets, setExploredPlanets] = useState<string[]>([]);
   const [photoIds, setPhotoIds] = useState<string[]>([]);
   const [completedChapters, setCompletedChapters] = useState<string[]>([]);
   const [businesses, setBusinesses] = useState<Record<string, BusinessState>>({
@@ -360,6 +364,30 @@ export default function PlayPage() {
 
   useEffect(() => {
     try {
+      const bRaw = localStorage.getItem("moonpaati_phase10_v1");
+      if (bRaw) {
+        const b = JSON.parse(bRaw) as { botUpgrades?: string[]; exploredPlanets?: string[] };
+        if (Array.isArray(b.botUpgrades)) setBotUpgrades(b.botUpgrades);
+        if (Array.isArray(b.exploredPlanets)) setExploredPlanets(b.exploredPlanets);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "moonpaati_phase10_v1",
+        JSON.stringify({ botUpgrades, exploredPlanets })
+      );
+    } catch {
+      // ignore
+    }
+  }, [botUpgrades, exploredPlanets]);
+
+  useEffect(() => {
+    try {
       const lifeRaw = localStorage.getItem("moonpaati_phase9_life_v1");
       if (lifeRaw) {
         const l = JSON.parse(lifeRaw) as {
@@ -505,6 +533,30 @@ export default function PlayPage() {
       }
     }
   }, [expeditions, openedChestIds, playerPos.x, playerPos.z, showToast]);
+
+  useEffect(() => {
+    try {
+      const bRaw = localStorage.getItem("moonpaati_phase10_v1");
+      if (bRaw) {
+        const b = JSON.parse(bRaw) as { botUpgrades?: string[]; exploredPlanets?: string[] };
+        if (Array.isArray(b.botUpgrades)) setBotUpgrades(b.botUpgrades);
+        if (Array.isArray(b.exploredPlanets)) setExploredPlanets(b.exploredPlanets);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "moonpaati_phase10_v1",
+        JSON.stringify({ botUpgrades, exploredPlanets })
+      );
+    } catch {
+      // ignore
+    }
+  }, [botUpgrades, exploredPlanets]);
 
   useEffect(() => {
     try {
@@ -1470,6 +1522,17 @@ export default function PlayPage() {
               {activeRoomCode} ({remotePlayers.length + 1})
             </div>
           )}
+          <button
+            type="button"
+            data-testid="bot-hub-btn"
+            onClick={() => {
+              playSfx("click");
+              setShowBotModal(true);
+            }}
+            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-[#0369A1] hover:bg-[#38BDF8] hover:text-[#051021] rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
+          >
+            🤖 <span className="hidden sm:inline">Bot</span>
+          </button>
           <button
             type="button"
             data-testid="life-hub-btn"
@@ -2527,6 +2590,51 @@ export default function PlayPage() {
             showToast(`🪙 Collected +${amount} Lunar Coins from your Business Empire!`);
           }}
           onClose={() => setShowLifeModal(false)}
+        />
+      )}
+
+      {/* PHASE 10: BOT VIPE COMPANION & PLANETARY EXPLORATION SHUTTLE */}
+      {showBotModal && (
+        <BotVipeAndPlanetsModal
+          playerPos={playerPos}
+          coins={(user?.lunarCoins ?? 0) + earnedCoins}
+          expeditions={expeditions}
+          openedChestIds={openedChestIds}
+          botUpgrades={botUpgrades}
+          exploredPlanets={exploredPlanets}
+          onBuyBotUpgrade={(id, cost) => {
+            if ((user?.lunarCoins ?? 0) + earnedCoins < cost) return;
+            setEarnedCoins((c) => c - cost);
+            setBotUpgrades((prev) => (prev.includes(id) ? prev : [...prev, id]));
+            playSfx("success");
+            showToast("🤖 Bot Vipe upgraded!");
+          }}
+          onScanSweep={(bonusCoins, healBonus) => {
+            if (bonusCoins > 0) setEarnedCoins((c) => c + bonusCoins);
+            if (healBonus) {
+              setPlayerHp(100);
+              setPlayerEnergy(100);
+            }
+          }}
+          onLaunchPlanet={(planet) => {
+            const firstTime = !exploredPlanets.includes(planet.id);
+            if (firstTime) setExploredPlanets((prev) => [...prev, planet.id]);
+            const mult = firstTime ? 1 : 0.45;
+            const cGain = Math.round(planet.rewardCoins * mult);
+            const xGain = Math.round(planet.rewardXp * mult);
+            const tGain = Math.round(planet.rewardTickets * mult);
+            setEarnedCoins((c) => c + cGain);
+            setSessionXp((x) => x + xGain);
+            setParkTickets((t) => t + tGain);
+            playSfx("success");
+            showToast(`${planet.emoji} ${planet.name} surveyed! +${cGain} 🪙 • +${xGain} XP`);
+          }}
+          onSetWaypoint={(pos, label) => {
+            setCustomWaypoint(pos);
+            setCustomWaypointLabel(label);
+            showToast(`📡 Waypoint set: ${label}`);
+          }}
+          onClose={() => setShowBotModal(false)}
         />
       )}
 
