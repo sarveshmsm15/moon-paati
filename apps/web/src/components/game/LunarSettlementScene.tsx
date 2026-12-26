@@ -18,6 +18,11 @@ import { DistanceCull } from "./DistanceCull";
 import { FloatingEarth3D, MilkyWayGalaxy3D, NeedSomeSpace3D } from "./SpacePointClouds";
 import { MoonForest3D } from "./MoonForest3D";
 import { VipMoonCity3D } from "./VipMoonCity3D";
+import {
+  CrystalObservatory3D,
+  LunarGolfClub3D,
+  LunarHoverArena3D,
+} from "./MoonGolfAndArena3D";
 import { getAssetPath } from "@/lib/assetPath";
 import { INGREDIENT_CATALOG } from "@moon-paati/game-core";
 import type {
@@ -30,21 +35,21 @@ import type {
 } from "@moon-paati/shared-types";
 
 const SOLID_OBSTACLES: Array<[number, number, number]> = [
-  [-85, 90, 3.6],    // Wooden Frontier Cabin
-  [-105, -28, 6.8],  // Abandoned City Street Ruins
-  [85, 90, 2.2],     // Obsidian Bastet Statue
-  [0, 145, 4.4],     // Living Swamp Cabin
-  [135, -135, 4.5],  // Command Loft Office
+  [-185, 195, 6.2],  // Wooden Frontier Cabin
+  [-245, -55, 12.0], // Abandoned City Street Ruins
+  [185, 195, 4.2],   // Obsidian Bastet Statue
+  [0, 285, 8.2],     // Living Swamp Cabin
+  [320, -245, 8.5],  // Command Loft Office
   [-18, -4, 3.8],    // Apollo Supply & Research Station
   [0, -8.5, 2.2],    // Paati's Kitchen Stove Counter
-  [-68, -64, 3.2],   // MoonBrew Shop
-  [68, -64, 3.2],    // OrbitTech Shop
-  [-68, 64, 3.2],    // LunarPharma Shop
-  [68, 64, 3.2],     // LunarMart Shop
-  [-92, 8, 3.2],     // SpiceBazaar Shop
-  [92, 8, 3.2],      // CraterOrchard Shop
+  [-130, -125, 4.8], // MoonBrew Shop
+  [130, -125, 4.8],  // OrbitTech Shop
+  [-130, 125, 4.8],  // LunarPharma Shop
+  [130, 125, 4.8],   // LunarMart Shop
+  [-165, 15, 4.8],   // SpiceBazaar Shop
+  [165, 15, 4.8],    // CraterOrchard Shop
   [-46, -52, 2.8],   // Radio Relay Tower
-  [0, -125, 3.2],    // North Portal Gateway
+  [0, -185, 3.2],    // North Portal Gateway
 ];
 
 export interface InteractableTarget {
@@ -594,14 +599,14 @@ function LunarSettlementSceneInner({
     const isSprinting = Boolean(k["shift"]) || touchSprint;
     const isBoosted = Date.now() < boostUntilRef.current;
     const baseSpeed =
-      activeVehicle === "bike" ? 24.0 : activeVehicle === "car" ? 19.0 : isSprinting ? 10.5 : 6.0;
+      activeVehicle === "bike" ? 38.0 : activeVehicle === "car" ? 30.0 : isSprinting ? 15.0 : 8.5;
     const speed = isBoosted ? baseSpeed * 1.4 : baseSpeed;
 
     if (isMoving) {
       _inputVec.set(moveX, 0, moveZ).normalize();
       _inputVec.applyAxisAngle(_upAxis, cameraYaw.current);
-      // Spacious 480m x 480m toroidal planetoid wrap at ±240m
-      const wrapCoord = (v: number) => ((((v + 240) % 480) + 480) % 480) - 240;
+      // Colossal 1200m x 1200m infinite toroidal planetoid wrap at ±600m
+      const wrapCoord = (v: number) => ((((v + 600) % 1200) + 1200) % 1200) - 600;
       posRef.current.x = wrapCoord(posRef.current.x + _inputVec.x * speed * dt);
       posRef.current.z = wrapCoord(posRef.current.z + _inputVec.z * speed * dt);
       rotYRef.current = Math.atan2(_inputVec.x, _inputVec.z);
@@ -618,20 +623,20 @@ function LunarSettlementSceneInner({
       }
     }
 
-    // Keep astronaut & vehicles above elevated Mars Diorama [135, 135] & Stone Monument [-165, 0]
-    const marsDist = Math.hypot(posRef.current.x - 135, posRef.current.z - 135);
+    // Keep astronaut & vehicles above elevated Mars Diorama [295, 285] & Stone Monument [-340, 0]
+    const marsDist = Math.hypot(posRef.current.x - 295, posRef.current.z - 285);
     const marsFloor =
-      marsDist < 12.5
-        ? 2.05
-        : marsDist < 16.5
-          ? 2.05 * (1 - (marsDist - 12.5) / 4.0)
+      marsDist < 24
+        ? 4.0
+        : marsDist < 31
+          ? 4.0 * (1 - (marsDist - 24) / 7.0)
           : 0;
-    const cemDist = Math.hypot(posRef.current.x + 165, posRef.current.z);
+    const cemDist = Math.hypot(posRef.current.x + 340, posRef.current.z);
     const cemFloor =
-      cemDist < 12.8
-        ? 1.15
-        : cemDist < 15.8
-          ? 1.15 * (1 - (cemDist - 12.8) / 3.0)
+      cemDist < 24
+        ? 2.15
+        : cemDist < 30
+          ? 2.15 * (1 - (cemDist - 24) / 6.0)
           : 0;
     const floorY = Math.max(marsFloor, cemFloor);
 
@@ -793,7 +798,7 @@ function LunarSettlementSceneInner({
 
   return (
     <>
-      <fog attach="fog" args={["#020410", 60, 175]} />
+      <fog attach="fog" args={["#020410", 110, 310]} />
 
       {/* Full 360° Real 3D Space Starfield (from need-some-space.zip) */}
       <NeedSomeSpace3D compact={isCompact} />
@@ -840,23 +845,32 @@ function LunarSettlementSceneInner({
       {/* 3D Lunar Shop Promenade (MoonBrew, OrbitTech, LunarPharma, LunarMart) */}
       <LunarShops3D />
 
-      {/* Far-Corner Landmarks & Mega-City (Distance-streamed for smooth 60 FPS on mobile/tablet/desktop) */}
-      <DistanceCull center={[-135, 0, -135]} maxDist={210}>
+      {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
+      <DistanceCull center={[-290, 0, -280]} maxDist={230}>
         <O2City3D />
       </DistanceCull>
-      <DistanceCull center={[135, 0, 135]} maxDist={130}>
+      <DistanceCull center={[295, 0, 285]} maxDist={175}>
         <MarsDioramaOutpost />
       </DistanceCull>
-      <DistanceCull center={[0, 0, -145]} maxDist={145}>
+      <DistanceCull center={[0, 0, -295]} maxDist={195}>
         <MoonForest3D isCompact={isCompact} />
       </DistanceCull>
-      <DistanceCull center={[88, 0, -172]} maxDist={155}>
+      <DistanceCull center={[240, 0, -320]} maxDist={220}>
         <VipMoonCity3D isCompact={isCompact} />
       </DistanceCull>
+      <DistanceCull center={[205, 0, -85]} maxDist={175}>
+        <LunarGolfClub3D />
+      </DistanceCull>
+      <DistanceCull center={[-215, 0, 75]} maxDist={180}>
+        <LunarHoverArena3D />
+      </DistanceCull>
+      <DistanceCull center={[0, 0, 415]} maxDist={190}>
+        <CrystalObservatory3D />
+      </DistanceCull>
 
-      {/* NE Night Market: Chinese Food Stall Plaza */}
-      <DistanceCull center={[34, 0, -28]} maxDist={115}>
-        <group position={[34, 0, -28]}>
+      {/* NE Night Market: Chinese Food Stall Plaza (1.5× spacious!) */}
+      <DistanceCull center={[62, 0, -50]} maxDist={130}>
+        <group position={[62, 0, -50]} scale={1.5}>
           <mesh position={[0, 0.06, 0]} receiveShadow>
             <cylinderGeometry args={[7.4, 7.9, 0.14, 32]} />
             <meshStandardMaterial color="#1F171A" roughness={0.78} metalness={0.18} />
@@ -887,9 +901,9 @@ function LunarSettlementSceneInner({
         </group>
       )}
 
-      {/* Spread-Out Lunar Frontier Landmarks (Distance-streamed) */}
-      <DistanceCull center={[85, 0, 90]} maxDist={115}>
-        <group position={[85, 0, 90]} rotation={[0, -0.7, 0]}>
+      {/* Spread-Out Lunar Frontier Landmarks (Distance-streamed & Scaled 1.85–2.1×) */}
+      <DistanceCull center={[185, 0, 195]} maxDist={145}>
+        <group position={[185, 0, 195]} rotation={[0, -0.7, 0]} scale={1.9}>
           <Suspense fallback={null}>
             <GlbModel file="user_bastet_statue.glb" />
           </Suspense>
@@ -999,39 +1013,39 @@ function LunarSettlementSceneInner({
           </Suspense>
         </group>
       </DistanceCull>
-      <DistanceCull center={[0, 0, -125]} maxDist={120}>
-        <group position={[0, 0, -125]}>
+      <DistanceCull center={[0, 0, -185]} maxDist={145}>
+        <group position={[0, 0, -185]} scale={1.6}>
           <Suspense fallback={null}>
             <GlbModel file="sketchfab_portal_gateway.glb" />
           </Suspense>
         </group>
       </DistanceCull>
-      <DistanceCull center={[-126, 0, -130]} maxDist={130}>
-        <group position={[-126, 1.2, -130]} rotation={[0, 0.8, 0]}>
+      <DistanceCull center={[-250, 0, -250]} maxDist={160}>
+        <group position={[-250, 2.2, -250]} rotation={[0, 0.8, 0]} scale={1.5}>
           <Suspense fallback={null}>
             <GlbModel file="sketchfab_buster_drone.glb" />
           </Suspense>
         </group>
       </DistanceCull>
 
-      <DistanceCull center={[-85, 0, 90]} maxDist={115}>
-        <group position={[-85, 0, 90]} rotation={[0, 0.65, 0]}>
+      <DistanceCull center={[-185, 0, 195]} maxDist={145}>
+        <group position={[-185, 0, 195]} rotation={[0, 0.65, 0]} scale={1.85}>
           <Suspense fallback={null}>
             <GlbModel file="user_wooden_house.glb" />
           </Suspense>
         </group>
       </DistanceCull>
-      <DistanceCull center={[-105, 0, -28]} maxDist={115}>
-        <group position={[-105, 0, -28]} rotation={[0, 0.4, 0]}>
+      <DistanceCull center={[-245, 0, -55]} maxDist={155}>
+        <group position={[-245, 0, -55]} rotation={[0, 0.4, 0]} scale={1.85}>
           <Suspense fallback={null}>
             <GlbModel file="user_abandoned_street.glb" />
           </Suspense>
         </group>
       </DistanceCull>
 
-      {/* Far South Bayou Crater: Living Swamp Cabin */}
-      <DistanceCull center={[0, 0, 145]} maxDist={125}>
-        <group position={[0, 0, 145]}>
+      {/* Far South Bayou Crater: Living Swamp Cabin (2.0×) */}
+      <DistanceCull center={[0, 0, 285]} maxDist={165}>
+        <group position={[0, 0, 285]} scale={2.0}>
           <mesh position={[0, 0.06, 0]} receiveShadow>
             <cylinderGeometry args={[7.2, 7.8, 0.14, 32]} />
             <meshStandardMaterial color="#0E211A" metalness={0.4} roughness={0.55} />
@@ -1053,9 +1067,9 @@ function LunarSettlementSceneInner({
         </group>
       </DistanceCull>
 
-      {/* NE Corner: Command Loft Office Outpost */}
-      <DistanceCull center={[135, 0, -135]} maxDist={125}>
-        <group position={[135, 0, -135]}>
+      {/* NE Corner: Command Loft Office Outpost (1.95×) */}
+      <DistanceCull center={[320, 0, -245]} maxDist={165}>
+        <group position={[320, 0, -245]} scale={1.95}>
           <mesh position={[0, 0.06, 0]} receiveShadow>
             <cylinderGeometry args={[9.5, 10.2, 0.14, 36]} />
             <meshStandardMaterial color="#1E293B" metalness={0.5} roughness={0.45} />
@@ -1077,9 +1091,9 @@ function LunarSettlementSceneInner({
         </group>
       </DistanceCull>
 
-      {/* SW Corner: Velnoria Midnight Sanctuary */}
-      <DistanceCull center={[-135, 0, 135]} maxDist={125}>
-        <group position={[-135, 0, 135]}>
+      {/* SW Corner: Velnoria Midnight Sanctuary (2.0×) */}
+      <DistanceCull center={[-295, 0, 285]} maxDist={165}>
+        <group position={[-295, 0, 285]} scale={2.0}>
           <mesh position={[0, 0.06, 0]} receiveShadow>
             <cylinderGeometry args={[7.8, 8.4, 0.14, 36]} />
             <meshStandardMaterial color="#140C24" metalness={0.5} roughness={0.45} />
@@ -1101,9 +1115,9 @@ function LunarSettlementSceneInner({
         </group>
       </DistanceCull>
 
-      {/* Far East: Alien World Bio-Sector */}
-      <DistanceCull center={[165, 0, 0]} maxDist={130}>
-        <group position={[165, 0, 0]}>
+      {/* Far East: Alien World Bio-Sector (2.1×) */}
+      <DistanceCull center={[340, 0, 0]} maxDist={175}>
+        <group position={[340, 0, 0]} scale={2.1}>
           <mesh position={[0, 0.06, 0]} receiveShadow>
             <cylinderGeometry args={[12.8, 13.5, 0.14, 40]} />
             <meshStandardMaterial color="#180822" metalness={0.45} roughness={0.5} />
@@ -1125,9 +1139,9 @@ function LunarSettlementSceneInner({
         </group>
       </DistanceCull>
 
-      {/* Far West: Stone Monument Sector (Museum-grade granite & champagne-gold sanctuary terrace) */}
-      <DistanceCull center={[-165, 0, 0]} maxDist={135}>
-        <group position={[-165, 0, 0]}>
+      {/* Far West: Stone Monument Sector (1.9× Sanctuary Terrace) */}
+      <DistanceCull center={[-340, 0, 0]} maxDist={180}>
+        <group position={[-340, 0, 0]} scale={1.9}>
           {/* Lower stepped basalt plinth */}
           <mesh position={[0, 0.05, 0]} receiveShadow>
             <cylinderGeometry args={[14.8, 15.6, 0.14, 48]} />

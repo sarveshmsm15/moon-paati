@@ -150,7 +150,7 @@ function PlayCanvasWrapperInner(props: PlayCanvasWrapperProps) {
       <Canvas
         key={canvasKey}
         shadows={!isTouchOrCompact}
-        camera={{ position: [0, 5, 10], fov: 50, near: 0.25, far: 1150 }}
+        camera={{ position: [0, 5, 10], fov: 50, near: 0.25, far: 1650 }}
         // Crisp anti-aliased resolution with capped fill-rate so desktop, tablet & mobile stay locked smooth
         dpr={isTouchOrCompact ? [1, 1.1] : [1, 1.25]}
         gl={{

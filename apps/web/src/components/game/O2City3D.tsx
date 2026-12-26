@@ -6,7 +6,7 @@ import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { GlbModel } from "./GlbModel";
 
-export const O2_CITY_POS: [number, number, number] = [-135, 0, -135];
+export const O2_CITY_POS: [number, number, number] = [-290, 0, -280];
 
 function O2City3DInner() {
   const isMobile =
@@ -126,7 +126,7 @@ function O2City3DInner() {
   });
 
   return (
-    <group position={O2_CITY_POS} scale={1.85}>
+    <group position={O2_CITY_POS} scale={2.4}>
       {/* Mega O2 City Foundation Deck (Expanded New O2 World!) */}
       <mesh position={[0, 0.06, 0]} receiveShadow>
         <cylinderGeometry args={[25.0, 26.2, 0.14, 56]} />

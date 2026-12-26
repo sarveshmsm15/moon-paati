@@ -8,6 +8,13 @@ import { WORLD_COINS, WORLD_INTERACTABLES } from "./LunarSettlementScene";
 import { LUNAR_SHOPS } from "./LunarShops3D";
 import { O2_CITY_POS } from "./O2City3D";
 import { MARS_OUTPOST_POS } from "./MarsDioramaOutpost";
+import { VIP_CITY_POS } from "./VipMoonCity3D";
+import { MOON_FOREST_POS } from "./MoonForest3D";
+import {
+  GOLF_CLUB_POS,
+  HOVER_ARENA_POS,
+  OBSERVATORY_POS,
+} from "./MoonGolfAndArena3D";
 import { Maximize2, Minimize2, Plus, Minus, LocateFixed, X } from "lucide-react";
 
 interface MinimapProps {
@@ -42,17 +49,20 @@ const LANDMARKS = [
   { pos: [18, 0, 18] as [number, number, number], code: "A", name: "ALIEN TERRITORY", color: "#A855F7", size: "md" },
   { pos: O2_CITY_POS, code: "O2", name: "O2 MEGA CITY", color: "#7DD3FC", size: "lg" },
   { pos: MARS_OUTPOST_POS, code: "MARS", name: "MARS DIORAMA", color: "#FDBA74", size: "lg" },
-  { pos: [135, 0, -135] as [number, number, number], code: "LOFT", name: "COMMAND LOFT (NE)", color: "#5EEAD4", size: "md" },
-  { pos: [-135, 0, 135] as [number, number, number], code: "VEL", name: "MIDNIGHT SANCTUARY", color: "#E9D5FF", size: "md" },
-  { pos: [0, 0, 145] as [number, number, number], code: "SWP", name: "SWAMP CABIN (S)", color: "#86EFAC", size: "md" },
-  { pos: [-85, 0, 90] as [number, number, number], code: "CAB", name: "WOODEN CABIN", color: "#FCD34D", size: "md" },
-  { pos: [-105, 0, -28] as [number, number, number], code: "RUN", name: "STREET RUINS (W)", color: "#CBD5E1", size: "md" },
-  { pos: [85, 0, 90] as [number, number, number], code: "CAT", name: "BASTET TEMPLE", color: "#FDE047", size: "md" },
-  { pos: [165, 0, 0] as [number, number, number], code: "ALN", name: "ALIEN WORLD (E)", color: "#F9A8D4", size: "lg" },
-  { pos: [-165, 0, 0] as [number, number, number], code: "CEM", name: "STONE MONUMENT (W)", color: "#E2E8F0", size: "lg" },
-  { pos: [0, 0, -145] as [number, number, number], code: "FOR", name: "MOON FOREST (N)", color: "#6EE7B7", size: "lg" },
-  { pos: [34, 0, -28] as [number, number, number], code: "WOK", name: "NIGHT FOOD STALL", color: "#FDBA74", size: "md" },
-  { pos: [88, 0, -172] as [number, number, number], code: "VIP", name: "VIP MOON CITY", color: "#FFE71C", size: "lg" },
+  { pos: [320, 0, -245] as [number, number, number], code: "LOFT", name: "COMMAND LOFT (NE)", color: "#5EEAD4", size: "md" },
+  { pos: [-295, 0, 285] as [number, number, number], code: "VEL", name: "MIDNIGHT SANCTUARY", color: "#E9D5FF", size: "md" },
+  { pos: [0, 0, 285] as [number, number, number], code: "SWP", name: "SWAMP CABIN (S)", color: "#86EFAC", size: "md" },
+  { pos: [-185, 0, 195] as [number, number, number], code: "CAB", name: "WOODEN CABIN", color: "#FCD34D", size: "md" },
+  { pos: [-245, 0, -55] as [number, number, number], code: "RUN", name: "STREET RUINS (W)", color: "#CBD5E1", size: "md" },
+  { pos: [185, 0, 195] as [number, number, number], code: "CAT", name: "BASTET TEMPLE", color: "#FDE047", size: "md" },
+  { pos: [340, 0, 0] as [number, number, number], code: "ALN", name: "ALIEN WORLD (E)", color: "#F9A8D4", size: "lg" },
+  { pos: [-340, 0, 0] as [number, number, number], code: "CEM", name: "STONE MONUMENT (W)", color: "#E2E8F0", size: "lg" },
+  { pos: MOON_FOREST_POS, code: "FOR", name: "MOON FOREST & ANIMALS", color: "#6EE7B7", size: "lg" },
+  { pos: [62, 0, -50] as [number, number, number], code: "WOK", name: "NIGHT FOOD STALL", color: "#FDBA74", size: "md" },
+  { pos: VIP_CITY_POS, code: "VIP", name: "VIP MOON CITY", color: "#FFE71C", size: "lg" },
+  { pos: GOLF_CLUB_POS, code: "GOLF", name: "LUNAR GOLF CLUB", color: "#4ADE80", size: "lg" },
+  { pos: HOVER_ARENA_POS, code: "ARENA", name: "HOVER RACE ARENA", color: "#38BDF8", size: "lg" },
+  { pos: OBSERVATORY_POS, code: "OBS", name: "CRYSTAL OBSERVATORY", color: "#E9D5FF", size: "lg" },
 ];
 
 type MapFilter = "all" | "veg" | "space" | "places";
@@ -127,7 +137,7 @@ function MinimapInner({
   if (expanded) {
     const mapW = viewport.w;
     const mapH = viewport.h;
-    const pxPerMeter = (Math.min(mapW, mapH) / 360) * fullZoom;
+    const pxPerMeter = (Math.min(mapW, mapH) / 760) * fullZoom;
 
     const toScreen = (wx: number, wz: number) => ({
       x: mapW / 2 + (wx - pan.x) * pxPerMeter,
@@ -135,8 +145,8 @@ function MinimapInner({
     });
 
     const clampPan = (x: number, y: number) => ({
-      x: Math.max(-240, Math.min(240, x)),
-      y: Math.max(-240, Math.min(240, y)),
+      x: Math.max(-560, Math.min(560, x)),
+      y: Math.max(-560, Math.min(560, y)),
     });
 
     const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -207,7 +217,7 @@ function MinimapInner({
       >
         {/* Subtle Tactical Grid SVG Background */}
         <svg width={mapW} height={mapH} className="block absolute inset-0 pointer-events-none">
-          {[-200, -150, -100, -50, 0, 50, 100, 150, 200].map((v) => {
+          {[-500, -400, -300, -200, -100, 0, 100, 200, 300, 400, 500].map((v) => {
             const hx = toScreen(v, 0).x;
             const hy = toScreen(0, v).y;
             return (
@@ -217,24 +227,56 @@ function MinimapInner({
               </g>
             );
           })}
-          {/* Moon Boundary Ring */}
+          {/* Moon Boundary Ring (1200m × 1200m Universe!) */}
           <circle
             cx={toScreen(0, 0).x}
             cy={toScreen(0, 0).y}
-            r={235 * pxPerMeter}
-            fill="rgba(30,41,59,0.22)"
+            r={585 * pxPerMeter}
+            fill="rgba(30,41,59,0.2)"
             stroke="rgba(125,211,252,0.35)"
             strokeWidth="2"
             strokeDasharray="10 8"
           />
-          {/* Colossal O2 Mega City Footprint Dome Ring */}
+          {/* Colossal City & Landmark Footprint Rings */}
           <circle
             cx={toScreen(O2_CITY_POS[0], O2_CITY_POS[2]).x}
             cy={toScreen(O2_CITY_POS[0], O2_CITY_POS[2]).y}
-            r={46 * pxPerMeter}
+            r={60 * pxPerMeter}
             fill="rgba(56,189,248,0.14)"
-            stroke="rgba(125,211,252,0.75)"
+            stroke="rgba(125,211,252,0.8)"
             strokeWidth="2.5"
+          />
+          <circle
+            cx={toScreen(VIP_CITY_POS[0], VIP_CITY_POS[2]).x}
+            cy={toScreen(VIP_CITY_POS[0], VIP_CITY_POS[2]).y}
+            r={62 * pxPerMeter}
+            fill="rgba(255,231,28,0.12)"
+            stroke="rgba(255,231,28,0.75)"
+            strokeWidth="2"
+          />
+          <circle
+            cx={toScreen(MOON_FOREST_POS[0], MOON_FOREST_POS[2]).x}
+            cy={toScreen(MOON_FOREST_POS[0], MOON_FOREST_POS[2]).y}
+            r={38 * pxPerMeter}
+            fill="rgba(16,185,129,0.16)"
+            stroke="rgba(110,231,183,0.7)"
+            strokeWidth="2"
+          />
+          <circle
+            cx={toScreen(GOLF_CLUB_POS[0], GOLF_CLUB_POS[2]).x}
+            cy={toScreen(GOLF_CLUB_POS[0], GOLF_CLUB_POS[2]).y}
+            r={38 * pxPerMeter}
+            fill="rgba(34,197,94,0.16)"
+            stroke="rgba(74,222,128,0.75)"
+            strokeWidth="2"
+          />
+          <circle
+            cx={toScreen(HOVER_ARENA_POS[0], HOVER_ARENA_POS[2]).x}
+            cy={toScreen(HOVER_ARENA_POS[0], HOVER_ARENA_POS[2]).y}
+            r={42 * pxPerMeter}
+            fill="rgba(56,189,248,0.12)"
+            stroke="rgba(56,189,248,0.75)"
+            strokeWidth="2"
           />
           {/* Route Guidance Line */}
           {wpPt && (

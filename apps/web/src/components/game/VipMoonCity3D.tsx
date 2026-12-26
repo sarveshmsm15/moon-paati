@@ -7,8 +7,8 @@ import type * as THREE from "three";
 import { GlbModel } from "./GlbModel";
 import { AstronautAvatar } from "./AstronautAvatar";
 
-export const VIP_CITY_POS: [number, number, number] = [88, 0, -172];
-export const MALLY_MARKET_WORLD_POS: [number, number, number] = [88 - 20, 0, -172 + 14]; // [68, 0, -158]
+export const VIP_CITY_POS: [number, number, number] = [240, 0, -320];
+export const MALLY_MARKET_WORLD_POS: [number, number, number] = [240 - 33, 0, -320 + 23];
 
 export const SUPERMARKET_ITEMS = [
   { id: "butter", icon: "🧈", name: "Lunar Cream Butter", desc: "Rich golden cooking butter", price: 15, hp: 18 },
@@ -49,7 +49,7 @@ function VipMoonCity3DInner({ isCompact = false }: { isCompact?: boolean }) {
   });
 
   return (
-    <group position={VIP_CITY_POS}>
+    <group position={VIP_CITY_POS} scale={1.65}>
       {/* Grand VIP Basalt Boulevard Terrace & Champagne-Gold Trim */}
       <mesh position={[0, 0.06, 0]} receiveShadow>
         <cylinderGeometry args={[38, 40, 0.14, 48]} />

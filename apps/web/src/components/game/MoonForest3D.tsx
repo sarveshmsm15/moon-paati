@@ -5,8 +5,9 @@ import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { GlbModel } from "./GlbModel";
+import { ForestAnimals3D } from "./MoonGolfAndArena3D";
 
-export const MOON_FOREST_POS: [number, number, number] = [0, 0, -145];
+export const MOON_FOREST_POS: [number, number, number] = [0, 0, -295];
 
 function seeded(n: number) {
   const x = Math.sin(n * 91.345 + 17.13) * 47453.5453;
@@ -86,7 +87,8 @@ function MoonForest3DInner({ isCompact = false }: { isCompact?: boolean }) {
   });
 
   return (
-    <group position={MOON_FOREST_POS}>
+    <group position={MOON_FOREST_POS} scale={1.85}>
+      <ForestAnimals3D isCompact={isCompact} />
       {/* Mossy Lunar Jungle Floor Disc */}
       <mesh position={[0, 0.06, 0]} receiveShadow>
         <cylinderGeometry args={[20.5, 21.6, 0.14, 44]} />

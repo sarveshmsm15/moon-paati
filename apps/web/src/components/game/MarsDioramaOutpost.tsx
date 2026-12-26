@@ -6,7 +6,7 @@ import type * as THREE from "three";
 import { getAssetPath } from "@/lib/assetPath";
 import { ModelErrorBoundary } from "./GlbModel";
 
-export const MARS_OUTPOST_POS: [number, number, number] = [135, 0, 135];
+export const MARS_OUTPOST_POS: [number, number, number] = [295, 0, 285];
 
 function AnimatedMarsDiorama() {
   const url = getAssetPath("/models/user_mars_diorama.glb");
@@ -46,7 +46,7 @@ function AnimatedMarsDiorama() {
 
 export function MarsDioramaOutpost() {
   return (
-    <group position={MARS_OUTPOST_POS}>
+    <group position={MARS_OUTPOST_POS} scale={2.0}>
       {/* Mars Outpost Landing Deck */}
       <mesh position={[0, 0.06, 0]} receiveShadow>
         <cylinderGeometry args={[11.5, 12.2, 0.14, 40]} />

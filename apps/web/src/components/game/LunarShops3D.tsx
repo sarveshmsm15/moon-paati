@@ -26,7 +26,7 @@ export const LUNAR_SHOPS: ShopConfig[] = [
     subtitle: "Lunar Filter Coffee & Chai",
     image: "/images/shops/moonbrew.jpg",
     accent: "#F59E0B",
-    position: [-68, 0, -64],
+    position: [-130, 0, -125],
     rotationY: Math.PI * 0.25,
     items: ["roasted_moon_beans", "starlight_rice", "cooking_oil"],
   },
@@ -36,7 +36,7 @@ export const LUNAR_SHOPS: ShopConfig[] = [
     subtitle: "Suit Upgrades & Stun Cells",
     image: "/images/shops/orbittech.jpg",
     accent: "#38BDF8",
-    position: [68, 0, -64],
+    position: [130, 0, -125],
     rotationY: -Math.PI * 0.25,
     items: ["cooking_oil", "cosmic_pepper", "health_kit"],
   },
@@ -46,7 +46,7 @@ export const LUNAR_SHOPS: ShopConfig[] = [
     subtitle: "Space Medkits & Herbal Leaves",
     image: "/images/shops/lunarpharma.jpg",
     accent: "#1DE29B",
-    position: [-68, 0, 64],
+    position: [-130, 0, 125],
     rotationY: Math.PI * 0.75,
     items: ["health_kit", "moon_curry_leaves", "green_chili"],
   },
@@ -56,7 +56,7 @@ export const LUNAR_SHOPS: ShopConfig[] = [
     subtitle: "Fresh Pantry & Crater Produce",
     image: "/images/shops/lunarmart.jpg",
     accent: "#FFD400",
-    position: [68, 0, 64],
+    position: [130, 0, 125],
     rotationY: -Math.PI * 0.75,
     items: ["starlight_rice", "crater_tomato", "crater_onion", "green_chili"],
   },
@@ -65,7 +65,7 @@ export const LUNAR_SHOPS: ShopConfig[] = [
     name: "SpiceBazaar",
     subtitle: "South-Pole Masala & Herbs",
     accent: "#F97316",
-    position: [-92, 0, 8],
+    position: [-165, 0, 15],
     rotationY: Math.PI * 0.5,
     items: ["moon_curry_leaves", "cosmic_pepper", "green_chili", "cooking_oil"],
   },
@@ -74,7 +74,7 @@ export const LUNAR_SHOPS: ShopConfig[] = [
     name: "CraterOrchard",
     subtitle: "Hydroponic Fruits & Veggies",
     accent: "#22C55E",
-    position: [92, 0, 8],
+    position: [165, 0, 15],
     rotationY: -Math.PI * 0.5,
     items: ["crater_tomato", "crater_onion", "roasted_moon_beans", "starlight_rice"],
   },
@@ -102,7 +102,7 @@ function ShopKiosk({ shop }: { shop: ShopConfig }) {
 
   if (glbFile) {
     return (
-      <group position={shop.position} rotation={[0, shop.rotationY, 0]}>
+      <group position={shop.position} rotation={[0, shop.rotationY, 0]} scale={1.45}>
         <Suspense fallback={null}>
           <GlbModel file={glbFile} />
         </Suspense>

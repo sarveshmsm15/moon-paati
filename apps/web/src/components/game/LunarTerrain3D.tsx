@@ -6,31 +6,34 @@ import * as THREE from "three";
 import { GlbModel } from "./GlbModel";
 
 const FLAT_PADS: Array<[number, number, number]> = [
-  [0, 0, 5.5],       // Spawn pad
-  [0, -7, 7.5],      // Paati's Kitchen dome
-  [18, -4, 8.2],     // Hydroponic Greenhouse
-  [-18, -4, 8.2],    // Supply & Research Station
-  [0, 18, 8.2],      // Crater Exploration Zone + Rover
-  [18, 18, 6.5],     // Alien Territory Outpost
-  [-68, -64, 8.2],   // MoonBrew (NW Mid)
-  [68, -64, 8.2],    // OrbitTech (NE Mid)
-  [-68, 64, 8.2],    // LunarPharma (SW Mid)
-  [68, 64, 8.2],     // LunarMart (SE Mid)
-  [-92, 8, 8.2],     // SpiceBazaar (Far West)
-  [92, 8, 8.2],      // CraterOrchard (Far East)
-  [-135, -135, 52.0], // Colossal New O2 World Mega-City (NW Corner)
-  [135, 135, 14.5],  // Mars Diorama Outpost (SE Corner)
-  [135, -135, 12.5], // Command Loft Outpost (NE Corner)
-  [-135, 135, 11.5], // Midnight Sanctuary (SW Corner)
-  [0, 145, 11.0],    // Living Swamp Cabin (South Bayou Crater)
-  [-85, 90, 7.2],    // Wooden Frontier Cabin
-  [-105, -28, 11.2], // Abandoned City Street Ruins
-  [85, 90, 6.5],     // Obsidian Bastet Temple
-  [165, 0, 16.0],    // Far East Alien World Bio-Sector
-  [-165, 0, 16.0],   // Far West Stone Monument
-  [0, -145, 22.0],   // North Moon Forest Bio-Jungle
-  [34, -28, 9.5],    // Lunar Night Food Stall Plaza
-  [88, -172, 41.0],  // Grand VIP Moon City
+  [0, 0, 5.5],         // Spawn pad
+  [0, -7, 7.5],        // Paati's Kitchen dome
+  [18, -4, 8.2],       // Hydroponic Greenhouse
+  [-18, -4, 8.2],      // Supply & Research Station
+  [0, 18, 8.2],        // Crater Exploration Zone + Rover
+  [18, 18, 6.5],       // Alien Territory Outpost
+  [-130, -125, 14.0],  // MoonBrew (NW Mid)
+  [130, -125, 14.0],   // OrbitTech (NE Mid)
+  [-130, 125, 14.0],   // LunarPharma (SW Mid)
+  [130, 125, 14.0],    // LunarMart (SE Mid)
+  [-165, 15, 14.0],    // SpiceBazaar (Far West)
+  [165, 15, 14.0],     // CraterOrchard (Far East)
+  [-290, -280, 68.0],  // Colossal O2 Mega-City (NW Corner)
+  [295, 285, 30.0],    // Mars Diorama Outpost (SE Corner)
+  [320, -245, 26.0],   // Command Loft Outpost (NE Corner)
+  [-295, 285, 24.0],   // Midnight Sanctuary (SW Corner)
+  [0, 285, 24.0],      // Living Swamp Cabin (South Bayou)
+  [-185, 195, 18.0],   // Wooden Frontier Cabin
+  [-245, -55, 26.0],   // Abandoned City Street Ruins
+  [185, 195, 16.0],    // Obsidian Bastet Temple
+  [340, 0, 32.0],      // Far East Alien World Bio-Sector
+  [-340, 0, 34.0],     // Far West Stone Monument
+  [0, -295, 44.0],     // North Moon Forest Bio-Jungle & Animals
+  [62, -50, 15.0],     // Lunar Night Food Stall Plaza
+  [240, -320, 68.0],   // Grand VIP Moon City
+  [205, -85, 44.0],    // Lunar Golf Club (3 Holes)
+  [-215, 75, 48.0],    // Lunar Hover-Race Stadium Arena
+  [0, 415, 32.0],      // Crystal Observatory & Telescope
 ];
 
 const CRATERS: Array<[number, number, number, number]> = [
@@ -208,9 +211,9 @@ function LunarTerrain3DInner({
         />
       </mesh>
 
-      {/* Vast Seamless Infinite Horizon Regolith Ring (hollow center prevents poking through crater bowls!) */}
+      {/* Vast Seamless Infinite Horizon Regolith Ring (1150m radius infinite feel!) */}
       <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[68, 560, 48, 2]} />
+        <ringGeometry args={[68, 1150, 56, 3]} />
         <meshStandardMaterial
           key={surfaceTex && normalTex ? "apron-pbr" : surfaceTex ? "apron-tex" : "apron-raw"}
           map={surfaceTex}
