@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { AlienEnemyState, Vector3Tuple } from "@moon-paati/shared-types";
 import { getZoneAtPosition } from "@moon-paati/game-core";
-import { WORLD_INTERACTABLES } from "./LunarSettlementScene";
+import { WORLD_COINS, WORLD_INTERACTABLES } from "./LunarSettlementScene";
 import { LUNAR_SHOPS } from "./LunarShops3D";
 import { O2_CITY_POS } from "./O2City3D";
 import { MARS_OUTPOST_POS } from "./MarsDioramaOutpost";
@@ -15,6 +16,8 @@ interface MinimapProps {
   aliens: AlienEnemyState[];
   activeWaypoint: [number, number, number] | null;
   inventoryMap: Record<string, number>;
+  collectedNodeIds?: string[];
+  collectedCoinIds?: string[];
   expanded: boolean;
   onToggleExpand: () => void;
   onSelectWaypoint?: (pos: [number, number, number] | null, label?: string) => void;
@@ -60,6 +63,8 @@ function MinimapInner({
   aliens,
   activeWaypoint,
   inventoryMap,
+  collectedNodeIds = [],
+  collectedCoinIds = [],
   expanded,
   onToggleExpand,
   onSelectWaypoint,
@@ -70,8 +75,13 @@ function MinimapInner({
   const [filter, setFilter] = useState<MapFilter>("all");
   const [isMobile, setIsMobile] = useState(false);
   const [viewport, setViewport] = useState({ w: 1280, h: 720 });
+  const [mounted, setMounted] = useState(false);
   const dragRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const pinchRef = useRef<{ dist: number; z: number } | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     const check = () => {
@@ -94,8 +104,9 @@ function MinimapInner({
   const zone = getZoneAtPosition(playerPos.x, playerPos.z);
   const now = Date.now();
   const ingredientNodes = WORLD_INTERACTABLES.filter(
-    (t) => t.kind === "ingredient" && t.itemId
+    (t) => t.kind === "ingredient" && t.itemId && !collectedNodeIds.includes(t.id)
   );
+  const visibleCoins = WORLD_COINS.filter((c) => !collectedCoinIds.includes(c.id));
 
   const wpDist = activeWaypoint
     ? Math.round(Math.hypot(activeWaypoint[0] - playerPos.x, activeWaypoint[2] - playerPos.z))
@@ -128,12 +139,12 @@ function MinimapInner({
       y: Math.max(-240, Math.min(240, y)),
     });
 
-    const handlePointerDown = (e: React.PointerEvent) => {
+    const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
       if ((e.target as HTMLElement).closest("button")) return;
-      e.currentTarget.setPointerCapture?.(e.pointerId);
       dragRef.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y };
+      e.currentTarget.setPointerCapture?.(e.pointerId);
     };
-    const handlePointerMove = (e: React.PointerEvent) => {
+    const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
       if (!dragRef.current) return;
       const dx = (e.clientX - dragRef.current.x) / pxPerMeter;
       const dy = (e.clientY - dragRef.current.y) / pxPerMeter;
@@ -142,11 +153,11 @@ function MinimapInner({
     const handlePointerUp = () => {
       dragRef.current = null;
     };
-    const handleWheel = (e: React.WheelEvent) => {
+    const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
       e.stopPropagation();
       setFullZoom((z) => {
-        const next = z * (e.deltaY > 0 ? 0.86 : 1.16);
-        return Math.max(0.45, Math.min(5.5, +next.toFixed(2)));
+        const next = z * (e.deltaY > 0 ? 0.85 : 1.18);
+        return Math.max(0.45, Math.min(6.0, +next.toFixed(2)));
       });
     };
     const handleTouchStart = (e: React.TouchEvent) => {
@@ -179,9 +190,12 @@ function MinimapInner({
     const showVeg = filter === "all" || filter === "veg";
     const showSpace = filter === "all" || filter === "space";
 
-    return (
+    const fullMapOverlay = (
       <div
-        className="fixed inset-0 z-[75] bg-[#040711] select-none touch-none overflow-hidden cursor-grab active:cursor-grabbing"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Full-screen Moon and Space Map"
+        className="fixed inset-0 z-[9999] bg-[#040711] select-none touch-none overflow-hidden cursor-grab active:cursor-grabbing pointer-events-auto"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -229,6 +243,22 @@ function MinimapInner({
           {wpPt && (
             <circle cx={wpPt.x} cy={wpPt.y} r="18" fill="none" stroke="#FFE71C" strokeWidth="2.5" />
           )}
+          {/* Uncollected Gold Coins */}
+          {visibleCoins.map((coin) => {
+            const pt = toScreen(coin.position[0], coin.position[2]);
+            return (
+              <circle
+                key={coin.id}
+                cx={pt.x}
+                cy={pt.y}
+                r="4.5"
+                fill="#FFD400"
+                stroke="#070B14"
+                strokeWidth="1.2"
+              />
+            );
+          })}
+
           {/* Discovered Alien Enemy Red Blips */}
           {aliens.map((a) => {
             if (!a.discovered || a.defeatedUntil > now) return null;
@@ -243,11 +273,20 @@ function MinimapInner({
           </g>
         </svg>
 
-        {/* Big Bright Interactive Landmark Labels (tap/click to set waypoint!) */}
+        {/* Big Bright Interactive Landmark Labels (staggered when zoomed out so center names never collide!) */}
         {showPlaces &&
           LANDMARKS.map((lm) => {
-            const pt = toScreen(lm.pos[0], lm.pos[2]);
-            if (pt.x < -120 || pt.x > mapW + 120 || pt.y < -60 || pt.y > mapH + 60) return null;
+            const raw = toScreen(lm.pos[0], lm.pos[2]);
+            let ox = 0;
+            let oy = 0;
+            if (fullZoom < 1.9) {
+              if (lm.code === "K") oy = -30;
+              else if (lm.code === "S") { ox = -68; oy = 0; }
+              else if (lm.code === "G") { ox = 72; oy = 0; }
+              else if (lm.code === "A") oy = 32;
+            }
+            const pt = { x: raw.x + ox, y: raw.y + oy };
+            if (pt.x < -140 || pt.x > mapW + 140 || pt.y < -60 || pt.y > mapH + 60) return null;
             return (
               <button
                 key={lm.code}
@@ -303,7 +342,6 @@ function MinimapInner({
           if (!isSpace && !showVeg) return null;
           const pt = toScreen(node.position[0], node.position[2]);
           if (pt.x < -40 || pt.x > mapW + 40 || pt.y < -40 || pt.y > mapH + 40) return null;
-          const collected = (inventoryMap[node.itemId!] ?? 0) > 0;
           const emoji = ITEM_EMOJI[node.itemId!] ?? "✨";
           return (
             <button
@@ -318,8 +356,6 @@ function MinimapInner({
               className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center border-2 shadow-lg hover:scale-125 transition-transform cursor-pointer ${
                 isSpace
                   ? "w-7 h-7 sm:w-8 sm:h-8 bg-[#0C4A6E]/95 border-[#38BDF8]"
-                  : collected
-                  ? "w-6 h-6 bg-[#1E293B]/75 border-white/30 opacity-60"
                   : "w-6 h-6 sm:w-7 sm:h-7 bg-[#FEF08A]/95 border-[#070B14]"
               }`}
             >
@@ -407,6 +443,7 @@ function MinimapInner({
         <div className="fixed bottom-4 left-4 z-20 flex flex-wrap items-center gap-2 sm:gap-3 bg-[#070B14]/92 border border-white/25 rounded-xl px-3 py-2 text-[10px] font-condensed uppercase text-white/90">
           <span>🟡 Surface Veg/Fruit</span>
           <span className="text-[#38BDF8]">🔵 Floating Space Produce</span>
+          <span className="text-[#FFD400]">● Gold Coins</span>
           <span className="text-[#EF4444]">● Discovered Aliens</span>
           <span className="text-[#FFE71C] font-bold">
             {wpDist !== null && wpDir ? `WAYPOINT: ${wpDist}m ${wpDir}` : zone.label}
@@ -414,6 +451,8 @@ function MinimapInner({
         </div>
       </div>
     );
+
+    return mounted ? createPortal(fullMapOverlay, document.body) : null;
   }
 
   // ==========================================================
@@ -518,11 +557,10 @@ function MinimapInner({
             );
           })}
 
-          {/* Surface (yellow) & Space (cyan) Ingredient Dots */}
+          {/* Surface (yellow) & Space (cyan) Uncollected Ingredient Dots */}
           {ingredientNodes.map((node) => {
             const pt = toMap(node.position[0], node.position[2]);
             const isSpace = node.position[1] > 1.5;
-            if ((inventoryMap[node.itemId!] ?? 0) > 0 && !isSpace) return null;
             return (
               <circle
                 key={node.id}

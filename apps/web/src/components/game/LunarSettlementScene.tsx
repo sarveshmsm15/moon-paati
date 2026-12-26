@@ -132,6 +132,20 @@ export const WORLD_INTERACTABLES: InteractableTarget[] = [
   })),
 ];
 
+export const WORLD_COINS: Array<{ id: string; position: [number, number, number] }> = [
+  { id: "coin_1", position: [4, 0, -2] },
+  { id: "coin_2", position: [7, 0, -2.5] },
+  { id: "coin_3", position: [10, 0, -3] },
+  { id: "coin_4", position: [0, 0, 7] },
+  { id: "coin_5", position: [0, 0, 11] },
+  { id: "coin_6", position: [-6, 0, -11.5] },
+  { id: "coin_7", position: [6, 0, -11.5] },
+  { id: "coin_8", position: [-14, 0, -14] },
+  { id: "coin_9", position: [14, 0, -14] },
+  { id: "coin_10", position: [-14, 0, 14] },
+  { id: "coin_11", position: [14, 0, 14] },
+];
+
 interface LunarSettlementSceneProps {
   customization: AstronautCustomization;
   displayName: string;
@@ -157,6 +171,9 @@ interface LunarSettlementSceneProps {
   activeVehicle?: "none" | "bike" | "car";
   bikeUnlocked?: boolean;
   carUnlocked?: boolean;
+  collectedNodeIds?: string[];
+  collectedCoinIds?: string[];
+  onCoinCollected?: (coinId: string) => void;
 }
 
 const STAR_GATES: Array<{ id: number; pos: [number, number, number]; color: string }> = [
@@ -295,6 +312,9 @@ function LunarSettlementSceneInner({
   activeVehicle = "none",
   bikeUnlocked = false,
   carUnlocked = false,
+  collectedNodeIds = [],
+  collectedCoinIds = [],
+  onCoinCollected,
 }: LunarSettlementSceneProps) {
   const { camera } = useThree();
   const keys = useRef<Record<string, boolean>>({});
@@ -320,6 +340,11 @@ function LunarSettlementSceneInner({
   const nearTargetRef = useRef<InteractableTarget | null>(null);
   const aliensRef = useRef(aliens);
   aliensRef.current = aliens;
+  const collectedNodesRef = useRef<Set<string>>(new Set());
+  collectedNodesRef.current = new Set(collectedNodeIds);
+  const collectedCoinsRef = useRef<Set<string>>(new Set());
+  collectedCoinsRef.current = new Set(collectedCoinIds);
+  const localGrabbedCoinsRef = useRef<Set<string>>(new Set());
   const [propsReady, setPropsReady] = useState(false);
 
   const kabirCustomization = useMemo(
@@ -502,6 +527,7 @@ function LunarSettlementSceneInner({
       onCameraZoomChange?.(next);
     };
     const onTouchStart = (e: TouchEvent) => {
+      if ((e.target as HTMLElement)?.tagName !== "CANVAS") return;
       if (e.touches.length === 2) {
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
@@ -647,10 +673,22 @@ function LunarSettlementSceneInner({
     camera.position.lerp(_desiredCamPos, 1 - Math.exp(-8 * dt));
     camera.lookAt(posRef.current.x, posRef.current.y + 1.55, posRef.current.z);
 
-    // Proximity check (shops have a wider 7.8m detection zone)
+    // Auto-collect Moon Coins within 2.4m (immediately disappears from scene!)
+    if (onCoinCollected) {
+      for (const coin of WORLD_COINS) {
+        if (collectedCoinsRef.current.has(coin.id) || localGrabbedCoinsRef.current.has(coin.id)) continue;
+        if (Math.hypot(posRef.current.x - coin.position[0], posRef.current.z - coin.position[2]) < 2.4) {
+          localGrabbedCoinsRef.current.add(coin.id);
+          onCoinCollected(coin.id);
+        }
+      }
+    }
+
+    // Proximity check (skip already-collected ingredient nodes; shops have a wider 7.8m zone)
     let closest: InteractableTarget | null = null;
     let minScore = 999;
     for (const target of WORLD_INTERACTABLES) {
+      if (target.kind === "ingredient" && collectedNodesRef.current.has(target.id)) continue;
       const d = Math.hypot(posRef.current.x - target.position[0], posRef.current.z - target.position[2]);
       const maxRange = target.kind === "shop" ? 7.8 : target.position[1] > 1.5 ? 4.2 : 3.2;
       if (d < maxRange && d < minScore) {
@@ -1142,17 +1180,9 @@ function LunarSettlementSceneInner({
         </group>
       </DistanceCull>
 
-      {/* Embossed 3D Gold Moon Coins along the Settlement Path */}
-      {[
-        [4, 0, -2],
-        [7, 0, -2.5],
-        [10, 0, -3],
-        [0, 0, 7],
-        [0, 0, 11],
-        [-6, 0, -11.5],
-        [6, 0, -11.5],
-      ].map(([cx, cy, cz], idx) => (
-        <LunarCoin3D key={idx} position={[cx, cy, cz]} />
+      {/* Embossed 3D Gold Moon Coins along the Settlement Path (disappear when collected!) */}
+      {WORLD_COINS.filter((c) => !collectedCoinIds.includes(c.id)).map((coin) => (
+        <LunarCoin3D key={coin.id} position={coin.position} />
       ))}
 
       {/* 3D Displaced Apollo Lunar Surface, Craters, Rocks & Dust Particles */}
@@ -1408,8 +1438,10 @@ function LunarSettlementSceneInner({
       {/* Settlement Official NPCs */}
       <SettlementCrewNpcs />
 
-      {/* Collectible 3D Vegetables, Spices & Ingredients (Near immediate, Far distance-culled for 60 FPS!) */}
-      {WORLD_INTERACTABLES.filter((t) => t.kind === "ingredient" && t.itemId).map((node) => {
+      {/* Collectible 3D Vegetables, Spices & Ingredients (disappear immediately once collected!) */}
+      {WORLD_INTERACTABLES.filter(
+        (t) => t.kind === "ingredient" && t.itemId && !collectedNodeIds.includes(t.id)
+      ).map((node) => {
         const distFromOrigin = Math.hypot(node.position[0], node.position[2]);
         const el = (
           <Ingredient3DModel

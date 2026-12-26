@@ -40,6 +40,9 @@ interface PlayCanvasWrapperProps {
   activeVehicle?: "none" | "bike" | "car";
   bikeUnlocked?: boolean;
   carUnlocked?: boolean;
+  collectedNodeIds?: string[];
+  collectedCoinIds?: string[];
+  onCoinCollected?: (coinId: string) => void;
 }
 
 class SceneErrorBoundary extends Component<

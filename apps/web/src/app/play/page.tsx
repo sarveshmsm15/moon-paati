@@ -103,6 +103,8 @@ export default function PlayPage() {
   const [aliens, setAliens] = useState<AlienEnemyState[]>(() => createInitialAliens());
   const [stunSeq, setStunSeq] = useState(0);
   const [guestInventory, setGuestInventory] = useState<Record<string, number>>({ health_kit: 1 });
+  const [collectedNodeIds, setCollectedNodeIds] = useState<string[]>([]);
+  const [collectedCoinIds, setCollectedCoinIds] = useState<string[]>([]);
   const [pantryOpen, setPantryOpen] = useState(false);
   const [eliminations, setEliminations] = useState(0);
   const [combo, setCombo] = useState(0);
@@ -369,6 +371,16 @@ export default function PlayPage() {
     setTimeout(() => setHitMarker("none"), 220);
   }, []);
 
+  const handleCoinCollected = useCallback(
+    (coinId: string) => {
+      playSfx("collect");
+      setCollectedCoinIds((prev) => (prev.includes(coinId) ? prev : [...prev, coinId]));
+      setEarnedCoins((c) => c + 10);
+      showToast("🪙 +10 Lunar Coins!");
+    },
+    [showToast]
+  );
+
   const handleStarGatePassed = useCallback(
     (_gateId: number, totalPassed: number) => {
       playSfx("success");
@@ -489,6 +501,8 @@ export default function PlayPage() {
       }
       if (target.kind === "ingredient" && target.itemId) {
         playSfx("collect");
+        setCollectedNodeIds((prev) => (prev.includes(target.id) ? prev : [...prev, target.id]));
+        setNearTarget(null);
         setGuestInventory((prev) => ({
           ...prev,
           [target.itemId!]: (prev[target.itemId!] ?? 0) + 1,
@@ -775,6 +789,9 @@ export default function PlayPage() {
         activeVehicle={activeVehicle}
         bikeUnlocked={starGatesCleared >= 1 || eliminations >= 1}
         carUnlocked={starGatesCleared >= 2 || missionCooked || Object.values(invMap).reduce((s, n) => s + n, 0) >= 4}
+        collectedNodeIds={collectedNodeIds}
+        collectedCoinIds={collectedCoinIds}
+        onCoinCollected={handleCoinCollected}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -848,6 +865,8 @@ export default function PlayPage() {
           aliens={aliens}
           activeWaypoint={customWaypoint ?? activeWaypoint}
           inventoryMap={invMap}
+          collectedNodeIds={collectedNodeIds}
+          collectedCoinIds={collectedCoinIds}
           expanded={mapExpanded}
           onToggleExpand={() => setMapExpanded((v) => !v)}
           onSelectWaypoint={(pos, label) => {
