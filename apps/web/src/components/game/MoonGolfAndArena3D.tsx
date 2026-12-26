@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
+import React, { Suspense, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import type * as THREE from "three";
+import { GlbModel } from "./GlbModel";
 
 export const GOLF_CLUB_POS: [number, number, number] = [205, 0, -85];
 export const HOVER_ARENA_POS: [number, number, number] = [-215, 0, 75];
@@ -77,50 +78,18 @@ function ForestAnimals3DInner({ isCompact = false }: { isCompact?: boolean }) {
 
   return (
     <group>
-      {/* Bioluminescent Space Deer / Stags */}
+      {/* Realistic Sketchfab CC-BY Deer / Stags (sf_deer.glb • 202 KB) */}
       {Array.from({ length: deerCount }).map((_, i) => (
         <group
           key={`deer-${i}`}
           ref={(el) => {
             deerRefs.current[i] = el;
           }}
-          scale={1.05}
+          scale={1.15}
         >
-          {/* Body */}
-          <mesh position={[0, 0.92, 0]}>
-            <boxGeometry args={[0.52, 0.5, 1.15]} />
-            <meshStandardMaterial color="#D9C3A3" roughness={0.7} />
-          </mesh>
-          {/* Neck + Head */}
-          <mesh position={[0, 1.32, 0.5]} rotation={[-0.35, 0, 0]}>
-            <boxGeometry args={[0.26, 0.6, 0.28]} />
-            <meshStandardMaterial color="#E5D3B8" roughness={0.68} />
-          </mesh>
-          <mesh position={[0, 1.56, 0.68]}>
-            <boxGeometry args={[0.26, 0.24, 0.42]} />
-            <meshStandardMaterial color="#EFE2CE" roughness={0.65} />
-          </mesh>
-          {/* Glowing Crystal Antlers */}
-          <mesh position={[-0.18, 1.88, 0.6]} rotation={[0.15, 0, 0.42]}>
-            <cylinderGeometry args={[0.02, 0.04, 0.58, 6]} />
-            <meshStandardMaterial color="#6EE7B7" emissive="#34D399" emissiveIntensity={1.6} />
-          </mesh>
-          <mesh position={[0.18, 1.88, 0.6]} rotation={[0.15, 0, -0.42]}>
-            <cylinderGeometry args={[0.02, 0.04, 0.58, 6]} />
-            <meshStandardMaterial color="#6EE7B7" emissive="#34D399" emissiveIntensity={1.6} />
-          </mesh>
-          {/* 4 Legs */}
-          {[
-            [-0.18, 0.36, 0.38],
-            [0.18, 0.36, 0.38],
-            [-0.18, 0.36, -0.38],
-            [0.18, 0.36, -0.38],
-          ].map((lp, li) => (
-            <mesh key={li} position={lp as [number, number, number]}>
-              <cylinderGeometry args={[0.05, 0.04, 0.72, 6]} />
-              <meshStandardMaterial color="#A89070" roughness={0.8} />
-            </mesh>
-          ))}
+          <Suspense fallback={null}>
+            <GlbModel file="sf_deer.glb" />
+          </Suspense>
         </group>
       ))}
 
@@ -174,26 +143,18 @@ function ForestAnimals3DInner({ isCompact = false }: { isCompact?: boolean }) {
         </group>
       ))}
 
-      {/* Gliding Glow Owls */}
+      {/* Gliding Sketchfab CC-BY Owls (sf_owl.glb • 494 KB) */}
       {Array.from({ length: owlCount }).map((_, i) => (
         <group
           key={`owl-${i}`}
           ref={(el) => {
             owlRefs.current[i] = el;
           }}
+          scale={1.15}
         >
-          <mesh>
-            <sphereGeometry args={[0.26, 10, 8]} />
-            <meshStandardMaterial color="#E0E7FF" emissive="#818CF8" emissiveIntensity={0.5} />
-          </mesh>
-          <mesh position={[-0.55, 0.04, 0]} rotation={[0, 0, 0.12]}>
-            <boxGeometry args={[0.9, 0.05, 0.34]} />
-            <meshStandardMaterial color="#C7D2FE" roughness={0.55} />
-          </mesh>
-          <mesh position={[0.55, 0.04, 0]} rotation={[0, 0, -0.12]}>
-            <boxGeometry args={[0.9, 0.05, 0.34]} />
-            <meshStandardMaterial color="#C7D2FE" roughness={0.55} />
-          </mesh>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_owl.glb" />
+          </Suspense>
         </group>
       ))}
 
@@ -303,24 +264,15 @@ function LunarGolfClub3DInner() {
         </mesh>
       </group>
 
-      {/* Parked Lunar Golf Carts */}
+      {/* Realistic Sketchfab CC-BY Club '90 Golf Carts (sf_golf_cart.glb) */}
       {[
-        [-8, 0.14, 16, 0.3],
-        [-3.5, 0.14, 17, 0.15],
+        [-8.5, 0.14, 15.5, 0.4],
+        [-3.0, 0.14, 17.5, -0.25],
       ].map(([cx, cy, cz, ry], i) => (
-        <group key={`cart-${i}`} position={[cx, cy, cz]} rotation={[0, ry, 0]}>
-          <mesh position={[0, 0.55, 0]}>
-            <boxGeometry args={[1.6, 0.7, 2.6]} />
-            <meshStandardMaterial color="#FFFFFF" roughness={0.35} />
-          </mesh>
-          <mesh position={[0, 1.85, 0]}>
-            <boxGeometry args={[1.55, 0.12, 2.3]} />
-            <meshStandardMaterial color="#22C55E" roughness={0.4} />
-          </mesh>
-          <mesh position={[0, 0.9, -0.5]}>
-            <boxGeometry args={[1.45, 0.55, 0.9]} />
-            <meshStandardMaterial color="#1E293B" roughness={0.7} />
-          </mesh>
+        <group key={`cart-${i}`} position={[cx, cy, cz]} rotation={[0, ry, 0]} scale={1.1}>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_golf_cart.glb" />
+          </Suspense>
         </group>
       ))}
 
@@ -352,6 +304,23 @@ export const LunarGolfClub3D = React.memo(LunarGolfClub3DInner);
  * Colossal 84m banked oval sports arena with glowing floodlight arches & grandstands.
  */
 function LunarHoverArena3DInner() {
+  const racer1Ref = useRef<THREE.Group>(null);
+  const racer2Ref = useRef<THREE.Group>(null);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    if (racer1Ref.current) {
+      const a = t * 0.62;
+      racer1Ref.current.position.set(Math.cos(a) * 28, 1.2 + Math.sin(t * 3) * 0.18, Math.sin(a) * 28);
+      racer1Ref.current.rotation.y = -a;
+    }
+    if (racer2Ref.current) {
+      const a = t * 0.52 + Math.PI;
+      racer2Ref.current.position.set(Math.cos(a) * 22, 1.35 + Math.cos(t * 3.4) * 0.18, Math.sin(a) * 22);
+      racer2Ref.current.rotation.y = -a;
+    }
+  });
+
   return (
     <group position={HOVER_ARENA_POS}>
       {/* Massive Basalt Arena Floor */}
@@ -391,6 +360,17 @@ function LunarHoverArena3DInner() {
           </group>
         );
       })}
+      {/* Racing Sketchfab CC-BY Sci-Fi Hovercrafts (sf_hovercraft.glb • 508 KB) */}
+      <group ref={racer1Ref} scale={1.15}>
+        <Suspense fallback={null}>
+          <GlbModel file="sf_hovercraft.glb" />
+        </Suspense>
+      </group>
+      <group ref={racer2Ref} scale={1.05}>
+        <Suspense fallback={null}>
+          <GlbModel file="sf_hovercraft.glb" />
+        </Suspense>
+      </group>
       {/* Stepped Grandstand Seating Ring */}
       <mesh position={[0, 2.2, 0]}>
         <torusGeometry args={[41.5, 2.4, 6, 48, Math.PI * 1.45]} />
@@ -434,20 +414,17 @@ function CrystalObservatory3DInner() {
         <cylinderGeometry args={[11.5, 13.5, 15, 28]} />
         <meshStandardMaterial color="#E2E8F0" roughness={0.35} metalness={0.3} />
       </mesh>
-      {/* Sleek Rotating Dome + Telescope Tube */}
+      {/* Rotating Dome + Real NASA James Webb Space Telescope (sf_jwst_telescope.glb • 950 KB) */}
       <group ref={scopeRef} position={[0, 15, 0]}>
         <mesh>
           <sphereGeometry args={[11.6, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2]} />
           <meshStandardMaterial color="#334155" metalness={0.65} roughness={0.28} />
         </mesh>
-        <mesh position={[0, 8.5, 7.5]} rotation={[-0.78, 0, 0]}>
-          <cylinderGeometry args={[2.2, 2.8, 18, 16]} />
-          <meshStandardMaterial color="#94A3B8" metalness={0.78} roughness={0.22} />
-        </mesh>
-        <mesh position={[0, 15.0, 13.9]} rotation={[-0.78, 0, 0]}>
-          <cylinderGeometry args={[2.3, 2.3, 0.5, 16]} />
-          <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.8} />
-        </mesh>
+        <group position={[0, 9.2, 0]} rotation={[0.15, 0, 0]} scale={1.25}>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_jwst_telescope.glb" />
+          </Suspense>
+        </group>
       </group>
       <Html position={[0, 32, 0]} center zIndexRange={[10, 0]}>
         <div className="px-3.5 py-1 bg-[#1E1B4B]/92 border-2 border-[#C084FC] rounded-full text-xs font-display font-bold uppercase text-[#E9D5FF] whitespace-nowrap shadow-xl pointer-events-none">
