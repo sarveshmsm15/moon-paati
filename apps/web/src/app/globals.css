@@ -3,180 +3,111 @@
 @tailwind utilities;
 
 :root {
-  --font-heading: "Barlow Condensed", "Impact", sans-serif;
-  --font-technical: "Space Grotesk", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-heading: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
   --font-display: var(--font-heading);
 
-  /* The Rechabite exact palette tokens */
-  --rc-black: #000000;
-  --rc-light-black: #0f0f0f;
-  --rc-neutral-dark: #1a1a17;
-  --rc-white: #ffffff;
-  --rc-blue-pairing: #7ec3f7;
-  --rc-blue-skies: #007ad8;
-  --rc-dark-blue: #032c4b;
-  --rc-red-pairing: #ff8f5f;
-  --rc-red-hot: #fe2902;
-  --rc-orange: #ff6f00;
-  --rc-dark-orange: #641d14;
-  --rc-pink-pairing: #fda1c5;
-  --rc-hot-pink: #ff5598;
-  --rc-dark-pink: #5b0226;
-  --rc-purple-pairing: #e997f4;
-  --rc-light-purple: #9947b7;
-  --rc-witchy-purple: #813d9a;
-  --rc-dark-purple: #2e093c;
-  --rc-hello-yellow: #ffe71c;
-  --rc-real-teal: #00ddb9;
+  /* Signature BFCM accent pairings (shared across light & dark) */
+  --bfcm-cream: #f4e9c2;
+  --bfcm-blue: #4f6be0;
+  --bfcm-violet: #c288f7;
+  --bfcm-plum: #2b0037;
+  --bfcm-mint: #cae5d7;
+  --bfcm-forest: #003e2d;
+  --bfcm-lilac: #dccbf5;
+  --bfcm-orange: #f55706;
+  --bfcm-coral: #fb6b58;
 
-  --ease-fancy: cubic-bezier(0.87, 0, 0.13, 1);
+  /* Default Dark Theme (#0A0A0A carbon / #F7F7F5 warm paper ink) */
+  --mm-backdrop: #0a0a0a;
+  --mm-surface: #141414;
+  --mm-surface-2: #1c1c1b;
+  --mm-ink: #f7f7f5;
+  --mm-ink-2: rgba(247, 247, 245, 0.58);
+  --mm-line: rgba(247, 247, 245, 0.16);
+  --mm-perf: rgba(247, 247, 245, 0.48);
+  --mm-chip-bg: #181818;
+  --mm-btn-bg: #161616;
+  --mm-btn-ink: #f7f7f5;
+
+  /* Spring easing inspired by BFCM motion tokens */
+  --ease-bfcm: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+html[data-theme="light"] {
+  --mm-backdrop: #f7f7f5;
+  --mm-surface: #efefeb;
+  --mm-surface-2: #e6e6e0;
+  --mm-ink: #161616;
+  --mm-ink-2: rgba(22, 22, 22, 0.58);
+  --mm-line: rgba(22, 22, 22, 0.18);
+  --mm-perf: rgba(22, 22, 22, 0.55);
+  --mm-chip-bg: #ecece6;
+  --mm-btn-bg: #f7f7f5;
+  --mm-btn-ink: #161616;
 }
 
 html,
 body {
-  background-color: var(--rc-light-black);
-  color: var(--rc-white);
+  background-color: var(--mm-backdrop);
+  color: var(--mm-ink);
+  font-family: var(--font-sans);
   overflow-x: hidden;
   scroll-behavior: smooth;
+  transition: background-color 0.35s var(--ease-bfcm), color 0.35s var(--ease-bfcm);
 }
 
-/* Rechabite Condensed Marquee Headings */
-.rc-h1 {
-  font-family: var(--font-heading);
-  font-weight: 800;
+/* Tabular mono telemetry text */
+.bfcm-tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.bfcm-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.bfcm-section-label {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  line-height: 0.84;
-  letter-spacing: -0.025em;
+  line-height: 1;
 }
 
-.rc-h2,
-.sp-headline {
-  font-family: var(--font-heading);
-  font-weight: 800;
-  text-transform: uppercase;
-  line-height: 0.88;
-  letter-spacing: -0.02em;
+/* Dotted perforated section rule (exact radial-gradient motif) */
+.bfcm-rule {
+  height: 3px;
+  background-image: radial-gradient(circle, var(--mm-perf) 1.05px, transparent 1.15px);
+  background-size: 6px 3px;
+  background-repeat: repeat-x;
 }
 
-.rc-technical {
-  font-family: var(--font-technical);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 0.75rem;
-}
-
-/* Signature 3D Cube-Flip Row / Button (exact Rechabite mechanic) */
-.rc-flip {
-  perspective: 700px;
-  --face: 3em;
-  --turn: 86deg;
-  --dir: 1;
-}
-
-.rc-flip-inner {
+/* Perforated 2x2 Ticket Stat Tile with subtle side semicircular notches */
+.bfcm-ticket {
   position: relative;
-  display: block;
-  height: var(--face);
-  width: 100%;
-  transform: translateZ(calc(var(--face) / -2));
-  transform-style: preserve-3d;
-  transition: transform 0.32s var(--ease-fancy);
+  border-radius: 6px;
+  filter: drop-shadow(0 2px 1.5px rgba(0, 0, 0, 0.24)) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.12));
+  mask-image:
+    radial-gradient(circle 6px at 0% 50%, transparent 98%, #000 100%),
+    radial-gradient(circle 6px at 100% 50%, transparent 98%, #000 100%);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    radial-gradient(circle 6px at 0% 50%, transparent 98%, #000 100%),
+    radial-gradient(circle 6px at 100% 50%, transparent 98%, #000 100%);
+  -webkit-mask-composite: source-in;
+  transition: transform 0.28s var(--ease-bfcm);
 }
 
-.rc-flip:hover .rc-flip-inner,
-.rc-flip:focus-visible .rc-flip-inner {
-  transform: translateZ(calc(var(--face) / -2)) rotateX(calc(var(--dir) * var(--turn)));
+.bfcm-ticket:hover {
+  transform: translateY(-2px);
 }
 
-.rc-flip-front {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  backface-visibility: hidden;
-  transform: translateZ(calc(var(--face) / 2));
-}
-
-.rc-flip-reveal {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  backface-visibility: hidden;
-  transform: rotateX(calc(var(--dir) * -90deg)) translateZ(calc(var(--face) / 2));
-}
-
-.rc-flip-tilt {
-  transition: transform 0.32s var(--ease-fancy);
-}
-
-.rc-flip-tilt:hover {
-  transform: rotate(calc(var(--dir) * -2.8deg)) scale(1.02);
-}
-
-/* Crisp Rechabite-styled buttons (also styles legacy .sp-btn-* used outside /play) */
-.sp-btn-yellow,
-.rc-btn-yellow {
-  background-color: var(--rc-hello-yellow);
-  border: 2px solid #000000;
-  border-radius: 4px;
-  color: #000000;
-  font-family: var(--font-technical);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  transition: transform 0.28s var(--ease-fancy), background-color 0.22s ease, color 0.22s ease;
-}
-
-.sp-btn-yellow:hover,
-.rc-btn-yellow:hover {
-  background-color: var(--rc-hot-pink);
-  transform: rotate(-1.8deg) translateY(-2px);
-}
-
-.sp-btn-pink,
-.rc-btn-pink {
-  background-color: var(--rc-hot-pink);
-  border: 2px solid #000000;
-  border-radius: 4px;
-  color: #000000;
-  font-family: var(--font-technical);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  transition: transform 0.28s var(--ease-fancy), background-color 0.22s ease;
-}
-
-.sp-btn-pink:hover,
-.rc-btn-pink:hover {
-  background-color: var(--rc-hello-yellow);
-  transform: rotate(1.8deg) translateY(-2px);
-}
-
-.sp-btn-blue,
-.rc-btn-white {
-  background-color: #ffffff;
-  border: 2px solid #000000;
-  border-radius: 4px;
-  color: #000000;
-  font-family: var(--font-technical);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  transition: transform 0.28s var(--ease-fancy), background-color 0.22s ease;
-}
-
-.sp-btn-blue:hover,
-.rc-btn-white:hover {
-  background-color: var(--rc-blue-pairing);
-  transform: rotate(-1.5deg) translateY(-2px);
-}
-
-@keyframes rc-marquee {
+/* Ticker marquee animation */
+@keyframes bfcm-marquee {
   0% {
     transform: translateX(0%);
   }
@@ -185,49 +116,238 @@ body {
   }
 }
 
-.rc-marquee-track {
+.bfcm-marquee-track {
   display: flex;
   width: max-content;
-  animation: rc-marquee 26s linear infinite;
+  animation: bfcm-marquee 24s linear infinite;
 }
 
-.rc-marquee-track:hover {
+.bfcm-marquee-track:hover {
   animation-play-state: paused;
 }
 
-@keyframes rc-float {
+/* Live pulsing coral dot */
+@keyframes bfcm-pulse {
   0%,
   100% {
-    transform: translateY(0px) rotate(var(--r, 0deg));
+    opacity: 1;
+    transform: scale(1);
   }
   50% {
-    transform: translateY(-10px) rotate(calc(var(--r, 0deg) + 2.5deg));
+    opacity: 0.45;
+    transform: scale(0.84);
   }
 }
 
-.rc-float {
-  animation: rc-float 5.2s ease-in-out infinite;
+.bfcm-pulse {
+  animation: bfcm-pulse 1.5s ease-in-out infinite;
 }
 
-/* Keep smooth subtle scrollbars in Rechabite noir/yellow */
+/* Signature Curved-Arc CTA Button with smooth wipe + checkered 3D lip */
+.bfcm-play-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bfcm-play-lip {
+  position: absolute;
+  inset: 6px -2px -7px -2px;
+  border-radius: 9999px;
+  background-image: repeating-conic-gradient(#161616 0% 25%, #f7f7f5 0% 50%);
+  background-size: 14px 14px;
+  border: 2px solid var(--mm-ink);
+  opacity: 0;
+  transform: translateY(-4px) scale(0.96);
+  transition: opacity 0.35s var(--ease-bfcm), transform 0.42s var(--ease-bfcm);
+  pointer-events: none;
+}
+
+.bfcm-play-wrap:hover .bfcm-play-lip,
+.bfcm-play-wrap:focus-within .bfcm-play-lip {
+  opacity: 1;
+  transform: translateY(2px) scale(1);
+}
+
+.bfcm-play-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 28px 14px 14px;
+  border-radius: 9999px;
+  border: 2px solid var(--mm-ink);
+  background: var(--mm-backdrop);
+  color: var(--mm-ink);
+  overflow: hidden;
+  transition: transform 0.36s var(--ease-bfcm), color 0.32s var(--ease-bfcm), border-color 0.32s ease;
+}
+
+.bfcm-play-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #161616;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s var(--ease-bfcm);
+  z-index: 0;
+}
+
+html[data-theme="dark"] .bfcm-play-btn::before {
+  background: #f7f7f5;
+}
+
+.bfcm-play-btn:hover::before,
+.bfcm-play-btn:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.bfcm-play-btn:hover,
+.bfcm-play-btn:focus-visible {
+  color: #f7f7f5;
+  transform: translateY(-3px);
+}
+
+html[data-theme="dark"] .bfcm-play-btn:hover,
+html[data-theme="dark"] .bfcm-play-btn:focus-visible {
+  color: #161616;
+}
+
+.bfcm-play-disc {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bfcm-cream);
+  color: var(--bfcm-blue);
+  transition: background-color 0.32s var(--ease-bfcm), color 0.32s var(--ease-bfcm), transform 0.36s var(--ease-bfcm);
+}
+
+.bfcm-play-btn:hover .bfcm-play-disc {
+  background: var(--bfcm-mint);
+  color: var(--bfcm-forest);
+  transform: scale(1.06) rotate(-6deg);
+}
+
+/* Legacy utility aliases for inner sub-pages (/arcade, /leaderboard, /login, etc.) */
+.rc-h1,
+.rc-h2,
+.sp-headline {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.025em;
+  line-height: 0.94;
+}
+
+.rc-technical {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+}
+
+.sp-btn-yellow,
+.rc-btn-yellow {
+  background-color: var(--bfcm-cream);
+  border: 1.5px solid var(--mm-ink);
+  border-radius: 6px;
+  color: var(--bfcm-blue);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: transform 0.25s var(--ease-bfcm), background-color 0.2s ease, color 0.2s ease;
+}
+
+.sp-btn-yellow:hover,
+.rc-btn-yellow:hover {
+  background-color: var(--bfcm-violet);
+  color: var(--bfcm-plum);
+  transform: translateY(-1px);
+}
+
+.sp-btn-pink,
+.rc-btn-pink {
+  background-color: var(--bfcm-violet);
+  border: 1.5px solid var(--mm-ink);
+  border-radius: 6px;
+  color: var(--bfcm-plum);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: transform 0.25s var(--ease-bfcm), background-color 0.2s ease;
+}
+
+.sp-btn-pink:hover,
+.rc-btn-pink:hover {
+  background-color: var(--bfcm-mint);
+  color: var(--bfcm-forest);
+  transform: translateY(-1px);
+}
+
+.sp-btn-blue,
+.rc-btn-white {
+  background-color: var(--bfcm-mint);
+  border: 1.5px solid var(--mm-ink);
+  border-radius: 6px;
+  color: var(--bfcm-forest);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: transform 0.25s var(--ease-bfcm), background-color 0.2s ease;
+}
+
+.sp-btn-blue:hover,
+.rc-btn-white:hover {
+  background-color: var(--bfcm-lilac);
+  color: var(--bfcm-orange);
+  transform: translateY(-1px);
+}
+
+/* Crisp BFCM spring entrance */
+@keyframes bfcm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bfcm-rise {
+  animation: bfcm-rise 0.65s var(--ease-bfcm) both;
+}
+
+/* Keep scrollbars refined */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0f0f0f;
+  background: var(--mm-backdrop);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #ffe71c;
-  border-radius: 2px;
+  background: var(--bfcm-violet);
+  border-radius: 9999px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rc-flip-inner,
-  .rc-flip-tilt,
-  .rc-marquee-track,
-  .rc-float {
+  .bfcm-marquee-track,
+  .bfcm-pulse,
+  .bfcm-rise {
     animation: none !important;
     transition: none !important;
   }
