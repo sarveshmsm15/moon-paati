@@ -1514,7 +1514,7 @@ function LunarSettlementSceneInner({
         </mesh>
         {/* Sketchfab CC-BY 4.0 Stylized Modular Kitchen Set (Cabinets, Stove, Sink, Fridge, Microwave) */}
         <group position={[0, 0.12, -2.05]} rotation={[0, 0, 0]} scale={0.62}>
-          <Suspense fallback={<GlbModel file="kitchen_setup.glb" />}>
+          <Suspense fallback={null}>
             <GlbModel file="sf_paati_kitchen.glb" />
           </Suspense>
         </group>

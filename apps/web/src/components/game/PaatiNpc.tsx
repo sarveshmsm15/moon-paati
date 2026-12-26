@@ -24,8 +24,8 @@ function PaatiNpcInner({ position }: { position: [number, number, number] }) {
         </div>
       </Html>
       <group ref={groupRef}>
-        <Suspense fallback={<GlbModel file="paati.glb" />}>
-          <GlbModel file="original_paati_hq.glb" />
+        <Suspense fallback={null}>
+          <GlbModel file="original_paati_hq.glb" fallback={null} />
         </Suspense>
       </group>
     </group>

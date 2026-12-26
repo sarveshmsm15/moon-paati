@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Component, useEffect, useMemo } from "react";
+import React, { Component, Suspense, useEffect, useMemo } from "react";
 import { useGLTF } from "@react-three/drei";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
@@ -146,7 +146,9 @@ export function GlbModel(props: {
 }) {
   return (
     <ModelErrorBoundary fallback={props.fallback ?? null} label={props.file}>
-      <GlbModelInner {...props} />
+      <Suspense fallback={props.fallback ?? null}>
+        <GlbModelInner {...props} />
+      </Suspense>
     </ModelErrorBoundary>
   );
 }

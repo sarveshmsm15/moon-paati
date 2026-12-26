@@ -1,95 +1,111 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Compass, MapPin, Play, Rocket, Search, Sparkles, Trophy, Utensils } from "lucide-react";
+import { ArrowRight, Compass, Rocket, Search, Sparkles, Trophy, Utensils } from "lucide-react";
 import { getAssetPath } from "@/lib/assetPath";
 import { playSfx } from "@/lib/audio";
-import { BfcmMoonGlobe } from "@/components/BfcmMoonGlobe";
+
+const WORLD_BOOSTERS = [
+  {
+    id: "aim",
+    eyebrow: "Aim Booster",
+    color: "#f23041",
+    title: "Paati's Kitchen (L01)",
+    desc: "Catch zero-G ingredients, spread batter, flip crispy golden dosas, and serve 12 authentic South Indian dishes under a warm golden dome.",
+    href: "/play?mode=solo",
+  },
+  {
+    id: "charisma",
+    eyebrow: "Charisma Booster",
+    color: "#dcb44b",
+    title: "VIP Moon City (L05)",
+    desc: "Explore the Classic Manor, Mutant Club, Clubhouse, Floating Restaurant, Mally Market, and launch off into Luxury District nightlife.",
+    href: "/play?mode=solo",
+  },
+  {
+    id: "tech",
+    eyebrow: "Tech Booster",
+    color: "#0095bc",
+    title: "O2 Mega City & Lab (L03–L04)",
+    desc: "Repair 4×4 oxygen relays, ride the elevated cyan Lunar Metro Express, dodge flying Sky Cab taxis, and deliver orders by scooter or drone.",
+    href: "/play?mode=solo",
+  },
+  {
+    id: "perception",
+    eyebrow: "Perception Booster",
+    color: "#479ff8",
+    title: "Lunar Greenhouse (L02)",
+    desc: "Operate a 6-bay hydroponic irrigation deck growing starlight rice, crater onions, tomatoes, green chilies, and rare mutated crops.",
+    href: "/play?mode=solo",
+  },
+  {
+    id: "agility",
+    eyebrow: "Agility Booster",
+    color: "#762aff",
+    title: "30+ Cities, Parks & Pets",
+    desc: "Roam a colossal 2400m × 2400m moon with Skyhold Castle, Acropolis, Mayan Pyramid, Amusement Park, Water Park, Sports Arena, and animated pets.",
+    href: "/arcade",
+  },
+];
 
 const ALL_CITIES = [
-  { code: "L01", name: "Paati's Kitchen", sector: "Core", category: "metropolis", desc: "Headquarters dome with 3-phase dosa cooking, zero-G spices, and 12 Indian dishes.", bg: "#F4E9C2", ink: "#4F6BE0" },
-  { code: "L02", name: "Lunar Greenhouse", sector: "Core", category: "parks", desc: "6-bay hydroponic farm growing rice, curry leaves, tomatoes, and mutated crops.", bg: "#CAE5D7", ink: "#003E2D" },
-  { code: "L03", name: "Sci-Fi Research Lab", sector: "Core", category: "metropolis", desc: "4×4 O2 relay repair puzzles, xenobiology terminal, and oxygen restoration.", bg: "#DCCBF5", ink: "#2B0037" },
-  { code: "O2", name: "O2 Mega City", sector: "Inner NW", category: "metropolis", desc: "16-tower domed metropolis with autonomous flying taxis & elevated metro loop.", bg: "#C288F7", ink: "#2B0037" },
-  { code: "VIP", name: "VIP Moon City", sector: "Inner NE", category: "metropolis", desc: "Classic Manor, Mutant Club, Floating Restaurant, Mally Market & parked jet.", bg: "#F4E9C2", ink: "#4F6BE0" },
-  { code: "MARS", name: "Mars Outpost", sector: "Inner SE", category: "frontier", desc: "Terraformed red-planet diorama dome with rover tracks and outpost towers.", bg: "#DCCBF5", ink: "#F55706" },
-  { code: "PARK", name: "Amusement Park", sector: "Leisure", category: "parks", desc: "Animated Ferris wheel, carousel, bullet coaster, arcade trio & hoverboard pad.", bg: "#C288F7", ink: "#2B0037" },
-  { code: "PETS", name: "Moon Pet World", sector: "Leisure", category: "parks", desc: "Adopt animated cat, puppy, fox (30 anims) & bunny companions that follow you.", bg: "#CAE5D7", ink: "#003E2D" },
-  { code: "HOME", name: "My Moon Home", sector: "Leisure", category: "parks", desc: "6 home styles, 5×5 furniture builder with sofa, bed, table & live art wall.", bg: "#F4E9C2", ink: "#4F6BE0" },
-  { code: "SPRT", name: "Sports Complex", sector: "Leisure", category: "parks", desc: "Zero-G basketball court with twin hoops & lunar football pitch with goals.", bg: "#DCCBF5", ink: "#F55706" },
-  { code: "WATR", name: "Lunar Water Park", sector: "Leisure", category: "parks", desc: "Glowing turquoise pool, twin neon water slides, inflatables & palm trees.", bg: "#CAE5D7", ink: "#003E2D" },
-  { code: "DJ", name: "Music & Art Studio", sector: "Leisure", category: "parks", desc: "DJ controller deck, live pulsing equalizer pillars & creative canvas wall.", bg: "#C288F7", ink: "#2B0037" },
-  { code: "PERS", name: "Persian Oasis City", sector: "Outer SE", category: "heritage", desc: "Sweeping desert sandstone domes, courtyards, arches, and golden oasis lanes.", bg: "#F4E9C2", ink: "#4F6BE0" },
-  { code: "DOCK", name: "Dockside Harbor", sector: "Outer NW", category: "metropolis", desc: "Expansive industrial waterfront district with modular streets and shipping bays.", bg: "#DCCBF5", ink: "#2B0037" },
-  { code: "CYBR", name: "Cyber City 2099", sector: "Outer SW", category: "metropolis", desc: "Neon high-rise district with holographic skybridges and futuristic plazas.", bg: "#C288F7", ink: "#2B0037" },
-  { code: "TPL", name: "Japanese Temple", sector: "Outer NE", category: "heritage", desc: "Tranquil tiered pagoda sanctuary surrounded by cherry blossoms and lanterns.", bg: "#CAE5D7", ink: "#003E2D" },
-  { code: "NEO", name: "Neo-Lunar Metropolis", sector: "Ring 3 N", category: "metropolis", desc: "Skyscrapers, Shibuya neon billboard, supercar, vending machine & plaza fountain.", bg: "#C288F7", ink: "#2B0037" },
-  { code: "CIT", name: "Ancient Citadel Ruins", sector: "Ring 3 S", category: "heritage", desc: "Weathered desert ruin towers guarded by a glowing crystal monolith.", bg: "#F4E9C2", ink: "#4F6BE0" },
-  { code: "PORT", name: "Lunar Spaceport", sector: "Ring 3 NNW", category: "frontier", desc: "28m H-IIA launch rocket, command tarmac & orbiting heavy VTOL gunship.", bg: "#DCCBF5", ink: "#F55706" },
-  { code: "CSTL", name: "Skyhold Castle", sector: "Ring 3 NNE", category: "heritage", desc: "Grand medieval fortress with an animated phoenix soaring above the spires.", bg: "#C288F7", ink: "#2B0037" },
-  { code: "STAD", name: "Star Dome Stadium", sector: "Ring 3 ENE", category: "metropolis", desc: "Futuristic mega-dome flanked by twin animated spinning wind turbines.", bg: "#CAE5D7", ink: "#003E2D" },
-  { code: "MINE", name: "Titan Mining Outpost", sector: "Ring 3 WSW", category: "frontier", desc: "Heavy refinery guarded by Mech TL-22 and an animated sci-fi portal gate.", bg: "#F4E9C2", ink: "#4F6BE0" },
-  { code: "LHSE", name: "Lighthouse Harbor", sector: "Ring 3 SSE", category: "frontier", desc: "Animated coastal beacon shining across the far southern lunar sea.", bg: "#CAE5D7", ink: "#003E2D" },
-  { code: "ARCT", name: "Arctic Research Base", sector: "Ring 3 SSW", category: "frontier", desc: "Animated whimsical snow research station with clean wind-turbine power.", bg: "#DCCBF5", ink: "#2B0037" },
-  { code: "ACRO", name: "Acropolis Parthenon", sector: "Frontier NW", category: "heritage", desc: "Classical columned marble acropolis spanning the outer northwest plateau.", bg: "#F4E9C2", ink: "#4F6BE0" },
-  { code: "STMP", name: "Steampunk Manor", sector: "Frontier NE", category: "heritage", desc: "Brass-and-timber clockwork manor perched along the northeast ridge.", bg: "#DCCBF5", ink: "#F55706" },
-  { code: "CLUD", name: "Cloud Station", sector: "Frontier E", category: "frontier", desc: "Animated sky-island outpost floating near the eastern 1200m horizon.", bg: "#C288F7", ink: "#2B0037" },
-  { code: "PYRM", name: "Mayan Pyramid", sector: "Frontier SE", category: "heritage", desc: "Colossal stepped stone pyramid towering 72m above the southeast plain.", bg: "#F4E9C2", ink: "#4F6BE0" },
-  { code: "CRGO", name: "Cargo Harbor Port", sector: "Frontier W", category: "frontier", desc: "Deep-space beacon pier and rescue vessel docked on the far west rim.", bg: "#CAE5D7", ink: "#003E2D" },
-  { code: "CATH", name: "St. Andrews Cathedral", sector: "Frontier NNE", category: "heritage", desc: "Soaring gothic cathedral ruins bathed in soft violet starlight.", bg: "#C288F7", ink: "#2B0037" },
-];
-
-const TOP_CITIES = [
-  { name: "O2 Mega City", count: 1842, pct: 100 },
-  { name: "VIP Moon City", count: 1495, pct: 81 },
-  { name: "Neo Metropolis", count: 1204, pct: 65 },
-  { name: "Skyhold Castle", count: 938, pct: 51 },
-  { name: "Cyber City 2099", count: 742, pct: 40 },
-];
-
-const TOP_DISHES = [
-  { name: "Lunar Masala Dosa", count: 4218, pct: 100, bg: "#F55706", fg: "#FFFFFF" },
-  { name: "Lunar Dum Biryani", count: 3104, pct: 74, bg: "#C288F7", fg: "#2B0037" },
-  { name: "Royal Indian Thali", count: 2680, pct: 64, bg: "#CAE5D7", fg: "#003E2D" },
-  { name: "Butter Chicken Set", count: 2145, pct: 51, bg: "#F4E9C2", fg: "#4F6BE0" },
-  { name: "Crispy Samosa", count: 1790, pct: 42, bg: "#FB6B58", fg: "#2B0037" },
+  { code: "L01", name: "Paati's Kitchen", sector: "Core", category: "metropolis", desc: "Headquarters dome with 3-phase dosa cooking and 12 Indian dishes." },
+  { code: "L02", name: "Lunar Greenhouse", sector: "Core", category: "parks", desc: "6-bay hydroponic farm growing spices, veggies, and mutated crops." },
+  { code: "L03", name: "Sci-Fi Research Lab", sector: "Core", category: "metropolis", desc: "4×4 O2 relay repair puzzles and xenobiology research deck." },
+  { code: "O2", name: "O2 Mega City", sector: "Inner NW", category: "metropolis", desc: "16-tower domed metropolis with flying taxis & elevated metro loop." },
+  { code: "VIP", name: "VIP Moon City", sector: "Inner NE", category: "metropolis", desc: "Classic Manor, Mutant Club, Floating Restaurant & Mally Market." },
+  { code: "MARS", name: "Mars Outpost", sector: "Inner SE", category: "frontier", desc: "Terraformed red-planet diorama dome with rover tracks and towers." },
+  { code: "PARK", name: "Amusement Park", sector: "Leisure", category: "parks", desc: "Animated Ferris wheel, carousel, bullet coaster, arcade & hoverboard." },
+  { code: "PETS", name: "Moon Pet World", sector: "Leisure", category: "parks", desc: "Adopt animated cat, puppy, fox (30 anims) & bunny companions." },
+  { code: "HOME", name: "My Moon Home", sector: "Leisure", category: "parks", desc: "6 home styles, 5×5 furniture builder & live creative art gallery wall." },
+  { code: "SPRT", name: "Sports Complex", sector: "Leisure", category: "parks", desc: "Zero-G basketball court with twin hoops & lunar football pitch." },
+  { code: "WATR", name: "Lunar Water Park", sector: "Leisure", category: "parks", desc: "Turquoise swim pool, neon slides, inflatable floats & palm trees." },
+  { code: "DJ", name: "Music & Art Studio", sector: "Leisure", category: "parks", desc: "DJ controller deck, pulsing equalizer pillars & drawing canvas." },
+  { code: "PERS", name: "Persian Oasis City", sector: "Outer SE", category: "heritage", desc: "Sandstone domes, courtyards, arches & golden oasis lanes." },
+  { code: "DOCK", name: "Dockside Harbor", sector: "Outer NW", category: "metropolis", desc: "Industrial waterfront city with modular streets & shipping bays." },
+  { code: "CYBR", name: "Cyber City 2099", sector: "Outer SW", category: "metropolis", desc: "Neon high-rise district with glowing skybridges and plazas." },
+  { code: "TPL", name: "Japanese Temple", sector: "Outer NE", category: "heritage", desc: "Tiered pagoda sanctuary with lanterns and cherry blossoms." },
+  { code: "NEO", name: "Neo-Lunar Metropolis", sector: "Ring 3 N", category: "metropolis", desc: "Skyscrapers, neon billboard, supercar, vending machine & fountain." },
+  { code: "CIT", name: "Ancient Citadel Ruins", sector: "Ring 3 S", category: "heritage", desc: "Weathered desert ruins guarded by a glowing crystal monolith." },
+  { code: "PORT", name: "Lunar Spaceport", sector: "Ring 3 NNW", category: "frontier", desc: "28m H-IIA launch rocket & orbiting heavy VTOL gunship." },
+  { code: "CSTL", name: "Skyhold Castle", sector: "Ring 3 NNE", category: "heritage", desc: "Grand medieval fortress with an animated soaring phoenix." },
+  { code: "STAD", name: "Star Dome Stadium", sector: "Ring 3 ENE", category: "metropolis", desc: "Mega dome flanked by twin animated spinning wind turbines." },
+  { code: "MINE", name: "Titan Mining Outpost", sector: "Ring 3 WSW", category: "frontier", desc: "Refinery guarded by Mech TL-22 and an animated portal gate." },
+  { code: "LHSE", name: "Lighthouse Harbor", sector: "Ring 3 SSE", category: "frontier", desc: "Animated coastal beacon shining over the southern lunar sea." },
+  { code: "ARCT", name: "Arctic Research Base", sector: "Ring 3 SSW", category: "frontier", desc: "Animated snow research station powered by wind turbines." },
+  { code: "ACRO", name: "Acropolis Parthenon", sector: "Frontier NW", category: "heritage", desc: "Classical columned marble acropolis across the NW plateau." },
+  { code: "STMP", name: "Steampunk Manor", sector: "Frontier NE", category: "heritage", desc: "Brass-and-timber clockwork manor perched along the ridge." },
+  { code: "CLUD", name: "Cloud Station", sector: "Frontier E", category: "frontier", desc: "Animated sky-island outpost floating on the eastern horizon." },
+  { code: "PYRM", name: "Mayan Pyramid", sector: "Frontier SE", category: "heritage", desc: "Colossal stepped stone pyramid towering 72m above the plains." },
+  { code: "CRGO", name: "Cargo Harbor Port", sector: "Frontier W", category: "frontier", desc: "Deep-space beacon pier and rescue vessel on the west rim." },
+  { code: "CATH", name: "St. Andrews Cathedral", sector: "Frontier NNE", category: "heritage", desc: "Soaring gothic cathedral ruins lit by violet starlight." },
 ];
 
 const CREW_CARDS = [
-  { name: "Arjun", title: "EVA Striker", ability: "Long-range lunar stun pulse & sprint boost", img: "/images/crew/arjun.png", color: "#4F6BE0", ground: "#F4E9C2" },
-  { name: "Paati", title: "Head Chef", ability: "+40% dosa combo score & secret recipes", img: "/images/crew/paati.png", color: "#2B0037", ground: "#C288F7" },
-  { name: "Ananya", title: "Recon Scout", ability: "Fast harvest & extended Lunar Atlas radar", img: "/images/crew/ananya.png", color: "#003E2D", ground: "#CAE5D7" },
-  { name: "Kavya", title: "Botanist", ability: "Double greenhouse regrowth & rare crop yield", img: "/images/crew/kavya.png", color: "#F55706", ground: "#DCCBF5" },
-  { name: "Mani", title: "Sous-Chef", ability: "Instant batter flip & delivery speed bonus", img: "/images/crew/mani.png", color: "#4F6BE0", ground: "#F4E9C2" },
-  { name: "Cmdr. Vikram", title: "Mission Director", ability: "Faster O2 circuit repairs & shield aura", img: "/images/crew/vikram.png", color: "#2B0037", ground: "#C288F7" },
-  { name: "Dr. Meera", title: "Chief Scientist", ability: "Auto-scans crystals & unlocks rare pets", img: "/images/crew/meera.png", color: "#003E2D", ground: "#CAE5D7" },
+  { name: "Arjun", title: "EVA Striker", ability: "Long-range lunar stun pulse & sprint boost", img: "/images/crew/arjun.png" },
+  { name: "Paati", title: "Head Chef", ability: "+40% dosa combo score & secret recipes", img: "/images/crew/paati.png" },
+  { name: "Ananya", title: "Recon Scout", ability: "Fast harvest & extended Lunar Atlas radar", img: "/images/crew/ananya.png" },
+  { name: "Kavya", title: "Botanist", ability: "Double greenhouse regrowth & rare crop yield", img: "/images/crew/kavya.png" },
+  { name: "Mani", title: "Sous-Chef", ability: "Instant batter flip & delivery speed bonus", img: "/images/crew/mani.png" },
+  { name: "Cmdr. Vikram", title: "Mission Director", ability: "Faster O2 circuit repairs & shield aura", img: "/images/crew/vikram.png" },
+  { name: "Dr. Meera", title: "Chief Scientist", ability: "Auto-scans crystals & unlocks rare pets", img: "/images/crew/meera.png" },
 ];
 
-const DISH_TICKETS = [
-  { name: "Lunar Masala Dosa", hp: "+60 HP", bg: "#F4E9C2", ink: "#4F6BE0" },
-  { name: "Royal Indian Thali", hp: "+35 HP", bg: "#C288F7", ink: "#2B0037" },
-  { name: "South Indian Idli", hp: "+25 HP", bg: "#CAE5D7", ink: "#003E2D" },
-  { name: "Lunar Dum Biryani", hp: "+45 HP", bg: "#DCCBF5", ink: "#F55706" },
-  { name: "Butter Chicken Set", hp: "+40 HP", bg: "#F4E9C2", ink: "#4F6BE0" },
-  { name: "Palak Paneer", hp: "+30 HP", bg: "#CAE5D7", ink: "#003E2D" },
-  { name: "Dal Makhani Thali", hp: "+35 HP", bg: "#C288F7", ink: "#2B0037" },
-  { name: "Spicy Indian Curry", hp: "+28 HP", bg: "#DCCBF5", ink: "#F55706" },
-  { name: "Crispy Samosa", hp: "+18 HP", bg: "#F4E9C2", ink: "#4F6BE0" },
-  { name: "Warm Chapati", hp: "+20 HP", bg: "#CAE5D7", ink: "#003E2D" },
-  { name: "Garlic Butter Naan", hp: "+22 HP", bg: "#C288F7", ink: "#2B0037" },
-  { name: "Gulab Jamun", hp: "+32 HP", bg: "#DCCBF5", ink: "#F55706" },
+const DISHES = [
+  { name: "Lunar Masala Dosa", hp: "+60 HP" },
+  { name: "Royal Indian Thali", hp: "+35 HP" },
+  { name: "South Indian Idli", hp: "+25 HP" },
+  { name: "Lunar Dum Biryani", hp: "+45 HP" },
+  { name: "Butter Chicken Set", hp: "+40 HP" },
+  { name: "Palak Paneer", hp: "+30 HP" },
+  { name: "Dal Makhani Thali", hp: "+35 HP" },
+  { name: "Spicy Indian Curry", hp: "+28 HP" },
+  { name: "Crispy Samosa", hp: "+18 HP" },
+  { name: "Warm Chapati", hp: "+20 HP" },
+  { name: "Garlic Butter Naan", hp: "+22 HP" },
+  { name: "Gulab Jamun", hp: "+32 HP" },
 ];
-
-const MILESTONE_EVENTS = [
-  { badge: "COOKED", badgeBg: "#F4E9C2", badgeInk: "#4F6BE0", text: "Arjun flipped a Golden Masala Dosa", place: "PAATI'S KITCHEN" },
-  { badge: "FOUND", badgeBg: "#C288F7", badgeInk: "#2B0037", text: "Ananya discovered Skyhold Castle", place: "SECTOR NNE" },
-  { badge: "DELIVERED", badgeBg: "#CAE5D7", badgeInk: "#003E2D", text: "Scooter Express completed Order #842", place: "O2 MEGA CITY" },
-  { badge: "ADOPTED", badgeBg: "#DCCBF5", badgeInk: "#F55706", text: "Kavya befriended a Crystal Fox", place: "MOON PET WORLD" },
-  { badge: "EXPLORED", badgeBg: "#FB6B58", badgeInk: "#2B0037", text: "Vikram mapped the Crashed UFO Site", place: "EAST CORRIDOR" },
-];
-
-const WAFFLE_COLORS = ["#4F6BE0", "#F55706", "#003E2D", "#FB6B58", "#C288F7", "#CAE5D7"];
 
 const MOON_GALLERY = [
   { src: "/images/moon-surface.jpg", code: "ARC-01", title: "Mare Orientale Basin" },
@@ -100,53 +116,19 @@ const MOON_GALLERY = [
   { src: "/images/apollo-surface.jpg", code: "ARC-06", title: "Apollo EVA Surface" },
 ];
 
-export default function HomePage() {
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
-  const [dosaCount, setDosaCount] = useState(68315);
-  const [deliveriesMin, setDeliveriesMin] = useState(1286);
-  const [milestoneIdx, setMilestoneIdx] = useState(0);
-  const [secondsAgo, setSecondsAgo] = useState(0);
-  const [waffleTick, setWaffleTick] = useState(0);
-  const [barHeights, setBarHeights] = useState([42, 58, 49, 71, 63, 86, 54, 78, 92, 68, 74, 88]);
-  const [dotCounts, setDotCounts] = useState([3, 5, 4, 6, 4, 7, 5, 6, 4, 5, 7, 6]);
-  const [mobilePage, setMobilePage] = useState(0);
+const SPEED_LINES = [
+  { left: "12%", delay: "0.2s", dur: "4.1s" },
+  { left: "26%", delay: "1.4s", dur: "3.8s" },
+  { left: "39%", delay: "2.3s", dur: "4.6s" },
+  { left: "58%", delay: "0.8s", dur: "4.0s" },
+  { left: "73%", delay: "1.9s", dur: "3.5s" },
+  { left: "87%", delay: "2.9s", dur: "4.3s" },
+];
 
+export default function HomePage() {
   const [cityFilter, setCityFilter] = useState<"all" | "metropolis" | "frontier" | "parks" | "heritage">("all");
   const [citySearch, setCitySearch] = useState("");
   const [selectedCrew, setSelectedCrew] = useState(0);
-
-  useEffect(() => {
-    const initial =
-      (document.documentElement.getAttribute("data-theme") as "light" | "dark") || "dark";
-    setTheme(initial);
-
-    const onTheme = (e: Event) => {
-      const next = (e as CustomEvent<"light" | "dark">).detail;
-      if (next === "light" || next === "dark") setTheme(next);
-    };
-    window.addEventListener("mp-theme-change", onTheme);
-
-    // Live interactive JavaScript telemetry simulation
-    const tickId = window.setInterval(() => {
-      setDosaCount((v) => v + Math.floor(Math.random() * 7) + 3);
-      setDeliveriesMin((v) => v + Math.floor(Math.random() * 5) - 1);
-      setWaffleTick((t) => t + 1);
-      setSecondsAgo((s) => (s >= 6 ? 0 : s + 1));
-      setBarHeights((prev) => [...prev.slice(1), 45 + Math.floor(Math.random() * 52)]);
-      setDotCounts((prev) => [...prev.slice(1), 2 + Math.floor(Math.random() * 6)]);
-    }, 1800);
-
-    const msId = window.setInterval(() => {
-      setMilestoneIdx((i) => (i + 1) % MILESTONE_EVENTS.length);
-      setSecondsAgo(0);
-    }, 4500);
-
-    return () => {
-      window.removeEventListener("mp-theme-change", onTheme);
-      window.clearInterval(tickId);
-      window.clearInterval(msId);
-    };
-  }, []);
 
   const filteredCities = useMemo(() => {
     const q = citySearch.trim().toLowerCase();
@@ -160,358 +142,267 @@ export default function HomePage() {
   }, [cityFilter, citySearch]);
 
   const activeCrew = CREW_CARDS[selectedCrew];
-  const activeMilestone = MILESTONE_EVENTS[milestoneIdx];
 
   return (
-    <div
-      className="min-h-screen overflow-x-hidden transition-colors"
-      style={{ backgroundColor: "var(--mm-backdrop)", color: "var(--mm-ink)" }}
-    >
+    <div className="min-h-screen overflow-x-hidden bg-black text-white">
       {/* =========================================================
-          ACT 1: BFCM 3-COLUMN LIVE TELEMETRY COCKPIT (100svh)
+          SECTION 1: DXM.SPACE CINEMATIC LIGHTSPEED HERO
       ========================================================= */}
-      <section
-        id="telemetry"
-        className="relative min-h-[100svh] pt-24 pb-8 px-5 sm:px-8 flex flex-col justify-center"
-      >
-        <div className="max-w-[1480px] mx-auto w-full grid grid-cols-1 lg:grid-cols-[minmax(280px,360px)_1fr_minmax(280px,360px)] gap-6 xl:gap-10 items-center">
-          {/* LEFT TELEMETRY COLUMN */}
-          <div
-            className={`space-y-5 bfcm-rise ${mobilePage !== 0 ? "hidden lg:block" : "block"}`}
-          >
-            {/* Giant Organic Metric Counter */}
-            <div>
-              <div className="bfcm-tnum text-5xl xl:text-[62px] font-extrabold leading-[0.94] tracking-[-0.025em]">
-                {dosaCount.toLocaleString("en-US")}
-              </div>
-              <div className="mt-1.5 bfcm-section-label" style={{ color: "var(--mm-ink-2)" }}>
-                DOSAS SERVED ACROSS 2400M MOON
-              </div>
-            </div>
+      <header className="relative min-h-[100svh] w-full flex flex-col items-center justify-center overflow-hidden px-5 pt-28 pb-16">
+        {/* Deep Space Nebula Backdrop */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-cover bg-center opacity-55 scale-105"
+          style={{ backgroundImage: `url(${getAssetPath("/images/deep-space-nebula.jpg")})` }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/35 to-black"
+        />
 
-            {/* 2×2 Perforated Pastel Ticket Grid */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="bfcm-ticket px-3.5 py-3 bg-[#F4E9C2] text-[#4F6BE0]">
-                <div className="text-[9px] font-bold uppercase tracking-[0.06em] opacity-85">
-                  3D ASSETS
-                </div>
-                <div className="bfcm-tnum text-2xl font-extrabold leading-tight mt-0.5">197</div>
-              </div>
-              <div className="bfcm-ticket px-3.5 py-3 bg-[#C288F7] text-[#2B0037]">
-                <div className="text-[9px] font-bold uppercase tracking-[0.06em] opacity-85">
-                  LUNAR CITIES
-                </div>
-                <div className="bfcm-tnum text-2xl font-extrabold leading-tight mt-0.5">30+</div>
-              </div>
-              <div className="bfcm-ticket px-3.5 py-3 bg-[#CAE5D7] text-[#003E2D]">
-                <div className="text-[9px] font-bold uppercase tracking-[0.06em] opacity-85">
-                  DELIVERY / MIN
-                </div>
-                <div className="bfcm-tnum text-2xl font-extrabold leading-tight mt-0.5">
-                  {deliveriesMin.toLocaleString("en-US")}
-                </div>
-              </div>
-              <div className="bfcm-ticket px-3.5 py-3 bg-[#DCCBF5] text-[#F55706]">
-                <div className="text-[9px] font-bold uppercase tracking-[0.06em] opacity-85">
-                  WORLD SIZE
-                </div>
-                <div className="bfcm-tnum text-2xl font-extrabold leading-tight mt-0.5">2.4KM</div>
-              </div>
-            </div>
+        {/* Rainbow Violet-Blue Flare (exact dxm.space mood) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full opacity-40 blur-3xl"
+          style={{
+            background: "radial-gradient(circle, rgba(118,42,255,0.65) 0%, rgba(59,130,246,0.35) 45%, transparent 72%)",
+          }}
+        />
 
-            {/* Black Ticker Pill Bar */}
-            <div className="rounded-[7px] bg-[#0A0A0A] text-[#F7F7F5] border border-white/15 py-2 overflow-hidden">
-              <div className="bfcm-marquee-track bfcm-mono text-[10px] font-semibold uppercase tracking-[0.08em]">
-                {Array.from({ length: 2 }).map((_, dup) => (
-                  <span key={dup} className="inline-flex items-center gap-6 pr-6">
-                    <span><span className="text-[#FB6B58]">●</span> 2400M × 2400M EXPANDED UNIVERSE</span>
-                    <span>• 10 FRONTIER CITIES ONLINE</span>
-                    <span>• 10 ROADSIDE LANDMARKS</span>
-                    <span>• ANIMATED FOX, PUPPY &amp; CAROUSEL</span>
-                    <span>• 60 FPS DISTANCE-CULLED</span>
-                  </span>
-                ))}
-              </div>
-            </div>
+        {/* Animated Vertical Lightspeed Streaks */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          {SPEED_LINES.map((s, idx) => (
+            <span
+              key={idx}
+              className="dxm-speed-line"
+              style={{ left: s.left, animationDelay: s.delay, animationDuration: s.dur }}
+            />
+          ))}
+        </div>
 
-            {/* Dosas Per Minute Bar Chart */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between bfcm-section-label">
-                <span>DOSAS PER MINUTE</span>
-                <span className="bfcm-mono normal-case" style={{ color: "var(--mm-ink-2)" }}>
-                  live feed
-                </span>
-              </div>
-              <div className="bfcm-rule" />
-              <div className="relative h-14 flex items-end gap-1.5 pt-2">
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-x-0 top-3 border-t border-dashed"
-                  style={{ borderColor: "var(--mm-line)" }}
-                />
-                {barHeights.map((h, i) => {
-                  const isLast = i === barHeights.length - 1;
-                  return (
-                    <div
-                      key={i}
-                      className="flex-1 rounded-t-sm transition-all duration-700 relative"
-                      style={{
-                        height: `${h}%`,
-                        backgroundColor: isLast ? "var(--mm-ink)" : "#C288F7",
-                      }}
-                    >
-                      {isLast && (
-                        <span className="absolute -top-2 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-[#FB6B58]" />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+        {/* Floating Astronaut & Paati Glass Portraits (Desktop) */}
+        <div
+          aria-hidden="true"
+          className="dxm-float hidden xl:block absolute left-[6%] bottom-[16%] w-44 rounded-3xl border border-white/15 bg-black/50 backdrop-blur-xl p-2 shadow-2xl"
+        >
+          <img
+            src={getAssetPath("/images/paati-ref.jpg")}
+            alt=""
+            className="w-full h-52 object-cover rounded-2xl"
+          />
+          <div className="pt-2 pb-1 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-[#c0bdf2]">
+            Paati • Head Chef
+          </div>
+        </div>
 
-            {/* Deliveries Per 10s Dot Matrix */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between bfcm-section-label">
-                <span>DELIVERIES / 10S</span>
-                <span className="bfcm-mono normal-case" style={{ color: "var(--mm-ink-2)" }}>
-                  scooter &amp; drone
-                </span>
-              </div>
-              <div className="bfcm-rule" />
-              <div className="h-12 flex items-end justify-between gap-1 pt-1">
-                {dotCounts.map((cnt, col) => (
-                  <div key={col} className="flex flex-col-reverse gap-1 items-center">
-                    {Array.from({ length: cnt }).map((_, r) => (
-                      <span
-                        key={r}
-                        className="w-2 h-2 rounded-full bg-[#F55706]"
-                        style={{ opacity: 0.55 + (r / 7) * 0.45 }}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
+        <div
+          aria-hidden="true"
+          className="dxm-float hidden xl:block absolute right-[6%] top-[24%] w-44 rounded-3xl border border-white/15 bg-black/50 backdrop-blur-xl p-2 shadow-2xl"
+          style={{ animationDelay: "1.4s" }}
+        >
+          <img
+            src={getAssetPath("/images/astronaut-eva.jpg")}
+            alt=""
+            className="w-full h-52 object-cover rounded-2xl"
+          />
+          <div className="pt-2 pb-1 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-[#b2d8f1]">
+            Arjun • Sector 7
+          </div>
+        </div>
 
-            {/* Live Milestones Black Pill Strip */}
-            <div
-              aria-live="polite"
-              className="rounded-lg bg-[#0A0A0A] text-[#F7F7F5] border border-white/15 px-3 py-2 flex items-center gap-2 text-[11px]"
+        {/* Double-Layer Blur + Hollow Outline Headline */}
+        <div className="relative z-10 text-center max-w-5xl mx-auto dxm-hero-in">
+          <p className="text-lg sm:text-2xl md:text-3xl font-medium text-white/90 tracking-wide mb-4">
+            We launch lunar dosas
+          </p>
+
+          <div className="relative inline-block mb-6">
+            <span
+              aria-hidden="true"
+              className="dxm-h1 text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] text-behind block opacity-65 select-none"
             >
-              <span
-                className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-[0.06em] shrink-0"
-                style={{ backgroundColor: activeMilestone.badgeBg, color: activeMilestone.badgeInk }}
-              >
-                {activeMilestone.badge}
-              </span>
-              <span className="truncate font-medium flex-1">{activeMilestone.text}</span>
-              <span className="bfcm-mono text-[9px] text-white/55 shrink-0">{secondsAgo}S AGO</span>
-            </div>
+              To the moon
+            </span>
+            <h1 className="dxm-h1 text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] outline-text absolute inset-0 flex items-center justify-center">
+              To the moon
+            </h1>
           </div>
 
-          {/* CENTER: INTERACTIVE HTML5 CANVAS MOON GLOBE + CURVED CTA */}
-          <div className="flex flex-col items-center justify-center order-first lg:order-none">
-            <div className="relative w-full max-w-[490px] aspect-square flex items-center justify-center">
-              <BfcmMoonGlobe theme={theme} />
-            </div>
+          <p className="max-w-2xl mx-auto text-sm sm:text-base md:text-lg text-[#bfbccd] leading-relaxed mb-9">
+            A colossal <span className="text-white font-semibold">2400m × 2400m</span> open-world
+            3D lunar adventure with <span className="text-white font-semibold">30+ cities</span>,{" "}
+            <span className="text-white font-semibold">197 optimized 3D models</span>, interactive
+            cooking, animated pets, vehicles, and arcade party mini-games.
+          </p>
 
-            <div className="mt-2 flex flex-col items-center gap-3">
-              <div className="bfcm-play-wrap">
-                <div className="bfcm-play-lip" aria-hidden="true" />
-                <Link
-                  href="/play?mode=solo"
-                  onClick={() => playSfx("click")}
-                  className="bfcm-play-btn"
-                >
-                  <span className="bfcm-play-disc">
-                    <Play className="w-5 h-5 fill-current ml-0.5" />
-                  </span>
-                  <span className="relative z-10 text-left leading-none">
-                    <span className="block text-[9px] font-bold uppercase tracking-[0.12em] opacity-70 mb-1">
-                      Play Now • Free in Browser
-                    </span>
-                    <span className="block text-xl sm:text-2xl font-extrabold uppercase tracking-[-0.02em]">
-                      Play Moon Paati
-                    </span>
-                  </span>
-                </Link>
-              </div>
-              <p className="bfcm-mono text-[10px] uppercase tracking-[0.08em]" style={{ color: "var(--mm-ink-2)" }}>
-                Drag globe to spin • Press T for theme
-              </p>
-            </div>
+          <div className="flex flex-wrap items-center justify-center gap-3.5">
+            <Link
+              href="/play?mode=solo"
+              onClick={() => playSfx("click")}
+              className="dxm-btn-primary px-8"
+            >
+              <Rocket className="w-4 h-4" />
+              <span>Play Now</span>
+            </Link>
+            <a href="#boosters" className="dxm-btn-secondary px-7">
+              <span>Explore Worlds</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
 
-            {/* Mobile 4-Dot Telemetry Pager (matches bfcm.shopify.com mobile carousel) */}
-            <div className="flex lg:hidden items-center gap-2 mt-6">
-              {["Overview", "Cities", "Dishes", "Metrics"].map((label, idx) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => setMobilePage(idx)}
-                  className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.05em] border transition-colors"
-                  style={{
-                    backgroundColor: mobilePage === idx ? "var(--mm-ink)" : "transparent",
-                    color: mobilePage === idx ? "var(--mm-backdrop)" : "var(--mm-ink-2)",
-                    borderColor: "var(--mm-line)",
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+        {/* dxm.space Bottom 2-Column Pillars + Scroll Indicator */}
+        <div className="relative z-10 mt-14 flex flex-col items-center gap-5">
+          <ul className="grid grid-cols-2 sm:grid-cols-4 gap-x-8 gap-y-2 text-center text-xs sm:text-sm text-white/75 font-medium">
+            <li>2400m Open World</li>
+            <li>30+ Cities &amp; Biomes</li>
+            <li>197 3D GLB Models</li>
+            <li>12-Dish Kitchen</li>
+          </ul>
+          <div className="dxm-scroll-line" aria-hidden="true" />
+        </div>
+      </header>
+
+      {/* =========================================================
+          SECTION 2: INTRO + LIVE COSMIC STATS
+      ========================================================= */}
+      <section className="relative py-24 sm:py-28 px-5 sm:px-8">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-12 items-center">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#762aff] mb-3">
+              South Pole Sector 7
+            </p>
+            <h2 className="text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.08] mb-6">
+              <span className="text-gr-2">Worlds built</span>{" "}
+              <span className="text-gr-3">for wonder</span>
+            </h2>
+            <p className="text-[#bfbccd] text-base sm:text-lg leading-relaxed mb-8">
+              Start inside Paati&apos;s golden lunar dome, ride the elevated cyan Metro Express,
+              fly a cargo drone between 30+ themed cities, adopt animated pets, build your
+              own moon villa, and discover 10 unique roadside landmarks along every route.
+            </p>
+            <a href="#crew" className="dxm-btn-secondary">
+              <span>Our crew</span>
+              <ArrowRight className="w-4 h-4" />
+            </a>
           </div>
 
-          {/* RIGHT TELEMETRY COLUMN */}
-          <div className={`space-y-5 bfcm-rise ${mobilePage === 0 ? "hidden lg:block" : "block"}`}>
-            <div className={mobilePage !== 0 && mobilePage !== 1 ? "hidden lg:block" : "block"}>
-              <div className="lg:text-right">
-                <div className="bfcm-tnum text-5xl xl:text-[62px] font-extrabold leading-[0.94] tracking-[-0.025em]">
-                  197
+          <div className="grid grid-cols-2 gap-4">
+            {[
+              { value: "2.4 KM", label: "Moon Diameter", color: "#479ff8" },
+              { value: "30+", label: "Cities & Parks", color: "#762aff" },
+              { value: "197", label: "3D GLB Models", color: "#dcb44b" },
+              { value: "12", label: "Indian Dishes", color: "#f23041" },
+            ].map((stat) => (
+              <div key={stat.label} className="dxm-static-card shiny-top p-6">
+                <div
+                  className="text-3xl sm:text-4xl font-extrabold italic tracking-tight"
+                  style={{ color: stat.color }}
+                >
+                  {stat.value}
                 </div>
-                <div className="mt-1.5 bfcm-section-label" style={{ color: "var(--mm-ink-2)" }}>
-                  OPTIMIZED 3D GLB MODELS
-                </div>
-              </div>
-            </div>
-
-            {/* Top Cities Ranked Dot-Bar Chart */}
-            <div className={`space-y-2.5 ${mobilePage !== 0 && mobilePage !== 1 ? "hidden lg:block" : "block"}`}>
-              <div className="flex items-center justify-between bfcm-section-label">
-                <span>TOP CITIES</span>
-                <span className="bfcm-mono normal-case" style={{ color: "var(--mm-ink-2)" }}>
-                  visits / min
-                </span>
-              </div>
-              <div className="bfcm-rule" />
-              <div className="space-y-2">
-                {TOP_CITIES.map((city) => {
-                  const dots = Math.max(3, Math.round((city.pct / 100) * 14));
-                  return (
-                    <div key={city.name} className="grid grid-cols-[118px_1fr_42px] items-center gap-2 text-[13px]">
-                      <span className="font-semibold truncate">{city.name}</span>
-                      <div className="flex items-center gap-1 overflow-hidden">
-                        {Array.from({ length: dots }).map((_, i) => (
-                          <span
-                            key={i}
-                            className="w-2 h-2 rounded-full shrink-0"
-                            style={{
-                              backgroundColor: i < 5 ? "#4F6BE0" : i < 10 ? "#C288F7" : "#FB6B58",
-                            }}
-                          />
-                        ))}
-                      </div>
-                      <span className="bfcm-mono font-bold text-right text-xs">
-                        {city.count.toLocaleString("en-US")}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Top Dishes Ranked Pill-Bar Chart */}
-            <div className={`space-y-2.5 ${mobilePage !== 0 && mobilePage !== 2 ? "hidden lg:block" : "block"}`}>
-              <div className="flex items-center justify-between bfcm-section-label">
-                <span>TOP DISHES</span>
-                <span className="bfcm-mono normal-case" style={{ color: "var(--mm-ink-2)" }}>
-                  orders / hr
-                </span>
-              </div>
-              <div className="bfcm-rule" />
-              <div className="space-y-2">
-                {TOP_DISHES.map((dish) => (
-                  <div key={dish.name} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs font-semibold">
-                      <span>{dish.name}</span>
-                      <span className="bfcm-mono font-bold">{dish.count.toLocaleString("en-US")}</span>
-                    </div>
-                    <div className="h-3 rounded-full overflow-hidden" style={{ backgroundColor: "var(--mm-line)" }}>
-                      <div
-                        className="h-full rounded-full transition-all duration-700"
-                        style={{ width: `${dish.pct}%`, backgroundColor: dish.bg }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* 10×10 Live Waffle Heatmap (Infra / World Metrics) */}
-            <div className={`space-y-2.5 ${mobilePage !== 0 && mobilePage !== 3 ? "hidden lg:block" : "block"}`}>
-              <div className="flex items-center justify-between bfcm-section-label">
-                <span>WORLD METRICS</span>
-                <span className="bfcm-mono normal-case" style={{ color: "var(--mm-ink-2)" }}>
-                  per second
-                </span>
-              </div>
-              <div className="bfcm-rule" />
-              <div className="flex items-start gap-4">
-                <div className="grid grid-cols-10 gap-1 shrink-0">
-                  {Array.from({ length: 100 }).map((_, idx) => {
-                    const c = WAFFLE_COLORS[(idx * 7 + waffleTick * 3) % WAFFLE_COLORS.length];
-                    const dim = (idx + waffleTick) % 5 === 0 ? 0.35 : 0.92;
-                    return (
-                      <span
-                        key={idx}
-                        className="w-2.5 h-2.5 rounded-[2px] transition-colors duration-700"
-                        style={{ backgroundColor: c, opacity: dim }}
-                      />
-                    );
-                  })}
-                </div>
-                <div className="space-y-1.5 text-[11px] font-semibold">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-[2px] bg-[#4F6BE0]" />
-                    <span>Exploration</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-[2px] bg-[#F55706]" />
-                    <span>Cooking</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-[2px] bg-[#003E2D]" />
-                    <span>Delivery</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-[2px] bg-[#FB6B58]" />
-                    <span>Mini-Games</span>
-                  </div>
+                <div className="text-xs font-medium uppercase tracking-[0.08em] text-[#bfbccd] mt-1.5">
+                  {stat.label}
                 </div>
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* =========================================================
-          ACT 2: INTERACTIVE 26+ CITY & LANDMARK EXPLORER
+          SECTION 3: WORLD BOOSTERS (EXACT DXM.SPACE SHINY CARDS)
       ========================================================= */}
-      <section id="worlds" className="py-16 sm:py-20 px-5 sm:px-8">
+      <section id="boosters" className="relative py-24 sm:py-28 px-5 sm:px-8">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-            <div>
-              <div className="bfcm-section-label mb-2" style={{ color: "var(--mm-ink-2)" }}>
-                2400M × 2400M TOROIDAL MOON • 4 RINGS
+          <div className="text-center mb-14">
+            <h2 className="text-4xl sm:text-6xl font-semibold tracking-tight leading-tight">
+              <span>World boosters</span>
+              <br />
+              for every <span className="text-gr-3">adventure</span>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {WORLD_BOOSTERS.slice(0, 4).map((b) => (
+              <Link key={b.id} href={b.href} className="dxm-shiny-border group">
+                <div className="dxm-shiny-inner p-8 sm:p-10 flex flex-col justify-between min-h-[240px]">
+                  <div>
+                    <div
+                      className="text-xs font-semibold uppercase tracking-[0.12em] mb-2"
+                      style={{ color: b.color }}
+                    >
+                      {b.eyebrow}
+                    </div>
+                    <h3 className="text-2xl sm:text-3xl font-semibold text-gr-2 mb-4">
+                      {b.title}
+                    </h3>
+                    <p className="text-sm sm:text-base text-[#bfbccd] leading-relaxed">
+                      {b.desc}
+                    </p>
+                  </div>
+                  <div className="mt-6 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.08em] text-white/75 group-hover:text-white">
+                    <span>Launch sector</span>
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          {/* Centered 5th Agility Booster Card (exact dxm.space symmetry) */}
+          <div className="mt-6 flex justify-center">
+            <Link
+              href={WORLD_BOOSTERS[4].href}
+              className="dxm-shiny-border group w-full max-w-[740px]"
+            >
+              <div className="dxm-shiny-inner p-8 sm:p-10">
+                <div
+                  className="text-xs font-semibold uppercase tracking-[0.12em] mb-2"
+                  style={{ color: WORLD_BOOSTERS[4].color }}
+                >
+                  {WORLD_BOOSTERS[4].eyebrow}
+                </div>
+                <h3 className="text-2xl sm:text-3xl font-semibold text-gr-2 mb-4">
+                  {WORLD_BOOSTERS[4].title}
+                </h3>
+                <p className="text-sm sm:text-base text-[#bfbccd] leading-relaxed">
+                  {WORLD_BOOSTERS[4].desc}
+                </p>
+                <div className="mt-6 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.08em] text-white/75 group-hover:text-white">
+                  <span>Open Mini-Game Arcade</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </div>
               </div>
-              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-none">
-                Explore Every City &amp; Biome
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          SECTION 4: SEARCHABLE 30+ CITIES & BIOMES DIRECTORY
+      ========================================================= */}
+      <section id="worlds" className="relative py-24 sm:py-28 px-5 sm:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#479ff8] mb-2">
+                4 Concentric Lunar Rings
+              </p>
+              <h2 className="text-3xl sm:text-5xl font-semibold text-gr-1">
+                Boosted Cities &amp; Realms
               </h2>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 opacity-50" />
+                <Search className="w-4 h-4 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={citySearch}
                   onChange={(e) => setCitySearch(e.target.value)}
                   placeholder="Search city..."
-                  className="pl-8 pr-3 py-1.5 rounded-full border text-xs font-medium focus:outline-none focus:border-[#C288F7]"
-                  style={{
-                    backgroundColor: "var(--mm-surface)",
-                    borderColor: "var(--mm-line)",
-                    color: "var(--mm-ink)",
-                  }}
+                  className="pl-10 pr-4 py-2 rounded-full bg-white/5 border border-white/15 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#762aff]"
                 />
               </div>
               {(["all", "metropolis", "frontier", "parks", "heritage"] as const).map((cat) => (
@@ -519,12 +410,11 @@ export default function HomePage() {
                   key={cat}
                   type="button"
                   onClick={() => setCityFilter(cat)}
-                  className="px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-[0.06em] border transition-colors cursor-pointer"
-                  style={{
-                    backgroundColor: cityFilter === cat ? "var(--mm-ink)" : "transparent",
-                    color: cityFilter === cat ? "var(--mm-backdrop)" : "var(--mm-ink)",
-                    borderColor: "var(--mm-line)",
-                  }}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-[0.06em] transition-all cursor-pointer ${
+                    cityFilter === cat
+                      ? "bg-gradient-to-r from-[#3b82f6] to-[#7425b0] text-white shadow-lg"
+                      : "bg-white/5 text-white/65 hover:text-white border border-white/10"
+                  }`}
                 >
                   {cat}
                 </button>
@@ -532,40 +422,28 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="bfcm-rule mb-8" />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredCities.map((city) => (
-              <div
-                key={city.code}
-                className="rounded-xl p-5 border flex flex-col justify-between gap-4 transition-transform hover:-translate-y-1"
-                style={{
-                  backgroundColor: "var(--mm-surface)",
-                  borderColor: "var(--mm-line)",
-                }}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <span
-                    className="bfcm-ticket px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.06em]"
-                    style={{ backgroundColor: city.bg, color: city.ink }}
-                  >
-                    {city.code}
-                  </span>
-                  <span className="bfcm-mono text-[10px] uppercase" style={{ color: "var(--mm-ink-2)" }}>
-                    {city.sector}
-                  </span>
-                </div>
+              <div key={city.code} className="dxm-static-card shiny-top p-6 flex flex-col justify-between gap-4">
                 <div>
-                  <h3 className="text-lg font-extrabold tracking-[-0.02em]">{city.name}</h3>
-                  <p className="text-xs leading-relaxed mt-1.5" style={{ color: "var(--mm-ink-2)" }}>
+                  <div className="flex items-center justify-between text-xs mb-3">
+                    <span className="px-2.5 py-1 rounded-full bg-[#762aff]/25 border border-[#762aff]/50 text-[#e7b4f6] font-semibold">
+                      {city.code}
+                    </span>
+                    <span className="text-white/45 uppercase tracking-[0.08em]">
+                      {city.sector}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-semibold text-white mb-1.5">{city.name}</h3>
+                  <p className="text-xs sm:text-sm text-[#bfbccd] leading-relaxed">
                     {city.desc}
                   </p>
                 </div>
                 <Link
                   href="/play?mode=solo"
-                  className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] hover:text-[#C288F7] transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#b2d8f1] hover:text-white transition-colors"
                 >
-                  <MapPin className="w-3.5 h-3.5" /> Visit in 3D <ArrowRight className="w-3.5 h-3.5" />
+                  Visit in 3D <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             ))}
@@ -574,83 +452,64 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================
-          ACT 3: INTERACTIVE 7-CREW ROSTER
+          SECTION 5: MEET THE LUNAR CREW
       ========================================================= */}
-      <section id="crew" className="py-16 sm:py-20 px-5 sm:px-8">
+      <section id="crew" className="relative py-24 sm:py-28 px-5 sm:px-8">
         <div className="max-w-7xl mx-auto">
-          <div className="bfcm-section-label mb-2" style={{ color: "var(--mm-ink-2)" }}>
-            PLAYABLE HEROES &amp; ABILITIES
+          <div className="text-center mb-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#e7b4f6] mb-2">
+              7 Playable Astronauts &amp; Chefs
+            </p>
+            <h2 className="text-3xl sm:text-5xl font-semibold text-gr-2">
+              Our Lunar Crew
+            </h2>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-none mb-6">
-            Meet the Lunar Crew
-          </h2>
-          <div className="bfcm-rule mb-8" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-6 items-center">
-            <div className="flex flex-wrap gap-2">
-              {CREW_CARDS.map((member, idx) => {
-                const active = selectedCrew === idx;
-                return (
+          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-8 items-center">
+            <div className="space-y-6">
+              <div className="flex flex-wrap gap-2">
+                {CREW_CARDS.map((m, idx) => (
                   <button
-                    key={member.name}
+                    key={m.name}
                     type="button"
                     onClick={() => {
                       playSfx("click");
                       setSelectedCrew(idx);
                     }}
-                    className="px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-[0.05em] border transition-all cursor-pointer"
-                    style={{
-                      backgroundColor: active ? member.ground : "transparent",
-                      color: active ? member.color : "var(--mm-ink)",
-                      borderColor: active ? member.color : "var(--mm-line)",
-                    }}
+                    className={`px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-[0.06em] transition-all cursor-pointer ${
+                      selectedCrew === idx
+                        ? "bg-gradient-to-r from-[#3b82f6] to-[#7425b0] text-white"
+                        : "bg-white/5 border border-white/15 text-white/70 hover:text-white"
+                    }`}
                   >
-                    {member.name}
+                    {m.name}
                   </button>
-                );
-              })}
+                ))}
+              </div>
 
-              <div
-                className="w-full mt-4 rounded-2xl p-6 border"
-                style={{
-                  backgroundColor: "var(--mm-surface)",
-                  borderColor: "var(--mm-line)",
-                }}
-              >
-                <span
-                  className="bfcm-ticket inline-block px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.08em]"
-                  style={{ backgroundColor: activeCrew.ground, color: activeCrew.color }}
-                >
-                  {activeCrew.title}
-                </span>
-                <h3 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] mt-3">
-                  {activeCrew.name}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--mm-ink-2)" }}>
-                  {activeCrew.ability}
-                </p>
-                <div className="mt-5">
-                  <Link
-                    href="/play?mode=solo"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#F4E9C2] text-[#4F6BE0] border border-[#161616] text-xs font-extrabold uppercase tracking-[0.06em] hover:bg-[#CAE5D7] hover:text-[#003E2D] transition-colors"
-                  >
-                    <Rocket className="w-3.5 h-3.5" /> Play as {activeCrew.name}
+              <div className="dxm-shiny-border">
+                <div className="dxm-shiny-inner p-8">
+                  <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#479ff8] mb-2">
+                    {activeCrew.title}
+                  </div>
+                  <h3 className="text-3xl sm:text-4xl font-bold text-gr-1 mb-3">
+                    {activeCrew.name}
+                  </h3>
+                  <p className="text-sm sm:text-base text-[#bfbccd] mb-6 leading-relaxed">
+                    {activeCrew.ability}
+                  </p>
+                  <Link href="/play?mode=solo" className="dxm-btn-primary">
+                    <span>Play as {activeCrew.name} 🚀</span>
                   </Link>
                 </div>
               </div>
             </div>
 
-            <div
-              className="rounded-2xl overflow-hidden border p-4 flex items-center justify-center aspect-square max-h-[420px] mx-auto w-full"
-              style={{
-                backgroundColor: activeCrew.ground,
-                borderColor: "var(--mm-line)",
-              }}
-            >
+            <div className="dxm-static-card shiny-top p-6 flex items-center justify-center aspect-square max-h-[430px] mx-auto w-full">
               <img
                 src={getAssetPath(activeCrew.img)}
                 alt={`${activeCrew.name} — ${activeCrew.title}`}
-                className="w-full h-full object-contain drop-shadow-2xl"
+                className="w-full h-full object-contain drop-shadow-[0_24px_48px_rgba(118,42,255,0.35)]"
               />
             </div>
           </div>
@@ -658,108 +517,81 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================
-          ACT 4: 12-DISH INDIAN KITCHEN TICKET BOARD
+          SECTION 6: 12-DISH KITCHEN MENU + SURFACE ARCHIVE
       ========================================================= */}
-      <section id="menu" className="py-16 sm:py-20 px-5 sm:px-8">
+      <section id="menu" className="relative py-24 sm:py-28 px-5 sm:px-8">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-end justify-between gap-4 mb-6">
+          <div className="flex items-end justify-between mb-10">
             <div>
-              <div className="bfcm-section-label mb-2" style={{ color: "var(--mm-ink-2)" }}>
-                PAATI&apos;S ZERO-G GALLEY
-              </div>
-              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-none">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#dcb44b] mb-2">
+                Paati&apos;s Zero-G Galley
+              </p>
+              <h2 className="text-3xl sm:text-5xl font-semibold text-gr-1">
                 12-Dish Lunar Menu
               </h2>
             </div>
-            <Utensils className="w-8 h-8 opacity-40 hidden sm:block" />
+            <Utensils className="w-8 h-8 text-[#c0bdf2] hidden sm:block" />
           </div>
-          <div className="bfcm-rule mb-8" />
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-            {DISH_TICKETS.map((dish) => (
-              <div
-                key={dish.name}
-                className="bfcm-ticket p-4 flex flex-col justify-between min-h-[104px]"
-                style={{ backgroundColor: dish.bg, color: dish.ink }}
-              >
-                <span className="bfcm-mono text-[10px] font-bold uppercase tracking-[0.06em] opacity-80">
-                  {dish.hp}
-                </span>
-                <span className="font-extrabold text-sm sm:text-base tracking-[-0.02em] leading-tight">
-                  {dish.name}
-                </span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mb-20">
+            {DISHES.map((dish) => (
+              <div key={dish.name} className="dxm-static-card shiny-top p-5 flex flex-col justify-between min-h-[106px]">
+                <span className="text-xs font-semibold text-[#b2d8f1]">{dish.hp}</span>
+                <span className="text-sm sm:text-base font-semibold text-white">{dish.name}</span>
               </div>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* =========================================================
-          ACT 5: MOON PHOTO ARCHIVE & QUICK LAUNCHERS
-      ========================================================= */}
-      <section id="gallery" className="py-16 sm:py-20 px-5 sm:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="bfcm-section-label mb-2" style={{ color: "var(--mm-ink-2)" }}>
-            SURFACE ARCHIVE &amp; HUBS
+          <div className="text-center mb-10">
+            <h2 className="text-3xl sm:text-5xl font-semibold text-gr-3">
+              Lunar Surface Archive
+            </h2>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-none mb-6">
-            Lunar Photography &amp; Links
-          </h2>
-          <div className="bfcm-rule mb-8" />
 
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-10">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-5 mb-14">
             {MOON_GALLERY.map((item) => (
-              <figure
-                key={item.code}
-                className="rounded-xl overflow-hidden border"
-                style={{ backgroundColor: "var(--mm-surface)", borderColor: "var(--mm-line)" }}
-              >
+              <figure key={item.code} className="dxm-static-card overflow-hidden">
                 <img
                   src={getAssetPath(item.src)}
                   alt={item.title}
                   loading="lazy"
                   className="w-full h-40 sm:h-48 object-cover"
                 />
-                <figcaption className="px-3 py-2 flex items-center justify-between text-[11px] font-semibold">
-                  <span className="truncate">{item.title}</span>
-                  <span className="bfcm-mono text-[9px]" style={{ color: "var(--mm-ink-2)" }}>
-                    {item.code}
-                  </span>
+                <figcaption className="px-4 py-3 flex items-center justify-between text-xs text-white/80">
+                  <span className="font-medium truncate">{item.title}</span>
+                  <span className="text-white/45">{item.code}</span>
                 </figcaption>
               </figure>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <Link
-              href="/arcade"
-              className="bfcm-ticket p-5 bg-[#C288F7] text-[#2B0037] flex items-center justify-between"
-            >
-              <div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.06em] opacity-80">Mini-Games</div>
-                <div className="text-xl font-extrabold tracking-[-0.02em]">Open Arcade</div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <Link href="/arcade" className="dxm-shiny-border group">
+              <div className="dxm-shiny-inner p-6 flex items-center justify-between">
+                <div>
+                  <div className="text-xs text-[#762aff] uppercase font-semibold">Mini-Games</div>
+                  <div className="text-xl font-semibold text-white">Open Arcade</div>
+                </div>
+                <Sparkles className="w-6 h-6 text-[#e7b4f6]" />
               </div>
-              <Sparkles className="w-6 h-6" />
             </Link>
-            <Link
-              href="/leaderboard"
-              className="bfcm-ticket p-5 bg-[#F4E9C2] text-[#4F6BE0] flex items-center justify-between"
-            >
-              <div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.06em] opacity-80">Rankings</div>
-                <div className="text-xl font-extrabold tracking-[-0.02em]">Leaderboard</div>
+            <Link href="/leaderboard" className="dxm-shiny-border group">
+              <div className="dxm-shiny-inner p-6 flex items-center justify-between">
+                <div>
+                  <div className="text-xs text-[#dcb44b] uppercase font-semibold">Rankings</div>
+                  <div className="text-xl font-semibold text-white">Leaderboard</div>
+                </div>
+                <Trophy className="w-6 h-6 text-[#dcb44b]" />
               </div>
-              <Trophy className="w-6 h-6" />
             </Link>
-            <Link
-              href="/help"
-              className="bfcm-ticket p-5 bg-[#CAE5D7] text-[#003E2D] flex items-center justify-between"
-            >
-              <div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.06em] opacity-80">Controls</div>
-                <div className="text-xl font-extrabold tracking-[-0.02em]">Guide &amp; Help</div>
+            <Link href="/help" className="dxm-shiny-border group">
+              <div className="dxm-shiny-inner p-6 flex items-center justify-between">
+                <div>
+                  <div className="text-xs text-[#479ff8] uppercase font-semibold">Controls</div>
+                  <div className="text-xl font-semibold text-white">Guide &amp; Help</div>
+                </div>
+                <Compass className="w-6 h-6 text-[#b2d8f1]" />
               </div>
-              <Compass className="w-6 h-6" />
             </Link>
           </div>
         </div>

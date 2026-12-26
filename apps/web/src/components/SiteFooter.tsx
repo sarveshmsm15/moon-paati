@@ -9,32 +9,30 @@ export function SiteFooter() {
   if (pathname?.startsWith("/play")) return null;
 
   return (
-    <footer
-      className="border-t pt-10 pb-9 px-5 sm:px-8 transition-colors"
-      style={{
-        backgroundColor: "var(--mm-backdrop)",
-        borderColor: "var(--mm-line)",
-        color: "var(--mm-ink)",
-      }}
-    >
+    <footer className="relative bg-black text-white pt-16 pb-10 px-5 sm:px-8 border-t border-white/10">
       <div className="max-w-7xl mx-auto">
-        <div className="bfcm-rule mb-8" />
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-          <div className="flex flex-col items-center lg:items-start gap-1.5 text-center lg:text-left">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-[#FB6B58] bfcm-pulse" />
-              <span className="text-lg font-extrabold uppercase tracking-[-0.02em] leading-none">
+        <div className="grid grid-cols-1 md:grid-cols-[1.5fr_1fr_1fr] gap-10 pb-12">
+          <div>
+            <div className="flex items-center gap-2.5 mb-4">
+              <span className="w-8 h-8 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#7425b0] flex items-center justify-center border border-white/25">
+                <span className="text-xs font-extrabold italic">MP</span>
+              </span>
+              <span className="font-extrabold italic uppercase text-xl tracking-tight">
                 MOON PAATI
               </span>
             </div>
-            <p className="text-xs font-medium" style={{ color: "var(--mm-ink-2)" }}>
+            <p className="text-sm text-[#bfbccd] max-w-sm leading-relaxed mb-5">
+              A 2400m × 2400m futuristic lunar adventure uniting South Indian cooking,
+              30+ explorable cities, 197 optimized 3D models, companions, vehicles, and
+              arcade party mini-games right in your browser.
+            </p>
+            <p className="text-xs text-white/55">
               Built &amp; published by{" "}
               <a
                 href="https://wildariontechnologies.win/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-bold underline hover:text-[#F55706]"
-                style={{ color: "var(--mm-ink)" }}
+                className="text-white underline hover:text-[#e7b4f6]"
               >
                 Wildarion Technologies
               </a>{" "}
@@ -42,30 +40,40 @@ export function SiteFooter() {
             </p>
           </div>
 
-          <nav
-            aria-label="Legal and compliance links"
-            className="flex flex-wrap items-center justify-center gap-4 sm:gap-5 bfcm-mono text-[11px] uppercase tracking-[0.04em]"
-          >
-            <Link href="/privacy" className="hover:text-[#C288F7] transition-colors">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="hover:text-[#C288F7] transition-colors">
-              Terms &amp; Conditions
-            </Link>
-            <Link href="/cookies" className="hover:text-[#C288F7] transition-colors">
-              Cookie Policy
-            </Link>
-            <Link href="/refund" className="hover:text-[#C288F7] transition-colors">
-              Refund Policy
-            </Link>
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new Event("mp-reset-cookie-consent"))}
-              className="px-3 py-1.5 rounded-full bg-[#F4E9C2] text-[#4F6BE0] border border-[#161616] hover:bg-[#CAE5D7] hover:text-[#003E2D] text-[10px] font-bold uppercase tracking-[0.06em] transition-colors cursor-pointer"
-            >
-              Clear Cookie Consent
-            </button>
-          </nav>
+          <div>
+            <h3 className="text-sm font-semibold text-white mb-4">Explore</h3>
+            <ul className="space-y-2.5 text-sm text-white/60">
+              <li><Link href="/play?mode=solo" className="hover:text-white transition-colors">Play Solo 3D</Link></li>
+              <li><Link href="/#worlds" className="hover:text-white transition-colors">30+ Lunar Cities</Link></li>
+              <li><Link href="/arcade" className="hover:text-white transition-colors">Mini-Game Arcade</Link></li>
+              <li><Link href="/leaderboard" className="hover:text-white transition-colors">Leaderboard</Link></li>
+              <li><Link href="/help" className="hover:text-white transition-colors">Controls &amp; Help</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-white mb-4">Legal &amp; Consent</h3>
+            <ul className="space-y-2.5 text-sm text-white/60">
+              <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="hover:text-white transition-colors">Terms &amp; Conditions</Link></li>
+              <li><Link href="/cookies" className="hover:text-white transition-colors">Cookie Policy</Link></li>
+              <li><Link href="/refund" className="hover:text-white transition-colors">Refund Policy</Link></li>
+              <li className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new Event("mp-reset-cookie-consent"))}
+                  className="px-4 py-2 rounded-full border border-white/40 text-xs font-medium text-white hover:bg-white/10 hover:border-white transition-colors cursor-pointer"
+                >
+                  Clear Cookie Consent
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/45">
+          <span>MOON PAATI • South Pole Sector 7</span>
+          <span>197 Optimized GLB Assets • Desktop &amp; Mobile WebGL</span>
         </div>
       </div>
     </footer>

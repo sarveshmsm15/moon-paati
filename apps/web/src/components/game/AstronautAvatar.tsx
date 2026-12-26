@@ -229,8 +229,8 @@ function AstronautAvatarInner({
       )}
 
       <group ref={bodyRef}>
-        <ModelErrorBoundary fallback={<GlbModel file="astronaut.glb" />}>
-          <Suspense fallback={<GlbModel file="astronaut.glb" />}>
+        <ModelErrorBoundary fallback={null}>
+          <Suspense fallback={null}>
             <AnimatedAstronautHq
               animation={animation}
               isFloating={isFloating}
@@ -271,8 +271,8 @@ function AstronautAvatarInner({
       {/* Animated Companion Bot Vipe (CC BY 4.0 by OSCAR CREATIVO, sf_bot_vipe.glb) */}
       {showCompanionDrone && (
         <group ref={droneRef} position={[-1.12, 1.48, -0.18]}>
-          <ModelErrorBoundary fallback={<GlbModel file="drone.glb" />}>
-            <Suspense fallback={<GlbModel file="drone.glb" />}>
+          <ModelErrorBoundary fallback={null}>
+            <Suspense fallback={null}>
               <AnimatedBotVipe />
             </Suspense>
           </ModelErrorBoundary>

@@ -4,25 +4,22 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Menu, Moon, Rocket, Sun, Volume2, VolumeX, X, ArrowUpRight } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { audioEngine, playSfx } from "@/lib/audio";
 
 const NAV_LINKS = [
-  { label: "Live Telemetry", href: "/#telemetry" },
-  { label: "26+ Cities", href: "/#worlds" },
-  { label: "Crew Roster", href: "/#crew" },
-  { label: "12-Dish Menu", href: "/#menu" },
-  { label: "Mini-Game Arcade", href: "/arcade" },
+  { label: "Worlds", href: "/#worlds" },
+  { label: "Boosters", href: "/#boosters" },
+  { label: "Crew", href: "/#crew" },
+  { label: "Menu", href: "/#menu" },
+  { label: "Arcade", href: "/arcade" },
   { label: "Leaderboard", href: "/leaderboard" },
-  { label: "Controls & Help", href: "/help" },
 ];
 
 export function Header() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
-  const [muted, setMuted] = useState(false);
-  const [clock, setClock] = useState("LIVE • UTC");
+  const [audioOn, setAudioOn] = useState(true);
 
   const { data } = useQuery({
     queryKey: ["auth-me"],
@@ -35,54 +32,16 @@ export function Header() {
   });
 
   useEffect(() => {
-    const initial =
-      (document.documentElement.getAttribute("data-theme") as "light" | "dark") || "dark";
-    setTheme(initial);
-
-    const updateClock = () => {
-      const d = new Date();
-      const day = d.toUTCString().slice(0, 11).toUpperCase();
-      const hh = String(d.getUTCHours()).padStart(2, "0");
-      const mm = String(d.getUTCMinutes()).padStart(2, "0");
-      setClock(`${day} — ${hh}:${mm} UTC`);
-    };
-    updateClock();
-    const id = window.setInterval(updateClock, 30000);
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
-      if (
-        (e.key === "t" || e.key === "T") &&
-        !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)
-      ) {
-        toggleTheme();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.clearInterval(id);
-      window.removeEventListener("keydown", onKey);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
 
-  const toggleTheme = () => {
-    setTheme((prev) => {
-      const next = prev === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      try {
-        localStorage.setItem("mp-site-theme", next);
-      } catch {
-        // ignore storage restrictions
-      }
-      window.dispatchEvent(new CustomEvent("mp-theme-change", { detail: next }));
-      return next;
-    });
-  };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   if (pathname?.startsWith("/play")) {
     return null;
@@ -92,181 +51,137 @@ export function Header() {
 
   return (
     <>
-      {/* Exact bfcm.shopify.com minimal floating corner chrome — zero cluttered nav bar */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-5 sm:px-8 pt-4 sm:pt-5 flex items-start justify-between">
-        {/* Top-left lockup: Brand + Coral Live Pulse Dot + UTC Timestamp */}
-        <Link
-          href="/"
-          className="pointer-events-auto group flex flex-col gap-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
-        >
-          <div className="flex items-center gap-2.5">
-            <span
-              className="inline-flex items-center justify-center w-6 h-6 rounded-[4px]"
-              style={{ backgroundColor: "var(--mm-ink)", color: "var(--mm-backdrop)" }}
-            >
-              <svg className="h-3.5 w-3.5" viewBox="0 0 26 25" fill="none">
+      {/* Exact dxm.space top fade blur + floating frosted pill nav bar */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-40 h-28 bg-gradient-to-b from-black via-black/45 to-transparent"
+      />
+      <nav className="fixed inset-x-0 top-0 z-50 px-4 pt-3 sm:pt-4">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
+          {/* Brand Logo */}
+          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+            <span className="w-9 h-9 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#7425b0] flex items-center justify-center shadow-[0_0_24px_rgba(118,42,255,0.45)] border border-white/25">
+              <svg className="h-4 w-4 text-white" viewBox="0 0 26 25" fill="none">
                 <path
                   d="M0 24.796H25.8167L12.9083 0L0 24.796ZM12.9083 7.14967L14.3326 16.882C13.8721 16.7918 13.3926 16.7395 12.9083 16.7395C12.4241 16.7395 11.9446 16.7918 11.4841 16.882L12.9083 7.14967ZM6.69866 23.5854C7.0025 20.4283 9.67057 17.9501 12.9083 17.9501C16.1461 17.9501 18.8142 20.4283 19.118 23.5854H6.69866Z"
                   fill="currentColor"
                 />
               </svg>
             </span>
-            <span className="font-extrabold text-lg sm:text-xl tracking-[-0.03em] leading-none uppercase">
-              Moon Paati
+            <span className="font-extrabold italic uppercase text-lg sm:text-xl tracking-tight text-white">
+              MOON PAATI
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-[0.06em] uppercase border"
-              style={{ borderColor: "var(--mm-line)", backgroundColor: "var(--mm-backdrop)" }}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FB6B58] bfcm-pulse" />
-              LIVE
-            </span>
-          </div>
-          <span
-            className="bfcm-mono text-[10px] sm:text-[11px] font-semibold tracking-[0.04em] pl-8"
-            style={{ color: "var(--mm-ink-2)" }}
-          >
-            {clock}
-          </span>
-        </Link>
+          </Link>
 
-        {/* Top-right: Circular Theme Toggle + Minimal Menu Button */}
-        <div className="pointer-events-auto flex items-center gap-2">
-          <button
-            type="button"
-            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            title="Toggle Light / Dark theme (T)"
-            onClick={() => {
-              playSfx("click");
-              toggleTheme();
-            }}
-            className="w-9 h-9 rounded-full border flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
-            style={{
-              backgroundColor: "var(--mm-backdrop)",
-              borderColor: "var(--mm-line)",
-              color: "var(--mm-ink)",
-            }}
-          >
-            {theme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-
-          <button
-            type="button"
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={menuOpen}
-            onClick={() => {
-              playSfx("click");
-              setMenuOpen((v) => !v);
-            }}
-            className="h-9 px-3 rounded-full border flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] transition-transform hover:scale-105 cursor-pointer"
-            style={{
-              backgroundColor: "var(--mm-ink)",
-              borderColor: "var(--mm-ink)",
-              color: "var(--mm-backdrop)",
-            }}
-          >
-            {menuOpen ? <X className="w-3.5 h-3.5" /> : <Menu className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">{menuOpen ? "Close" : "Menu"}</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Clean Slide-Over Navigation Drawer */}
-      {menuOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs flex justify-end"
-          onClick={() => setMenuOpen(false)}
-        >
-          <nav
-            aria-label="Primary Navigation"
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm h-full pt-24 pb-8 px-6 border-l flex flex-col justify-between overflow-y-auto"
-            style={{
-              backgroundColor: "var(--mm-backdrop)",
-              borderColor: "var(--mm-line)",
-              color: "var(--mm-ink)",
-            }}
-          >
-            <div className="space-y-6">
-              <div className="bfcm-section-label" style={{ color: "var(--mm-ink-2)" }}>
-                NAVIGATION • 2400M UNIVERSE
-              </div>
-              <div className="bfcm-rule" />
-
-              <ul className="space-y-1.5">
-                {NAV_LINKS.map((item) => (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      onClick={() => setMenuOpen(false)}
-                      className="flex items-center justify-between py-2.5 px-3 rounded-lg font-bold text-lg tracking-[-0.02em] hover:bg-[#C288F7] hover:text-[#2B0037] transition-colors"
-                    >
-                      <span>{item.label}</span>
-                      <ArrowUpRight className="w-4 h-4 opacity-60" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="bfcm-rule" />
-
-              <div className="flex flex-col gap-2.5">
-                <Link
-                  href="/play?mode=solo"
-                  className="flex items-center justify-center gap-2 py-3 px-4 rounded-full font-extrabold text-sm uppercase tracking-[0.04em] bg-[#F4E9C2] text-[#4F6BE0] border-2 border-[#161616] hover:bg-[#CAE5D7] hover:text-[#003E2D] transition-colors"
-                >
-                  <Rocket className="w-4 h-4" />
-                  Launch 3D Moon Game
-                </Link>
-
-                {user ? (
+          {/* Desktop Frosted Pill Nav + Specular Edge */}
+          <div className="hidden lg:flex items-center gap-2 rounded-full bg-[#374151]/50 backdrop-blur-2xl border border-white/10 px-2 py-1.5 shiny-top">
+            <ul className="flex items-center gap-0.5 px-2 text-sm font-medium">
+              {NAV_LINKS.map((item) => (
+                <li key={item.href}>
                   <Link
-                    href="/profile"
-                    className="py-2.5 px-4 rounded-full border text-center text-xs font-bold uppercase tracking-[0.06em]"
-                    style={{ borderColor: "var(--mm-line)" }}
+                    href={item.href}
+                    className="px-3.5 py-2 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-colors"
                   >
-                    Profile • {user.username}
+                    {item.label}
                   </Link>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    <Link
-                      href="/login"
-                      className="py-2.5 px-3 rounded-full border text-center text-xs font-bold uppercase tracking-[0.05em]"
-                      style={{ borderColor: "var(--mm-line)" }}
-                    >
-                      Log In
-                    </Link>
-                    <Link
-                      href="/register"
-                      className="py-2.5 px-3 rounded-full text-center text-xs font-bold uppercase tracking-[0.05em] bg-[#C288F7] text-[#2B0037]"
-                    >
-                      Sign Up
-                    </Link>
-                  </div>
-                )}
-              </div>
-            </div>
+                </li>
+              ))}
+            </ul>
 
-            <div className="flex items-center justify-between pt-6 border-t" style={{ borderColor: "var(--mm-line)" }}>
+            <div className="flex items-center gap-1.5 pl-2 border-l border-white/15">
+              {/* Signature dxm.space animated equalizer sound button */}
               <button
                 type="button"
+                aria-label={audioOn ? "Mute audio" : "Unmute audio"}
+                aria-pressed={audioOn}
                 onClick={() => {
-                  const next = !muted;
-                  setMuted(next);
-                  audioEngine.muted = next;
+                  const next = !audioOn;
+                  setAudioOn(next);
+                  audioEngine.muted = !next;
+                  if (next) playSfx("click");
                 }}
-                className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] cursor-pointer"
-                style={{ color: "var(--mm-ink-2)" }}
+                className={`w-11 h-11 rounded-full bg-[#374151]/55 border-t border-[#4b5563] flex items-center justify-center gap-[2px] hover:bg-gradient-to-br hover:from-[#3b82f6] hover:to-[#7425b0] transition-all cursor-pointer ${
+                  audioOn ? "dxm-eq-playing" : ""
+                }`}
               >
-                {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                {muted ? "Sound Off" : "Sound On"}
+                {[0, 0.2, 0.35, 0.15, 0.45].map((delay, i) => (
+                  <span
+                    key={i}
+                    className="dxm-eq-bar"
+                    style={{ animationDelay: `${delay}s` }}
+                  />
+                ))}
               </button>
-              <span className="bfcm-mono text-[10px]" style={{ color: "var(--mm-ink-2)" }}>
-                197 GLB • 60 FPS
-              </span>
+
+              {user && (
+                <Link
+                  href="/profile"
+                  className="px-3.5 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center text-xs font-semibold text-white transition-colors"
+                >
+                  {user.username}
+                </Link>
+              )}
+
+              <Link href="/play?mode=solo" className="dxm-btn-primary h-11 px-5 text-sm">
+                <span>Play Now 🚀</span>
+              </Link>
             </div>
-          </nav>
+          </div>
+
+          {/* Mobile Controls */}
+          <div className="flex lg:hidden items-center gap-2">
+            <Link href="/play?mode=solo" className="dxm-btn-primary h-10 px-4 text-xs">
+              <span>Play Now</span>
+            </Link>
+            <button
+              type="button"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              onClick={() => setMenuOpen((o) => !o)}
+              className="w-10 h-10 rounded-full bg-[#374151]/60 backdrop-blur-xl border border-white/15 flex items-center justify-center text-white"
+            >
+              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
-      )}
+
+        {/* Mobile Glass Dropdown */}
+        {menuOpen && (
+          <div className="lg:hidden mt-3 max-w-[1440px] mx-auto rounded-3xl bg-[#080e1d]/92 backdrop-blur-2xl border border-white/15 p-5 shadow-2xl">
+            <ul className="flex flex-col divide-y divide-white/10">
+              {NAV_LINKS.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setMenuOpen(false)}
+                    className="block py-3 text-base font-medium text-white/90 hover:text-[#b2d8f1]"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex gap-2">
+              {user ? (
+                <Link
+                  href="/profile"
+                  className="dxm-btn-secondary flex-1 h-11 text-sm"
+                >
+                  <span>Profile</span>
+                </Link>
+              ) : (
+                <>
+                  <Link href="/login" className="dxm-btn-secondary flex-1 h-11 text-sm">
+                    <span>Log In</span>
+                  </Link>
+                  <Link href="/register" className="dxm-btn-primary flex-1 h-11 text-sm">
+                    <span>Sign Up</span>
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </nav>
     </>
   );
 }
