@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  BUSINESS_CATALOG,
   calculateLevelFromXp,
   canCookRecipe,
   createInitialAliens,
+  ENTERABLE_INTERIORS,
   generateExpeditionSites,
   generateInfiniteMission,
   generateRoomCode,
@@ -15,6 +17,8 @@ import {
   PET_CATALOG,
   RECIPES,
   RESTAURANT_UPGRADES,
+  STORY_CHAPTERS,
+  WILDLIFE_PHOTO_TARGETS,
 } from "./index";
 
 describe("game-core", () => {
@@ -75,5 +79,12 @@ describe("game-core", () => {
     expect(e1.length).toBe(6);
     expect(e1[0].pos).toEqual(e2[0].pos);
     expect(e1.some((s) => s.grantsPetSpeciesId === "pet_dragon")).toBe(true);
+  });
+
+  it("provides Phase 9E-9H interiors, wildlife photo album, story chapters & businesses", () => {
+    expect(ENTERABLE_INTERIORS.length).toBe(6);
+    expect(WILDLIFE_PHOTO_TARGETS.length).toBe(8);
+    expect(STORY_CHAPTERS.length).toBe(5);
+    expect(BUSINESS_CATALOG.length).toBe(4);
   });
 });

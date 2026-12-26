@@ -21,6 +21,7 @@ import {
   generateExpeditionSites,
   generateInfiniteMission,
   PET_CATALOG,
+  type BusinessState,
   type CharacterAbility,
   type GeneratedMission,
   type LunarEventDef,
@@ -36,6 +37,7 @@ import { Phase7HubModal, type HubTab } from "@/components/game/Phase7HubModal";
 import { Phase8HubModal } from "@/components/game/Phase8HubModal";
 import { SportsStudioModal } from "@/components/game/SportsStudioModal";
 import { EnvironmentPanelModal, type VehicleStyle } from "@/components/game/EnvironmentPanelModal";
+import { Phase9LifeModal } from "@/components/game/Phase9LifeModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -145,6 +147,12 @@ export default function PlayPage() {
   const [showPhase8Hub, setShowPhase8Hub] = useState(false);
   const [showStudioModal, setShowStudioModal] = useState(false);
   const [showAtmosModal, setShowAtmosModal] = useState(false);
+  const [showLifeModal, setShowLifeModal] = useState(false);
+  const [photoIds, setPhotoIds] = useState<string[]>([]);
+  const [completedChapters, setCompletedChapters] = useState<string[]>([]);
+  const [businesses, setBusinesses] = useState<Record<string, BusinessState>>({
+    biz_kitchen: { level: 1, staff: 0 },
+  });
   const [quality, setQuality] = useState<QualityTier>("high");
   const [timeMode, setTimeMode] = useState<TimeOfDayMode>("auto");
   const [weather, setWeather] = useState<WeatherMode>("aurora");
@@ -352,6 +360,35 @@ export default function PlayPage() {
 
   useEffect(() => {
     try {
+      const lifeRaw = localStorage.getItem("moonpaati_phase9_life_v1");
+      if (lifeRaw) {
+        const l = JSON.parse(lifeRaw) as {
+          photoIds?: string[];
+          completedChapters?: string[];
+          businesses?: Record<string, BusinessState>;
+        };
+        if (Array.isArray(l.photoIds)) setPhotoIds(l.photoIds);
+        if (Array.isArray(l.completedChapters)) setCompletedChapters(l.completedChapters);
+        if (l.businesses) setBusinesses(l.businesses);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "moonpaati_phase9_life_v1",
+        JSON.stringify({ photoIds, completedChapters, businesses })
+      );
+    } catch {
+      // ignore
+    }
+  }, [photoIds, completedChapters, businesses]);
+
+  useEffect(() => {
+    try {
       const p = localStorage.getItem("moonpaati_painting_v1");
       if (p) setSavedPainting(p);
       const env = localStorage.getItem("moonpaati_phase9_v1");
@@ -468,6 +505,35 @@ export default function PlayPage() {
       }
     }
   }, [expeditions, openedChestIds, playerPos.x, playerPos.z, showToast]);
+
+  useEffect(() => {
+    try {
+      const lifeRaw = localStorage.getItem("moonpaati_phase9_life_v1");
+      if (lifeRaw) {
+        const l = JSON.parse(lifeRaw) as {
+          photoIds?: string[];
+          completedChapters?: string[];
+          businesses?: Record<string, BusinessState>;
+        };
+        if (Array.isArray(l.photoIds)) setPhotoIds(l.photoIds);
+        if (Array.isArray(l.completedChapters)) setCompletedChapters(l.completedChapters);
+        if (l.businesses) setBusinesses(l.businesses);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "moonpaati_phase9_life_v1",
+        JSON.stringify({ photoIds, completedChapters, businesses })
+      );
+    } catch {
+      // ignore
+    }
+  }, [photoIds, completedChapters, businesses]);
 
   useEffect(() => {
     try {
@@ -1404,6 +1470,17 @@ export default function PlayPage() {
               {activeRoomCode} ({remotePlayers.length + 1})
             </div>
           )}
+          <button
+            type="button"
+            data-testid="life-hub-btn"
+            onClick={() => {
+              playSfx("click");
+              setShowLifeModal(true);
+            }}
+            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-[#CA8A04] hover:bg-[#FACC15] hover:text-[#18100A] rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
+          >
+            📖 <span className="hidden sm:inline">Life</span>
+          </button>
           <button
             type="button"
             data-testid="atmos-hub-btn"
@@ -2370,6 +2447,86 @@ export default function PlayPage() {
           onChangeWeather={setWeather}
           onChangeVehicleStyle={setVehicleStyle}
           onClose={() => setShowAtmosModal(false)}
+        />
+      )}
+
+      {/* PHASE 9E-9H: INTERIORS, WILDLIFE PHOTOS, STORY CHAPTERS & BUSINESS SIM */}
+      {showLifeModal && (
+        <Phase9LifeModal
+          playerPos={playerPos}
+          coins={(user?.lunarCoins ?? 0) + earnedCoins}
+          photoIds={photoIds}
+          completedChapters={completedChapters}
+          businesses={businesses}
+          onInteriorAction={(act, intName) => {
+            if (act.costCoins > 0) {
+              if ((user?.lunarCoins ?? 0) + earnedCoins < act.costCoins) return;
+              setEarnedCoins((c) => c - act.costCoins);
+            }
+            if (act.effect === "heal") setPlayerHp(100);
+            if (act.effect === "energy") {
+              setPlayerEnergy(100);
+              setSessionXp((x) => x + 40);
+            }
+            if (act.effect === "tickets") setParkTickets((t) => t + act.amount);
+            if (act.effect === "coins") setEarnedCoins((c) => c + act.amount);
+            if (act.effect === "xp") setSessionXp((x) => x + act.amount);
+            playSfx("success");
+            showToast(`${intName}: ${act.rewardText}!`);
+          }}
+          onSnapPhoto={(target) => {
+            if (photoIds.includes(target.id)) return;
+            setPhotoIds((prev) => [...prev, target.id]);
+            setEarnedCoins((c) => c + target.rewardCoins);
+            setSessionXp((x) => x + target.rewardXp);
+            setParkTickets((t) => t + target.rewardTickets);
+            playSfx("success");
+            showToast(`📸 Snapped ${target.emoji} ${target.name}! +${target.rewardCoins} 🪙 • +${target.rewardTickets} 🎟️`);
+          }}
+          onCompleteChapter={(ch) => {
+            if (!completedChapters.includes(ch.id)) {
+              setCompletedChapters((prev) => [...prev, ch.id]);
+              setSessionXp((x) => x + ch.rewardXp);
+              setEarnedCoins((c) => c + ch.rewardCoins);
+              setParkTickets((t) => t + ch.rewardTickets);
+              showToast(`🎬 Chapter ${ch.number} Complete! +${ch.rewardXp} XP • +${ch.rewardCoins} 🪙`);
+            }
+            playSfx("success");
+          }}
+          onSetWaypoint={(pos, label) => {
+            setCustomWaypoint(pos);
+            setCustomWaypointLabel(label);
+            setShowLifeModal(false);
+            playSfx("click");
+            showToast(`📍 Waypoint set: ${label}`);
+          }}
+          onBusinessBuyOrUpgrade={(bizId, cost) => {
+            if ((user?.lunarCoins ?? 0) + earnedCoins < cost) return;
+            setEarnedCoins((c) => c - cost);
+            setBusinesses((prev) => {
+              const cur = prev[bizId] ?? { level: 0, staff: 0 };
+              return { ...prev, [bizId]: { ...cur, level: Math.min(5, cur.level + 1) } };
+            });
+            setReputation((r) => r + 15);
+            playSfx("success");
+            showToast("💼 Business upgraded! Payout increased!");
+          }}
+          onBusinessHireStaff={(bizId, cost) => {
+            if ((user?.lunarCoins ?? 0) + earnedCoins < cost) return;
+            setEarnedCoins((c) => c - cost);
+            setBusinesses((prev) => {
+              const cur = prev[bizId] ?? { level: 1, staff: 0 };
+              return { ...prev, [bizId]: { ...cur, staff: Math.min(3, cur.staff + 1) } };
+            });
+            playSfx("success");
+            showToast("👥 Staff hired! Business efficiency boosted!");
+          }}
+          onCollectAllBusiness={(amount) => {
+            setEarnedCoins((c) => c + amount);
+            playSfx("success");
+            showToast(`🪙 Collected +${amount} Lunar Coins from your Business Empire!`);
+          }}
+          onClose={() => setShowLifeModal(false)}
         />
       )}
 
