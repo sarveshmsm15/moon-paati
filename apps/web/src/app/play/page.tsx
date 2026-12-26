@@ -6,14 +6,20 @@ import dynamic from "next/dynamic";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAssetPath } from "@/lib/assetPath";
 import {
+  ACHIEVEMENTS,
+  CHARACTER_ABILITIES,
   DEFAULT_CUSTOMIZATION,
   INGREDIENT_CATALOG,
   MISSIONS,
   RECIPES,
   THUNGLISH_DIALOGUE,
+  calculateLevelFromXp,
   canCookRecipe,
   createInitialAliens,
+  type CharacterAbility,
 } from "@moon-paati/game-core";
+import { CookingChallengeModal } from "@/components/game/CookingChallengeModal";
+import { PartyMinigamesModal } from "@/components/game/PartyMinigamesModal";
 import type {
   AlienEnemyState,
   AnimationState,
@@ -79,8 +85,12 @@ export default function PlayPage() {
 
   const user = meData?.user;
   const customization = user?.customization ?? DEFAULT_CUSTOMIZATION;
-  const [heroChoice, setHeroChoice] = useState<"arjun" | "ananya">("arjun");
-  const displayName = user?.displayName ?? (heroChoice === "arjun" ? "Astronaut Arjun" : "Astronaut Ananya");
+  const [heroChoice, setHeroChoice] = useState<CharacterAbility["id"]>("arjun");
+  const activeAbility = useMemo(
+    () => CHARACTER_ABILITIES.find((a) => a.id === heroChoice) ?? CHARACTER_ABILITIES[0],
+    [heroChoice]
+  );
+  const displayName = user?.displayName ?? `Astronaut ${activeAbility.name}`;
   const effectiveDisplayName = displayName;
 
   // Game Mode & Lobby State
@@ -151,6 +161,9 @@ export default function PlayPage() {
   const [nearTarget, setNearTarget] = useState<InteractableTarget | null>(null);
   const [dialogueIdx, setDialogueIdx] = useState<number | null>(null);
   const [showCookingModal, setShowCookingModal] = useState(false);
+  const [showPartyModal, setShowPartyModal] = useState(false);
+  const [sessionXp, setSessionXp] = useState(0);
+  const [unlockedAchievements, setUnlockedAchievements] = useState<string[]>([]);
   const [toast, setToast] = useState("");
   const [irrigationDone, setIrrigationDone] = useState(false);
   const [repairedLocal, setRepairedLocal] = useState(false);
@@ -210,6 +223,60 @@ export default function PlayPage() {
     setToast(msg);
     setTimeout(() => setToast((prev) => (prev === msg ? "" : prev)), 3800);
   }, []);
+
+  // Load & persist guest progression (XP, coins, achievements) across sessions
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("moonpaati_progress_v1");
+      if (raw) {
+        const p = JSON.parse(raw) as { xp?: number; coins?: number; achievements?: string[] };
+        if (typeof p.xp === "number") setSessionXp(p.xp);
+        if (typeof p.coins === "number") setEarnedCoins(p.coins);
+        if (Array.isArray(p.achievements)) setUnlockedAchievements(p.achievements);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "moonpaati_progress_v1",
+        JSON.stringify({ xp: sessionXp, coins: earnedCoins, achievements: unlockedAchievements })
+      );
+    } catch {
+      // ignore storage errors
+    }
+  }, [sessionXp, earnedCoins, unlockedAchievements]);
+
+  const grantAchievement = useCallback(
+    (achId: string) => {
+      if (unlockedAchievements.includes(achId)) return;
+      const def = ACHIEVEMENTS.find((a) => a.id === achId);
+      if (!def) return;
+      setUnlockedAchievements((prev) => (prev.includes(achId) ? prev : [...prev, achId]));
+      setSessionXp((x) => x + def.rewardXp);
+      setEarnedCoins((c) => c + def.rewardCoins);
+      playSfx("success");
+      showToast(`${def.emoji} Achievement: ${def.title}! +${def.rewardXp} XP / +${def.rewardCoins} 🪙`);
+    },
+    [unlockedAchievements, showToast]
+  );
+
+  // Trigger milestone achievements naturally during play
+  useEffect(() => {
+    if (eliminations >= 1) grantAchievement("first_stun");
+  }, [eliminations, grantAchievement]);
+  useEffect(() => {
+    if (earnedCoins >= 150) grantAchievement("coin_hunter");
+  }, [earnedCoins, grantAchievement]);
+  useEffect(() => {
+    if (starGatesCleared >= 3) grantAchievement("gate_racer");
+  }, [starGatesCleared, grantAchievement]);
+  useEffect(() => {
+    if (collectedNodeIds.length >= 8) grantAchievement("collector_pro");
+  }, [collectedNodeIds.length, grantAchievement]);
 
   // Build unified inventory map (DB if logged in, local state if guest/static)
   const invMap: Record<string, number> = { ...guestInventory };
@@ -503,24 +570,31 @@ export default function PlayPage() {
         playSfx("collect");
         setCollectedNodeIds((prev) => (prev.includes(target.id) ? prev : [...prev, target.id]));
         setNearTarget(null);
+        const doubleHarvest = Math.random() < activeAbility.gatherDoubleChance;
+        const gainedQty = doubleHarvest ? 2 : 1;
         setGuestInventory((prev) => ({
           ...prev,
-          [target.itemId!]: (prev[target.itemId!] ?? 0) + 1,
+          [target.itemId!]: (prev[target.itemId!] ?? 0) + gainedQty,
         }));
+        setSessionXp((x) => x + (doubleHarvest ? 24 : 12));
         const itemName = INGREDIENT_CATALOG[target.itemId]?.name ?? target.itemId;
-        showToast(`Collected ${itemName}!`);
+        showToast(
+          doubleHarvest
+            ? `${activeAbility.emoji} BONUS ×2! Collected 2× ${itemName}!`
+            : `Collected ${itemName}!`
+        );
 
         if (user) {
           await fetch("/api/game/collect", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ itemId: target.itemId, amount: 1 }),
+            body: JSON.stringify({ itemId: target.itemId, amount: gainedQty }),
           }).catch(() => { });
           queryClient.invalidateQueries({ queryKey: ["auth-me"] });
         }
       }
     },
-    [activeRoomCode, allCollected, missionCooked, queryClient, showToast, user]
+    [activeAbility, activeRoomCode, allCollected, missionCooked, queryClient, showToast, user]
   );
 
   async function handleCookRecipe(recipeId: string) {
@@ -684,11 +758,35 @@ export default function PlayPage() {
                           </span>
                         </div>
                         <p className="text-[11px] text-[#212121]/75 font-medium">
-                          Crimson-Gold EVA Suit • Hydroponics &amp; fast-foraging scout.
+                          Crimson-Gold EVA Suit • {CHARACTER_ABILITIES[1].perkLabel}.
                         </p>
                       </div>
                     </button>
                   </div>
+
+                  {/* Full Crew Ability Selector (All 7 Characters with Real Gameplay Perks) */}
+                  <div className="flex flex-wrap gap-1.5 mt-3">
+                    {CHARACTER_ABILITIES.filter((a) => a.id !== "arjun" && a.id !== "ananya").map((char) => (
+                      <button
+                        key={char.id}
+                        type="button"
+                        onClick={() => setHeroChoice(char.id)}
+                        className={`px-2.5 py-1.5 rounded-xl border-2 text-[10px] font-display font-bold uppercase flex items-center gap-1.5 transition-all ${
+                          heroChoice === char.id
+                            ? "border-[#212121] bg-[#FFD400] text-[#212121] shadow-[0_3px_0_0_#212121]"
+                            : "border-[#212121]/20 bg-[#F9F9ED] text-[#212121]/80 hover:border-[#212121]"
+                        }`}
+                        title={char.personality}
+                      >
+                        <span>{char.emoji}</span>
+                        <span>{char.name}</span>
+                        <span className="hidden sm:inline text-[9px] text-[#E61A66]">({char.perkLabel})</span>
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[11px] text-[#212121]/75 mt-2 font-medium">
+                    Active Perk: <span className="font-bold text-[#E61A66]">{activeAbility.emoji} {activeAbility.name}</span> — {activeAbility.perkLabel} • {activeAbility.personality}
+                  </p>
                 </div>
 
                 {/* 4 Lunar Zones Briefing Strip */}
@@ -885,7 +983,9 @@ export default function PlayPage() {
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <span className="font-display text-xs font-bold text-[#F4EFE6]">{effectiveDisplayName}</span>
-              <span className="text-[11px] font-condensed text-[#DE8435]">Lv.{user?.level ?? 1}</span>
+              <span className="text-[11px] font-condensed text-[#DE8435]">
+                Lv.{user?.level ?? calculateLevelFromXp(sessionXp)} • {sessionXp} XP
+              </span>
             </div>
             <div className="w-32 h-2 bg-black/70 rounded-full overflow-hidden border border-white/15">
               <div className="h-full bg-[#22C55E] transition-all" style={{ width: `${playerHp}%` }} />
@@ -922,6 +1022,17 @@ export default function PlayPage() {
               {activeRoomCode} ({remotePlayers.length + 1})
             </div>
           )}
+          <button
+            type="button"
+            data-testid="party-games-btn"
+            onClick={() => {
+              playSfx("click");
+              setShowPartyModal(true);
+            }}
+            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-[#7C3AED] hover:bg-[#9333EA] rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
+          >
+            🎉 <span className="hidden sm:inline">Party</span>
+          </button>
           <button
             type="button"
             onClick={triggerStun}
@@ -1386,9 +1497,9 @@ export default function PlayPage() {
                               ...prev,
                               health_kit: Math.max(0, (prev.health_kit ?? 1) - 1),
                             }));
-                            setPlayerHp((h) => Math.min(100, h + 45));
+                            setPlayerHp((h) => Math.min(100, h + 45 + activeAbility.healBonus));
                             playSfx("success");
-                            showToast("Used Space Health Kit! +45 HP");
+                            showToast(`Used Space Health Kit! +${45 + activeAbility.healBonus} HP`);
                           }}
                           className="px-2 py-0.5 rounded bg-[#22C55E] text-[#070B14] text-[10px] font-display font-bold uppercase"
                         >
@@ -1462,51 +1573,50 @@ export default function PlayPage() {
         </div>
       )}
 
-      {/* COOKING MODAL */}
+      {/* INTERACTIVE 3-PHASE ZERO-G COOKING CHALLENGE */}
       {showCookingModal && (
-        <div className="fixed inset-0 z-40 bg-black/70 flex items-center justify-center p-4">
-          <div className="bg-[#111726] border border-[#DE8435] max-w-lg w-full p-6 space-y-4 rounded-lg">
-            <div className="flex justify-between items-center">
-              <h2 className="font-display text-2xl font-bold text-[#F4EFE6] flex items-center gap-2">
-                <Flame className="w-5 h-5 text-[#DE8435]" /> Paati&apos;s Lunar Stove
-              </h2>
-              <button type="button" onClick={() => setShowCookingModal(false)} className="text-xs text-[#BDD6E6]">
-                Close
-              </button>
-            </div>
-            <div className="space-y-3">
-              {RECIPES.map((recipe) => {
-                const check = canCookRecipe(recipe, invMap);
-                return (
-                  <div
-                    key={recipe.id}
-                    className="bg-[#070B14] border border-[#BDD6E6]/20 p-4 flex items-center justify-between gap-4"
-                  >
-                    <div>
-                      <p className="font-display font-bold text-[#F4EFE6]">{recipe.name}</p>
-                      <p className="text-xs text-[#BDD6E6]/75">{recipe.description}</p>
-                      <p className="text-[11px] text-[#DE8435] mt-1">
-                        Needs:{" "}
-                        {Object.entries(recipe.ingredients)
-                          .map(([k, v]) => `${k.replace(/_/g, " ")} (${invMap[k] ?? 0}/${v})`)
-                          .join(", ")}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={!check.ok}
-                      onClick={() => handleCookRecipe(recipe.id)}
-                      className="px-4 py-2 bg-[#DE8435] disabled:bg-slate-700 disabled:text-slate-400 text-[#070B14] font-condensed uppercase font-bold text-xs shrink-0 flex items-center gap-1"
-                    >
-                      {check.ok ? <CheckCircle2 className="w-3.5 h-3.5" /> : null}
-                      Cook
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <CookingChallengeModal
+          invMap={invMap}
+          ability={activeAbility}
+          onClose={() => setShowCookingModal(false)}
+          onComplete={async ({ recipe, grade, bonusXp, bonusCoins }) => {
+            setSessionXp((x) => x + bonusXp);
+            setEarnedCoins((c) => c + bonusCoins);
+            setMissionCooked(true);
+            grantAchievement("first_dosa");
+            if (grade === "S") grantAchievement("grade_s_chef");
+            if (user) {
+              const res = await fetch("/api/game/cook", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ recipeId: recipe.id }),
+              }).catch(() => null);
+              if (res?.ok && recipe.id === "lunar_masala_dosa") {
+                await fetch("/api/game/mission", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ missionId: "mission_01_first_dosa" }),
+                }).catch(() => { });
+              }
+              queryClient.invalidateQueries({ queryKey: ["auth-me"] });
+            }
+          }}
+        />
+      )}
+
+      {/* IN-WORLD PARTY MINI-GAMES ARENA */}
+      {showPartyModal && (
+        <PartyMinigamesModal
+          onClose={() => setShowPartyModal(false)}
+          onReward={(_gameId, _score, xp, coins) => {
+            const finalXp = Math.round(xp * activeAbility.cookRewardMult);
+            const finalCoins = Math.round(coins * activeAbility.coinBonusMult);
+            setSessionXp((x) => x + finalXp);
+            setEarnedCoins((c) => c + finalCoins);
+            grantAchievement("party_star");
+            showToast(`Party Reward! +${finalXp} XP • +${finalCoins} 🪙 Lunar Coins`);
+          }}
+        />
       )}
 
       {/* PAUSE MODAL */}

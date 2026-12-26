@@ -64,6 +64,167 @@ export const RECIPES: RecipeDefinition[] = [
     rewardCoins: 45,
     cookTimeSeconds: 3,
   },
+  {
+    id: "lunar_masala_uttapam",
+    name: "Lunar Masala Uttapam",
+    description: "Fluffy crater-onion & tomato pancake seared crisp under golden solar reflectors.",
+    ingredients: {
+      starlight_rice: 1,
+      crater_onion: 1,
+      crater_tomato: 1,
+    },
+    rewardXp: 210,
+    rewardCoins: 85,
+    cookTimeSeconds: 5,
+  },
+  {
+    id: "cosmic_spice_fry",
+    name: "Cosmic Spice Fry",
+    description: "Fiery green-chili & cosmic pepper toss served hot after alien patrol shifts.",
+    ingredients: {
+      green_chili: 1,
+      cosmic_pepper: 1,
+      cooking_oil: 1,
+    },
+    rewardXp: 240,
+    rewardCoins: 95,
+    cookTimeSeconds: 4,
+  },
+];
+
+export interface CharacterAbility {
+  id: "arjun" | "ananya" | "paati" | "kavya" | "mani" | "vikram" | "meera";
+  name: string;
+  role: string;
+  emoji: string;
+  color: string;
+  perkLabel: string;
+  personality: string;
+  stunDamageMult: number;
+  gatherDoubleChance: number;
+  cookRewardMult: number;
+  coinBonusMult: number;
+  healBonus: number;
+}
+
+export const CHARACTER_ABILITIES: CharacterAbility[] = [
+  {
+    id: "arjun",
+    name: "Arjun",
+    role: "Exploration & Combat",
+    emoji: "👨‍🚀",
+    color: "#38BDF8",
+    perkLabel: "+35% Stun Damage",
+    personality: "Bold lunar scout who laughs at gravity and defends Paati's kitchen.",
+    stunDamageMult: 1.35,
+    gatherDoubleChance: 0.1,
+    cookRewardMult: 1.0,
+    coinBonusMult: 1.1,
+    healBonus: 0,
+  },
+  {
+    id: "ananya",
+    name: "Ananya",
+    role: "Fast Resource Collector",
+    emoji: "👩‍🚀",
+    color: "#F472B6",
+    perkLabel: "45% Double Harvest",
+    personality: "Speed-runner who can spot a Crater Onion from orbit.",
+    stunDamageMult: 1.05,
+    gatherDoubleChance: 0.45,
+    cookRewardMult: 1.05,
+    coinBonusMult: 1.15,
+    healBonus: 0,
+  },
+  {
+    id: "paati",
+    name: "Paati",
+    role: "Master Chef",
+    emoji: "👵",
+    color: "#FACC15",
+    perkLabel: "+50% Cooking Rewards",
+    personality: "Legendary dosa flipper whose Thunglish roasts hit harder than meteors.",
+    stunDamageMult: 1.0,
+    gatherDoubleChance: 0.15,
+    cookRewardMult: 1.5,
+    coinBonusMult: 1.1,
+    healBonus: 15,
+  },
+  {
+    id: "kavya",
+    name: "Kavya",
+    role: "Farming & Harvesting",
+    emoji: "👩‍🌾",
+    color: "#4ADE80",
+    perkLabel: "60% Bonus Crop Yield",
+    personality: "Hydroponic genius growing juicy tomatoes in pure Moon dust.",
+    stunDamageMult: 0.95,
+    gatherDoubleChance: 0.6,
+    cookRewardMult: 1.15,
+    coinBonusMult: 1.0,
+    healBonus: 10,
+  },
+  {
+    id: "mani",
+    name: "Mani",
+    role: "Cooking & Serving",
+    emoji: "👨‍🍳",
+    color: "#FB923C",
+    perkLabel: "+35% Cook Coins & XP",
+    personality: "Turbo server who balances six sambar cups in zero gravity.",
+    stunDamageMult: 1.0,
+    gatherDoubleChance: 0.2,
+    cookRewardMult: 1.35,
+    coinBonusMult: 1.25,
+    healBonus: 0,
+  },
+  {
+    id: "vikram",
+    name: "Cmdr. Vikram",
+    role: "Engineering & Repair",
+    emoji: "🛠️",
+    color: "#60A5FA",
+    perkLabel: "+45% Stun & Armor",
+    personality: "Fixes oxygen valves with duct tape and pure confidence.",
+    stunDamageMult: 1.45,
+    gatherDoubleChance: 0.1,
+    cookRewardMult: 1.0,
+    coinBonusMult: 1.15,
+    healBonus: 10,
+  },
+  {
+    id: "meera",
+    name: "Dr. Meera",
+    role: "Research & Crafting",
+    emoji: "👩‍🔬",
+    color: "#C084FC",
+    perkLabel: "+25 Heal & +30% Coins",
+    personality: "Turns weird alien crystals into tasty lunar kitchen upgrades.",
+    stunDamageMult: 1.1,
+    gatherDoubleChance: 0.25,
+    cookRewardMult: 1.2,
+    coinBonusMult: 1.3,
+    healBonus: 25,
+  },
+];
+
+export interface AchievementDef {
+  id: string;
+  title: string;
+  description: string;
+  emoji: string;
+  rewardXp: number;
+  rewardCoins: number;
+}
+
+export const ACHIEVEMENTS: AchievementDef[] = [
+  { id: "first_dosa", title: "First Lunar Dosa", description: "Complete your first dish at Paati's stove.", emoji: "🥞", rewardXp: 80, rewardCoins: 40 },
+  { id: "grade_s_chef", title: "Golden Flip Master", description: "Score an S-Rank in the Interactive Dosa Flip challenge.", emoji: "🏆", rewardXp: 150, rewardCoins: 80 },
+  { id: "first_stun", title: "Alien Bouncer", description: "Stun and defeat your first mischievous lunar alien.", emoji: "⚡", rewardXp: 75, rewardCoins: 35 },
+  { id: "coin_hunter", title: "Moon Tycoon", description: "Earn 150 or more Lunar Coins in one adventure.", emoji: "🪙", rewardXp: 100, rewardCoins: 50 },
+  { id: "gate_racer", title: "Star Gate Pilot", description: "Boost through 3 Zero-G Star Gates.", emoji: "🌀", rewardXp: 90, rewardCoins: 45 },
+  { id: "party_star", title: "Party Champion", description: "Complete a Moon Paati Party Mini-Game.", emoji: "🎉", rewardXp: 110, rewardCoins: 55 },
+  { id: "collector_pro", title: "Cosmic Pantry", description: "Gather 8+ ingredients across the Moon.", emoji: "🧺", rewardXp: 120, rewardCoins: 60 },
 ];
 
 export const MISSIONS: MissionDefinition[] = [
