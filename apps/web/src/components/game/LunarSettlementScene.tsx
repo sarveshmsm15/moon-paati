@@ -35,6 +35,8 @@ import {
   PERSIAN_CITY_POS,
   PersianCity3D,
 } from "./ExpandedCities3D";
+import { LivingWorld3D } from "./LivingWorld3D";
+import { LIVING_NPCS } from "@moon-paati/game-core";
 import { getAssetPath } from "@/lib/assetPath";
 import { INGREDIENT_CATALOG } from "@moon-paati/game-core";
 import type {
@@ -67,8 +69,9 @@ const SOLID_OBSTACLES: Array<[number, number, number]> = [
 export interface InteractableTarget {
   id: string;
   label: string;
-  kind: "paati" | "stove" | "ingredient" | "oxygen" | "irrigation" | "shop" | "vehicle_bike" | "vehicle_car";
+  kind: "paati" | "stove" | "ingredient" | "oxygen" | "irrigation" | "shop" | "vehicle_bike" | "vehicle_car" | "vehicle_scooter" | "npc";
   itemId?: string;
+  npcId?: string;
   position: [number, number, number];
 }
 
@@ -141,6 +144,14 @@ export const WORLD_INTERACTABLES: InteractableTarget[] = [
   { id: "space_12_rice", label: "Space Starlight Rice (Far East)", kind: "ingredient", itemId: "starlight_rice", position: [122, 3.8, -6] },
   { id: "vehicle_bike_pad", label: "Ride Hover Space Bike", kind: "vehicle_bike", position: [-6.5, 0, 5.5] },
   { id: "vehicle_car_pad", label: "Drive Lunar Rover Car", kind: "vehicle_car", position: [6.8, 0, 5.5] },
+  { id: "vehicle_scooter_pad", label: "Ride Express Delivery Scooter", kind: "vehicle_scooter", position: [8.25, 0, -1.45] },
+  ...LIVING_NPCS.map((npc) => ({
+    id: npc.id,
+    label: `Talk to ${npc.name} (${npc.roleLabel})`,
+    kind: "npc" as const,
+    npcId: npc.id,
+    position: npc.home,
+  })),
   ...LUNAR_SHOPS.map((shop) => ({
     id: `shop_${shop.id}`,
     label: `Browse ${shop.name} (${shop.subtitle})`,
@@ -185,7 +196,8 @@ interface LunarSettlementSceneProps {
   onEnemyDefeated?: (alien: AlienEnemyState) => void;
   onCombatHit?: (damage: number, crit: boolean) => void;
   onStarGatePassed?: (gateId: number, totalPassed: number) => void;
-  activeVehicle?: "none" | "bike" | "car";
+  activeVehicle?: "none" | "bike" | "car" | "scooter" | "drone";
+  botMode?: "patrol" | "follow";
   bikeUnlocked?: boolean;
   carUnlocked?: boolean;
   collectedNodeIds?: string[];
@@ -327,6 +339,7 @@ function LunarSettlementSceneInner({
   onCombatHit,
   onStarGatePassed,
   activeVehicle = "none",
+  botMode = "patrol",
   bikeUnlocked = false,
   carUnlocked = false,
   collectedNodeIds = [],
@@ -613,7 +626,17 @@ function LunarSettlementSceneInner({
     const isSprinting = Boolean(k["shift"]) || touchSprint;
     const isBoosted = Date.now() < boostUntilRef.current;
     const baseSpeed =
-      activeVehicle === "bike" ? 38.0 : activeVehicle === "car" ? 30.0 : isSprinting ? 15.0 : 8.5;
+      activeVehicle === "drone"
+        ? 42.0
+        : activeVehicle === "bike"
+          ? 38.0
+          : activeVehicle === "scooter"
+            ? 34.0
+            : activeVehicle === "car"
+              ? 30.0
+              : isSprinting
+                ? 15.0
+                : 8.5;
     const speed = isBoosted ? baseSpeed * 1.4 : baseSpeed;
 
     if (isMoving) {
@@ -665,14 +688,24 @@ function LunarSettlementSceneInner({
       setIsPlayerFloating(true);
     }
 
-    if ((k[" "] || touchJump) && posRef.current.y <= floorY + 0.14) {
+    if (activeVehicle === "drone") {
+      // Smooth aerial drone flight with Space climb & gentle hover floor
+      const flightFloor = floorY + 2.4;
+      const climbVel = k[" "] || touchJump ? 10.5 : isSprinting ? -5.0 : 0;
+      velYRef.current += (climbVel - velYRef.current) * (1 - Math.exp(-6 * dt));
+      posRef.current.y = THREE.MathUtils.clamp(
+        posRef.current.y + velYRef.current * dt,
+        flightFloor,
+        28.0
+      );
+    } else if ((k[" "] || touchJump) && posRef.current.y <= floorY + 0.14) {
       velYRef.current = 5.6;
     }
-    if (velYRef.current > 0 || posRef.current.y > floorY + 0.32) {
+    if (activeVehicle !== "drone" && (velYRef.current > 0 || posRef.current.y > floorY + 0.32)) {
       velYRef.current -= 8.0 * dt;
       posRef.current.y = Math.max(floorY, posRef.current.y + velYRef.current * dt);
       if (posRef.current.y <= floorY && velYRef.current < 0) velYRef.current = 0;
-    } else {
+    } else if (activeVehicle !== "drone") {
       // Smoothly hug undulating lunar craters & ramps without popping or sinking underground
       velYRef.current = 0;
       posRef.current.y += (floorY - posRef.current.y) * (1 - Math.exp(-12 * dt));
@@ -902,6 +935,12 @@ function LunarSettlementSceneInner({
       <DistanceCull center={[0, 0, -7]} maxDist={140}>
         <DeliveryBay3D />
       </DistanceCull>
+      <LivingWorld3D
+        isCompact={isCompact}
+        playerPosRef={posRef}
+        botMode={botMode}
+        activeWaypoint={activeWaypoint}
+      />
       <DistanceCull center={[-278, 0, -262]} maxDist={160}>
         <CityDeliveryPartner position={[-278, 0.14, -262]} label="O2 DELIVERY DROP-OFF" />
       </DistanceCull>
@@ -1722,6 +1761,32 @@ function LunarSettlementSceneInner({
             <Html position={[0, 2.35, 0]} center zIndexRange={[10, 0]}>
               <div className="px-2 py-0.5 bg-[#000015]/88 border border-[#FFD400] rounded text-[9px] font-orbitron font-bold uppercase text-[#FFD400] whitespace-nowrap pointer-events-none">
                 {displayName} • ROVER
+              </div>
+            </Html>
+          </group>
+        ) : activeVehicle === "scooter" ? (
+          <group position={[0, 0.14, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sf_delivery_scooter.glb" />
+            </Suspense>
+            <AstronautAvatar
+              position={[0, 0.36, -0.18]}
+              rotationY={0}
+              animation="idle"
+              customization={customization}
+              label={`${displayName} • SCOOTER`}
+              isFloating={false}
+              isFiring={isFiring}
+            />
+          </group>
+        ) : activeVehicle === "drone" ? (
+          <group position={[0, 0.4, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel file="sf_delivery_drone.glb" />
+            </Suspense>
+            <Html position={[0, 2.1, 0]} center zIndexRange={[10, 0]}>
+              <div className="px-2 py-0.5 bg-[#082F49]/92 border border-[#38BDF8] rounded text-[9px] font-orbitron font-bold uppercase text-[#7DD3FC] whitespace-nowrap pointer-events-none">
+                {displayName} • FLYING DRONE
               </div>
             </Html>
           </group>

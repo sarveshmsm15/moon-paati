@@ -37,7 +37,8 @@ interface PlayCanvasWrapperProps {
   onEnemyDefeated?: (alien: AlienEnemyState) => void;
   onCombatHit?: (damage: number, crit: boolean) => void;
   onStarGatePassed?: (gateId: number, totalPassed: number) => void;
-  activeVehicle?: "none" | "bike" | "car";
+  activeVehicle?: "none" | "bike" | "car" | "scooter" | "drone";
+  botMode?: "patrol" | "follow";
   bikeUnlocked?: boolean;
   carUnlocked?: boolean;
   collectedNodeIds?: string[];

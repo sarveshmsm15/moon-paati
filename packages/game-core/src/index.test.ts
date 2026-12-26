@@ -3,10 +3,14 @@ import {
   calculateLevelFromXp,
   canCookRecipe,
   createInitialAliens,
+  generateInfiniteMission,
   generateRoomCode,
   getZoneAtPosition,
   isValidRoomCode,
+  LIVING_NPCS,
+  LUNAR_EVENTS,
   RECIPES,
+  RESTAURANT_UPGRADES,
 } from "./index";
 
 describe("game-core", () => {
@@ -43,5 +47,18 @@ describe("game-core", () => {
     const aliens = createInitialAliens();
     expect(aliens.length).toBe(5);
     expect(new Set(aliens.map((a) => a.type)).size).toBe(5);
+  });
+
+  it("generates seeded infinite missions and defines living NPCs, events & upgrades", () => {
+    const m1 = generateInfiniteMission(101);
+    const m2 = generateInfiniteMission(101);
+    const m3 = generateInfiniteMission(202);
+    expect(m1.id).toBe(m2.id);
+    expect(m1.rewardXp).toBeGreaterThan(0);
+    expect(m1.rewardCoins).toBeGreaterThan(0);
+    expect(m3.id).not.toBe(m1.id);
+    expect(LIVING_NPCS.length).toBe(8);
+    expect(LUNAR_EVENTS.length).toBe(10);
+    expect(RESTAURANT_UPGRADES.length).toBe(4);
   });
 });

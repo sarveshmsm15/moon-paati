@@ -10,19 +10,25 @@ import {
   CHARACTER_ABILITIES,
   DEFAULT_CUSTOMIZATION,
   INGREDIENT_CATALOG,
+  LIVING_NPCS,
+  LUNAR_EVENTS,
   MISSIONS,
   RECIPES,
   THUNGLISH_DIALOGUE,
   calculateLevelFromXp,
   canCookRecipe,
   createInitialAliens,
+  generateInfiniteMission,
   type CharacterAbility,
+  type GeneratedMission,
+  type LunarEventDef,
 } from "@moon-paati/game-core";
 import { CookingChallengeModal } from "@/components/game/CookingChallengeModal";
 import { PartyMinigamesModal } from "@/components/game/PartyMinigamesModal";
 import { GreenhouseModal, type HydroSlot } from "@/components/game/GreenhouseModal";
 import { CircuitRepairModal } from "@/components/game/CircuitRepairModal";
 import { FoodDeliveryModal, type DeliveryContract } from "@/components/game/FoodDeliveryModal";
+import { Phase7HubModal, type HubTab } from "@/components/game/Phase7HubModal";
 import type {
   AlienEnemyState,
   AnimationState,
@@ -125,7 +131,21 @@ export default function PlayPage() {
   const [hitMarker, setHitMarker] = useState<"none" | "hit" | "crit">("none");
   const [damageFlash, setDamageFlash] = useState(false);
   const [starGatesCleared, setStarGatesCleared] = useState(0);
-  const [activeVehicle, setActiveVehicle] = useState<"none" | "bike" | "car">("none");
+  const [activeVehicle, setActiveVehicle] = useState<"none" | "bike" | "car" | "scooter" | "drone">("none");
+  const [botMode, setBotMode] = useState<"patrol" | "follow">("follow");
+  const [showWorldHub, setShowWorldHub] = useState(false);
+  const [worldHubTab, setWorldHubTab] = useState<HubTab>("missions");
+  const [missionSeed, setMissionSeed] = useState(10);
+  const [activeInfMission, setActiveInfMission] = useState<GeneratedMission | null>(null);
+  const [reputation, setReputation] = useState(25);
+  const [ownedUpgrades, setOwnedUpgrades] = useState<string[]>([]);
+  const [activeEvent, setActiveEvent] = useState<{ def: LunarEventDef; endsAt: number } | null>(null);
+  const [eventTimeLeft, setEventTimeLeft] = useState(0);
+  const [npcTalkToast, setNpcTalkToast] = useState<{ name: string; role: string; text: string; color: string } | null>(null);
+  const infMissions = useMemo(
+    () => [0, 1, 2, 3].map((i) => generateInfiniteMission(missionSeed + i * 7)),
+    [missionSeed]
+  );
   const [cameraZoom, setCameraZoom] = useState(7.6);
   const handleCameraZoomChange = useCallback((nextZoom: number) => {
     setCameraZoom(nextZoom);
@@ -294,6 +314,77 @@ export default function PlayPage() {
   useEffect(() => {
     if (collectedNodeIds.length >= 8) grantAchievement("collector_pro");
   }, [collectedNodeIds.length, grantAchievement]);
+
+  // Persist Phase 7 progression (reputation, restaurant upgrades, bot mode)
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("moonpaati_phase7_v1");
+      if (raw) {
+        const p = JSON.parse(raw) as { reputation?: number; ownedUpgrades?: string[]; botMode?: "patrol" | "follow" };
+        if (typeof p.reputation === "number") setReputation(p.reputation);
+        if (Array.isArray(p.ownedUpgrades)) setOwnedUpgrades(p.ownedUpgrades);
+        if (p.botMode === "patrol" || p.botMode === "follow") setBotMode(p.botMode);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "moonpaati_phase7_v1",
+        JSON.stringify({ reputation, ownedUpgrades, botMode })
+      );
+    } catch {
+      // ignore
+    }
+  }, [reputation, ownedUpgrades, botMode]);
+
+  // Dynamic Lunar Events Director countdown + auto-completion on reaching event waypoint
+  useEffect(() => {
+    if (!activeEvent) return;
+    const id = window.setInterval(() => {
+      const rem = Math.max(0, Math.ceil((activeEvent.endsAt - Date.now()) / 1000));
+      setEventTimeLeft(rem);
+      if (rem <= 0) {
+        showToast(`Event ended: ${activeEvent.def.title}`);
+        setActiveEvent(null);
+      }
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [activeEvent, showToast]);
+
+  useEffect(() => {
+    if (!activeEvent) return;
+    const d = Math.hypot(playerPos.x - activeEvent.def.waypoint[0], playerPos.z - activeEvent.def.waypoint[2]);
+    if (d <= 22) {
+      playSfx("success");
+      setSessionXp((x) => x + activeEvent.def.rewardXp);
+      setEarnedCoins((c) => c + activeEvent.def.rewardCoins);
+      setReputation((r) => r + 15);
+      showToast(`${activeEvent.def.emoji} Event Completed: ${activeEvent.def.title}! +${activeEvent.def.rewardCoins} 🪙`);
+      setActiveEvent(null);
+    }
+  }, [activeEvent, playerPos.x, playerPos.z, showToast]);
+
+  // Infinite Mission arrival auto-completion (visit / deliver)
+  useEffect(() => {
+    if (!activeInfMission) return;
+    if (activeInfMission.objectiveType === "visit" || activeInfMission.objectiveType === "deliver") {
+      const d = Math.hypot(playerPos.x - activeInfMission.destination[0], playerPos.z - activeInfMission.destination[2]);
+      if (d <= 48) {
+        playSfx("success");
+        setSessionXp((x) => x + activeInfMission.rewardXp);
+        setEarnedCoins((c) => c + activeInfMission.rewardCoins);
+        setReputation((r) => r + 10);
+        showToast(`✅ Quest Complete: ${activeInfMission.title}! +${activeInfMission.rewardXp} XP • +${activeInfMission.rewardCoins} 🪙`);
+        setActiveInfMission(null);
+        setCustomWaypoint(null);
+        setCustomWaypointLabel("");
+      }
+    }
+  }, [activeInfMission, playerPos.x, playerPos.z, showToast]);
 
   // Active timed food delivery countdown & arrival auto-complete
   useEffect(() => {
@@ -597,6 +688,41 @@ export default function PlayPage() {
         } else {
           playSfx("error");
           showToast("Unlock Challenge: Clear 2 Star Gates OR cook with Paati (or collect 4 items)!");
+        }
+        return;
+      }
+      if (target.kind === "vehicle_scooter") {
+        playSfx("success");
+        setActiveVehicle("scooter");
+        showToast("🛵 Express Delivery Scooter Engaged! Press V to dismount.");
+        return;
+      }
+      if (target.kind === "npc" && target.npcId) {
+        const npc = LIVING_NPCS.find((n) => n.id === target.npcId);
+        if (npc) {
+          playSfx("collect");
+          const hasReq = npc.requestItemId && (guestInventory[npc.requestItemId] ?? 0) >= 1;
+          if (hasReq && npc.requestItemId) {
+            setGuestInventory((prev) => ({
+              ...prev,
+              [npc.requestItemId!]: Math.max(0, (prev[npc.requestItemId!] ?? 1) - 1),
+            }));
+            setEarnedCoins((c) => c + npc.rewardCoins);
+            setSessionXp((x) => x + npc.rewardXp);
+            setReputation((r) => r + 8);
+            showToast(`${npc.emoji} ${npc.name}: Thank you! +${npc.rewardCoins} 🪙 • +${npc.rewardXp} XP`);
+            setNpcTalkToast({ name: npc.name, role: npc.roleLabel, text: "Delicious! You just made my lunar shift 10× better!", color: npc.color });
+          } else {
+            setNpcTalkToast({
+              name: npc.name,
+              role: npc.roleLabel,
+              text: npc.requestItemId
+                ? `${npc.greeting} (Bring 1× ${npc.requestItemId.replace(/_/g, " ")} for +${npc.rewardCoins} 🪙!)`
+                : npc.greeting,
+              color: npc.color,
+            });
+          }
+          setTimeout(() => setNpcTalkToast(null), 5000);
         }
         return;
       }
@@ -931,10 +1057,11 @@ export default function PlayPage() {
         onNearTargetChange={setNearTarget}
         onInteract={handleInteract}
         onPlayerMoveSync={handlePlayerMoveSync}
+        activeVehicle={activeVehicle}
+        botMode={botMode}
         onEnemyDefeated={handleEnemyDefeated}
         onCombatHit={handleCombatHit}
         onStarGatePassed={handleStarGatePassed}
-        activeVehicle={activeVehicle}
         bikeUnlocked={starGatesCleared >= 1 || eliminations >= 1}
         carUnlocked={starGatesCleared >= 2 || missionCooked || Object.values(invMap).reduce((s, n) => s + n, 0) >= 4}
         collectedNodeIds={collectedNodeIds}
@@ -946,7 +1073,13 @@ export default function PlayPage() {
       {activeVehicle !== "none" && (
         <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-4 py-2 rounded-full bg-[#070B14]/92 border-2 border-[#38BDF8] shadow-2xl backdrop-blur-md">
           <span className="font-display text-xs font-bold uppercase tracking-wider text-[#38BDF8]">
-            {activeVehicle === "bike" ? "HOVER BIKE • 70 KM/H" : "LUNAR ROVER • 56 KM/H"}
+            {activeVehicle === "bike"
+              ? "HOVER BIKE • 70 KM/H"
+              : activeVehicle === "scooter"
+                ? "DELIVERY SCOOTER • 62 KM/H"
+                : activeVehicle === "drone"
+                  ? "FLYING DRONE • SPACE CLIMB"
+                  : "LUNAR ROVER • 56 KM/H"}
           </span>
           <button
             type="button"
@@ -1072,6 +1205,18 @@ export default function PlayPage() {
               {activeRoomCode} ({remotePlayers.length + 1})
             </div>
           )}
+          <button
+            type="button"
+            data-testid="world-hub-btn"
+            onClick={() => {
+              playSfx("click");
+              setWorldHubTab("missions");
+              setShowWorldHub(true);
+            }}
+            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-[#0284C7] hover:bg-[#38BDF8] hover:text-[#051021] rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
+          >
+            🌐 <span className="hidden sm:inline">World</span>
+          </button>
           <button
             type="button"
             data-testid="delivery-btn"
@@ -1774,6 +1919,97 @@ export default function PlayPage() {
             showToast("Delivery run cancelled.");
           }}
           onClose={() => setShowDeliveryModal(false)}
+        />
+      )}
+
+      {/* NPC DIALOGUE BUBBLE */}
+      {npcTalkToast && (
+        <div
+          className="fixed bottom-28 lg:bottom-36 left-1/2 -translate-x-1/2 z-30 max-w-md w-[90%] px-4 py-3 rounded-2xl bg-[#070B14]/95 border-2 shadow-2xl text-center"
+          style={{ borderColor: npcTalkToast.color }}
+        >
+          <p className="text-[10px] font-display font-bold uppercase tracking-wider" style={{ color: npcTalkToast.color }}>
+            {npcTalkToast.name} • {npcTalkToast.role}
+          </p>
+          <p className="text-xs sm:text-sm text-white mt-0.5">&ldquo;{npcTalkToast.text}&rdquo;</p>
+        </div>
+      )}
+
+      {/* LIVE LUNAR EVENT BANNER */}
+      {activeEvent && (
+        <div
+          className="fixed top-24 lg:top-28 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-[#1E1033]/92 border-2 text-[10px] lg:text-xs font-display font-bold text-white shadow-xl"
+          style={{ borderColor: activeEvent.def.accent }}
+        >
+          <span>{activeEvent.def.emoji} {activeEvent.def.title}</span>
+          <span className="font-mono text-[#FCD34D]">{eventTimeLeft}s</span>
+        </div>
+      )}
+
+      {/* PHASE 7 INFINITE LUNAR WORLD HUB (Missions, Fleet, Events, Empire) */}
+      {showWorldHub && (
+        <Phase7HubModal
+          initialTab={worldHubTab}
+          missions={infMissions}
+          activeMission={activeInfMission}
+          coins={(user?.lunarCoins ?? 0) + earnedCoins}
+          reputation={reputation}
+          ownedUpgrades={ownedUpgrades}
+          activeEvent={activeEvent?.def ?? null}
+          eventTimeLeft={eventTimeLeft}
+          botMode={botMode}
+          activeVehicle={activeVehicle}
+          onRerollMissions={() => setMissionSeed((s) => s + 13)}
+          onAcceptMission={(m) => {
+            setActiveInfMission(m);
+            setCustomWaypoint(m.destination);
+            setCustomWaypointLabel(`QUEST: ${m.destinationLabel}`);
+            setShowWorldHub(false);
+            playSfx("success");
+            showToast(`${m.emoji} Accepted: ${m.title}`);
+          }}
+          onToggleBotMode={() => {
+            setBotMode((prev) => {
+              const next = prev === "follow" ? "patrol" : "follow";
+              showToast(next === "follow" ? "🤖 Delivery Bot following you!" : "🤖 Delivery Bot patrolling Express Bay.");
+              return next;
+            });
+          }}
+          onSelectVehicle={(v) => {
+            setActiveVehicle(v);
+            setShowWorldHub(false);
+            playSfx("success");
+            showToast(
+              v === "scooter"
+                ? "🛵 Riding Express Delivery Scooter! (V to dismount)"
+                : v === "drone"
+                  ? "🚁 Piloting Flying Cargo Drone! (Space to climb, V to land)"
+                  : "Returned to Zero-G float."
+            );
+          }}
+          onTriggerEvent={(evt) => {
+            setActiveEvent({ def: evt, endsAt: Date.now() + evt.durationSec * 1000 });
+            setEventTimeLeft(evt.durationSec);
+            setCustomWaypoint(evt.waypoint);
+            setCustomWaypointLabel(`EVENT: ${evt.title}`);
+            setShowWorldHub(false);
+            playSfx("success");
+            showToast(`${evt.emoji} ${evt.title} started! Follow the waypoint!`);
+          }}
+          onBuyUpgrade={(id, cost, repGain) => {
+            if ((user?.lunarCoins ?? 0) + earnedCoins < cost) return;
+            setEarnedCoins((c) => c - cost);
+            setOwnedUpgrades((prev) => (prev.includes(id) ? prev : [...prev, id]));
+            setReputation((r) => r + repGain);
+            playSfx("success");
+            showToast(`🏪 Expansion unlocked! +${repGain} Reputation!`);
+          }}
+          onCollectRevenue={(amount) => {
+            setEarnedCoins((c) => c + amount);
+            playSfx("success");
+            showToast(`🪙 Collected +${amount} Lunar Coins from Paati's Empire!`);
+          }}
+          onClose={() => setShowWorldHub(false)}
         />
       )}
 

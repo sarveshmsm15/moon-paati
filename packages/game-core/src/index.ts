@@ -464,3 +464,5 @@ export function createInitialAliens(): AlienEnemyState[] {
     },
   ];
 }
+
+export * from "./phase7";
