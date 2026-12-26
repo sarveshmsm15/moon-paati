@@ -30,12 +30,20 @@ function O2City3DInner() {
   const skylineRef = useRef<THREE.InstancedMesh>(null);
   const skylineData = useMemo(
     () =>
-      Array.from({ length: 16 }, (_, i) => {
-        const ang = (i / 16) * Math.PI * 2;
-        const r = 29.5 + (i % 3) * 3.5;
-        const h = 8 + (i % 5) * 4.5;
-        return { x: Math.cos(ang) * r, z: Math.sin(ang) * r, h, w: 2.0 + (i % 2) * 0.9, rot: -ang };
-      }),
+      Array.from({ length: 18 }, (_, i) => {
+        const ang = (i / 18) * Math.PI * 2;
+        // Leave the South-East entrance boulevard wide open so nothing blocks the approach camera
+        const r = Math.sin(ang) > 0.65 && Math.cos(ang) > -0.35 ? 24.5 : 21.8 + (i % 3) * 1.4;
+        const h = 6.5 + (i % 5) * 3.1;
+        return {
+          skip: Math.sin(ang) > 0.55 && Math.cos(ang) > -0.3 && Math.cos(ang) < 0.78,
+          x: Math.cos(ang) * r,
+          z: Math.sin(ang) * r,
+          h,
+          w: 1.45 + (i % 2) * 0.55,
+          rot: -ang,
+        };
+      }).filter((b) => !b.skip),
     []
   );
 
@@ -118,7 +126,7 @@ function O2City3DInner() {
   });
 
   return (
-    <group position={O2_CITY_POS}>
+    <group position={O2_CITY_POS} scale={1.85}>
       {/* Mega O2 City Foundation Deck (Expanded New O2 World!) */}
       <mesh position={[0, 0.06, 0]} receiveShadow>
         <cylinderGeometry args={[25.0, 26.2, 0.14, 56]} />
@@ -139,15 +147,15 @@ function O2City3DInner() {
         <meshBasicMaterial color="#7DD3FC" wireframe transparent opacity={0.22} />
       </mesh>
 
-      {/* GPU-Instanced Outer Moon City Skyline Skyscrapers (1 draw call, updated once via useEffect) */}
+      {/* GPU-Instanced Inner Skyline Skyscrapers (clean horseshoe arc, open entrance boulevard) */}
       <instancedMesh ref={skylineRef} args={[undefined, undefined, skylineData.length]}>
         <boxGeometry args={[1, 1, 1]} />
         <meshStandardMaterial
           color="#1E293B"
-          emissive="#0284C7"
-          emissiveIntensity={0.28}
-          metalness={0.65}
-          roughness={0.3}
+          emissive="#0EA5E9"
+          emissiveIntensity={0.24}
+          metalness={0.68}
+          roughness={0.28}
         />
       </instancedMesh>
 

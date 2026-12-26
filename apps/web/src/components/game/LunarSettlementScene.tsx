@@ -841,7 +841,7 @@ function LunarSettlementSceneInner({
       <LunarShops3D />
 
       {/* Far-Corner Landmarks & Mega-City (Distance-streamed for smooth 60 FPS on mobile/tablet/desktop) */}
-      <DistanceCull center={[-135, 0, -135]} maxDist={165}>
+      <DistanceCull center={[-135, 0, -135]} maxDist={210}>
         <O2City3D />
       </DistanceCull>
       <DistanceCull center={[135, 0, 135]} maxDist={130}>

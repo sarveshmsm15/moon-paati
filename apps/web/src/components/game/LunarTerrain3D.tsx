@@ -18,7 +18,7 @@ const FLAT_PADS: Array<[number, number, number]> = [
   [68, 64, 8.2],     // LunarMart (SE Mid)
   [-92, 8, 8.2],     // SpiceBazaar (Far West)
   [92, 8, 8.2],      // CraterOrchard (Far East)
-  [-135, -135, 28.5], // New O2 World Mega-City (NW Corner)
+  [-135, -135, 52.0], // Colossal New O2 World Mega-City (NW Corner)
   [135, 135, 14.5],  // Mars Diorama Outpost (SE Corner)
   [135, -135, 12.5], // Command Loft Outpost (NE Corner)
   [-135, 135, 11.5], // Midnight Sanctuary (SW Corner)

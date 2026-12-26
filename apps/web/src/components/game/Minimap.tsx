@@ -227,6 +227,15 @@ function MinimapInner({
             strokeWidth="2"
             strokeDasharray="10 8"
           />
+          {/* Colossal O2 Mega City Footprint Dome Ring */}
+          <circle
+            cx={toScreen(O2_CITY_POS[0], O2_CITY_POS[2]).x}
+            cy={toScreen(O2_CITY_POS[0], O2_CITY_POS[2]).y}
+            r={46 * pxPerMeter}
+            fill="rgba(56,189,248,0.14)"
+            stroke="rgba(125,211,252,0.75)"
+            strokeWidth="2.5"
+          />
           {/* Route Guidance Line */}
           {wpPt && (
             <line
