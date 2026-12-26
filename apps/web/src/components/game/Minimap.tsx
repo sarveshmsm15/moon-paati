@@ -15,6 +15,12 @@ import {
   HOVER_ARENA_POS,
   OBSERVATORY_POS,
 } from "./MoonGolfAndArena3D";
+import {
+  CYBER_CITY_POS,
+  DOCKSIDE_CITY_POS,
+  JAPANESE_TEMPLE_POS,
+  PERSIAN_CITY_POS,
+} from "./ExpandedCities3D";
 import { Maximize2, Minimize2, Plus, Minus, LocateFixed, X } from "lucide-react";
 
 interface MinimapProps {
@@ -63,6 +69,10 @@ const LANDMARKS = [
   { pos: GOLF_CLUB_POS, code: "GOLF", name: "LUNAR GOLF CLUB", color: "#4ADE80", size: "lg" },
   { pos: HOVER_ARENA_POS, code: "ARENA", name: "HOVER RACE ARENA", color: "#38BDF8", size: "lg" },
   { pos: OBSERVATORY_POS, code: "OBS", name: "CRYSTAL OBSERVATORY", color: "#E9D5FF", size: "lg" },
+  { pos: PERSIAN_CITY_POS, code: "PERS", name: "PERSIAN OASIS CITY", color: "#FCD34D", size: "lg" },
+  { pos: DOCKSIDE_CITY_POS, code: "DOCK", name: "DOCKSIDE HARBOR", color: "#7DD3FC", size: "lg" },
+  { pos: CYBER_CITY_POS, code: "CYBR", name: "CYBER CITY 2099", color: "#F5D0FE", size: "lg" },
+  { pos: JAPANESE_TEMPLE_POS, code: "TPL", name: "JAPANESE TEMPLE", color: "#FECACA", size: "lg" },
 ];
 
 type MapFilter = "all" | "veg" | "space" | "places";

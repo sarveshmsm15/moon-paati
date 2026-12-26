@@ -87,17 +87,17 @@ function AnimatedAstronautHq({
 
     Object.entries(actions).forEach(([key, action]) => {
       if (key !== targetClip && action && action.isRunning()) {
-        action.fadeOut(0.22);
+        action.fadeOut(0.32);
       }
     });
 
     active.reset();
     active.timeScale =
-      animation === "run" ? 1.55 : animation === "walk" ? 1.15 : 1.0;
-    active.fadeIn(0.22).play();
+      animation === "run" ? 1.55 : animation === "walk" ? 1.15 : isFloating ? 0.85 : 1.0;
+    active.fadeIn(0.32).play();
 
     return () => {
-      active.fadeOut(0.18);
+      active.fadeOut(0.24);
     };
   }, [actions, names, animation, isFloating]);
 
@@ -121,39 +121,57 @@ function AstronautAvatarInner({
   const bodyRef = useRef<THREE.Group>(null);
   const wristBoneRef = useRef<THREE.Object3D | null>(null);
   const droneRef = useRef<THREE.Group>(null);
+  const thrusterRef = useRef<THREE.Group>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
   const recoilRef = useRef(0);
+  const floatBlendRef = useRef(isFloating ? 1 : 0);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
+    const dt = Math.min(delta, 0.05);
     const t = clock.getElapsedTime();
     if (isFiring) {
       recoilRef.current = 0.24;
     } else {
       recoilRef.current *= 0.82;
     }
+
+    // Smoothly blend between grounded walking (Paati's Kitchen) and smooth zero-G floating (everywhere on Moon)
+    const targetFloat = isFloating ? 1 : 0;
+    floatBlendRef.current += (targetFloat - floatBlendRef.current) * (1 - Math.exp(-5.5 * dt));
+    const fb = floatBlendRef.current;
+
+    const bobSpeed = animation === "run" ? 10.5 : animation === "walk" ? 6.5 : 0;
+    const walkBobY = bobSpeed > 0 ? Math.abs(Math.sin(t * bobSpeed)) * (animation === "run" ? 0.11 : 0.05) : 0;
+    const walkRoll = bobSpeed > 0 ? Math.sin(t * bobSpeed) * (animation === "run" ? 0.035 : 0.018) : 0;
+    const floatBobY = 0.58 + Math.sin(t * 2.15) * 0.14;
+    const floatTilt = animation === "run" ? 0.28 : animation === "walk" ? 0.14 : animation === "jump" ? -0.08 : 0.04;
+    const floatRoll = Math.sin(t * 1.45) * 0.045;
+
     if (bodyRef.current) {
-      if (isFloating) {
-        bodyRef.current.position.y = 0.72 + Math.sin(t * 2.4) * 0.16;
-        bodyRef.current.position.z = -recoilRef.current * 0.45;
-        const targetTilt = (animation === "run" ? 0.3 : animation === "walk" ? 0.16 : 0.05) - recoilRef.current * 0.3;
-        bodyRef.current.rotation.x += (targetTilt - bodyRef.current.rotation.x) * 0.18;
-        bodyRef.current.rotation.z = Math.sin(t * 1.6) * 0.05;
-      } else {
-        bodyRef.current.position.z = -recoilRef.current * 0.3;
-        bodyRef.current.rotation.x += (-recoilRef.current * 0.2 - bodyRef.current.rotation.x) * 0.18;
-        if (animation === "run") {
-          bodyRef.current.position.y = Math.abs(Math.sin(t * 11)) * 0.12;
-          bodyRef.current.rotation.z = Math.sin(t * 11) * 0.04;
-        } else if (animation === "walk") {
-          bodyRef.current.position.y = Math.abs(Math.sin(t * 7)) * 0.05;
-          bodyRef.current.rotation.z = Math.sin(t * 7) * 0.02;
-        } else {
-          bodyRef.current.position.y = 0;
-          bodyRef.current.rotation.z = 0;
-        }
-      }
+      const targetY = floatBobY * fb + walkBobY * (1 - fb);
+      bodyRef.current.position.y += (targetY - bodyRef.current.position.y) * (1 - Math.exp(-10 * dt));
+      bodyRef.current.position.z = -recoilRef.current * (0.3 + 0.15 * fb);
+      const targetTilt = floatTilt * fb - recoilRef.current * (0.2 + 0.1 * fb);
+      bodyRef.current.rotation.x += (targetTilt - bodyRef.current.rotation.x) * (1 - Math.exp(-8 * dt));
+      const targetRoll = floatRoll * fb + walkRoll * (1 - fb);
+      bodyRef.current.rotation.z += (targetRoll - bodyRef.current.rotation.z) * (1 - Math.exp(-8 * dt));
     }
+
+    if (thrusterRef.current) {
+      thrusterRef.current.visible = fb > 0.04;
+      const thrustPower =
+        (animation === "run" ? 1.45 : animation === "walk" ? 1.0 : animation === "jump" ? 1.75 : 0.55) +
+        Math.sin(t * 18) * 0.1;
+      thrusterRef.current.scale.set(0.85 + 0.2 * fb, thrustPower * fb, 0.85 + 0.2 * fb);
+    }
+
+    if (ringRef.current) {
+      const ringScale = 1 + fb * 0.16;
+      ringRef.current.scale.set(ringScale, ringScale, 1);
+    }
+
     if (droneRef.current) {
-      droneRef.current.position.y = 1.65 + Math.sin(t * 3.2) * 0.14;
+      droneRef.current.position.y = 1.65 + fb * 0.35 + Math.sin(t * 3.0) * 0.13;
       droneRef.current.rotation.y = Math.sin(t * 0.9) * 0.25;
     }
   });
@@ -185,22 +203,20 @@ function AstronautAvatarInner({
             <meshStandardMaterial color="#FEF08A" emissive="#38BDF8" emissiveIntensity={4} transparent opacity={0.95} />
           </mesh>
         )}
-        {isFloating && (
-          <group position={[0, 0.72, -0.32]}>
-            <mesh position={[-0.18, 0, 0]} rotation={[Math.PI, 0, 0]}>
-              <coneGeometry args={[0.06, 0.28, 8]} />
-              <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={2.2} transparent opacity={0.8} />
-            </mesh>
-            <mesh position={[0.18, 0, 0]} rotation={[Math.PI, 0, 0]}>
-              <coneGeometry args={[0.06, 0.28, 8]} />
-              <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={2.2} transparent opacity={0.8} />
-            </mesh>
-          </group>
-        )}
+        <group ref={thrusterRef} position={[0, 0.72, -0.32]} visible={isFloating}>
+          <mesh position={[-0.18, 0, 0]} rotation={[Math.PI, 0, 0]}>
+            <coneGeometry args={[0.06, 0.28, 8]} />
+            <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={2.2} transparent opacity={0.82} />
+          </mesh>
+          <mesh position={[0.18, 0, 0]} rotation={[Math.PI, 0, 0]}>
+            <coneGeometry args={[0.06, 0.28, 8]} />
+            <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={2.2} transparent opacity={0.82} />
+          </mesh>
+        </group>
       </group>
 
       {/* Hero Tactical Ring */}
-      <mesh position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh ref={ringRef} position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.52, 0.62, 24]} />
         <meshBasicMaterial
           color={customization.visorTint || "#38BDF8"}

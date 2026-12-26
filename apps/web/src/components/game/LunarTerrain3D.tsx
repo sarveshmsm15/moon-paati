@@ -34,6 +34,10 @@ const FLAT_PADS: Array<[number, number, number]> = [
   [205, -85, 44.0],    // Lunar Golf Club (3 Holes)
   [-215, 75, 48.0],    // Lunar Hover-Race Stadium Arena
   [0, 415, 32.0],      // Crystal Observatory & Telescope
+  [420, 185, 44.0],    // Persian Desert Oasis City
+  [-420, -200, 44.0],  // Dockside Harbor City
+  [-400, 390, 48.0],   // Neo-Lunar Cyber City 2099
+  [415, -395, 32.0],   // Japanese Pagoda Temple
 ];
 
 const CRATERS: Array<[number, number, number, number]> = [
@@ -49,7 +53,7 @@ const CRATERS: Array<[number, number, number, number]> = [
   [-8, -22, 4.0, 0.95],
 ];
 
-function terrainHeight(x: number, z: number): number {
+export function terrainHeight(x: number, z: number): number {
   // Keep settlement pads and main cross-roads flat at y = 0
   for (const [px, pz, pr] of FLAT_PADS) {
     const d = Math.hypot(x - px, z - pz);

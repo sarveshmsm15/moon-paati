@@ -9,7 +9,7 @@ import { PaatiNpc } from "./PaatiNpc";
 import { SettlementCrewNpcs } from "./SettlementCrewNpcs";
 import { AlienEnemies } from "./AlienEnemies";
 import { GlbModel } from "./GlbModel";
-import { LunarTerrain3D } from "./LunarTerrain3D";
+import { LunarTerrain3D, terrainHeight } from "./LunarTerrain3D";
 import { Ingredient3DModel, LunarCoin3D } from "./Ingredient3DModel";
 import { LunarShops3D, LUNAR_SHOPS } from "./LunarShops3D";
 import { O2City3D } from "./O2City3D";
@@ -23,6 +23,16 @@ import {
   LunarGolfClub3D,
   LunarHoverArena3D,
 } from "./MoonGolfAndArena3D";
+import {
+  CYBER_CITY_POS,
+  CyberCity3D,
+  DOCKSIDE_CITY_POS,
+  DocksideCity3D,
+  JAPANESE_TEMPLE_POS,
+  JapaneseTemple3D,
+  PERSIAN_CITY_POS,
+  PersianCity3D,
+} from "./ExpandedCities3D";
 import { getAssetPath } from "@/lib/assetPath";
 import { INGREDIENT_CATALOG } from "@moon-paati/game-core";
 import type {
@@ -367,6 +377,8 @@ function LunarSettlementSceneInner({
   }, []);
 
   const playerWrapperRef = useRef<THREE.Group>(null);
+  const inKitchenRef = useRef(false);
+  const [isPlayerFloating, setIsPlayerFloating] = useState(true);
   const shakeRef = useRef(0);
   const passedGatesRef = useRef<Set<number>>(new Set());
   const boostUntilRef = useRef(0);
@@ -623,7 +635,8 @@ function LunarSettlementSceneInner({
       }
     }
 
-    // Keep astronaut & vehicles above elevated Mars Diorama [295, 285] & Stone Monument [-340, 0]
+    // Keep astronaut & vehicles smoothly above sculpted lunar terrain, Mars Diorama [295, 285] & Stone Monument [-340, 0]
+    const baseTerrainY = terrainHeight(posRef.current.x, posRef.current.z);
     const marsDist = Math.hypot(posRef.current.x - 295, posRef.current.z - 285);
     const marsFloor =
       marsDist < 24
@@ -638,14 +651,31 @@ function LunarSettlementSceneInner({
         : cemDist < 30
           ? 2.15 * (1 - (cemDist - 24) / 6.0)
           : 0;
-    const floorY = Math.max(marsFloor, cemFloor);
+    const floorY = Math.max(baseTerrainY, marsFloor, cemFloor);
 
-    if ((k[" "] || touchJump) && posRef.current.y <= floorY + 0.02) {
+    // Reactive walking-vs-floating toggle with doorway hysteresis (walking ONLY inside Paati's Kitchen!)
+    const kitchenDist = Math.hypot(posRef.current.x, posRef.current.z + 7);
+    if (!inKitchenRef.current && kitchenDist < 7.0) {
+      inKitchenRef.current = true;
+      setIsPlayerFloating(false);
+    } else if (inKitchenRef.current && kitchenDist > 7.7) {
+      inKitchenRef.current = false;
+      setIsPlayerFloating(true);
+    }
+
+    if ((k[" "] || touchJump) && posRef.current.y <= floorY + 0.14) {
       velYRef.current = 5.6;
     }
-    velYRef.current -= 8.0 * dt;
-    posRef.current.y = Math.max(floorY, posRef.current.y + velYRef.current * dt);
-    if (posRef.current.y <= floorY && velYRef.current < 0) velYRef.current = 0;
+    if (velYRef.current > 0 || posRef.current.y > floorY + 0.32) {
+      velYRef.current -= 8.0 * dt;
+      posRef.current.y = Math.max(floorY, posRef.current.y + velYRef.current * dt);
+      if (posRef.current.y <= floorY && velYRef.current < 0) velYRef.current = 0;
+    } else {
+      // Smoothly hug undulating lunar craters & ramps without popping or sinking underground
+      velYRef.current = 0;
+      posRef.current.y += (floorY - posRef.current.y) * (1 - Math.exp(-12 * dt));
+      if (posRef.current.y < floorY) posRef.current.y = floorY;
+    }
 
     const nextAnim: AnimationState =
       posRef.current.y > floorY + 0.12 ? "jump" : isMoving ? (isSprinting ? "run" : "walk") : "idle";
@@ -866,6 +896,18 @@ function LunarSettlementSceneInner({
       </DistanceCull>
       <DistanceCull center={[0, 0, 415]} maxDist={190}>
         <CrystalObservatory3D />
+      </DistanceCull>
+      <DistanceCull center={PERSIAN_CITY_POS} maxDist={220}>
+        <PersianCity3D />
+      </DistanceCull>
+      <DistanceCull center={DOCKSIDE_CITY_POS} maxDist={220}>
+        <DocksideCity3D />
+      </DistanceCull>
+      <DistanceCull center={CYBER_CITY_POS} maxDist={230}>
+        <CyberCity3D />
+      </DistanceCull>
+      <DistanceCull center={JAPANESE_TEMPLE_POS} maxDist={200}>
+        <JapaneseTemple3D />
       </DistanceCull>
 
       {/* NE Night Market: Chinese Food Stall Plaza (1.5× spacious!) */}
@@ -1528,7 +1570,7 @@ function LunarSettlementSceneInner({
       {!isCompact && (
         <>
           <AstronautAvatar
-            position={[9.5, 0, 12.5]}
+            position={[9.5, terrainHeight(9.5, 12.5), 12.5]}
             rotationY={0.8}
             animation="walk"
             customization={kabirCustomization}
@@ -1537,7 +1579,7 @@ function LunarSettlementSceneInner({
             isFiring={false}
           />
           <AstronautAvatar
-            position={[-10.5, 0, 10.5]}
+            position={[-10.5, terrainHeight(-10.5, 10.5), 10.5]}
             rotationY={-0.6}
             animation="walk"
             customization={meeraCustomization}
@@ -1679,7 +1721,7 @@ function LunarSettlementSceneInner({
             customization={customization}
             label={displayName}
             showCompanionDrone
-            isFloating={Math.hypot(posRef.current.x, posRef.current.z + 7) >= 7.5}
+            isFloating={isPlayerFloating}
             isFiring={isFiring}
           />
         )}
@@ -1694,6 +1736,7 @@ function LunarSettlementSceneInner({
           animation={rp.animation}
           customization={rp.customization}
           label={rp.displayName}
+          isFloating={Math.hypot(rp.position.x, rp.position.z + 7) >= 7.5}
         />
       ))}
     </>
