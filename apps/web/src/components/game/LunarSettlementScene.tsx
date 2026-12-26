@@ -25,8 +25,10 @@ import {
 } from "./MoonGolfAndArena3D";
 import {
   CYBER_CITY_POS,
+  CityDeliveryPartner,
   CyberCity3D,
   DOCKSIDE_CITY_POS,
+  DeliveryBay3D,
   DocksideCity3D,
   JAPANESE_TEMPLE_POS,
   JapaneseTemple3D,
@@ -896,6 +898,15 @@ function LunarSettlementSceneInner({
       </DistanceCull>
       <DistanceCull center={[0, 0, 415]} maxDist={190}>
         <CrystalObservatory3D />
+      </DistanceCull>
+      <DistanceCull center={[0, 0, -7]} maxDist={140}>
+        <DeliveryBay3D />
+      </DistanceCull>
+      <DistanceCull center={[-278, 0, -262]} maxDist={160}>
+        <CityDeliveryPartner position={[-278, 0.14, -262]} label="O2 DELIVERY DROP-OFF" />
+      </DistanceCull>
+      <DistanceCull center={[228, 0, -298]} maxDist={160}>
+        <CityDeliveryPartner position={[228, 0.14, -298]} label="VIP DELIVERY DROP-OFF" />
       </DistanceCull>
       <DistanceCull center={PERSIAN_CITY_POS} maxDist={220}>
         <PersianCity3D />

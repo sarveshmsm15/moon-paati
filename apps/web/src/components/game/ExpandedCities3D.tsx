@@ -128,3 +128,75 @@ function JapaneseTemple3DInner() {
 }
 
 export const JapaneseTemple3D = React.memo(JapaneseTemple3DInner);
+
+/**
+ * Paati Express Delivery Bay & Drop-off Bots (CC BY 4.0 Sketchfab GLBs):
+ * - sf_delivery_scooter.glb (ramdom_sp / Neakster)
+ * - sf_delivery_bot.glb (Glowbox 3D)
+ * - sf_delivery_drone.glb (Count Infinity)
+ */
+function DeliveryBay3DInner() {
+  return (
+    <group>
+      {/* Paati's Kitchen Express Delivery Bay (right-front of kitchen, clear of stove/front door) */}
+      <group position={[9.2, 0.04, -1.8]}>
+        <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[2.7, 3.05, 32]} />
+          <meshBasicMaterial color="#F59E0B" transparent opacity={0.85} side={2} />
+        </mesh>
+        <group position={[-0.95, 0, 0.35]} rotation={[0, 0.45, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_delivery_scooter.glb" />
+          </Suspense>
+        </group>
+        <group position={[1.05, 0, 0.55]} rotation={[0, -0.35, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_delivery_bot.glb" />
+          </Suspense>
+        </group>
+        <group position={[0.1, 2.35, -0.6]} rotation={[0, -0.25, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_delivery_drone.glb" />
+          </Suspense>
+        </group>
+        <Html position={[0, 3.85, 0]} center zIndexRange={[10, 0]}>
+          <div className="px-2.5 py-0.5 bg-[#291706]/92 border border-[#F59E0B] rounded-full text-[9px] font-display font-bold uppercase text-[#FCD34D] whitespace-nowrap pointer-events-none">
+            PAATI EXPRESS • DELIVERY BAY
+          </div>
+        </Html>
+      </group>
+    </group>
+  );
+}
+
+export const DeliveryBay3D = React.memo(DeliveryBay3DInner);
+
+function CityDeliveryPartnerInner({
+  position,
+  label,
+}: {
+  position: [number, number, number];
+  label: string;
+}) {
+  return (
+    <group position={position}>
+      <group position={[-1.1, 0, 0]} rotation={[0, 0.3, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sf_delivery_bot.glb" />
+        </Suspense>
+      </group>
+      <group position={[1.2, 2.2, 0]} rotation={[0, -0.4, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sf_delivery_drone.glb" />
+        </Suspense>
+      </group>
+      <Html position={[0, 3.3, 0]} center zIndexRange={[10, 0]}>
+        <div className="px-2 py-0.5 bg-[#0B1221]/90 border border-[#F59E0B] rounded-full text-[9px] font-display font-bold uppercase text-[#FDE68A] whitespace-nowrap pointer-events-none">
+          {label}
+        </div>
+      </Html>
+    </group>
+  );
+}
+
+export const CityDeliveryPartner = React.memo(CityDeliveryPartnerInner);

@@ -20,6 +20,9 @@ import {
 } from "@moon-paati/game-core";
 import { CookingChallengeModal } from "@/components/game/CookingChallengeModal";
 import { PartyMinigamesModal } from "@/components/game/PartyMinigamesModal";
+import { GreenhouseModal, type HydroSlot } from "@/components/game/GreenhouseModal";
+import { CircuitRepairModal } from "@/components/game/CircuitRepairModal";
+import { FoodDeliveryModal, type DeliveryContract } from "@/components/game/FoodDeliveryModal";
 import type {
   AlienEnemyState,
   AnimationState,
@@ -162,6 +165,20 @@ export default function PlayPage() {
   const [dialogueIdx, setDialogueIdx] = useState<number | null>(null);
   const [showCookingModal, setShowCookingModal] = useState(false);
   const [showPartyModal, setShowPartyModal] = useState(false);
+  const [showGreenhouseModal, setShowGreenhouseModal] = useState(false);
+  const [showCircuitModal, setShowCircuitModal] = useState(false);
+  const [showDeliveryModal, setShowDeliveryModal] = useState(false);
+  const [activeDelivery, setActiveDelivery] = useState<{ contract: DeliveryContract; deadline: number } | null>(null);
+  const [deliveryTimeLeft, setDeliveryTimeLeft] = useState(0);
+  const [hydroSlots, setHydroSlots] = useState<HydroSlot[]>(() =>
+    Array.from({ length: 6 }, (_, i) => ({
+      id: i + 1,
+      cropId: i === 0 ? "curry" : null,
+      plantedAt: i === 0 ? Date.now() - 4000 : 0,
+      growMs: i === 0 ? 8000 : 0,
+      watered: false,
+    }))
+  );
   const [sessionXp, setSessionXp] = useState(0);
   const [unlockedAchievements, setUnlockedAchievements] = useState<string[]>([]);
   const [toast, setToast] = useState("");
@@ -277,6 +294,45 @@ export default function PlayPage() {
   useEffect(() => {
     if (collectedNodeIds.length >= 8) grantAchievement("collector_pro");
   }, [collectedNodeIds.length, grantAchievement]);
+
+  // Active timed food delivery countdown & arrival auto-complete
+  useEffect(() => {
+    if (!activeDelivery) return;
+    const id = window.setInterval(() => {
+      const rem = Math.max(0, Math.ceil((activeDelivery.deadline - Date.now()) / 1000));
+      setDeliveryTimeLeft(rem);
+      if (rem <= 0) {
+        playSfx("error");
+        showToast(`⏰ Delivery expired for ${activeDelivery.contract.district}! Try again!`);
+        setActiveDelivery(null);
+        setCustomWaypoint(null);
+        setCustomWaypointLabel("");
+      }
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [activeDelivery, showToast]);
+
+  useEffect(() => {
+    if (!activeDelivery) return;
+    const d = Math.hypot(
+      playerPos.x - activeDelivery.contract.destination[0],
+      playerPos.z - activeDelivery.contract.destination[2]
+    );
+    if (d <= 48) {
+      const bonus = deliveryTimeLeft > 30 ? 1.25 : 1.0;
+      const xp = Math.round(activeDelivery.contract.rewardXp * bonus * activeAbility.cookRewardMult);
+      const coins = Math.round(activeDelivery.contract.rewardCoins * bonus * activeAbility.coinBonusMult);
+      playSfx("success");
+      setSessionXp((x) => x + xp);
+      setEarnedCoins((c) => c + coins);
+      showToast(
+        `🎉 Delivered HOT to ${activeDelivery.contract.customer}! +${xp} XP • +${coins} 🪙`
+      );
+      setActiveDelivery(null);
+      setCustomWaypoint(null);
+      setCustomWaypointLabel("");
+    }
+  }, [activeDelivery, playerPos.x, playerPos.z, deliveryTimeLeft, activeAbility, showToast]);
 
   // Build unified inventory map (DB if logged in, local state if guest/static)
   const invMap: Record<string, number> = { ...guestInventory };
@@ -513,19 +569,13 @@ export default function PlayPage() {
         return;
       }
       if (target.kind === "irrigation") {
-        playSfx("success");
-        setIrrigationDone(true);
-        showToast("Greenhouse Irrigation activated! Crops are ready to harvest!");
+        playSfx("click");
+        setShowGreenhouseModal(true);
         return;
       }
       if (target.kind === "oxygen") {
-        playSfx("success");
-        setRepairedLocal(true);
-        if (wsRef.current?.readyState === WebSocket.OPEN && activeRoomCode) {
-          wsRef.current.send(JSON.stringify({ type: "world_interact", action: "repair_oxygen" }));
-        } else {
-          showToast("Oxygen & Supply Lock repaired! Bonus supplies unlocked!");
-        }
+        playSfx("click");
+        setShowCircuitModal(true);
         return;
       }
       if (target.kind === "vehicle_bike") {
@@ -1022,6 +1072,21 @@ export default function PlayPage() {
               {activeRoomCode} ({remotePlayers.length + 1})
             </div>
           )}
+          <button
+            type="button"
+            data-testid="delivery-btn"
+            onClick={() => {
+              playSfx("click");
+              setShowDeliveryModal(true);
+            }}
+            className={`px-2 lg:px-3 py-0.5 lg:py-1 rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase flex items-center gap-1 transition-colors ${
+              activeDelivery
+                ? "bg-[#F59E0B] text-[#18100A] animate-pulse"
+                : "bg-[#B45309] hover:bg-[#D97706] text-white"
+            }`}
+          >
+            🚚 <span className="hidden sm:inline">{activeDelivery ? `${deliveryTimeLeft}s` : "Deliver"}</span>
+          </button>
           <button
             type="button"
             data-testid="party-games-btn"
@@ -1604,6 +1669,36 @@ export default function PlayPage() {
         />
       )}
 
+      {/* ACTIVE FOOD DELIVERY COUNTDOWN & AUTO-COMPLETION */}
+      {activeDelivery && (
+        <div className="fixed top-14 lg:top-16 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#24180F]/95 border-2 border-[#F59E0B] shadow-2xl text-[11px] lg:text-xs font-display font-bold text-[#FCD34D]">
+          <span>
+            {activeDelivery.contract.emoji} {activeDelivery.contract.district}
+          </span>
+          <span className="font-mono text-white">⏱ {deliveryTimeLeft}s</span>
+          <span className="font-mono text-[#86EFAC]">
+            {Math.round(
+              Math.hypot(
+                playerPos.x - activeDelivery.contract.destination[0],
+                playerPos.z - activeDelivery.contract.destination[2]
+              )
+            )}
+            m
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveDelivery(null);
+              setCustomWaypoint(null);
+              setCustomWaypointLabel("");
+            }}
+            className="text-[10px] text-red-300 hover:text-white uppercase"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       {/* IN-WORLD PARTY MINI-GAMES ARENA */}
       {showPartyModal && (
         <PartyMinigamesModal
@@ -1616,6 +1711,69 @@ export default function PlayPage() {
             grantAchievement("party_star");
             showToast(`Party Reward! +${finalXp} XP • +${finalCoins} 🪙 Lunar Coins`);
           }}
+        />
+      )}
+
+      {/* HYDROPONIC GREENHOUSE PLANTING & REGROWTH MODAL */}
+      {showGreenhouseModal && (
+        <GreenhouseModal
+          slots={hydroSlots}
+          ability={activeAbility}
+          onUpdateSlots={setHydroSlots}
+          onIrrigateAll={() => {
+            setIrrigationDone(true);
+            showToast("💧 Automated Irrigation Active! All bays boosted!");
+          }}
+          onHarvest={(itemId, qty, xp, cropName) => {
+            playSfx("collect");
+            setGuestInventory((prev) => ({ ...prev, [itemId]: (prev[itemId] ?? 0) + qty }));
+            setSessionXp((x) => x + xp);
+            setEarnedCoins((c) => c + 15);
+            showToast(`🌱 Harvested ${qty}× ${cropName}! +${xp} XP • +15 🪙`);
+          }}
+          onClose={() => setShowGreenhouseModal(false)}
+        />
+      )}
+
+      {/* SCI-FI RESEARCH LAB CIRCUIT REPAIR PUZZLE */}
+      {showCircuitModal && (
+        <CircuitRepairModal
+          ability={activeAbility}
+          alreadyRepaired={repairedLocal}
+          onSolved={(moves, xp, coins) => {
+            setRepairedLocal(true);
+            setSessionXp((x) => x + xp);
+            setEarnedCoins((c) => c + coins);
+            if (wsRef.current?.readyState === WebSocket.OPEN && activeRoomCode) {
+              wsRef.current.send(JSON.stringify({ type: "world_interact", action: "repair_oxygen" }));
+            }
+            showToast(`⚡ O2 Relay Restored in ${moves} moves! +${xp} XP • +${coins} 🪙`);
+          }}
+          onClose={() => setShowCircuitModal(false)}
+        />
+      )}
+
+      {/* FOOD DELIVERY DISPATCH MODAL */}
+      {showDeliveryModal && (
+        <FoodDeliveryModal
+          activeId={activeDelivery?.contract.id ?? null}
+          onStart={(contract) => {
+            const deadline = Date.now() + contract.timeLimitSec * 1000;
+            setActiveDelivery({ contract, deadline });
+            setDeliveryTimeLeft(contract.timeLimitSec);
+            setCustomWaypoint(contract.destination);
+            setCustomWaypointLabel(`DELIVER: ${contract.district}`);
+            setShowDeliveryModal(false);
+            playSfx("success");
+            showToast(`🚚 Order accepted! Follow the waypoint to ${contract.district}!`);
+          }}
+          onCancel={() => {
+            setActiveDelivery(null);
+            setCustomWaypoint(null);
+            setCustomWaypointLabel("");
+            showToast("Delivery run cancelled.");
+          }}
+          onClose={() => setShowDeliveryModal(false)}
         />
       )}
 
