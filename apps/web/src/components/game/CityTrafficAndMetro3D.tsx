@@ -13,6 +13,7 @@ import { GlbModel } from "./GlbModel";
 function CityTrafficAndMetro3DInner({ isCompact = false }: { isCompact?: boolean }) {
   const taxiRefs = useRef<Array<THREE.Group | null>>([]);
   const metroRef = useRef<THREE.Group>(null);
+  const shuttleRef = useRef<THREE.Group>(null);
 
   const taxiCount = isCompact ? 3 : 6;
   const taxiConfigs = useMemo(
@@ -55,6 +56,17 @@ function CityTrafficAndMetro3DInner({ isCompact = false }: { isCompact?: boolean
       );
       metroRef.current.rotation.y = -a;
     }
+
+    if (shuttleRef.current) {
+      const sa = -t * 0.08 + 1.2;
+      shuttleRef.current.position.set(
+        Math.cos(sa) * 195,
+        46 + Math.sin(t * 0.6) * 3.5,
+        Math.sin(sa) * 195
+      );
+      shuttleRef.current.rotation.y = -sa + Math.PI;
+      shuttleRef.current.rotation.z = Math.sin(t * 0.5) * 0.08;
+    }
   });
 
   return (
@@ -85,6 +97,13 @@ function CityTrafficAndMetro3DInner({ isCompact = false }: { isCompact?: boolean
           <boxGeometry args={[1.4, 0.16, 12.8]} />
           <meshBasicMaterial color="#38BDF8" />
         </mesh>
+      </group>
+
+      {/* High-Altitude Patrolling Sci-Fi Space Shuttle (sf_space_shuttle.glb) */}
+      <group ref={shuttleRef}>
+        <Suspense fallback={null}>
+          <GlbModel file="sf_space_shuttle.glb" scale={1.15} />
+        </Suspense>
       </group>
 
       {/* Autonomous Flying Neon Taxis (sf_flying_taxi.glb) */}

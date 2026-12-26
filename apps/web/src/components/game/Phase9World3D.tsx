@@ -82,20 +82,21 @@ function LunarSportsComplex3DInner() {
           <planeGeometry args={[16, 26]} />
           <meshStandardMaterial color="#15803D" roughness={0.82} />
         </mesh>
+        {/* Real Sketchfab CC-BY 4.0 Soccer Goals (sf_soccer_goal.glb) */}
         {[-12.2, 12.2].map((gz) => (
-          <group key={gz} position={[0, 0, gz]}>
-            <mesh position={[-3.2, 1.8, 0]}>
-              <boxGeometry args={[0.25, 3.6, 0.25]} />
-              <meshStandardMaterial color="#FFFFFF" />
-            </mesh>
-            <mesh position={[3.2, 1.8, 0]}>
-              <boxGeometry args={[0.25, 3.6, 0.25]} />
-              <meshStandardMaterial color="#FFFFFF" />
-            </mesh>
-            <mesh position={[0, 3.6, 0]}>
-              <boxGeometry args={[6.6, 0.25, 0.25]} />
-              <meshStandardMaterial color="#FFFFFF" />
-            </mesh>
+          <group key={gz} position={[0, 0, gz]} rotation={[0, gz > 0 ? Math.PI : 0, 0]}>
+            <Suspense fallback={null}>
+              <GlbModel
+                file="sf_soccer_goal.glb"
+                scale={1.0}
+                fallback={
+                  <mesh position={[0, 1.8, 0]}>
+                    <boxGeometry args={[6.6, 3.6, 0.25]} />
+                    <meshStandardMaterial color="#FFFFFF" />
+                  </mesh>
+                }
+              />
+            </Suspense>
           </group>
         ))}
       </group>
@@ -165,16 +166,31 @@ function LunarWaterPark3DInner() {
         </mesh>
       </group>
 
-      {/* Floating Pool Rings */}
+      {/* Floating Pool Inflatable Floats (sf_pool_float.glb) */}
       {[
-        [-5, 0.28, 6, "#F472B6"],
-        [6, 0.28, 4, "#FACC15"],
-        [1, 0.28, -5, "#4ADE80"],
-      ].map(([x, y, z, col], i) => (
-        <mesh key={i} position={[x as number, y as number, z as number]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[1.25, 0.38, 10, 22]} />
-          <meshStandardMaterial color={col as string} emissive={col as string} emissiveIntensity={0.4} />
-        </mesh>
+        [-5, 0.22, 6, 0.4],
+        [6, 0.22, 4, -0.9],
+        [1, 0.22, -5, 1.2],
+      ].map(([x, y, z, ry], i) => (
+        <group key={i} position={[x, y, z]} rotation={[0, ry, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_pool_float.glb" scale={1.45} />
+          </Suspense>
+        </group>
+      ))}
+
+      {/* Tropical Coconut Palm Trees framing the Water Park (sf_palm_tree.glb) */}
+      {[
+        [-19, 0.14, 14, 0.3],
+        [19, 0.14, 12, 1.8],
+        [18, 0.14, -14, -0.8],
+        [-20, 0.14, -8, 2.4],
+      ].map(([px, py, pz, ry], i) => (
+        <group key={i} position={[px, py, pz]} rotation={[0, ry, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_palm_tree.glb" scale={1.1} />
+          </Suspense>
+        </group>
       ))}
 
       <Html position={[0, 16, 0]} center zIndexRange={[10, 0]}>

@@ -82,6 +82,28 @@ function AnimatedPetDog() {
   );
 }
 
+function AnimatedPetFox() {
+  const url = getAssetPath("/models/sf_pet_fox.glb");
+  const { scene, animations } = useGLTF(url);
+  const ref = useRef<THREE.Group>(null);
+  const cloned = useMemo(() => cloneSkinned(scene) as THREE.Group, [scene]);
+  const { actions, names } = useAnimations(animations, ref);
+  useEffect(() => {
+    if (!names.length) return;
+    const clip = names.find((n) => /idle|survey|walk/i.test(n)) || names[0];
+    const act = actions[clip];
+    act?.reset().fadeIn(0.2).play();
+    return () => {
+      act?.fadeOut(0.15);
+    };
+  }, [actions, names]);
+  return (
+    <group ref={ref}>
+      <primitive object={cloned} />
+    </group>
+  );
+}
+
 function AnimatedCarousel() {
   const url = getAssetPath("/models/sf_carousel.glb");
   const { scene, animations } = useGLTF(url);
@@ -109,14 +131,12 @@ function AnimatedCarousel() {
  */
 function LunarAmusementPark3DInner() {
   const ferrisRef = useRef<THREE.Group>(null);
-  const carouselRef = useRef<THREE.Group>(null);
-  const coasterCarRef = useRef<THREE.Mesh>(null);
+  const coasterCarRef = useRef<THREE.Group>(null);
   const swingRef = useRef<THREE.Group>(null);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
     if (ferrisRef.current) ferrisRef.current.rotation.z = t * 0.25;
-    if (carouselRef.current) carouselRef.current.rotation.y = t * 0.65;
     if (swingRef.current) swingRef.current.rotation.y = -t * 0.9;
     if (coasterCarRef.current) {
       const a = t * 0.95;
@@ -128,8 +148,6 @@ function LunarAmusementPark3DInner() {
       coasterCarRef.current.rotation.y = -a;
     }
   });
-
-  const cabins = useMemo(() => Array.from({ length: 10 }, (_, i) => (i / 10) * Math.PI * 2), []);
 
   return (
     <group position={AMUSEMENT_PARK_POS}>
@@ -187,16 +205,43 @@ function LunarAmusementPark3DInner() {
         </group>
       </group>
 
-      {/* Banked Lunar Roller Coaster Loop + Moving Coaster Car */}
+      {/* Banked Lunar Roller Coaster Loop + Real Sketchfab Bullet Coaster Car (sf_coaster_car.glb) */}
       <group position={[4, 0.14, 2]}>
         <mesh position={[0, 4.2, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.25, 0.95, 1]}>
           <torusGeometry args={[14.5, 0.35, 8, 48]} />
           <meshStandardMaterial color="#22D3EE" emissive="#0891B2" emissiveIntensity={1.25} />
         </mesh>
-        <mesh ref={coasterCarRef}>
-          <boxGeometry args={[2.2, 1.2, 3.8]} />
-          <meshStandardMaterial color="#FACC15" emissive="#F59E0B" emissiveIntensity={1.5} />
-        </mesh>
+        <group ref={coasterCarRef}>
+          <Suspense fallback={null}>
+            <GlbModel
+              file="sf_coaster_car.glb"
+              scale={1.35}
+              rotation={[0, Math.PI / 2, 0]}
+              fallback={
+                <mesh>
+                  <boxGeometry args={[2.2, 1.2, 3.8]} />
+                  <meshStandardMaterial color="#FACC15" emissive="#F59E0B" emissiveIntensity={1.5} />
+                </mesh>
+              }
+            />
+          </Suspense>
+        </group>
+      </group>
+
+      {/* Arcade Gaming Cabinets Trio (sf_arcade_cabinet.glb) */}
+      {[-3, 0, 3].map((ax) => (
+        <group key={ax} position={[ax - 18, 0.14, -18]} rotation={[0, 0.55, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="sf_arcade_cabinet.glb" scale={1.15} />
+          </Suspense>
+        </group>
+      ))}
+
+      {/* Futuristic Hoverboard Display Pad (sf_hoverboard.glb) */}
+      <group position={[21, 0.95, -5]} rotation={[0, -0.6, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sf_hoverboard.glb" scale={2.8} />
+        </Suspense>
       </group>
 
       {/* Zero-G Bounce Trampoline Pad */}
@@ -254,7 +299,7 @@ function MoonPetWorld3DInner() {
         <coneGeometry args={[3.4, 1.8, 4]} />
         <meshStandardMaterial color="#F472B6" roughness={0.5} />
       </mesh>
-      {/* Real Sketchfab CC-BY Animated Stylized Cat & Puppy Mascots */}
+      {/* Real Sketchfab CC-BY Animated Stylized Cat, Puppy, Fox & Bunny Mascots */}
       <group position={[3.2, 0.16, 2.5]} scale={1.85}>
         <Suspense fallback={null}>
           <AnimatedPetCat />
@@ -263,6 +308,16 @@ function MoonPetWorld3DInner() {
       <group position={[0.4, 0.16, 4.6]} scale={1.6} rotation={[0, 0.55, 0]}>
         <Suspense fallback={null}>
           <AnimatedPetDog />
+        </Suspense>
+      </group>
+      <group position={[5.6, 0.16, -2.0]} scale={1.45} rotation={[0, -1.1, 0]}>
+        <Suspense fallback={null}>
+          <AnimatedPetFox />
+        </Suspense>
+      </group>
+      <group position={[-2.2, 0.16, 5.2]} scale={1.6} rotation={[0, 0.85, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="sf_pet_rabbit.glb" />
         </Suspense>
       </group>
       <Html position={[0, 15.5, 0]} center zIndexRange={[10, 0]}>
@@ -367,9 +422,17 @@ function PlayerHomePlot3DInner({
         const fz = 3.2 + f.gz * 2.1;
         return (
           <group key={f.uid} position={[fx, 0.14, fz]} rotation={[0, f.rot * (Math.PI / 2), 0]}>
-            {f.itemId === "sofa" || f.itemId === "bed" ? (
+            {f.itemId === "sofa" ? (
               <Suspense fallback={null}>
                 <GlbModel file="sf_sofa.glb" />
+              </Suspense>
+            ) : f.itemId === "bed" ? (
+              <Suspense fallback={null}>
+                <GlbModel file="sf_bed.glb" scale={1.05} />
+              </Suspense>
+            ) : f.itemId === "table" || f.itemId === "desk" ? (
+              <Suspense fallback={null}>
+                <GlbModel file="sf_table.glb" scale={1.2} />
               </Suspense>
             ) : (
               <mesh position={[0, def.height * 0.5, 0]}>
@@ -491,12 +554,22 @@ function ExpeditionCaves3DInner({
                 emissiveIntensity={opened ? 0.1 : 1.4}
               />
             </mesh>
-            {/* Glowing Unopened Treasure Chest */}
+            {/* Real Sketchfab CC-BY 4.0 Treasure Chest (sf_treasure_chest.glb) */}
             {!opened && (
-              <mesh position={[0, 0.65, 1.2]}>
-                <boxGeometry args={[1.6, 1.1, 1.1]} />
-                <meshStandardMaterial color="#FACC15" emissive="#F59E0B" emissiveIntensity={1.2} metalness={0.6} roughness={0.28} />
-              </mesh>
+              <group position={[0, 0.12, 1.4]} rotation={[0, 0.2, 0]}>
+                <Suspense fallback={null}>
+                  <GlbModel
+                    file="sf_treasure_chest.glb"
+                    scale={1.35}
+                    fallback={
+                      <mesh position={[0, 0.55, 0]}>
+                        <boxGeometry args={[1.6, 1.1, 1.1]} />
+                        <meshStandardMaterial color="#FACC15" emissive="#F59E0B" emissiveIntensity={1.2} metalness={0.6} roughness={0.28} />
+                      </mesh>
+                    }
+                  />
+                </Suspense>
+              </group>
             )}
             <Html position={[0, 7.2, 0]} center zIndexRange={[10, 0]}>
               <div className="px-2.5 py-0.5 bg-[#0F172A]/92 border border-[#FACC15] rounded-full text-[9px] font-display font-bold uppercase text-[#FDE68A] whitespace-nowrap pointer-events-none">
