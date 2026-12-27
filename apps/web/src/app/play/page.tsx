@@ -43,6 +43,7 @@ import { Phase9LifeModal } from "@/components/game/Phase9LifeModal";
 import { BotVipeAndPlanetsModal } from "@/components/game/BotVipeAndPlanetsModal";
 import { IngredientHuntModal } from "@/components/game/IngredientHuntModal";
 import { World100kModal } from "@/components/game/World100kModal";
+import { CraftAndSocialModal } from "@/components/game/CraftAndSocialModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -157,6 +158,9 @@ export default function PlayPage() {
   const [showBotModal, setShowBotModal] = useState(false);
   const [showHuntModal, setShowHuntModal] = useState(false);
   const [showWorld100kModal, setShowWorld100kModal] = useState(false);
+  const [showCraftModal, setShowCraftModal] = useState(false);
+  const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
+  const [bestLapSec, setBestLapSec] = useState<number | null>(null);
   const [discoveredSectors, setDiscoveredSectors] = useState<string[]>(["S44"]);
   const [huntProgress, setHuntProgress] = useState<HuntProgressState>(INITIAL_HUNT_PROGRESS);
   const [botUpgrades, setBotUpgrades] = useState<string[]>([]);
@@ -373,6 +377,12 @@ export default function PlayPage() {
 
   useEffect(() => {
     try {
+      const mRaw = localStorage.getItem("moonpaati_m79_v1");
+      if (mRaw) {
+        const parsed = JSON.parse(mRaw) as { claimed?: string[]; bestLapSec?: number | null };
+        if (Array.isArray(parsed.claimed)) setClaimedExpAchievements(parsed.claimed);
+        if (typeof parsed.bestLapSec === "number") setBestLapSec(parsed.bestLapSec);
+      }
       const wRaw = localStorage.getItem("moonpaati_world100k_v1");
       if (wRaw) {
         const parsed = JSON.parse(wRaw) as string[];
@@ -557,6 +567,12 @@ export default function PlayPage() {
 
   useEffect(() => {
     try {
+      const mRaw = localStorage.getItem("moonpaati_m79_v1");
+      if (mRaw) {
+        const parsed = JSON.parse(mRaw) as { claimed?: string[]; bestLapSec?: number | null };
+        if (Array.isArray(parsed.claimed)) setClaimedExpAchievements(parsed.claimed);
+        if (typeof parsed.bestLapSec === "number") setBestLapSec(parsed.bestLapSec);
+      }
       const wRaw = localStorage.getItem("moonpaati_world100k_v1");
       if (wRaw) {
         const parsed = JSON.parse(wRaw) as string[];
@@ -1577,6 +1593,17 @@ export default function PlayPage() {
               {activeRoomCode} ({remotePlayers.length + 1})
             </div>
           )}
+          <button
+            type="button"
+            data-testid="craft-hub-btn"
+            onClick={() => {
+              playSfx("click");
+              setShowCraftModal(true);
+            }}
+            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-gradient-to-r from-[#f59e0b] to-[#ea580c] hover:brightness-110 rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-black flex items-center gap-1 transition-all"
+          >
+            ⚒️ <span className="hidden sm:inline">Craft</span>
+          </button>
           <button
             type="button"
             data-testid="world100k-hub-btn"
@@ -2712,6 +2739,68 @@ export default function PlayPage() {
             showToast(`📡 Waypoint set: ${label}`);
           }}
           onClose={() => setShowBotModal(false)}
+        />
+      )}
+
+      {/* MILESTONES 7-9: CRAFTING, RACING & ACHIEVEMENTS MODAL */}
+      {showCraftModal && (
+        <CraftAndSocialModal
+          inventory={invMap}
+          claimedAchievementIds={claimedExpAchievements}
+          bestLapSec={bestLapSec}
+          onCraft={(inputs, outputItemId, outputQty, xp, name) => {
+            setGuestInventory((prev) => {
+              const next = { ...prev };
+              for (const [k, v] of Object.entries(inputs)) {
+                next[k] = Math.max(0, (next[k] ?? 0) - v);
+              }
+              next[outputItemId] = (next[outputItemId] ?? 0) + outputQty;
+              return next;
+            });
+            setSessionXp((x) => x + xp);
+            showToast(`⚒️ Crafted ${name}! +${xp} XP`);
+          }}
+          onCompleteLap={(lapSec) => {
+            setBestLapSec((prev) => {
+              const next = prev === null ? lapSec : Math.min(prev, lapSec);
+              try {
+                localStorage.setItem(
+                  "moonpaati_m79_v1",
+                  JSON.stringify({ claimed: claimedExpAchievements, bestLapSec: next })
+                );
+              } catch {
+                // ignore
+              }
+              return next;
+            });
+            setEarnedCoins((c) => c + 120);
+            setSessionXp((x) => x + 180);
+            showToast(`🏁 Lap Complete in ${lapSec}s! +120 🪙`);
+          }}
+          onClaimAchievement={(id, c, xp, title) => {
+            setClaimedExpAchievements((prev) => {
+              if (prev.includes(id)) return prev;
+              const next = [...prev, id];
+              try {
+                localStorage.setItem(
+                  "moonpaati_m79_v1",
+                  JSON.stringify({ claimed: next, bestLapSec })
+                );
+              } catch {
+                // ignore
+              }
+              return next;
+            });
+            setEarnedCoins((prev) => prev + c);
+            setSessionXp((x) => x + xp);
+            showToast(`🏆 Unlocked: ${title}! +${c} 🪙`);
+          }}
+          onSetWaypoint={(pos, label) => {
+            setCustomWaypoint(pos);
+            setCustomWaypointLabel(label);
+            showToast(`🏁 Waypoint: ${label}`);
+          }}
+          onClose={() => setShowCraftModal(false)}
         />
       )}
 
