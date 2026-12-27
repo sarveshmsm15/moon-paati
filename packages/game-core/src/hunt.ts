@@ -588,7 +588,7 @@ export const SKETCHFAB_ASSET_AUDIT = [
   { category: "Kenney Survival, Food & Nature (115 GLBs)", asset: "kv_* (45 survival) + kf_* (35 food) + kn_* (35 nature)", status: "Verified Local GLB", license: "CC0 1.0 Public Domain", notes: "Official Kenney.nl packs (1.73 MB total) — chests, barrels, bridges & crops." },
   { category: "Poly.pizza Hunt Props (23 GLBs)", asset: "Crystals, jewels, chest, crown, 9 crops, dome, greenhouse, temple & 4 tools", status: "Optimized & Live", license: "CC0 / CC BY 3.0", notes: "Normalized, bottom-aligned & 512px texture-capped in Blender 5.3." },
   { category: "Base Moon Universe (197 GLBs)", asset: "Cities, vehicles, pets, characters, landmarks & props", status: "Verified Local GLB", license: "CC BY 4.0 / Project", notes: "Two-tier DistanceCull across 2400m × 2400m Moon." },
-  { category: "Total Active Library", asset: "446 verified local GLBs (197 base + 29 Poly.pizza + 220 Kenney CC0)", status: "Production Ready", license: "CC0 / CC BY", notes: "Zero CC BY-NC or paid assets; Sketchfab returned 504 during initial fetch." },
+  { category: "Total Active Library", asset: "666 SHA-256 unique local GLBs (197 base + 29 Poly.pizza + 440 Kenney CC0)", status: "Production Ready", license: "CC0 / CC BY", notes: "Zero duplicates, zero NC/paid assets. Manifests saved in public/assets/." },
 ];
 
 /**

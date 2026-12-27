@@ -1,0 +1,22 @@
+{
+  "sources": [
+    {
+      "name": "Kenney.nl 3D Kits (Space, Modular Space, Survival, Food, Nature)",
+      "creator": "Kenney",
+      "license": "CC0 1.0 Public Domain",
+      "url": "https://kenney.nl/assets"
+    },
+    {
+      "name": "Poly.pizza Hunt Pack (29 models)",
+      "creator": "Quaternius, Kenney, Poly by Google, Meli M, NateGazzard, Zsky, Zoe XR, QuestionMark, J-Toastie",
+      "license": "CC0 / CC BY 3.0",
+      "url": "https://poly.pizza/"
+    },
+    {
+      "name": "Base Moon Paati Library (197 models)",
+      "creator": "Verified Project & CC BY 4.0 Sketchfab creators",
+      "license": "CC BY 4.0 / Project",
+      "url": "https://sarveshmsm15.github.io/moon-paati/"
+    }
+  ]
+}

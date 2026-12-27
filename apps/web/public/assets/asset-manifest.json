@@ -1,0 +1,4002 @@
+{
+  "totalUniqueGlbs": 666,
+  "totalSizeMB": 204.17,
+  "assets": [
+    {
+      "file": "astronaut.glb",
+      "path": "/models/astronaut.glb",
+      "sizeBytes": 376380,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "astronaut_hq.glb",
+      "path": "/models/astronaut_hq.glb",
+      "sizeBytes": 5021508,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "botanist.glb",
+      "path": "/models/botanist.glb",
+      "sizeBytes": 455616,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "chef.glb",
+      "path": "/models/chef.glb",
+      "sizeBytes": 440020,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "coin.glb",
+      "path": "/models/coin.glb",
+      "sizeBytes": 9404,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "commander.glb",
+      "path": "/models/commander.glb",
+      "sizeBytes": 429332,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "crystal.glb",
+      "path": "/models/crystal.glb",
+      "sizeBytes": 8152,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "drone.glb",
+      "path": "/models/drone.glb",
+      "sizeBytes": 58012,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "green_alien.glb",
+      "path": "/models/green_alien.glb",
+      "sizeBytes": 131608,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "helper_robot.glb",
+      "path": "/models/helper_robot.glb",
+      "sizeBytes": 26552,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "indian_flag.glb",
+      "path": "/models/indian_flag.glb",
+      "sizeBytes": 27512,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "kf2_carton.glb",
+      "path": "/models/kf2_carton.glb",
+      "sizeBytes": 9352,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cauliflower.glb",
+      "path": "/models/kf2_cauliflower.glb",
+      "sizeBytes": 16592,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_celery_stick.glb",
+      "path": "/models/kf2_celery_stick.glb",
+      "sizeBytes": 5964,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cheese.glb",
+      "path": "/models/kf2_cheese.glb",
+      "sizeBytes": 60976,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cheese_cut.glb",
+      "path": "/models/kf2_cheese_cut.glb",
+      "sizeBytes": 13456,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cheese_slicer.glb",
+      "path": "/models/kf2_cheese_slicer.glb",
+      "sizeBytes": 5496,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cherries.glb",
+      "path": "/models/kf2_cherries.glb",
+      "sizeBytes": 13516,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_chinese.glb",
+      "path": "/models/kf2_chinese.glb",
+      "sizeBytes": 19384,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_chocolate.glb",
+      "path": "/models/kf2_chocolate.glb",
+      "sizeBytes": 12652,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_chocolate_wrapper.glb",
+      "path": "/models/kf2_chocolate_wrapper.glb",
+      "sizeBytes": 11720,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_chopstic_decorative.glb",
+      "path": "/models/kf2_chopstic_decorative.glb",
+      "sizeBytes": 5416,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_chopstick.glb",
+      "path": "/models/kf2_chopstick.glb",
+      "sizeBytes": 3008,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cocktail.glb",
+      "path": "/models/kf2_cocktail.glb",
+      "sizeBytes": 14128,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_coconut.glb",
+      "path": "/models/kf2_coconut.glb",
+      "sizeBytes": 8984,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_coconut_half.glb",
+      "path": "/models/kf2_coconut_half.glb",
+      "sizeBytes": 8308,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cookie.glb",
+      "path": "/models/kf2_cookie.glb",
+      "sizeBytes": 7532,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cookie_chocolate.glb",
+      "path": "/models/kf2_cookie_chocolate.glb",
+      "sizeBytes": 12344,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cooking_fork.glb",
+      "path": "/models/kf2_cooking_fork.glb",
+      "sizeBytes": 4872,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cooking_knife.glb",
+      "path": "/models/kf2_cooking_knife.glb",
+      "sizeBytes": 5380,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cooking_knife_chopping.glb",
+      "path": "/models/kf2_cooking_knife_chopping.glb",
+      "sizeBytes": 7796,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cooking_spatula.glb",
+      "path": "/models/kf2_cooking_spatula.glb",
+      "sizeBytes": 6144,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cooking_spoon.glb",
+      "path": "/models/kf2_cooking_spoon.glb",
+      "sizeBytes": 6796,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_corn.glb",
+      "path": "/models/kf2_corn.glb",
+      "sizeBytes": 14284,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_corn_dog.glb",
+      "path": "/models/kf2_corn_dog.glb",
+      "sizeBytes": 9152,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_croissant.glb",
+      "path": "/models/kf2_croissant.glb",
+      "sizeBytes": 14352,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cup.glb",
+      "path": "/models/kf2_cup.glb",
+      "sizeBytes": 8008,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cup_coffee.glb",
+      "path": "/models/kf2_cup_coffee.glb",
+      "sizeBytes": 7872,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cup_saucer.glb",
+      "path": "/models/kf2_cup_saucer.glb",
+      "sizeBytes": 7848,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cup_tea.glb",
+      "path": "/models/kf2_cup_tea.glb",
+      "sizeBytes": 9780,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cupcake.glb",
+      "path": "/models/kf2_cupcake.glb",
+      "sizeBytes": 22724,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cutting_board.glb",
+      "path": "/models/kf2_cutting_board.glb",
+      "sizeBytes": 10652,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cutting_board_japanese.glb",
+      "path": "/models/kf2_cutting_board_japanese.glb",
+      "sizeBytes": 9864,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_cutting_board_round.glb",
+      "path": "/models/kf2_cutting_board_round.glb",
+      "sizeBytes": 12608,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_dim_sum.glb",
+      "path": "/models/kf2_dim_sum.glb",
+      "sizeBytes": 7180,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_donut.glb",
+      "path": "/models/kf2_donut.glb",
+      "sizeBytes": 11360,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_donut_chocolate.glb",
+      "path": "/models/kf2_donut_chocolate.glb",
+      "sizeBytes": 12568,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_donut_sprinkles.glb",
+      "path": "/models/kf2_donut_sprinkles.glb",
+      "sizeBytes": 20008,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_egg.glb",
+      "path": "/models/kf2_egg.glb",
+      "sizeBytes": 6044,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_egg_cooked.glb",
+      "path": "/models/kf2_egg_cooked.glb",
+      "sizeBytes": 6752,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_egg_cup.glb",
+      "path": "/models/kf2_egg_cup.glb",
+      "sizeBytes": 6992,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_egg_half.glb",
+      "path": "/models/kf2_egg_half.glb",
+      "sizeBytes": 8256,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_eggplant.glb",
+      "path": "/models/kf2_eggplant.glb",
+      "sizeBytes": 13416,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_fish.glb",
+      "path": "/models/kf2_fish.glb",
+      "sizeBytes": 31672,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_fish_bones.glb",
+      "path": "/models/kf2_fish_bones.glb",
+      "sizeBytes": 34068,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_frappe.glb",
+      "path": "/models/kf2_frappe.glb",
+      "sizeBytes": 22548,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_fries.glb",
+      "path": "/models/kf2_fries.glb",
+      "sizeBytes": 59228,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_fries_empty.glb",
+      "path": "/models/kf2_fries_empty.glb",
+      "sizeBytes": 11376,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_frikandel_speciaal.glb",
+      "path": "/models/kf2_frikandel_speciaal.glb",
+      "sizeBytes": 25532,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_frying_pan.glb",
+      "path": "/models/kf2_frying_pan.glb",
+      "sizeBytes": 19216,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_frying_pan_lid.glb",
+      "path": "/models/kf2_frying_pan_lid.glb",
+      "sizeBytes": 13856,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_ginger_bread.glb",
+      "path": "/models/kf2_ginger_bread.glb",
+      "sizeBytes": 7756,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_ginger_bread_cutter.glb",
+      "path": "/models/kf2_ginger_bread_cutter.glb",
+      "sizeBytes": 11972,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_glass.glb",
+      "path": "/models/kf2_glass.glb",
+      "sizeBytes": 4216,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_glass_wine.glb",
+      "path": "/models/kf2_glass_wine.glb",
+      "sizeBytes": 23984,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf2_grapes.glb",
+      "path": "/models/kf2_grapes.glb",
+      "sizeBytes": 58992,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_advocado_half.glb",
+      "path": "/models/kf_advocado_half.glb",
+      "sizeBytes": 11240,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_apple.glb",
+      "path": "/models/kf_apple.glb",
+      "sizeBytes": 14376,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_apple_half.glb",
+      "path": "/models/kf_apple_half.glb",
+      "sizeBytes": 10948,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_avocado.glb",
+      "path": "/models/kf_avocado.glb",
+      "sizeBytes": 6076,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_bacon.glb",
+      "path": "/models/kf_bacon.glb",
+      "sizeBytes": 5696,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_bacon_raw.glb",
+      "path": "/models/kf_bacon_raw.glb",
+      "sizeBytes": 5708,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_bag.glb",
+      "path": "/models/kf_bag.glb",
+      "sizeBytes": 6408,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_bag_flat.glb",
+      "path": "/models/kf_bag_flat.glb",
+      "sizeBytes": 11280,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_banana.glb",
+      "path": "/models/kf_banana.glb",
+      "sizeBytes": 12348,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_barrel.glb",
+      "path": "/models/kf_barrel.glb",
+      "sizeBytes": 26812,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_beet.glb",
+      "path": "/models/kf_beet.glb",
+      "sizeBytes": 10372,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_bottle_ketchup.glb",
+      "path": "/models/kf_bottle_ketchup.glb",
+      "sizeBytes": 9620,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_bottle_musterd.glb",
+      "path": "/models/kf_bottle_musterd.glb",
+      "sizeBytes": 9620,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_bottle_oil.glb",
+      "path": "/models/kf_bottle_oil.glb",
+      "sizeBytes": 10500,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_bowl.glb",
+      "path": "/models/kf_bowl.glb",
+      "sizeBytes": 6340,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_bowl_broth.glb",
+      "path": "/models/kf_bowl_broth.glb",
+      "sizeBytes": 16628,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_bowl_cereal.glb",
+      "path": "/models/kf_bowl_cereal.glb",
+      "sizeBytes": 12468,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_bowl_soup.glb",
+      "path": "/models/kf_bowl_soup.glb",
+      "sizeBytes": 11188,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_bread.glb",
+      "path": "/models/kf_bread.glb",
+      "sizeBytes": 9468,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_broccoli.glb",
+      "path": "/models/kf_broccoli.glb",
+      "sizeBytes": 20452,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_burger.glb",
+      "path": "/models/kf_burger.glb",
+      "sizeBytes": 34536,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_burger_cheese.glb",
+      "path": "/models/kf_burger_cheese.glb",
+      "sizeBytes": 25900,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_burger_cheese_double.glb",
+      "path": "/models/kf_burger_cheese_double.glb",
+      "sizeBytes": 44420,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_burger_double.glb",
+      "path": "/models/kf_burger_double.glb",
+      "sizeBytes": 55692,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_cabbage.glb",
+      "path": "/models/kf_cabbage.glb",
+      "sizeBytes": 15360,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_cake.glb",
+      "path": "/models/kf_cake.glb",
+      "sizeBytes": 72884,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_cake_birthday.glb",
+      "path": "/models/kf_cake_birthday.glb",
+      "sizeBytes": 115324,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_cake_slicer.glb",
+      "path": "/models/kf_cake_slicer.glb",
+      "sizeBytes": 5060,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_can.glb",
+      "path": "/models/kf_can.glb",
+      "sizeBytes": 13708,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_can_open.glb",
+      "path": "/models/kf_can_open.glb",
+      "sizeBytes": 18428,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_can_small.glb",
+      "path": "/models/kf_can_small.glb",
+      "sizeBytes": 15964,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_candy_bar.glb",
+      "path": "/models/kf_candy_bar.glb",
+      "sizeBytes": 7504,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_candy_bar_wrapper.glb",
+      "path": "/models/kf_candy_bar_wrapper.glb",
+      "sizeBytes": 6120,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_carrot.glb",
+      "path": "/models/kf_carrot.glb",
+      "sizeBytes": 16364,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kf_carton_small.glb",
+      "path": "/models/kf_carton_small.glb",
+      "sizeBytes": 8352,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kitchen_setup.glb",
+      "path": "/models/kitchen_setup.glb",
+      "sizeBytes": 250188,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "km_cables.glb",
+      "path": "/models/km_cables.glb",
+      "sizeBytes": 42612,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_corridor.glb",
+      "path": "/models/km_corridor.glb",
+      "sizeBytes": 75632,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_corridor_corner.glb",
+      "path": "/models/km_corridor_corner.glb",
+      "sizeBytes": 100020,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_corridor_end.glb",
+      "path": "/models/km_corridor_end.glb",
+      "sizeBytes": 112528,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_corridor_intersection.glb",
+      "path": "/models/km_corridor_intersection.glb",
+      "sizeBytes": 25556,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_corridor_junction.glb",
+      "path": "/models/km_corridor_junction.glb",
+      "sizeBytes": 50652,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_corridor_transition.glb",
+      "path": "/models/km_corridor_transition.glb",
+      "sizeBytes": 179736,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_corridor_wide.glb",
+      "path": "/models/km_corridor_wide.glb",
+      "sizeBytes": 204896,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_corridor_wide_corner.glb",
+      "path": "/models/km_corridor_wide_corner.glb",
+      "sizeBytes": 174800,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_corridor_wide_end.glb",
+      "path": "/models/km_corridor_wide_end.glb",
+      "sizeBytes": 305796,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_corridor_wide_intersection.glb",
+      "path": "/models/km_corridor_wide_intersection.glb",
+      "sizeBytes": 26808,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_corridor_wide_junction.glb",
+      "path": "/models/km_corridor_wide_junction.glb",
+      "sizeBytes": 115912,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_gate.glb",
+      "path": "/models/km_gate.glb",
+      "sizeBytes": 54556,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_gate_door.glb",
+      "path": "/models/km_gate_door.glb",
+      "sizeBytes": 139124,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_gate_door_window.glb",
+      "path": "/models/km_gate_door_window.glb",
+      "sizeBytes": 147544,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_gate_lasers.glb",
+      "path": "/models/km_gate_lasers.glb",
+      "sizeBytes": 185616,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_room_corner.glb",
+      "path": "/models/km_room_corner.glb",
+      "sizeBytes": 537432,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_room_large.glb",
+      "path": "/models/km_room_large.glb",
+      "sizeBytes": 942712,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_room_large_variation.glb",
+      "path": "/models/km_room_large_variation.glb",
+      "sizeBytes": 850016,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_room_small.glb",
+      "path": "/models/km_room_small.glb",
+      "sizeBytes": 424016,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_room_small_variation.glb",
+      "path": "/models/km_room_small_variation.glb",
+      "sizeBytes": 372640,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_room_wide.glb",
+      "path": "/models/km_room_wide.glb",
+      "sizeBytes": 755428,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_room_wide_variation.glb",
+      "path": "/models/km_room_wide_variation.glb",
+      "sizeBytes": 864552,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_stairs.glb",
+      "path": "/models/km_stairs.glb",
+      "sizeBytes": 265880,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_stairs_wide.glb",
+      "path": "/models/km_stairs_wide.glb",
+      "sizeBytes": 266740,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_corner.glb",
+      "path": "/models/km_template_corner.glb",
+      "sizeBytes": 94180,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_detail.glb",
+      "path": "/models/km_template_detail.glb",
+      "sizeBytes": 33936,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_floor.glb",
+      "path": "/models/km_template_floor.glb",
+      "sizeBytes": 2092,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_floor_big.glb",
+      "path": "/models/km_template_floor_big.glb",
+      "sizeBytes": 35536,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_floor_detail.glb",
+      "path": "/models/km_template_floor_detail.glb",
+      "sizeBytes": 4232,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_floor_detail_a.glb",
+      "path": "/models/km_template_floor_detail_a.glb",
+      "sizeBytes": 2076,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_floor_layer.glb",
+      "path": "/models/km_template_floor_layer.glb",
+      "sizeBytes": 46292,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_floor_layer_hole.glb",
+      "path": "/models/km_template_floor_layer_hole.glb",
+      "sizeBytes": 221732,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_floor_layer_raised.glb",
+      "path": "/models/km_template_floor_layer_raised.glb",
+      "sizeBytes": 214128,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_wall.glb",
+      "path": "/models/km_template_wall.glb",
+      "sizeBytes": 38472,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_wall_corner.glb",
+      "path": "/models/km_template_wall_corner.glb",
+      "sizeBytes": 7420,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_wall_detail_a.glb",
+      "path": "/models/km_template_wall_detail_a.glb",
+      "sizeBytes": 84516,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_wall_half.glb",
+      "path": "/models/km_template_wall_half.glb",
+      "sizeBytes": 10440,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_wall_stairs.glb",
+      "path": "/models/km_template_wall_stairs.glb",
+      "sizeBytes": 22560,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "km_template_wall_top.glb",
+      "path": "/models/km_template_wall_top.glb",
+      "sizeBytes": 31684,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_block_rock.glb",
+      "path": "/models/kn2_cliff_block_rock.glb",
+      "sizeBytes": 2776,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_block_stone.glb",
+      "path": "/models/kn2_cliff_block_stone.glb",
+      "sizeBytes": 2780,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_blockslope_rock.glb",
+      "path": "/models/kn2_cliff_blockslope_rock.glb",
+      "sizeBytes": 6720,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_blockslope_stone.glb",
+      "path": "/models/kn2_cliff_blockslope_stone.glb",
+      "sizeBytes": 6724,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_blockslopehalfwalls_stone.glb",
+      "path": "/models/kn2_cliff_blockslopehalfwalls_stone.glb",
+      "sizeBytes": 8884,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_blockslopewalls_rock.glb",
+      "path": "/models/kn2_cliff_blockslopewalls_rock.glb",
+      "sizeBytes": 8900,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_blockslopewalls_stone.glb",
+      "path": "/models/kn2_cliff_blockslopewalls_stone.glb",
+      "sizeBytes": 8904,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_cave_rock.glb",
+      "path": "/models/kn2_cliff_cave_rock.glb",
+      "sizeBytes": 5480,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_cave_stone.glb",
+      "path": "/models/kn2_cliff_cave_stone.glb",
+      "sizeBytes": 5484,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_corner_rock.glb",
+      "path": "/models/kn2_cliff_corner_rock.glb",
+      "sizeBytes": 2360,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_corner_stone.glb",
+      "path": "/models/kn2_cliff_corner_stone.glb",
+      "sizeBytes": 2364,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_cornerinner_rock.glb",
+      "path": "/models/kn2_cliff_cornerinner_rock.glb",
+      "sizeBytes": 5008,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_cornerinner_stone.glb",
+      "path": "/models/kn2_cliff_cornerinner_stone.glb",
+      "sizeBytes": 8568,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_cornerinnerlarge_rock.glb",
+      "path": "/models/kn2_cliff_cornerinnerlarge_rock.glb",
+      "sizeBytes": 4296,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_cornerinnerlarge_stone.glb",
+      "path": "/models/kn2_cliff_cornerinnerlarge_stone.glb",
+      "sizeBytes": 4300,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_cornerinnertop_rock.glb",
+      "path": "/models/kn2_cliff_cornerinnertop_rock.glb",
+      "sizeBytes": 7608,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_cornerinnertop_stone.glb",
+      "path": "/models/kn2_cliff_cornerinnertop_stone.glb",
+      "sizeBytes": 7612,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_cornerlarge_rock.glb",
+      "path": "/models/kn2_cliff_cornerlarge_rock.glb",
+      "sizeBytes": 2376,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_cornerlarge_stone.glb",
+      "path": "/models/kn2_cliff_cornerlarge_stone.glb",
+      "sizeBytes": 3296,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_cornertop_rock.glb",
+      "path": "/models/kn2_cliff_cornertop_rock.glb",
+      "sizeBytes": 3108,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_cornertop_stone.glb",
+      "path": "/models/kn2_cliff_cornertop_stone.glb",
+      "sizeBytes": 3112,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_diagonal_rock.glb",
+      "path": "/models/kn2_cliff_diagonal_rock.glb",
+      "sizeBytes": 4296,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_diagonal_stone.glb",
+      "path": "/models/kn2_cliff_diagonal_stone.glb",
+      "sizeBytes": 4236,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_half_rock.glb",
+      "path": "/models/kn2_cliff_half_rock.glb",
+      "sizeBytes": 5316,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_half_stone.glb",
+      "path": "/models/kn2_cliff_half_stone.glb",
+      "sizeBytes": 5320,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_halfcorner_rock.glb",
+      "path": "/models/kn2_cliff_halfcorner_rock.glb",
+      "sizeBytes": 3128,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_halfcorner_stone.glb",
+      "path": "/models/kn2_cliff_halfcorner_stone.glb",
+      "sizeBytes": 3132,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_halfcornerinner_rock.glb",
+      "path": "/models/kn2_cliff_halfcornerinner_rock.glb",
+      "sizeBytes": 8016,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_halfcornerinner_stone.glb",
+      "path": "/models/kn2_cliff_halfcornerinner_stone.glb",
+      "sizeBytes": 8020,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_large_rock.glb",
+      "path": "/models/kn2_cliff_large_rock.glb",
+      "sizeBytes": 3560,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_large_stone.glb",
+      "path": "/models/kn2_cliff_large_stone.glb",
+      "sizeBytes": 3564,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_rock.glb",
+      "path": "/models/kn2_cliff_rock.glb",
+      "sizeBytes": 3556,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_steps_rock.glb",
+      "path": "/models/kn2_cliff_steps_rock.glb",
+      "sizeBytes": 15952,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_steps_stone.glb",
+      "path": "/models/kn2_cliff_steps_stone.glb",
+      "sizeBytes": 15956,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_stepscorner_rock.glb",
+      "path": "/models/kn2_cliff_stepscorner_rock.glb",
+      "sizeBytes": 17544,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_stepscorner_stone.glb",
+      "path": "/models/kn2_cliff_stepscorner_stone.glb",
+      "sizeBytes": 17548,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_stepscornerinner_rock.glb",
+      "path": "/models/kn2_cliff_stepscornerinner_rock.glb",
+      "sizeBytes": 15632,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_stepscornerinner_stone.glb",
+      "path": "/models/kn2_cliff_stepscornerinner_stone.glb",
+      "sizeBytes": 15636,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_stone.glb",
+      "path": "/models/kn2_cliff_stone.glb",
+      "sizeBytes": 3560,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_top_rock.glb",
+      "path": "/models/kn2_cliff_top_rock.glb",
+      "sizeBytes": 5312,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_top_stone.glb",
+      "path": "/models/kn2_cliff_top_stone.glb",
+      "sizeBytes": 5316,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_topdiagonal_rock.glb",
+      "path": "/models/kn2_cliff_topdiagonal_rock.glb",
+      "sizeBytes": 6220,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_topdiagonal_stone.glb",
+      "path": "/models/kn2_cliff_topdiagonal_stone.glb",
+      "sizeBytes": 10540,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_waterfall_rock.glb",
+      "path": "/models/kn2_cliff_waterfall_rock.glb",
+      "sizeBytes": 4488,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_waterfall_stone.glb",
+      "path": "/models/kn2_cliff_waterfall_stone.glb",
+      "sizeBytes": 6100,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_waterfalltop_rock.glb",
+      "path": "/models/kn2_cliff_waterfalltop_rock.glb",
+      "sizeBytes": 7076,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_cliff_waterfalltop_stone.glb",
+      "path": "/models/kn2_cliff_waterfalltop_stone.glb",
+      "sizeBytes": 7508,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crop_carrot.glb",
+      "path": "/models/kn2_crop_carrot.glb",
+      "sizeBytes": 12664,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crop_melon.glb",
+      "path": "/models/kn2_crop_melon.glb",
+      "sizeBytes": 13328,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crop_pumpkin.glb",
+      "path": "/models/kn2_crop_pumpkin.glb",
+      "sizeBytes": 10840,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crop_turnip.glb",
+      "path": "/models/kn2_crop_turnip.glb",
+      "sizeBytes": 14308,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_bamboostagea.glb",
+      "path": "/models/kn2_crops_bamboostagea.glb",
+      "sizeBytes": 22092,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_bamboostageb.glb",
+      "path": "/models/kn2_crops_bamboostageb.glb",
+      "sizeBytes": 40144,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_cornstagea.glb",
+      "path": "/models/kn2_crops_cornstagea.glb",
+      "sizeBytes": 9076,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_cornstageb.glb",
+      "path": "/models/kn2_crops_cornstageb.glb",
+      "sizeBytes": 9780,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_cornstagec.glb",
+      "path": "/models/kn2_crops_cornstagec.glb",
+      "sizeBytes": 11960,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_cornstaged.glb",
+      "path": "/models/kn2_crops_cornstaged.glb",
+      "sizeBytes": 29316,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_dirtdoublerow.glb",
+      "path": "/models/kn2_crops_dirtdoublerow.glb",
+      "sizeBytes": 7560,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_dirtdoublerowcorner.glb",
+      "path": "/models/kn2_crops_dirtdoublerowcorner.glb",
+      "sizeBytes": 5396,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_dirtdoublerowend.glb",
+      "path": "/models/kn2_crops_dirtdoublerowend.glb",
+      "sizeBytes": 6248,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_dirtrow.glb",
+      "path": "/models/kn2_crops_dirtrow.glb",
+      "sizeBytes": 4712,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_dirtrowcorner.glb",
+      "path": "/models/kn2_crops_dirtrowcorner.glb",
+      "sizeBytes": 3248,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_dirtrowend.glb",
+      "path": "/models/kn2_crops_dirtrowend.glb",
+      "sizeBytes": 4064,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_dirtsingle.glb",
+      "path": "/models/kn2_crops_dirtsingle.glb",
+      "sizeBytes": 4196,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_leafsstagea.glb",
+      "path": "/models/kn2_crops_leafsstagea.glb",
+      "sizeBytes": 7144,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_leafsstageb.glb",
+      "path": "/models/kn2_crops_leafsstageb.glb",
+      "sizeBytes": 7768,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_wheatstagea.glb",
+      "path": "/models/kn2_crops_wheatstagea.glb",
+      "sizeBytes": 56228,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_crops_wheatstageb.glb",
+      "path": "/models/kn2_crops_wheatstageb.glb",
+      "sizeBytes": 30040,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_fence_bend.glb",
+      "path": "/models/kn2_fence_bend.glb",
+      "sizeBytes": 16276,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_fence_bendcenter.glb",
+      "path": "/models/kn2_fence_bendcenter.glb",
+      "sizeBytes": 20016,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_fence_corner.glb",
+      "path": "/models/kn2_fence_corner.glb",
+      "sizeBytes": 8644,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_fence_gate.glb",
+      "path": "/models/kn2_fence_gate.glb",
+      "sizeBytes": 27652,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_fence_planks.glb",
+      "path": "/models/kn2_fence_planks.glb",
+      "sizeBytes": 7720,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_fence_planksdouble.glb",
+      "path": "/models/kn2_fence_planksdouble.glb",
+      "sizeBytes": 11160,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_fence_simple.glb",
+      "path": "/models/kn2_fence_simple.glb",
+      "sizeBytes": 5712,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_fence_simplecenter.glb",
+      "path": "/models/kn2_fence_simplecenter.glb",
+      "sizeBytes": 8660,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_fence_simplediagonal.glb",
+      "path": "/models/kn2_fence_simplediagonal.glb",
+      "sizeBytes": 6688,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_fence_simplediagonalcenter.glb",
+      "path": "/models/kn2_fence_simplediagonalcenter.glb",
+      "sizeBytes": 11064,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_fence_simplehigh.glb",
+      "path": "/models/kn2_fence_simplehigh.glb",
+      "sizeBytes": 4300,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_fence_simplelow.glb",
+      "path": "/models/kn2_fence_simplelow.glb",
+      "sizeBytes": 4312,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_flower_purplea.glb",
+      "path": "/models/kn2_flower_purplea.glb",
+      "sizeBytes": 7112,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_flower_purpleb.glb",
+      "path": "/models/kn2_flower_purpleb.glb",
+      "sizeBytes": 8084,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_flower_purplec.glb",
+      "path": "/models/kn2_flower_purplec.glb",
+      "sizeBytes": 7600,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_flower_reda.glb",
+      "path": "/models/kn2_flower_reda.glb",
+      "sizeBytes": 7104,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn2_flower_redb.glb",
+      "path": "/models/kn2_flower_redb.glb",
+      "sizeBytes": 8080,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bed.glb",
+      "path": "/models/kn_bed.glb",
+      "sizeBytes": 19108,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bed_floor.glb",
+      "path": "/models/kn_bed_floor.glb",
+      "sizeBytes": 10688,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_center_stone.glb",
+      "path": "/models/kn_bridge_center_stone.glb",
+      "sizeBytes": 5076,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_center_stoneround.glb",
+      "path": "/models/kn_bridge_center_stoneround.glb",
+      "sizeBytes": 5080,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_center_wood.glb",
+      "path": "/models/kn_bridge_center_wood.glb",
+      "sizeBytes": 5480,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_center_woodround.glb",
+      "path": "/models/kn_bridge_center_woodround.glb",
+      "sizeBytes": 6280,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_side_stone.glb",
+      "path": "/models/kn_bridge_side_stone.glb",
+      "sizeBytes": 11408,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_side_stoneround.glb",
+      "path": "/models/kn_bridge_side_stoneround.glb",
+      "sizeBytes": 13540,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_side_wood.glb",
+      "path": "/models/kn_bridge_side_wood.glb",
+      "sizeBytes": 10604,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_side_woodround.glb",
+      "path": "/models/kn_bridge_side_woodround.glb",
+      "sizeBytes": 13460,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_stone.glb",
+      "path": "/models/kn_bridge_stone.glb",
+      "sizeBytes": 17708,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_stonenarrow.glb",
+      "path": "/models/kn_bridge_stonenarrow.glb",
+      "sizeBytes": 17724,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_stoneround.glb",
+      "path": "/models/kn_bridge_stoneround.glb",
+      "sizeBytes": 22552,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_stoneroundnarrow.glb",
+      "path": "/models/kn_bridge_stoneroundnarrow.glb",
+      "sizeBytes": 22564,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_wood.glb",
+      "path": "/models/kn_bridge_wood.glb",
+      "sizeBytes": 15692,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_woodnarrow.glb",
+      "path": "/models/kn_bridge_woodnarrow.glb",
+      "sizeBytes": 15708,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_woodround.glb",
+      "path": "/models/kn_bridge_woodround.glb",
+      "sizeBytes": 21192,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_bridge_woodroundnarrow.glb",
+      "path": "/models/kn_bridge_woodroundnarrow.glb",
+      "sizeBytes": 21204,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_cactus_short.glb",
+      "path": "/models/kn_cactus_short.glb",
+      "sizeBytes": 8844,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_cactus_tall.glb",
+      "path": "/models/kn_cactus_tall.glb",
+      "sizeBytes": 9668,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_campfire_bricks.glb",
+      "path": "/models/kn_campfire_bricks.glb",
+      "sizeBytes": 10220,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_campfire_logs.glb",
+      "path": "/models/kn_campfire_logs.glb",
+      "sizeBytes": 9284,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_campfire_planks.glb",
+      "path": "/models/kn_campfire_planks.glb",
+      "sizeBytes": 8148,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_campfire_stones.glb",
+      "path": "/models/kn_campfire_stones.glb",
+      "sizeBytes": 17344,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_canoe.glb",
+      "path": "/models/kn_canoe.glb",
+      "sizeBytes": 15780,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_canoe_paddle.glb",
+      "path": "/models/kn_canoe_paddle.glb",
+      "sizeBytes": 3952,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_cliff_blockcave_rock.glb",
+      "path": "/models/kn_cliff_blockcave_rock.glb",
+      "sizeBytes": 5432,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_cliff_blockcave_stone.glb",
+      "path": "/models/kn_cliff_blockcave_stone.glb",
+      "sizeBytes": 5436,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_cliff_blockdiagonal_rock.glb",
+      "path": "/models/kn_cliff_blockdiagonal_rock.glb",
+      "sizeBytes": 2564,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_cliff_blockdiagonal_stone.glb",
+      "path": "/models/kn_cliff_blockdiagonal_stone.glb",
+      "sizeBytes": 2568,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_cliff_blockhalf_rock.glb",
+      "path": "/models/kn_cliff_blockhalf_rock.glb",
+      "sizeBytes": 2788,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_cliff_blockhalf_stone.glb",
+      "path": "/models/kn_cliff_blockhalf_stone.glb",
+      "sizeBytes": 2792,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_cliff_blockquarter_rock.glb",
+      "path": "/models/kn_cliff_blockquarter_rock.glb",
+      "sizeBytes": 2796,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_cliff_blockquarter_stone.glb",
+      "path": "/models/kn_cliff_blockquarter_stone.glb",
+      "sizeBytes": 2800,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kn_cliff_blockslopehalfwalls_rock.glb",
+      "path": "/models/kn_cliff_blockslopehalfwalls_rock.glb",
+      "sizeBytes": 8880,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_monorail_trainend.glb",
+      "path": "/models/ks2_monorail_trainend.glb",
+      "sizeBytes": 13356,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_monorail_trainflat.glb",
+      "path": "/models/ks2_monorail_trainflat.glb",
+      "sizeBytes": 7544,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_monorail_trainfront.glb",
+      "path": "/models/ks2_monorail_trainfront.glb",
+      "sizeBytes": 17128,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_monorail_trainpassenger.glb",
+      "path": "/models/ks2_monorail_trainpassenger.glb",
+      "sizeBytes": 12464,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_corner.glb",
+      "path": "/models/ks2_pipe_corner.glb",
+      "sizeBytes": 6972,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_cornerdiagonal.glb",
+      "path": "/models/ks2_pipe_cornerdiagonal.glb",
+      "sizeBytes": 4776,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_cornerround.glb",
+      "path": "/models/ks2_pipe_cornerround.glb",
+      "sizeBytes": 22832,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_cornerroundlarge.glb",
+      "path": "/models/ks2_pipe_cornerroundlarge.glb",
+      "sizeBytes": 23292,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_cross.glb",
+      "path": "/models/ks2_pipe_cross.glb",
+      "sizeBytes": 13504,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_end.glb",
+      "path": "/models/ks2_pipe_end.glb",
+      "sizeBytes": 6696,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_entrance.glb",
+      "path": "/models/ks2_pipe_entrance.glb",
+      "sizeBytes": 8992,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_open.glb",
+      "path": "/models/ks2_pipe_open.glb",
+      "sizeBytes": 7612,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_ramplarge.glb",
+      "path": "/models/ks2_pipe_ramplarge.glb",
+      "sizeBytes": 11424,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_rampsmall.glb",
+      "path": "/models/ks2_pipe_rampsmall.glb",
+      "sizeBytes": 11424,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_ring.glb",
+      "path": "/models/ks2_pipe_ring.glb",
+      "sizeBytes": 10492,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_ringhigh.glb",
+      "path": "/models/ks2_pipe_ringhigh.glb",
+      "sizeBytes": 14028,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_ringhighend.glb",
+      "path": "/models/ks2_pipe_ringhighend.glb",
+      "sizeBytes": 14112,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_ringsupport.glb",
+      "path": "/models/ks2_pipe_ringsupport.glb",
+      "sizeBytes": 8680,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_split.glb",
+      "path": "/models/ks2_pipe_split.glb",
+      "sizeBytes": 10220,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_straight.glb",
+      "path": "/models/ks2_pipe_straight.glb",
+      "sizeBytes": 6492,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_supporthigh.glb",
+      "path": "/models/ks2_pipe_supporthigh.glb",
+      "sizeBytes": 5196,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_pipe_supportlow.glb",
+      "path": "/models/ks2_pipe_supportlow.glb",
+      "sizeBytes": 5196,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_platform_center.glb",
+      "path": "/models/ks2_platform_center.glb",
+      "sizeBytes": 1740,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_platform_corner.glb",
+      "path": "/models/ks2_platform_corner.glb",
+      "sizeBytes": 6908,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_platform_corneropen.glb",
+      "path": "/models/ks2_platform_corneropen.glb",
+      "sizeBytes": 5092,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_platform_cornerround.glb",
+      "path": "/models/ks2_platform_cornerround.glb",
+      "sizeBytes": 19520,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_platform_end.glb",
+      "path": "/models/ks2_platform_end.glb",
+      "sizeBytes": 5876,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_platform_high.glb",
+      "path": "/models/ks2_platform_high.glb",
+      "sizeBytes": 16040,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_platform_large.glb",
+      "path": "/models/ks2_platform_large.glb",
+      "sizeBytes": 6272,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_platform_long.glb",
+      "path": "/models/ks2_platform_long.glb",
+      "sizeBytes": 6276,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_platform_low.glb",
+      "path": "/models/ks2_platform_low.glb",
+      "sizeBytes": 10828,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_platform_side.glb",
+      "path": "/models/ks2_platform_side.glb",
+      "sizeBytes": 4656,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_platform_small.glb",
+      "path": "/models/ks2_platform_small.glb",
+      "sizeBytes": 6280,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_platform_smalldiagonal.glb",
+      "path": "/models/ks2_platform_smalldiagonal.glb",
+      "sizeBytes": 6008,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_platform_straight.glb",
+      "path": "/models/ks2_platform_straight.glb",
+      "sizeBytes": 6324,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rail.glb",
+      "path": "/models/ks2_rail.glb",
+      "sizeBytes": 6600,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rail_corner.glb",
+      "path": "/models/ks2_rail_corner.glb",
+      "sizeBytes": 9956,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rail_end.glb",
+      "path": "/models/ks2_rail_end.glb",
+      "sizeBytes": 4836,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rail_middle.glb",
+      "path": "/models/ks2_rail_middle.glb",
+      "sizeBytes": 5112,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rock.glb",
+      "path": "/models/ks2_rock.glb",
+      "sizeBytes": 13172,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rock_crystals.glb",
+      "path": "/models/ks2_rock_crystals.glb",
+      "sizeBytes": 25156,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rock_crystalslargea.glb",
+      "path": "/models/ks2_rock_crystalslargea.glb",
+      "sizeBytes": 26160,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rock_crystalslargeb.glb",
+      "path": "/models/ks2_rock_crystalslargeb.glb",
+      "sizeBytes": 25924,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rock_largea.glb",
+      "path": "/models/ks2_rock_largea.glb",
+      "sizeBytes": 13224,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rock_largeb.glb",
+      "path": "/models/ks2_rock_largeb.glb",
+      "sizeBytes": 12984,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rocket_basea.glb",
+      "path": "/models/ks2_rocket_basea.glb",
+      "sizeBytes": 21232,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rocket_baseb.glb",
+      "path": "/models/ks2_rocket_baseb.glb",
+      "sizeBytes": 20272,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rocket_finsa.glb",
+      "path": "/models/ks2_rocket_finsa.glb",
+      "sizeBytes": 13060,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rocket_finsb.glb",
+      "path": "/models/ks2_rocket_finsb.glb",
+      "sizeBytes": 15960,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks2_rocket_fuela.glb",
+      "path": "/models/ks2_rocket_fuela.glb",
+      "sizeBytes": 6912,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_alien.glb",
+      "path": "/models/ks_alien.glb",
+      "sizeBytes": 27784,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_astronauta.glb",
+      "path": "/models/ks_astronauta.glb",
+      "sizeBytes": 27912,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_astronautb.glb",
+      "path": "/models/ks_astronautb.glb",
+      "sizeBytes": 27824,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_barrel.glb",
+      "path": "/models/ks_barrel.glb",
+      "sizeBytes": 4656,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_barrels.glb",
+      "path": "/models/ks_barrels.glb",
+      "sizeBytes": 20808,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_barrels_rail.glb",
+      "path": "/models/ks_barrels_rail.glb",
+      "sizeBytes": 30276,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_bones.glb",
+      "path": "/models/ks_bones.glb",
+      "sizeBytes": 14212,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_chimney.glb",
+      "path": "/models/ks_chimney.glb",
+      "sizeBytes": 8920,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_chimney_detailed.glb",
+      "path": "/models/ks_chimney_detailed.glb",
+      "sizeBytes": 19356,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_corridor.glb",
+      "path": "/models/ks_corridor.glb",
+      "sizeBytes": 6876,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_corridor_corner.glb",
+      "path": "/models/ks_corridor_corner.glb",
+      "sizeBytes": 8356,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_corridor_cornerround.glb",
+      "path": "/models/ks_corridor_cornerround.glb",
+      "sizeBytes": 25604,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_corridor_cornerroundwindow.glb",
+      "path": "/models/ks_corridor_cornerroundwindow.glb",
+      "sizeBytes": 30524,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_corridor_cross.glb",
+      "path": "/models/ks_corridor_cross.glb",
+      "sizeBytes": 12444,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_corridor_detailed.glb",
+      "path": "/models/ks_corridor_detailed.glb",
+      "sizeBytes": 11680,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_corridor_end.glb",
+      "path": "/models/ks_corridor_end.glb",
+      "sizeBytes": 8908,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_corridor_open.glb",
+      "path": "/models/ks_corridor_open.glb",
+      "sizeBytes": 11276,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_corridor_roof.glb",
+      "path": "/models/ks_corridor_roof.glb",
+      "sizeBytes": 4580,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_corridor_split.glb",
+      "path": "/models/ks_corridor_split.glb",
+      "sizeBytes": 10064,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_corridor_wall.glb",
+      "path": "/models/ks_corridor_wall.glb",
+      "sizeBytes": 4256,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_corridor_wallcorner.glb",
+      "path": "/models/ks_corridor_wallcorner.glb",
+      "sizeBytes": 17256,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_corridor_window.glb",
+      "path": "/models/ks_corridor_window.glb",
+      "sizeBytes": 12884,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_corridor_windowclosed.glb",
+      "path": "/models/ks_corridor_windowclosed.glb",
+      "sizeBytes": 14212,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_craft_cargoa.glb",
+      "path": "/models/ks_craft_cargoa.glb",
+      "sizeBytes": 18964,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_craft_cargob.glb",
+      "path": "/models/ks_craft_cargob.glb",
+      "sizeBytes": 26308,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_craft_miner.glb",
+      "path": "/models/ks_craft_miner.glb",
+      "sizeBytes": 26672,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_craft_racer.glb",
+      "path": "/models/ks_craft_racer.glb",
+      "sizeBytes": 19228,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_craft_speedera.glb",
+      "path": "/models/ks_craft_speedera.glb",
+      "sizeBytes": 20496,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_craft_speederb.glb",
+      "path": "/models/ks_craft_speederb.glb",
+      "sizeBytes": 19140,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_craft_speederc.glb",
+      "path": "/models/ks_craft_speederc.glb",
+      "sizeBytes": 20528,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_craft_speederd.glb",
+      "path": "/models/ks_craft_speederd.glb",
+      "sizeBytes": 22876,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_crater.glb",
+      "path": "/models/ks_crater.glb",
+      "sizeBytes": 5684,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_craterlarge.glb",
+      "path": "/models/ks_craterlarge.glb",
+      "sizeBytes": 5688,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_desk_chair.glb",
+      "path": "/models/ks_desk_chair.glb",
+      "sizeBytes": 7904,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_desk_chairarms.glb",
+      "path": "/models/ks_desk_chairarms.glb",
+      "sizeBytes": 10440,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_desk_chairstool.glb",
+      "path": "/models/ks_desk_chairstool.glb",
+      "sizeBytes": 6896,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_desk_computer.glb",
+      "path": "/models/ks_desk_computer.glb",
+      "sizeBytes": 6972,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_desk_computercorner.glb",
+      "path": "/models/ks_desk_computercorner.glb",
+      "sizeBytes": 8720,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_desk_computerscreen.glb",
+      "path": "/models/ks_desk_computerscreen.glb",
+      "sizeBytes": 8248,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_gate_complex.glb",
+      "path": "/models/ks_gate_complex.glb",
+      "sizeBytes": 29912,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_gate_simple.glb",
+      "path": "/models/ks_gate_simple.glb",
+      "sizeBytes": 15052,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_hangar_largea.glb",
+      "path": "/models/ks_hangar_largea.glb",
+      "sizeBytes": 25304,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_hangar_largeb.glb",
+      "path": "/models/ks_hangar_largeb.glb",
+      "sizeBytes": 23472,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_hangar_rounda.glb",
+      "path": "/models/ks_hangar_rounda.glb",
+      "sizeBytes": 12104,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_hangar_roundb.glb",
+      "path": "/models/ks_hangar_roundb.glb",
+      "sizeBytes": 12104,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_hangar_roundglass.glb",
+      "path": "/models/ks_hangar_roundglass.glb",
+      "sizeBytes": 10076,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_hangar_smalla.glb",
+      "path": "/models/ks_hangar_smalla.glb",
+      "sizeBytes": 18860,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_hangar_smallb.glb",
+      "path": "/models/ks_hangar_smallb.glb",
+      "sizeBytes": 19148,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_machine_barrel.glb",
+      "path": "/models/ks_machine_barrel.glb",
+      "sizeBytes": 23960,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_machine_barrellarge.glb",
+      "path": "/models/ks_machine_barrellarge.glb",
+      "sizeBytes": 13880,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_machine_generator.glb",
+      "path": "/models/ks_machine_generator.glb",
+      "sizeBytes": 28044,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_machine_generatorlarge.glb",
+      "path": "/models/ks_machine_generatorlarge.glb",
+      "sizeBytes": 10220,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_machine_wireless.glb",
+      "path": "/models/ks_machine_wireless.glb",
+      "sizeBytes": 13420,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_machine_wirelesscable.glb",
+      "path": "/models/ks_machine_wirelesscable.glb",
+      "sizeBytes": 20884,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_meteor.glb",
+      "path": "/models/ks_meteor.glb",
+      "sizeBytes": 6496,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_meteor_detailed.glb",
+      "path": "/models/ks_meteor_detailed.glb",
+      "sizeBytes": 14208,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_meteor_half.glb",
+      "path": "/models/ks_meteor_half.glb",
+      "sizeBytes": 4680,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_monorail_trackcornerlarge.glb",
+      "path": "/models/ks_monorail_trackcornerlarge.glb",
+      "sizeBytes": 14332,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_monorail_trackcornersmall.glb",
+      "path": "/models/ks_monorail_trackcornersmall.glb",
+      "sizeBytes": 26772,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_monorail_trackslope.glb",
+      "path": "/models/ks_monorail_trackslope.glb",
+      "sizeBytes": 3764,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_monorail_trackstraight.glb",
+      "path": "/models/ks_monorail_trackstraight.glb",
+      "sizeBytes": 3772,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_monorail_tracksupport.glb",
+      "path": "/models/ks_monorail_tracksupport.glb",
+      "sizeBytes": 12128,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_monorail_tracksupportcorner.glb",
+      "path": "/models/ks_monorail_tracksupportcorner.glb",
+      "sizeBytes": 11612,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_monorail_trainbox.glb",
+      "path": "/models/ks_monorail_trainbox.glb",
+      "sizeBytes": 7860,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "ks_monorail_traincargo.glb",
+      "path": "/models/ks_monorail_traincargo.glb",
+      "sizeBytes": 51296,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_signpost.glb",
+      "path": "/models/kv2_signpost.glb",
+      "sizeBytes": 5924,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_signpost_single.glb",
+      "path": "/models/kv2_signpost_single.glb",
+      "sizeBytes": 4452,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_structure.glb",
+      "path": "/models/kv2_structure.glb",
+      "sizeBytes": 9672,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_structure_canvas.glb",
+      "path": "/models/kv2_structure_canvas.glb",
+      "sizeBytes": 11276,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_structure_floor.glb",
+      "path": "/models/kv2_structure_floor.glb",
+      "sizeBytes": 19236,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_structure_metal.glb",
+      "path": "/models/kv2_structure_metal.glb",
+      "sizeBytes": 19088,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_structure_metal_doorway.glb",
+      "path": "/models/kv2_structure_metal_doorway.glb",
+      "sizeBytes": 18532,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_structure_metal_floor.glb",
+      "path": "/models/kv2_structure_metal_floor.glb",
+      "sizeBytes": 33068,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_structure_metal_roof.glb",
+      "path": "/models/kv2_structure_metal_roof.glb",
+      "sizeBytes": 40704,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_structure_metal_wall.glb",
+      "path": "/models/kv2_structure_metal_wall.glb",
+      "sizeBytes": 10172,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_structure_roof.glb",
+      "path": "/models/kv2_structure_roof.glb",
+      "sizeBytes": 21740,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tent.glb",
+      "path": "/models/kv2_tent.glb",
+      "sizeBytes": 14020,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tent_canvas.glb",
+      "path": "/models/kv2_tent_canvas.glb",
+      "sizeBytes": 16864,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tent_canvas_half.glb",
+      "path": "/models/kv2_tent_canvas_half.glb",
+      "sizeBytes": 15656,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tool_axe.glb",
+      "path": "/models/kv2_tool_axe.glb",
+      "sizeBytes": 8612,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tool_axe_upgraded.glb",
+      "path": "/models/kv2_tool_axe_upgraded.glb",
+      "sizeBytes": 13132,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tool_hammer.glb",
+      "path": "/models/kv2_tool_hammer.glb",
+      "sizeBytes": 6520,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tool_hammer_upgraded.glb",
+      "path": "/models/kv2_tool_hammer_upgraded.glb",
+      "sizeBytes": 8940,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tool_hoe.glb",
+      "path": "/models/kv2_tool_hoe.glb",
+      "sizeBytes": 6628,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tool_hoe_upgraded.glb",
+      "path": "/models/kv2_tool_hoe_upgraded.glb",
+      "sizeBytes": 10740,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tool_pickaxe.glb",
+      "path": "/models/kv2_tool_pickaxe.glb",
+      "sizeBytes": 8152,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tool_pickaxe_upgraded.glb",
+      "path": "/models/kv2_tool_pickaxe_upgraded.glb",
+      "sizeBytes": 11168,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tool_shovel.glb",
+      "path": "/models/kv2_tool_shovel.glb",
+      "sizeBytes": 11656,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tool_shovel_upgraded.glb",
+      "path": "/models/kv2_tool_shovel_upgraded.glb",
+      "sizeBytes": 16400,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tree_autumn.glb",
+      "path": "/models/kv2_tree_autumn.glb",
+      "sizeBytes": 19732,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tree_autumn_tall.glb",
+      "path": "/models/kv2_tree_autumn_tall.glb",
+      "sizeBytes": 19748,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tree_autumn_trunk.glb",
+      "path": "/models/kv2_tree_autumn_trunk.glb",
+      "sizeBytes": 6928,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tree_log.glb",
+      "path": "/models/kv2_tree_log.glb",
+      "sizeBytes": 9180,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tree_log_small.glb",
+      "path": "/models/kv2_tree_log_small.glb",
+      "sizeBytes": 9216,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv2_tree_tall.glb",
+      "path": "/models/kv2_tree_tall.glb",
+      "sizeBytes": 24672,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_barrel.glb",
+      "path": "/models/kv_barrel.glb",
+      "sizeBytes": 34256,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_barrel_open.glb",
+      "path": "/models/kv_barrel_open.glb",
+      "sizeBytes": 31772,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_bedroll.glb",
+      "path": "/models/kv_bedroll.glb",
+      "sizeBytes": 14036,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_bedroll_frame.glb",
+      "path": "/models/kv_bedroll_frame.glb",
+      "sizeBytes": 10152,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_bedroll_packed.glb",
+      "path": "/models/kv_bedroll_packed.glb",
+      "sizeBytes": 13680,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_bottle.glb",
+      "path": "/models/kv_bottle.glb",
+      "sizeBytes": 10468,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_bottle_large.glb",
+      "path": "/models/kv_bottle_large.glb",
+      "sizeBytes": 10484,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_box.glb",
+      "path": "/models/kv_box.glb",
+      "sizeBytes": 14056,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_box_large.glb",
+      "path": "/models/kv_box_large.glb",
+      "sizeBytes": 14072,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_box_large_open.glb",
+      "path": "/models/kv_box_large_open.glb",
+      "sizeBytes": 17068,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_box_open.glb",
+      "path": "/models/kv_box_open.glb",
+      "sizeBytes": 17052,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_bucket.glb",
+      "path": "/models/kv_bucket.glb",
+      "sizeBytes": 7816,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_campfire_fishing_stand.glb",
+      "path": "/models/kv_campfire_fishing_stand.glb",
+      "sizeBytes": 10188,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_campfire_pit.glb",
+      "path": "/models/kv_campfire_pit.glb",
+      "sizeBytes": 26468,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_campfire_stand.glb",
+      "path": "/models/kv_campfire_stand.glb",
+      "sizeBytes": 8320,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_chest.glb",
+      "path": "/models/kv_chest.glb",
+      "sizeBytes": 35172,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_fence.glb",
+      "path": "/models/kv_fence.glb",
+      "sizeBytes": 6428,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_fence_doorway.glb",
+      "path": "/models/kv_fence_doorway.glb",
+      "sizeBytes": 13588,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_fence_fortified.glb",
+      "path": "/models/kv_fence_fortified.glb",
+      "sizeBytes": 13592,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_fish.glb",
+      "path": "/models/kv_fish.glb",
+      "sizeBytes": 31688,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_fish_large.glb",
+      "path": "/models/kv_fish_large.glb",
+      "sizeBytes": 31728,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_floor.glb",
+      "path": "/models/kv_floor.glb",
+      "sizeBytes": 10044,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_floor_hole.glb",
+      "path": "/models/kv_floor_hole.glb",
+      "sizeBytes": 16432,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_floor_old.glb",
+      "path": "/models/kv_floor_old.glb",
+      "sizeBytes": 10056,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_grass.glb",
+      "path": "/models/kv_grass.glb",
+      "sizeBytes": 5992,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_grass_large.glb",
+      "path": "/models/kv_grass_large.glb",
+      "sizeBytes": 18848,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_metal_panel.glb",
+      "path": "/models/kv_metal_panel.glb",
+      "sizeBytes": 24120,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_metal_panel_narrow.glb",
+      "path": "/models/kv_metal_panel_narrow.glb",
+      "sizeBytes": 13700,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_metal_panel_screws.glb",
+      "path": "/models/kv_metal_panel_screws.glb",
+      "sizeBytes": 28256,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_metal_panel_screws_half.glb",
+      "path": "/models/kv_metal_panel_screws_half.glb",
+      "sizeBytes": 28272,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_metal_panel_screws_narrow.glb",
+      "path": "/models/kv_metal_panel_screws_narrow.glb",
+      "sizeBytes": 18292,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_patch_grass.glb",
+      "path": "/models/kv_patch_grass.glb",
+      "sizeBytes": 3492,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_patch_grass_large.glb",
+      "path": "/models/kv_patch_grass_large.glb",
+      "sizeBytes": 3508,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_resource_planks.glb",
+      "path": "/models/kv_resource_planks.glb",
+      "sizeBytes": 8884,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_resource_stone.glb",
+      "path": "/models/kv_resource_stone.glb",
+      "sizeBytes": 5464,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_resource_stone_large.glb",
+      "path": "/models/kv_resource_stone_large.glb",
+      "sizeBytes": 12664,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_resource_wood.glb",
+      "path": "/models/kv_resource_wood.glb",
+      "sizeBytes": 7272,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_rock_a.glb",
+      "path": "/models/kv_rock_a.glb",
+      "sizeBytes": 10812,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_rock_b.glb",
+      "path": "/models/kv_rock_b.glb",
+      "sizeBytes": 15184,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_rock_c.glb",
+      "path": "/models/kv_rock_c.glb",
+      "sizeBytes": 11692,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_rock_flat.glb",
+      "path": "/models/kv_rock_flat.glb",
+      "sizeBytes": 24780,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_rock_flat_grass.glb",
+      "path": "/models/kv_rock_flat_grass.glb",
+      "sizeBytes": 65376,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_rock_sand_a.glb",
+      "path": "/models/kv_rock_sand_a.glb",
+      "sizeBytes": 9636,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_rock_sand_b.glb",
+      "path": "/models/kv_rock_sand_b.glb",
+      "sizeBytes": 17624,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "kv_rock_sand_c.glb",
+      "path": "/models/kv_rock_sand_c.glb",
+      "sizeBytes": 14084,
+      "source": "Kenney.nl (CC0 1.0)"
+    },
+    {
+      "file": "lander.glb",
+      "path": "/models/lander.glb",
+      "sizeBytes": 51648,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "lunar_bike.glb",
+      "path": "/models/lunar_bike.glb",
+      "sizeBytes": 95024,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "lunar_car.glb",
+      "path": "/models/lunar_car.glb",
+      "sizeBytes": 103084,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "lunar_rover.glb",
+      "path": "/models/lunar_rover.glb",
+      "sizeBytes": 55860,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_alien_flora.glb",
+      "path": "/models/original_alien_flora.glb",
+      "sizeBytes": 99848,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_apollo_csm.glb",
+      "path": "/models/original_apollo_csm.glb",
+      "sizeBytes": 29912,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_art_gallery.glb",
+      "path": "/models/original_art_gallery.glb",
+      "sizeBytes": 33132,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_asteroid.glb",
+      "path": "/models/original_asteroid.glb",
+      "sizeBytes": 60280,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_biome_orb.glb",
+      "path": "/models/original_biome_orb.glb",
+      "sizeBytes": 61488,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_breakfast_bot.glb",
+      "path": "/models/original_breakfast_bot.glb",
+      "sizeBytes": 300616,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_city_road.glb",
+      "path": "/models/original_city_road.glb",
+      "sizeBytes": 11472,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_cyber_kitchen.glb",
+      "path": "/models/original_cyber_kitchen.glb",
+      "sizeBytes": 13528,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_earth_globe.glb",
+      "path": "/models/original_earth_globe.glb",
+      "sizeBytes": 98116,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_garlic_ginger_basket.glb",
+      "path": "/models/original_garlic_ginger_basket.glb",
+      "sizeBytes": 61876,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_lunar_tree.glb",
+      "path": "/models/original_lunar_tree.glb",
+      "sizeBytes": 19648,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_mars_station.glb",
+      "path": "/models/original_mars_station.glb",
+      "sizeBytes": 40692,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_mecha_bot.glb",
+      "path": "/models/original_mecha_bot.glb",
+      "sizeBytes": 123576,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_mecha_snail.glb",
+      "path": "/models/original_mecha_snail.glb",
+      "sizeBytes": 62552,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_medhu_vada.glb",
+      "path": "/models/original_medhu_vada.glb",
+      "sizeBytes": 87340,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_mothership.glb",
+      "path": "/models/original_mothership.glb",
+      "sizeBytes": 46744,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_orbit_satellite.glb",
+      "path": "/models/original_orbit_satellite.glb",
+      "sizeBytes": 55660,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_oxygen_manifold.glb",
+      "path": "/models/original_oxygen_manifold.glb",
+      "sizeBytes": 63056,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_paati_hq.glb",
+      "path": "/models/original_paati_hq.glb",
+      "sizeBytes": 312400,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_parking_bay.glb",
+      "path": "/models/original_parking_bay.glb",
+      "sizeBytes": 17796,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_potato_sack.glb",
+      "path": "/models/original_potato_sack.glb",
+      "sizeBytes": 60276,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_rice_platter.glb",
+      "path": "/models/original_rice_platter.glb",
+      "sizeBytes": 59396,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_ring_ship.glb",
+      "path": "/models/original_ring_ship.glb",
+      "sizeBytes": 63816,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_rocket_gantry.glb",
+      "path": "/models/original_rocket_gantry.glb",
+      "sizeBytes": 53692,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_sniper_rifle.glb",
+      "path": "/models/original_sniper_rifle.glb",
+      "sizeBytes": 13356,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "original_space_diner.glb",
+      "path": "/models/original_space_diner.glb",
+      "sizeBytes": 51720,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "paati.glb",
+      "path": "/models/paati.glb",
+      "sizeBytes": 505028,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "pp_alien_scout.glb",
+      "path": "/models/pp_alien_scout.glb",
+      "sizeBytes": 238324,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_alien_worm.glb",
+      "path": "/models/pp_alien_worm.glb",
+      "sizeBytes": 224264,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_apple.glb",
+      "path": "/models/pp_apple.glb",
+      "sizeBytes": 35860,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_blaster.glb",
+      "path": "/models/pp_blaster.glb",
+      "sizeBytes": 105032,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_carrot.glb",
+      "path": "/models/pp_carrot.glb",
+      "sizeBytes": 12096,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_chest.glb",
+      "path": "/models/pp_chest.glb",
+      "sizeBytes": 96300,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_coin.glb",
+      "path": "/models/pp_coin.glb",
+      "sizeBytes": 21968,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_corn.glb",
+      "path": "/models/pp_corn.glb",
+      "sizeBytes": 1763812,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_crops.glb",
+      "path": "/models/pp_crops.glb",
+      "sizeBytes": 2021988,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_crown.glb",
+      "path": "/models/pp_crown.glb",
+      "sizeBytes": 50032,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_crystal.glb",
+      "path": "/models/pp_crystal.glb",
+      "sizeBytes": 17520,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_flowers.glb",
+      "path": "/models/pp_flowers.glb",
+      "sizeBytes": 200080,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_geodesic_dome.glb",
+      "path": "/models/pp_geodesic_dome.glb",
+      "sizeBytes": 80800,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_greenhouse.glb",
+      "path": "/models/pp_greenhouse.glb",
+      "sizeBytes": 33432,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_jewel.glb",
+      "path": "/models/pp_jewel.glb",
+      "sizeBytes": 4180,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_meteorite.glb",
+      "path": "/models/pp_meteorite.glb",
+      "sizeBytes": 298776,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_mushroom.glb",
+      "path": "/models/pp_mushroom.glb",
+      "sizeBytes": 10052,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_pickaxe.glb",
+      "path": "/models/pp_pickaxe.glb",
+      "sizeBytes": 20424,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_potato.glb",
+      "path": "/models/pp_potato.glb",
+      "sizeBytes": 16552,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_pumpkin.glb",
+      "path": "/models/pp_pumpkin.glb",
+      "sizeBytes": 36880,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_radar.glb",
+      "path": "/models/pp_radar.glb",
+      "sizeBytes": 43944,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_rock_titan.glb",
+      "path": "/models/pp_rock_titan.glb",
+      "sizeBytes": 427044,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_shield.glb",
+      "path": "/models/pp_shield.glb",
+      "sizeBytes": 46920,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_sky_stalker.glb",
+      "path": "/models/pp_sky_stalker.glb",
+      "sizeBytes": 296416,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_spider.glb",
+      "path": "/models/pp_spider.glb",
+      "sizeBytes": 490644,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_stalactites.glb",
+      "path": "/models/pp_stalactites.glb",
+      "sizeBytes": 32148,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_temple.glb",
+      "path": "/models/pp_temple.glb",
+      "sizeBytes": 124820,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_thorn_beast.glb",
+      "path": "/models/pp_thorn_beast.glb",
+      "sizeBytes": 247992,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "pp_tomato.glb",
+      "path": "/models/pp_tomato.glb",
+      "sizeBytes": 36236,
+      "source": "Poly.pizza (CC0 / CC BY 3.0)"
+    },
+    {
+      "file": "scientist.glb",
+      "path": "/models/scientist.glb",
+      "sizeBytes": 449604,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_arcade_cabinet.glb",
+      "path": "/models/sf_arcade_cabinet.glb",
+      "sizeBytes": 847796,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_basketball_hoop.glb",
+      "path": "/models/sf_basketball_hoop.glb",
+      "sizeBytes": 999436,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_bed.glb",
+      "path": "/models/sf_bed.glb",
+      "sizeBytes": 465588,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_bot_vipe.glb",
+      "path": "/models/sf_bot_vipe.glb",
+      "sizeBytes": 1197308,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_carousel.glb",
+      "path": "/models/sf_carousel.glb",
+      "sizeBytes": 2981180,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_acropolis.glb",
+      "path": "/models/sf_city_acropolis.glb",
+      "sizeBytes": 1651944,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_arctic.glb",
+      "path": "/models/sf_city_arctic.glb",
+      "sizeBytes": 728484,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_biodome.glb",
+      "path": "/models/sf_city_biodome.glb",
+      "sizeBytes": 342964,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_cargo_port.glb",
+      "path": "/models/sf_city_cargo_port.glb",
+      "sizeBytes": 1442084,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_castle.glb",
+      "path": "/models/sf_city_castle.glb",
+      "sizeBytes": 1803500,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_cathedral.glb",
+      "path": "/models/sf_city_cathedral.glb",
+      "sizeBytes": 939192,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_citadel.glb",
+      "path": "/models/sf_city_citadel.glb",
+      "sizeBytes": 358472,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_lighthouse.glb",
+      "path": "/models/sf_city_lighthouse.glb",
+      "sizeBytes": 4904228,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_mining.glb",
+      "path": "/models/sf_city_mining.glb",
+      "sizeBytes": 2426616,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_neo_tokyo.glb",
+      "path": "/models/sf_city_neo_tokyo.glb",
+      "sizeBytes": 1160648,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_neon_market.glb",
+      "path": "/models/sf_city_neon_market.glb",
+      "sizeBytes": 1609512,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_pyramid.glb",
+      "path": "/models/sf_city_pyramid.glb",
+      "sizeBytes": 327044,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_sky_island.glb",
+      "path": "/models/sf_city_sky_island.glb",
+      "sizeBytes": 1228788,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_solar_farm.glb",
+      "path": "/models/sf_city_solar_farm.glb",
+      "sizeBytes": 300736,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_spaceport.glb",
+      "path": "/models/sf_city_spaceport.glb",
+      "sizeBytes": 277904,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_stadium.glb",
+      "path": "/models/sf_city_stadium.glb",
+      "sizeBytes": 1393060,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_steampunk.glb",
+      "path": "/models/sf_city_steampunk.glb",
+      "sizeBytes": 898800,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_tower.glb",
+      "path": "/models/sf_city_tower.glb",
+      "sizeBytes": 997240,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_city_windmill.glb",
+      "path": "/models/sf_city_windmill.glb",
+      "sizeBytes": 1299928,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_coaster_car.glb",
+      "path": "/models/sf_coaster_car.glb",
+      "sizeBytes": 1089300,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_colony_buildings.glb",
+      "path": "/models/sf_colony_buildings.glb",
+      "sizeBytes": 939720,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_courier_robot.glb",
+      "path": "/models/sf_courier_robot.glb",
+      "sizeBytes": 1839524,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_crystal_monolith.glb",
+      "path": "/models/sf_crystal_monolith.glb",
+      "sizeBytes": 489652,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_cyber_city.glb",
+      "path": "/models/sf_cyber_city.glb",
+      "sizeBytes": 2971612,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_deer.glb",
+      "path": "/models/sf_deer.glb",
+      "sizeBytes": 206544,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_delivery_bot.glb",
+      "path": "/models/sf_delivery_bot.glb",
+      "sizeBytes": 624500,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_delivery_drone.glb",
+      "path": "/models/sf_delivery_drone.glb",
+      "sizeBytes": 469068,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_delivery_scooter.glb",
+      "path": "/models/sf_delivery_scooter.glb",
+      "sizeBytes": 268192,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dish_biryani.glb",
+      "path": "/models/sf_dish_biryani.glb",
+      "sizeBytes": 776240,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dish_butter_chicken.glb",
+      "path": "/models/sf_dish_butter_chicken.glb",
+      "sizeBytes": 2415876,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dish_chapati.glb",
+      "path": "/models/sf_dish_chapati.glb",
+      "sizeBytes": 225108,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dish_curry.glb",
+      "path": "/models/sf_dish_curry.glb",
+      "sizeBytes": 486612,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dish_dal_thali.glb",
+      "path": "/models/sf_dish_dal_thali.glb",
+      "sizeBytes": 280652,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dish_gulab_jamun.glb",
+      "path": "/models/sf_dish_gulab_jamun.glb",
+      "sizeBytes": 461980,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dish_idli.glb",
+      "path": "/models/sf_dish_idli.glb",
+      "sizeBytes": 568476,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dish_naan.glb",
+      "path": "/models/sf_dish_naan.glb",
+      "sizeBytes": 239324,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dish_palak_paneer.glb",
+      "path": "/models/sf_dish_palak_paneer.glb",
+      "sizeBytes": 243508,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dish_samosa.glb",
+      "path": "/models/sf_dish_samosa.glb",
+      "sizeBytes": 342784,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dish_tandoori_prawn.glb",
+      "path": "/models/sf_dish_tandoori_prawn.glb",
+      "sizeBytes": 261728,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dish_thali.glb",
+      "path": "/models/sf_dish_thali.glb",
+      "sizeBytes": 482096,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dj_booth.glb",
+      "path": "/models/sf_dj_booth.glb",
+      "sizeBytes": 753960,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dockside_city.glb",
+      "path": "/models/sf_dockside_city.glb",
+      "sizeBytes": 2617524,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_dragon.glb",
+      "path": "/models/sf_dragon.glb",
+      "sizeBytes": 877680,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_ferris_wheel.glb",
+      "path": "/models/sf_ferris_wheel.glb",
+      "sizeBytes": 835420,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_flying_taxi.glb",
+      "path": "/models/sf_flying_taxi.glb",
+      "sizeBytes": 1258368,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_fruit_mango.glb",
+      "path": "/models/sf_fruit_mango.glb",
+      "sizeBytes": 65532,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_giant_mech.glb",
+      "path": "/models/sf_giant_mech.glb",
+      "sizeBytes": 1329976,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_golf_cart.glb",
+      "path": "/models/sf_golf_cart.glb",
+      "sizeBytes": 877644,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_hand_blaster.glb",
+      "path": "/models/sf_hand_blaster.glb",
+      "sizeBytes": 309424,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_holo_sign.glb",
+      "path": "/models/sf_holo_sign.glb",
+      "sizeBytes": 941280,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_hoverboard.glb",
+      "path": "/models/sf_hoverboard.glb",
+      "sizeBytes": 480592,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_hovercraft.glb",
+      "path": "/models/sf_hovercraft.glb",
+      "sizeBytes": 520220,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_japanese_temple.glb",
+      "path": "/models/sf_japanese_temple.glb",
+      "sizeBytes": 913892,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_jwst_telescope.glb",
+      "path": "/models/sf_jwst_telescope.glb",
+      "sizeBytes": 972256,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_lantern_post.glb",
+      "path": "/models/sf_lantern_post.glb",
+      "sizeBytes": 122424,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_metro_train.glb",
+      "path": "/models/sf_metro_train.glb",
+      "sizeBytes": 1051232,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_mushroom_tree.glb",
+      "path": "/models/sf_mushroom_tree.glb",
+      "sizeBytes": 421180,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_owl.glb",
+      "path": "/models/sf_owl.glb",
+      "sizeBytes": 506404,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_paati_kitchen.glb",
+      "path": "/models/sf_paati_kitchen.glb",
+      "sizeBytes": 1317272,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_palm_tree.glb",
+      "path": "/models/sf_palm_tree.glb",
+      "sizeBytes": 1404952,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_pear_crate.glb",
+      "path": "/models/sf_pear_crate.glb",
+      "sizeBytes": 427836,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_persian_city.glb",
+      "path": "/models/sf_persian_city.glb",
+      "sizeBytes": 1873588,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_pet_cat.glb",
+      "path": "/models/sf_pet_cat.glb",
+      "sizeBytes": 2049144,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_pet_dog.glb",
+      "path": "/models/sf_pet_dog.glb",
+      "sizeBytes": 1769528,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_pet_fox.glb",
+      "path": "/models/sf_pet_fox.glb",
+      "sizeBytes": 1760480,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_pet_rabbit.glb",
+      "path": "/models/sf_pet_rabbit.glb",
+      "sizeBytes": 462528,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_pine_forest.glb",
+      "path": "/models/sf_pine_forest.glb",
+      "sizeBytes": 1865468,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_plaza_fountain.glb",
+      "path": "/models/sf_plaza_fountain.glb",
+      "sizeBytes": 373772,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_pool_float.glb",
+      "path": "/models/sf_pool_float.glb",
+      "sizeBytes": 665044,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_road_bridge.glb",
+      "path": "/models/sf_road_bridge.glb",
+      "sizeBytes": 856500,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_road_camp.glb",
+      "path": "/models/sf_road_camp.glb",
+      "sizeBytes": 742372,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_road_canyon_arch.glb",
+      "path": "/models/sf_road_canyon_arch.glb",
+      "sizeBytes": 449832,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_road_colossus.glb",
+      "path": "/models/sf_road_colossus.glb",
+      "sizeBytes": 570524,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_road_fuel_bay.glb",
+      "path": "/models/sf_road_fuel_bay.glb",
+      "sizeBytes": 732452,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_road_giant_shroom.glb",
+      "path": "/models/sf_road_giant_shroom.glb",
+      "sizeBytes": 117616,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_road_obelisk.glb",
+      "path": "/models/sf_road_obelisk.glb",
+      "sizeBytes": 1612320,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_road_pylon.glb",
+      "path": "/models/sf_road_pylon.glb",
+      "sizeBytes": 253296,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_road_radar_dish.glb",
+      "path": "/models/sf_road_radar_dish.glb",
+      "sizeBytes": 713724,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_road_wreck.glb",
+      "path": "/models/sf_road_wreck.glb",
+      "sizeBytes": 1198360,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_roads_arch.glb",
+      "path": "/models/sf_roads_arch.glb",
+      "sizeBytes": 1288904,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_rocket.glb",
+      "path": "/models/sf_rocket.glb",
+      "sizeBytes": 2045760,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_scifi_arch.glb",
+      "path": "/models/sf_scifi_arch.glb",
+      "sizeBytes": 1476948,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_scifi_lamp.glb",
+      "path": "/models/sf_scifi_lamp.glb",
+      "sizeBytes": 96304,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_soccer_goal.glb",
+      "path": "/models/sf_soccer_goal.glb",
+      "sizeBytes": 159720,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_sofa.glb",
+      "path": "/models/sf_sofa.glb",
+      "sizeBytes": 237148,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_space_shuttle.glb",
+      "path": "/models/sf_space_shuttle.glb",
+      "sizeBytes": 1455616,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_supercar.glb",
+      "path": "/models/sf_supercar.glb",
+      "sizeBytes": 1237684,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_table.glb",
+      "path": "/models/sf_table.glb",
+      "sizeBytes": 65960,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_treasure_chest.glb",
+      "path": "/models/sf_treasure_chest.glb",
+      "sizeBytes": 439020,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_tree_gn.glb",
+      "path": "/models/sf_tree_gn.glb",
+      "sizeBytes": 2281208,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_vending_machine.glb",
+      "path": "/models/sf_vending_machine.glb",
+      "sizeBytes": 1033844,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_vip_aeroplane.glb",
+      "path": "/models/sf_vip_aeroplane.glb",
+      "sizeBytes": 194532,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_vtol_heli.glb",
+      "path": "/models/sf_vtol_heli.glb",
+      "sizeBytes": 1122684,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sf_wind_turbine.glb",
+      "path": "/models/sf_wind_turbine.glb",
+      "sizeBytes": 161276,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_alien_plants.glb",
+      "path": "/models/sketchfab_alien_plants.glb",
+      "sizeBytes": 4207936,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_buster_drone.glb",
+      "path": "/models/sketchfab_buster_drone.glb",
+      "sizeBytes": 3269156,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_carrot.glb",
+      "path": "/models/sketchfab_carrot.glb",
+      "sizeBytes": 443264,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_city_road.glb",
+      "path": "/models/sketchfab_city_road.glb",
+      "sizeBytes": 1839436,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_cloud_tea.glb",
+      "path": "/models/sketchfab_cloud_tea.glb",
+      "sizeBytes": 2396092,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_console.glb",
+      "path": "/models/sketchfab_console.glb",
+      "sizeBytes": 689748,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_crystals.glb",
+      "path": "/models/sketchfab_crystals.glb",
+      "sizeBytes": 150872,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_dumplings.glb",
+      "path": "/models/sketchfab_dumplings.glb",
+      "sizeBytes": 512332,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_modern_astronaut.glb",
+      "path": "/models/sketchfab_modern_astronaut.glb",
+      "sizeBytes": 3738484,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_mushrooms.glb",
+      "path": "/models/sketchfab_mushrooms.glb",
+      "sizeBytes": 252240,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_portal_gateway.glb",
+      "path": "/models/sketchfab_portal_gateway.glb",
+      "sizeBytes": 842564,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_pragyan_rover.glb",
+      "path": "/models/sketchfab_pragyan_rover.glb",
+      "sizeBytes": 439676,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_radio_tower.glb",
+      "path": "/models/sketchfab_radio_tower.glb",
+      "sizeBytes": 584804,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_rice_vegetables.glb",
+      "path": "/models/sketchfab_rice_vegetables.glb",
+      "sizeBytes": 3883868,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_roast_chicken.glb",
+      "path": "/models/sketchfab_roast_chicken.glb",
+      "sizeBytes": 353300,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_scifi_box.glb",
+      "path": "/models/sketchfab_scifi_box.glb",
+      "sizeBytes": 173572,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_simple_dome.glb",
+      "path": "/models/sketchfab_simple_dome.glb",
+      "sizeBytes": 1532712,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_smartcar.glb",
+      "path": "/models/sketchfab_smartcar.glb",
+      "sizeBytes": 415552,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_sniper_rifle.glb",
+      "path": "/models/sketchfab_sniper_rifle.glb",
+      "sizeBytes": 1856752,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_solar_panel.glb",
+      "path": "/models/sketchfab_solar_panel.glb",
+      "sizeBytes": 207676,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_space_foliage.glb",
+      "path": "/models/sketchfab_space_foliage.glb",
+      "sizeBytes": 2446320,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_space_gun.glb",
+      "path": "/models/sketchfab_space_gun.glb",
+      "sizeBytes": 573668,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_space_station.glb",
+      "path": "/models/sketchfab_space_station.glb",
+      "sizeBytes": 4217960,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_starship.glb",
+      "path": "/models/sketchfab_starship.glb",
+      "sizeBytes": 559196,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_tomato.glb",
+      "path": "/models/sketchfab_tomato.glb",
+      "sizeBytes": 957804,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_trees.glb",
+      "path": "/models/sketchfab_trees.glb",
+      "sizeBytes": 836148,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "sketchfab_vegetable_stand.glb",
+      "path": "/models/sketchfab_vegetable_stand.glb",
+      "sizeBytes": 3514008,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "store_lunarmart.glb",
+      "path": "/models/store_lunarmart.glb",
+      "sizeBytes": 48196,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "store_lunarpharma.glb",
+      "path": "/models/store_lunarpharma.glb",
+      "sizeBytes": 83768,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "store_moonbrew.glb",
+      "path": "/models/store_moonbrew.glb",
+      "sizeBytes": 98192,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "store_orbittech.glb",
+      "path": "/models/store_orbittech.glb",
+      "sizeBytes": 67652,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_abandoned_street.glb",
+      "path": "/models/user_abandoned_street.glb",
+      "sizeBytes": 1837452,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_alien_world.glb",
+      "path": "/models/user_alien_world.glb",
+      "sizeBytes": 4595156,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_bastet_statue.glb",
+      "path": "/models/user_bastet_statue.glb",
+      "sizeBytes": 534072,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_cemetery.glb",
+      "path": "/models/user_cemetery.glb",
+      "sizeBytes": 2936480,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_chinese_food_stall.glb",
+      "path": "/models/user_chinese_food_stall.glb",
+      "sizeBytes": 1947212,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_classic_manor.glb",
+      "path": "/models/user_classic_manor.glb",
+      "sizeBytes": 5606348,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_clubhouse.glb",
+      "path": "/models/user_clubhouse.glb",
+      "sizeBytes": 432284,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_earth.glb",
+      "path": "/models/user_earth.glb",
+      "sizeBytes": 1542260,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_floating_restaurant.glb",
+      "path": "/models/user_floating_restaurant.glb",
+      "sizeBytes": 3852476,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_loft_office.glb",
+      "path": "/models/user_loft_office.glb",
+      "sizeBytes": 3907080,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_mally_market.glb",
+      "path": "/models/user_mally_market.glb",
+      "sizeBytes": 2046912,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_mars_diorama.glb",
+      "path": "/models/user_mars_diorama.glb",
+      "sizeBytes": 3853840,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_moon.glb",
+      "path": "/models/user_moon.glb",
+      "sizeBytes": 975132,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_mutant_club.glb",
+      "path": "/models/user_mutant_club.glb",
+      "sizeBytes": 1037096,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_recipe_book.glb",
+      "path": "/models/user_recipe_book.glb",
+      "sizeBytes": 45700,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_retro_waiter.glb",
+      "path": "/models/user_retro_waiter.glb",
+      "sizeBytes": 293324,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_scifi_lab.glb",
+      "path": "/models/user_scifi_lab.glb",
+      "sizeBytes": 2271108,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_space_crystals.glb",
+      "path": "/models/user_space_crystals.glb",
+      "sizeBytes": 242916,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_swamp_cabin.glb",
+      "path": "/models/user_swamp_cabin.glb",
+      "sizeBytes": 2305868,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_velnoria.glb",
+      "path": "/models/user_velnoria.glb",
+      "sizeBytes": 1976504,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_vip_extra.glb",
+      "path": "/models/user_vip_extra.glb",
+      "sizeBytes": 2425932,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "user_wooden_house.glb",
+      "path": "/models/user_wooden_house.glb",
+      "sizeBytes": 1089236,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    },
+    {
+      "file": "xeno_raven.glb",
+      "path": "/models/xeno_raven.glb",
+      "sizeBytes": 560968,
+      "source": "Existing Verified Project / Sketchfab CC BY 4.0"
+    }
+  ]
+}
