@@ -80,6 +80,7 @@ import {
 import { LivingWorld3D } from "./LivingWorld3D";
 import { HuntWorld3D } from "./HuntWorld3D";
 import { OuterSectorsTerrain3D } from "./OuterSectorsTerrain3D";
+import { EcosystemAndBossArenas3D } from "./EcosystemAndBossArenas3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -1061,6 +1062,7 @@ function LunarSettlementSceneInner({
         <MusicStudio3D />
         <HuntWorld3D />
         <OuterSectorsTerrain3D />
+        <EcosystemAndBossArenas3D />
       </DistanceCull>
       {expeditions.length > 0 && (
         <ExpeditionCaves3D sites={expeditions} openedIds={openedChestIds} />
