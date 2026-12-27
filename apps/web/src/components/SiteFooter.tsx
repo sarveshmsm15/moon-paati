@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 export function SiteFooter() {
   const pathname = usePathname();
-  if (pathname?.startsWith("/play")) return null;
+  if (pathname?.startsWith("/play") || pathname?.startsWith("/campaign")) return null;
 
   return (
     <footer className="relative bg-black text-white pt-16 pb-10 px-5 sm:px-8 border-t border-white/10">

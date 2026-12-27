@@ -341,8 +341,8 @@ export default function WildarionCampaignPage() {
 
         {/* TAB 1: RECRUITMENT & TEAM */}
         {tab === "recruitment" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-5 rounded-2xl border border-slate-700/60 bg-[#0d1526] p-5 space-y-4">
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-slate-700/60 bg-[#0d1526] p-4 space-y-3">
               <h2 className="text-sm font-bold uppercase tracking-wider text-[#d4af37]">
                 Candidate Profile &amp; Suit Customisation
               </h2>
@@ -386,7 +386,7 @@ export default function WildarionCampaignPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-2.5">
               {WILDARION_NPCS.map((npc) => (
                 <div key={npc.id} className="rounded-xl border border-slate-700/60 bg-[#0d1526] p-4 space-y-1">
                   <div className="text-[10px] uppercase font-bold text-[#d4af37]">{npc.role}</div>
@@ -422,7 +422,7 @@ export default function WildarionCampaignPage() {
               ))}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <div className="space-y-3">
               {filteredChallenges.map((c) => {
                 const passed = career.passedChallengeIds.includes(c.id);
                 const best = career.challengeScores[c.id];
@@ -463,7 +463,7 @@ export default function WildarionCampaignPage() {
 
         {/* TAB 3: 15 FAULT SCENARIOS */}
         {tab === "engineering" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div className="space-y-3">
             {FAULT_SCENARIOS_15.map((f) => {
               const active = career.activeFaultIds.includes(f.id);
               return (
@@ -511,8 +511,8 @@ export default function WildarionCampaignPage() {
 
         {/* TAB 4: MISSION CONTROL */}
         {tab === "control" && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-8 rounded-2xl border border-slate-700/60 bg-[#0d1526] p-5 space-y-4">
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-slate-700/60 bg-[#0d1526] p-4 space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-[#d4af37] flex items-center gap-2">
                   <Cpu className="w-4 h-4" /> Flight Readiness Dashboard
@@ -549,7 +549,7 @@ export default function WildarionCampaignPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-4 rounded-2xl border border-slate-700/60 bg-[#0d1526] p-5 space-y-3">
+            <div className="rounded-2xl border border-slate-700/60 bg-[#0d1526] p-4 space-y-3">
               <h3 className="text-sm font-bold uppercase tracking-wider text-amber-300 flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4" /> Launch Gate Blockers
               </h3>

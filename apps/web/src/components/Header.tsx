@@ -43,7 +43,7 @@ export function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  if (pathname?.startsWith("/play")) {
+  if (pathname?.startsWith("/play") || pathname?.startsWith("/campaign")) {
     return null;
   }
 
