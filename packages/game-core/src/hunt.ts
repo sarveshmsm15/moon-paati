@@ -243,6 +243,14 @@ export const HUNT_ITEMS: HuntItemDef[] = [
   { id: "lunar_crown", name: "Ancient Lunar Crown", category: "treasures", rarity: "legendary", icon: "🏅", color: "#fde047", sourceZone: "Ancient Moon Temple", description: "Lost monarch's circlet discovered inside the secret vault.", harvestMethod: "puzzle", respawnSec: 0, qualityBase: 100, valueCoins: 380 },
   { id: "alien_chitin", name: "Alien Chitin Shard", category: "alien_drops", rarity: "common", icon: "🟣", color: "#a855f7", sourceZone: "Alien Hive", description: "Lightweight violet carapace useful for shield plating.", harvestMethod: "combat", respawnSec: 40, qualityBase: 80, valueCoins: 28 },
   { id: "quantum_pepper", name: "Quantum Pepper", category: "mission_items", rarity: "legendary", icon: "✨", color: "#f472b6", sourceZone: "Alien Hive", description: "Fictional legendary spice that shimmers between flavors.", harvestMethod: "combat", respawnSec: 240, qualityBase: 99, valueCoins: 260 },
+  { id: "copper_ore", name: "Lunar Copper Ore", category: "minerals", rarity: "common", icon: "🟫", color: "#c2410c", sourceZone: "Underground Gold Mine", description: "Conductive ore used for oxygen relays and tool wiring.", harvestMethod: "tool", respawnSec: 55, qualityBase: 76, valueCoins: 24 },
+  { id: "red_crystal", name: "Red Thermal Crystal", category: "minerals", rarity: "rare", icon: "🔻", color: "#ef4444", sourceZone: "Frozen Crater", description: "Warm glowing shard discovered beneath south-pole ice.", harvestMethod: "tool", respawnSec: 85, qualityBase: 90, valueCoins: 76 },
+  { id: "emerald_mineral", name: "Emerald Lunar Mineral", category: "minerals", rarity: "rare", icon: "💚", color: "#10b981", sourceZone: "Bioluminescent Forest", description: "Deep green translucent gem growing beside glowing roots.", harvestMethod: "tool", respawnSec: 90, qualityBase: 92, valueCoins: 88 },
+  { id: "gold_bar", name: "Refined Gold Bar", category: "treasures", rarity: "rare", icon: "🟨", color: "#fbbf24", sourceZone: "Underground Gold Mine", description: "Smelted expedition bar recovered from the old mining vault.", harvestMethod: "puzzle", respawnSec: 180, qualityBase: 95, valueCoins: 150 },
+  { id: "solar_pepper", name: "Solar Pepper", category: "vegetables", rarity: "rare", icon: "🌶️", color: "#f97316", sourceZone: "Frozen Crater", description: "Radiant chili that stays warm in -130°C lunar shade.", harvestMethod: "timed", respawnSec: 70, qualityBase: 88, valueCoins: 46 },
+  { id: "alien_truffle", name: "Alien Truffle", category: "vegetables", rarity: "rare", icon: "🟫", color: "#a855f7", sourceZone: "Bioluminescent Forest", description: "Aromatic subterranean delicacy detected by Bot Vipe.", harvestMethod: "puzzle", respawnSec: 95, qualityBase: 93, valueCoins: 78 },
+  { id: "golden_moonbean", name: "Golden Moonbean", category: "fruits", rarity: "legendary", icon: "🫘", color: "#fde047", sourceZone: "Ancient Spaceship Wreckage", description: "Preserved seed pod from an ancient deep-space freighter.", harvestMethod: "puzzle", respawnSec: 210, qualityBase: 98, valueCoins: 210 },
+  { id: "celestial_mushroom", name: "Celestial Mushroom", category: "vegetables", rarity: "legendary", icon: "🍄", color: "#67e8f9", sourceZone: "Frozen Crater", description: "Starlight-speckled cap pulsing softly inside ice caverns.", harvestMethod: "combat", respawnSec: 220, qualityBase: 99, valueCoins: 245 },
 ];
 
 export const HUNT_ENEMY_FAMILIES: HuntEnemyFamily[] = [
@@ -392,6 +400,10 @@ export const HUNT_ZONES: HuntZoneDef[] = [
   { id: "ancient_temple", code: "HZ-04", name: "Ancient Moon Temple & Vault", pos: [-84, 0, 72], radius: 32, biome: "Stealth Vault Ruins", danger: "Hard", accent: "#facc15", description: "Secured subterranean vault housing Ancient Spice and royal gold relics.", resources: ["ancient_spice", "gold_ore", "ancient_gold_relic", "ancient_starfruit", "lunar_crown"], enemies: ["lunar_brute"] },
   { id: "meteor_valley", code: "HZ-05", name: "Meteor Valley Mine", pos: [76, 0, -78], radius: 30, biome: "Impact Crater Field", danger: "Medium", accent: "#fb923c", description: "Scarred basin rich in meteorite alloy and iron ore deposits.", resources: ["iron_ore", "gold_ore", "meteorite_fragment"], enemies: ["sky_stalker", "lunar_brute"] },
   { id: "lost_research", code: "HZ-06", name: "Lost Research Base", pos: [-46, 0, 48], radius: 28, biome: "Abandoned Lab Outpost", danger: "Medium", accent: "#818cf8", description: "Frozen agricultural outpost hiding rare melons and lost seed cores.", resources: ["moon_melon", "cosmic_pumpkin", "lunar_cucumber"], enemies: ["crystal_crawler"] },
+  { id: "bio_forest", code: "HZ-07", name: "Bioluminescent Forest", pos: [118, 0, -28], radius: 34, biome: "Glowing Alien Jungle", danger: "Medium", accent: "#10b981", description: "Neon-lit flora valley rich in alien truffles and emerald minerals.", resources: ["emerald_mineral", "alien_truffle", "glow_flower"], enemies: ["toxic_root_beast"] },
+  { id: "gold_mine", code: "HZ-08", name: "Underground Gold Mine", pos: [-126, 0, 12], radius: 32, biome: "Deep Extraction Shafts", danger: "Hard", accent: "#eab308", description: "Old robotic mine loaded with copper seams, gold ore, and bullion.", resources: ["copper_ore", "gold_ore", "gold_bar"], enemies: ["lunar_brute"] },
+  { id: "frozen_crater", code: "HZ-09", name: "Frozen Ice Crater", pos: [14, 0, 124], radius: 36, biome: "South Pole Ice Cavern", danger: "Expert", accent: "#67e8f9", description: "Sub-zero cavern hiding thermal red crystals and celestial mushrooms.", resources: ["red_crystal", "solar_pepper", "celestial_mushroom"], enemies: ["sky_stalker", "crystal_crawler"] },
+  { id: "ship_wreck", code: "HZ-10", name: "Ancient Spaceship Wreckage", pos: [-26, 0, -126], radius: 34, biome: "Salvage Hull Field", danger: "Hard", accent: "#f43f5e", description: "Crashed star-freighter holding preserved Golden Moonbeans and relics.", resources: ["golden_moonbean", "meteorite_fragment", "ancient_gold_relic"], enemies: ["sky_stalker", "lunar_brute"] },
 ];
 
 export const HUNT_MINING_NODES: HuntMiningNodeDef[] = [
@@ -401,6 +413,12 @@ export const HUNT_MINING_NODES: HuntMiningNodeDef[] = [
   { id: "node_gold_1", itemId: "gold_ore", label: "Temple Gold Seam", pos: [-78, 0, 62], hardness: 4, yieldQty: 1, rarity: "rare", zoneId: "ancient_temple" },
   { id: "node_purple_1", itemId: "purple_crystal", label: "Hive Crystal Spire", pos: [84, 0, 50], hardness: 4, yieldQty: 1, rarity: "rare", zoneId: "alien_hive" },
   { id: "node_celestial_1", itemId: "celestial_gem", label: "Celestial Gem Geode", pos: [-96, 0, -60], hardness: 5, yieldQty: 1, rarity: "legendary", zoneId: "crystal_cave" },
+  { id: "node_copper_1", itemId: "copper_ore", label: "Copper Shaft Vein", pos: [-118, 0, 8], hardness: 2, yieldQty: 2, rarity: "common", zoneId: "gold_mine" },
+  { id: "node_gold_bar_1", itemId: "gold_bar", label: "Mine Vault Bullion", pos: [-132, 0, 18], hardness: 4, yieldQty: 1, rarity: "rare", zoneId: "gold_mine" },
+  { id: "node_emerald_1", itemId: "emerald_mineral", label: "Emerald Root Cluster", pos: [114, 0, -24], hardness: 3, yieldQty: 1, rarity: "rare", zoneId: "bio_forest" },
+  { id: "node_red_1", itemId: "red_crystal", label: "Red Thermal Spire", pos: [18, 0, 118], hardness: 4, yieldQty: 1, rarity: "rare", zoneId: "frozen_crater" },
+  { id: "node_moonbean_1", itemId: "golden_moonbean", label: "Freighter Seed Vault", pos: [-22, 0, -120], hardness: 4, yieldQty: 1, rarity: "legendary", zoneId: "ship_wreck" },
+  { id: "node_cel_mush_1", itemId: "celestial_mushroom", label: "Starlight Ice Cap", pos: [8, 0, 128], hardness: 4, yieldQty: 1, rarity: "legendary", zoneId: "frozen_crater" },
 ];
 
 export const HUNT_STORY_CHAPTERS: HuntStoryChapterDef[] = [
@@ -565,12 +583,12 @@ export const BOT_VIPE_MODULES: BotVipeModuleDef[] = [
 ];
 
 export const SKETCHFAB_ASSET_AUDIT = [
-  { category: "Aliens & Bosses (6 GLBs)", asset: "pp_spider, pp_alien_worm, pp_rock_titan, pp_alien_scout, pp_thorn_beast, pp_sky_stalker", status: "Optimized & Live", license: "CC0 / CC BY 3.0", notes: "Quaternius (CC0), Poly by Google, Meli M, NateGazzard (CC BY 3.0) via Poly.pizza." },
-  { category: "Crystals & Treasures (6 GLBs)", asset: "pp_crystal, pp_jewel, pp_chest, pp_crown, pp_coin, pp_meteorite", status: "Optimized & Live", license: "CC0 / CC BY 3.0", notes: "Quaternius (CC0), Zsky & Poly by Google (CC BY 3.0) via Poly.pizza." },
-  { category: "Crops & Produce (9 GLBs)", asset: "pp_carrot, pp_tomato, pp_pumpkin, pp_corn, pp_potato, pp_apple, pp_mushroom, pp_crops, pp_flowers", status: "Optimized & Live", license: "CC0 / CC BY 3.0", notes: "Kenney & Quaternius (CC0), Zoe XR & Poly by Google (CC BY 3.0) via Poly.pizza." },
-  { category: "Greenhouses & Ruins (4 GLBs)", asset: "pp_geodesic_dome, pp_greenhouse, pp_stalactites, pp_temple", status: "Optimized & Live", license: "CC0 / CC BY 3.0", notes: "Quaternius (CC0), J-Toastie & QuestionMark (CC BY 3.0) via Poly.pizza." },
-  { category: "Sci-Fi Gear (4 GLBs)", asset: "pp_pickaxe, pp_blaster, pp_radar, pp_shield", status: "Optimized & Live", license: "CC0 (Public Domain)", notes: "Quaternius (CC0) via Poly.pizza — normalized in Blender 5.3." },
-  { category: "Total Active Library", asset: "226 optimized GLBs (197 base + 29 Hunt pack)", status: "Verified Local", license: "CC0 / CC BY", notes: "Distance-culled across 2400m × 2400m Moon; Sketchfab had 504 outage during fetch." },
+  { category: "Aliens & Bosses (6 Poly.pizza GLBs)", asset: "pp_spider, pp_alien_worm, pp_rock_titan, pp_alien_scout, pp_thorn_beast, pp_sky_stalker", status: "Optimized & Live", license: "CC0 / CC BY 3.0", notes: "Quaternius (CC0), Poly by Google, Meli M, NateGazzard (CC BY 3.0)." },
+  { category: "Kenney Space & Modular Kits (105 GLBs)", asset: "ks_* (65 space) + km_* (40 modular sci-fi corridors & gates)", status: "Verified Local GLB", license: "CC0 1.0 Public Domain", notes: "Official Kenney.nl packs (8.68 MB total) powering new ruins & shipwrecks." },
+  { category: "Kenney Survival, Food & Nature (115 GLBs)", asset: "kv_* (45 survival) + kf_* (35 food) + kn_* (35 nature)", status: "Verified Local GLB", license: "CC0 1.0 Public Domain", notes: "Official Kenney.nl packs (1.73 MB total) — chests, barrels, bridges & crops." },
+  { category: "Poly.pizza Hunt Props (23 GLBs)", asset: "Crystals, jewels, chest, crown, 9 crops, dome, greenhouse, temple & 4 tools", status: "Optimized & Live", license: "CC0 / CC BY 3.0", notes: "Normalized, bottom-aligned & 512px texture-capped in Blender 5.3." },
+  { category: "Base Moon Universe (197 GLBs)", asset: "Cities, vehicles, pets, characters, landmarks & props", status: "Verified Local GLB", license: "CC BY 4.0 / Project", notes: "Two-tier DistanceCull across 2400m × 2400m Moon." },
+  { category: "Total Active Library", asset: "446 verified local GLBs (197 base + 29 Poly.pizza + 220 Kenney CC0)", status: "Production Ready", license: "CC0 / CC BY", notes: "Zero CC BY-NC or paid assets; Sketchfab returned 504 during initial fetch." },
 ];
 
 /**

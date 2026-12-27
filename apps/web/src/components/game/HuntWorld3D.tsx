@@ -35,6 +35,22 @@ function HuntWorld3DInner() {
     () => HUNT_ZONES.find((z) => z.id === "meteor_valley")!,
     []
   );
+  const bioForest = useMemo(
+    () => HUNT_ZONES.find((z) => z.id === "bio_forest")!,
+    []
+  );
+  const goldMine = useMemo(
+    () => HUNT_ZONES.find((z) => z.id === "gold_mine")!,
+    []
+  );
+  const frozenCrater = useMemo(
+    () => HUNT_ZONES.find((z) => z.id === "frozen_crater")!,
+    []
+  );
+  const shipWreck = useMemo(
+    () => HUNT_ZONES.find((z) => z.id === "ship_wreck")!,
+    []
+  );
 
   return (
     <group>
@@ -154,7 +170,96 @@ function HuntWorld3DInner() {
         </group>
       </DistanceCull>
 
-      {/* 6. Glowing Mining Nodes with real crystal/jewel/meteorite GLBs */}
+      {/* 6. Bioluminescent Forest (Kenney CC0 + Poly.pizza Flora & Alien) */}
+      <DistanceCull center={bioForest.pos} maxDist={230}>
+        <group position={bioForest.pos}>
+          <GlbModel file="pp_flowers.glb" scale={2.2} />
+          <group position={[6, 0, -5]}>
+            <GlbModel file="pp_thorn_beast.glb" />
+          </group>
+          <group position={[-6, 0, 4]}>
+            <GlbModel file="kn_bridge_stone.glb" scale={2.2} />
+          </group>
+          <group position={[4, 0, 6]}>
+            <GlbModel file="ks_alien.glb" scale={2.1} />
+          </group>
+          <group position={[-5, 0, -7]}>
+            <GlbModel file="pp_mushroom.glb" scale={1.9} />
+          </group>
+          <mesh position={[0, 0.16, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[7.2, 7.9, 24]} />
+            <meshBasicMaterial color="#10b981" transparent opacity={0.68} side={2} />
+          </mesh>
+        </group>
+      </DistanceCull>
+
+      {/* 7. Underground Gold Mine (Modular Gate, Chests, Barrels & Pickaxe) */}
+      <DistanceCull center={goldMine.pos} maxDist={230}>
+        <group position={goldMine.pos}>
+          <GlbModel file="km_gate.glb" scale={2.4} />
+          <group position={[-6, 0, 5]}>
+            <GlbModel file="kv_chest.glb" scale={2.0} />
+          </group>
+          <group position={[6, 0, 5]}>
+            <GlbModel file="kv_barrel.glb" scale={2.0} />
+          </group>
+          <group position={[0, 0.4, 8]}>
+            <GlbModel file="pp_pickaxe.glb" scale={1.4} />
+          </group>
+          <group position={[8, 0, -4]}>
+            <GlbModel file="km_cables.glb" scale={2.0} />
+          </group>
+          <mesh position={[0, 0.16, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[7.6, 8.3, 24]} />
+            <meshBasicMaterial color="#eab308" transparent opacity={0.68} side={2} />
+          </mesh>
+        </group>
+      </DistanceCull>
+
+      {/* 8. Frozen Ice Crater (Modular Corridor, Stalactites & Thermal Crystals) */}
+      <DistanceCull center={frozenCrater.pos} maxDist={230}>
+        <group position={frozenCrater.pos}>
+          <GlbModel file="pp_stalactites.glb" scale={1.25} />
+          <group position={[7, 0, 2]}>
+            <GlbModel file="km_corridor_wide.glb" scale={2.0} />
+          </group>
+          <group position={[-6, 0, 6]}>
+            <GlbModel file="pp_crystal.glb" scale={1.6} />
+          </group>
+          <group position={[2, 0, -7]}>
+            <GlbModel file="pp_mushroom.glb" scale={1.8} />
+          </group>
+          <mesh position={[0, 0.16, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[7.5, 8.2, 24]} />
+            <meshBasicMaterial color="#67e8f9" transparent opacity={0.7} side={2} />
+          </mesh>
+        </group>
+      </DistanceCull>
+
+      {/* 9. Ancient Spaceship Wreckage (Corridors, Barrels, Boxes & Scout) */}
+      <DistanceCull center={shipWreck.pos} maxDist={230}>
+        <group position={shipWreck.pos}>
+          <GlbModel file="km_corridor_junction.glb" scale={2.2} />
+          <group position={[7, 0, 4]}>
+            <GlbModel file="ks_corridor_open.glb" scale={2.4} />
+          </group>
+          <group position={[-6, 0, 5]}>
+            <GlbModel file="kv_box_large_open.glb" scale={2.0} />
+          </group>
+          <group position={[2, 0, 8]}>
+            <GlbModel file="ks_astronauta.glb" scale={2.0} />
+          </group>
+          <group position={[-7, 0, -6]}>
+            <GlbModel file="ks_bones.glb" scale={2.4} />
+          </group>
+          <mesh position={[0, 0.16, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[8.0, 8.7, 24]} />
+            <meshBasicMaterial color="#f43f5e" transparent opacity={0.7} side={2} />
+          </mesh>
+        </group>
+      </DistanceCull>
+
+      {/* 10. Glowing Mining Nodes with real crystal/jewel/meteorite GLBs */}
       {HUNT_MINING_NODES.map((node) => (
         <DistanceCull key={node.id} center={node.pos} maxDist={200}>
           <group position={node.pos}>

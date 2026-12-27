@@ -18,8 +18,8 @@ describe("Great Lunar Ingredient Hunt core", () => {
     expect(HUNT_ENEMY_FAMILIES).toHaveLength(6);
     expect(CHALLENGE_TEMPLATES).toHaveLength(20);
     expect(HUNT_WORLD_EVENTS).toHaveLength(10);
-    expect(HUNT_ZONES.length).toBeGreaterThanOrEqual(6);
-    expect(HUNT_ITEMS.length).toBeGreaterThanOrEqual(20);
+    expect(HUNT_ZONES).toHaveLength(10);
+    expect(HUNT_ITEMS.length).toBeGreaterThanOrEqual(30);
   });
 
   it("strictly blocks incomplete Paati delivery and duplicate reward claims", () => {
