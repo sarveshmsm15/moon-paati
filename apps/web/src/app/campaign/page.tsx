@@ -1,0 +1,622 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  FAULT_SCENARIOS_15,
+  INITIAL_WILDARION_CAREER,
+  LAUNCH_STAGES_20,
+  QUALIFICATION_CHALLENGES_24,
+  WILDARION_NPCS,
+  canAuthorizeLaunch,
+  getAstronautRank,
+  type CampaignLogEntry,
+  type WildarionCareerState,
+  type WildarionStageId,
+} from "@moon-paati/game-core";
+import { getAssetPath } from "@/lib/assetPath";
+import { playSfx } from "@/lib/audio";
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  ClipboardList,
+  Cpu,
+  Radio,
+  Rocket,
+  Shield,
+  UserCheck,
+  Wrench,
+} from "lucide-react";
+
+type CampaignTab = "recruitment" | "training" | "engineering" | "control" | "launch" | "log";
+
+const STORAGE_KEY = "moonpaati_wildarion_v1";
+
+function appendLog(
+  logs: CampaignLogEntry[],
+  kind: CampaignLogEntry["kind"],
+  title: string,
+  detail: string
+): CampaignLogEntry[] {
+  const entry: CampaignLogEntry = {
+    id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    kind,
+    title,
+    detail,
+  };
+  return [entry, ...logs].slice(0, 40);
+}
+
+export default function WildarionCampaignPage() {
+  const router = useRouter();
+  const [showIntro, setShowIntro] = useState(true);
+  const [tab, setTab] = useState<CampaignTab>("recruitment");
+  const [stageFilter, setStageFilter] = useState<"all" | WildarionStageId>("all");
+  const [career, setCareer] = useState<WildarionCareerState>(INITIAL_WILDARION_CAREER);
+  const [launchStepIdx, setLaunchStepIdx] = useState(0);
+  const [launchActive, setLaunchActive] = useState(false);
+
+  // Load persisted career state safely
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<WildarionCareerState>;
+        setCareer((prev) => ({ ...prev, ...parsed }));
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const persistCareer = (updater: (prev: WildarionCareerState) => WildarionCareerState) => {
+    setCareer((prev) => {
+      const next = updater(prev);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const rank = useMemo(
+    () => getAstronautRank(career.passedChallengeIds.length, career.arrivedOnMoon),
+    [career.passedChallengeIds.length, career.arrivedOnMoon]
+  );
+
+  const launchGate = useMemo(() => canAuthorizeLaunch(career), [career]);
+
+  const filteredChallenges = useMemo(
+    () =>
+      QUALIFICATION_CHALLENGES_24.filter(
+        (c) => stageFilter === "all" || c.stage === stageFilter
+      ),
+    [stageFilter]
+  );
+
+  const runChallengeAttempt = (challengeId: string, simulatedScore: number) => {
+    const def = QUALIFICATION_CHALLENGES_24.find((c) => c.id === challengeId);
+    if (!def) return;
+    const passed = simulatedScore >= def.minScore;
+    playSfx(passed ? "success" : "error");
+    persistCareer((prev) => ({
+      ...prev,
+      totalAttempts: prev.totalAttempts + 1,
+      challengeScores: {
+        ...prev.challengeScores,
+        [def.id]: Math.max(prev.challengeScores[def.id] ?? 0, simulatedScore),
+      },
+      passedChallengeIds:
+        passed && !prev.passedChallengeIds.includes(def.id)
+          ? [...prev.passedChallengeIds, def.id]
+          : prev.passedChallengeIds,
+      failedChallengeIds:
+        !passed && !prev.failedChallengeIds.includes(def.id)
+          ? [...prev.failedChallengeIds, def.id]
+          : prev.failedChallengeIds,
+      missionLog: appendLog(
+        prev.missionLog,
+        passed ? "PASS" : "FAIL",
+        `${passed ? "Passed" : "Failed"}: ${def.title}`,
+        `Score ${simulatedScore}% (required ${def.minScore}%). ${passed ? def.bonusPerk : def.failureRisk}`
+      ),
+    }));
+  };
+
+  const resolveFault = (faultId: string) => {
+    const def = FAULT_SCENARIOS_15.find((f) => f.id === faultId);
+    if (!def) return;
+    playSfx("success");
+    persistCareer((prev) => ({
+      ...prev,
+      activeFaultIds: prev.activeFaultIds.filter((id) => id !== faultId),
+      resolvedFaultIds: prev.resolvedFaultIds.includes(faultId)
+        ? prev.resolvedFaultIds
+        : [...prev.resolvedFaultIds, faultId],
+      missionLog: appendLog(
+        prev.missionLog,
+        "REPAIR",
+        `Cleared ${def.code}: ${def.title}`,
+        def.correctiveAction
+      ),
+    }));
+  };
+
+  const injectFault = (faultId: string) => {
+    const def = FAULT_SCENARIOS_15.find((f) => f.id === faultId);
+    if (!def) return;
+    playSfx("error");
+    persistCareer((prev) => ({
+      ...prev,
+      activeFaultIds: prev.activeFaultIds.includes(faultId)
+        ? prev.activeFaultIds
+        : [...prev.activeFaultIds, faultId],
+      missionLog: appendLog(
+        prev.missionLog,
+        "FAULT",
+        `Alert ${def.code}: ${def.title}`,
+        def.symptom
+      ),
+    }));
+  };
+
+  const advanceLaunchStage = () => {
+    if (!launchGate.ready) {
+      playSfx("error");
+      return;
+    }
+    playSfx("click");
+    if (launchStepIdx >= LAUNCH_STAGES_20.length - 1) {
+      persistCareer((prev) => ({
+        ...prev,
+        launchCount: prev.launchCount + 1,
+        lunarQualified: true,
+        arrivedOnMoon: true,
+        missionLog: appendLog(
+          prev.missionLog,
+          "LAUNCH",
+          "Touchdown Confirmed — South Pole Sector 7",
+          "WILDARION SPACES expedition arrived safely on the Moon. Paati awaits!"
+        ),
+      }));
+      playSfx("success");
+      router.push("/play?mode=solo");
+      return;
+    }
+    setLaunchStepIdx((i) => i + 1);
+  };
+
+  // Opening Cinematic Splash
+  if (showIntro) {
+    return (
+      <main className="min-h-[100svh] bg-[#040812] text-white relative overflow-hidden flex items-center justify-center px-5">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-cover bg-center opacity-35"
+          style={{ backgroundImage: `url(${getAssetPath("/images/hero-moon-crystal.jpg")})` }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-[#040812]/90 via-[#040812]/60 to-[#040812]"
+        />
+        <div className="relative z-10 max-w-3xl text-center space-y-6">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#d4af37]/50 bg-[#d4af37]/10 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#f3d98b]">
+            WILDARION SPACES PRESENTS
+          </div>
+          <h1 className="text-5xl sm:text-7xl font-extrabold italic uppercase tracking-tight leading-[1.02]">
+            MOON PAATI
+          </h1>
+          <p className="text-base sm:text-xl text-slate-300 font-light tracking-wide">
+            Every journey begins with a challenge.
+          </p>
+          <p className="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto leading-relaxed">
+            Lunar Exploration Programme — Candidate Selection Begins. Complete astronaut training,
+            diagnose spacecraft faults, clear Mission Control, and earn your launch to the Moon.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-3">
+            <button
+              type="button"
+              onClick={() => {
+                playSfx("click");
+                setShowIntro(false);
+              }}
+              className="px-8 py-3.5 rounded-full bg-gradient-to-r from-[#d4af37] to-[#f59e0b] text-[#0b0e14] font-bold text-xs sm:text-sm uppercase tracking-[0.12em] flex items-center gap-2 hover:brightness-110 transition cursor-pointer shadow-xl"
+            >
+              Enter Wildarion Facility <ArrowRight className="w-4 h-4" />
+            </button>
+            <Link
+              href="/play?mode=solo"
+              className="px-7 py-3.5 rounded-full border border-white/25 bg-white/5 hover:bg-white/15 text-xs sm:text-sm font-semibold uppercase tracking-[0.1em] transition"
+            >
+              Skip to Moon World
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  const currentLaunchStage = LAUNCH_STAGES_20[launchStepIdx];
+  const currentSpeaker = WILDARION_NPCS.find((n) => n.id === currentLaunchStage.speakerId);
+
+  return (
+    <main className="min-h-screen bg-[#060b16] text-slate-100 pt-20 pb-16 px-3 sm:px-6">
+      <div className="max-w-7xl mx-auto space-y-5">
+        {/* Facility Header */}
+        <div className="rounded-2xl border border-slate-700/60 bg-[#0d1526]/90 p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4af37]">
+              WILDARION SPACES • Earth-to-Moon Campaign
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight">
+              {career.astronautName} <span className="text-slate-400 font-semibold text-lg">({career.badge})</span>
+            </h1>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Rank: <span className="text-[#f3d98b] font-semibold">{rank.title}</span> • Passed{" "}
+              {career.passedChallengeIds.length}/24 • Attempts: {career.totalAttempts} • Readiness:{" "}
+              <span className={launchGate.ready ? "text-emerald-400 font-bold" : "text-amber-400 font-bold"}>
+                {launchGate.readinessPct}%
+              </span>
+            </p>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/play?mode=solo"
+              className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold uppercase tracking-wider"
+            >
+              Launch Moon World
+            </Link>
+            <button
+              type="button"
+              onClick={() => setTab("launch")}
+              className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer ${
+                launchGate.ready
+                  ? "bg-emerald-500 text-black hover:bg-emerald-400"
+                  : "bg-slate-700/80 text-slate-300"
+              }`}
+            >
+              <Rocket className="w-3.5 h-3.5" /> {launchGate.ready ? "Launch Cleared" : "Launch Locked"}
+            </button>
+          </div>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="flex gap-1.5 overflow-x-auto pb-1">
+          {([
+            { id: "recruitment", label: "Recruitment", icon: UserCheck },
+            { id: "training", label: "Training (24)", icon: Shield },
+            { id: "engineering", label: "Faults (15)", icon: Wrench },
+            { id: "control", label: "Mission Control", icon: Radio },
+            { id: "launch", label: "Launch Complex", icon: Rocket },
+            { id: "log", label: "Career Log", icon: ClipboardList },
+          ] as const).map((t) => {
+            const Icon = t.icon;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  playSfx("click");
+                  setTab(t.id);
+                }}
+                className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap cursor-pointer border transition ${
+                  tab === t.id
+                    ? "bg-[#d4af37] text-[#0b0e14] border-[#d4af37]"
+                    : "bg-[#0e1626] text-slate-300 border-slate-700/60 hover:bg-slate-800"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* TAB 1: RECRUITMENT & TEAM */}
+        {tab === "recruitment" && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-5 rounded-2xl border border-slate-700/60 bg-[#0d1526] p-5 space-y-4">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-[#d4af37]">
+                Candidate Profile &amp; Suit Customisation
+              </h2>
+              <div className="space-y-3 text-xs">
+                <label className="block">
+                  <span className="text-slate-400 uppercase text-[10px] font-semibold">Astronaut Name</span>
+                  <input
+                    value={career.astronautName}
+                    onChange={(e) => persistCareer((p) => ({ ...p, astronautName: e.target.value }))}
+                    className="mt-1 w-full px-3 py-2 rounded-lg bg-black/40 border border-slate-600 text-white"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-slate-400 uppercase text-[10px] font-semibold">Callsign Badge</span>
+                  <input
+                    value={career.badge}
+                    maxLength={8}
+                    onChange={(e) => persistCareer((p) => ({ ...p, badge: e.target.value.toUpperCase() }))}
+                    className="mt-1 w-full px-3 py-2 rounded-lg bg-black/40 border border-slate-600 text-white"
+                  />
+                </label>
+                <div>
+                  <span className="text-slate-400 uppercase text-[10px] font-semibold">Helmet Style</span>
+                  <div className="grid grid-cols-3 gap-2 mt-1">
+                    {(["gold_visor", "clear_hud", "matte_stealth"] as const).map((h) => (
+                      <button
+                        key={h}
+                        type="button"
+                        onClick={() => persistCareer((p) => ({ ...p, helmetStyle: h }))}
+                        className={`px-2 py-2 rounded-lg border text-[10px] uppercase font-bold cursor-pointer ${
+                          career.helmetStyle === h
+                            ? "bg-[#d4af37]/20 border-[#d4af37] text-[#f3d98b]"
+                            : "bg-black/30 border-slate-700 text-slate-400"
+                        }`}
+                      >
+                        {h.replace("_", " ")}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {WILDARION_NPCS.map((npc) => (
+                <div key={npc.id} className="rounded-xl border border-slate-700/60 bg-[#0d1526] p-4 space-y-1">
+                  <div className="text-[10px] uppercase font-bold text-[#d4af37]">{npc.role}</div>
+                  <div className="text-sm font-bold">{npc.name}</div>
+                  <div className="text-[11px] text-slate-400 italic">&ldquo;{npc.greeting}&rdquo;</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: 24 QUALIFICATION CHALLENGES */}
+        {tab === "training" && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-2">
+              {([
+                { id: "all", label: "All 24" },
+                { id: "selection", label: "Stage 1: Selection" },
+                { id: "training", label: "Stage 2: Training" },
+                { id: "engineering", label: "Stage 3: Engineering" },
+                { id: "flight_qual", label: "Stage 4: Flight Qual" },
+              ] as const).map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setStageFilter(s.id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
+                    stageFilter === s.id ? "bg-[#d4af37] text-black" : "bg-[#0d1526] text-slate-300 border border-slate-700"
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {filteredChallenges.map((c) => {
+                const passed = career.passedChallengeIds.includes(c.id);
+                const best = career.challengeScores[c.id];
+                return (
+                  <div key={c.id} className="rounded-xl border border-slate-700/60 bg-[#0d1526] p-4 flex flex-col justify-between gap-3">
+                    <div>
+                      <div className="flex justify-between text-[10px] font-bold uppercase">
+                        <span className="text-slate-400">#{c.number} • {c.subsystemTested}</span>
+                        <span className={passed ? "text-emerald-400" : "text-amber-400"}>
+                          {passed ? `PASSED (${best}%)` : `MIN ${c.minScore}%`}
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-bold mt-1">{c.title}</h3>
+                      <p className="text-[11px] text-slate-400 mt-1">{c.objective}</p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => runChallengeAttempt(c.id, Math.max(c.minScore + 4, 88))}
+                        className="flex-1 py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer"
+                      >
+                        Run Sim (Pass)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => runChallengeAttempt(c.id, Math.max(40, c.minScore - 18))}
+                        className="px-3 py-1.5 rounded-lg bg-rose-600/30 border border-rose-500/50 text-rose-200 text-[11px] font-semibold cursor-pointer"
+                      >
+                        Fail Sim
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: 15 FAULT SCENARIOS */}
+        {tab === "engineering" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {FAULT_SCENARIOS_15.map((f) => {
+              const active = career.activeFaultIds.includes(f.id);
+              return (
+                <div
+                  key={f.id}
+                  className={`rounded-xl border p-4 space-y-2 ${
+                    active
+                      ? f.severity === "CRITICAL"
+                        ? "border-rose-500/70 bg-rose-950/25"
+                        : "border-amber-500/60 bg-amber-950/20"
+                      : "border-slate-700/60 bg-[#0d1526]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[10px] font-bold uppercase">
+                    <span className="text-slate-300">{f.code} • {f.subsystem}</span>
+                    <span className={active ? (f.severity === "CRITICAL" ? "text-rose-400" : "text-amber-300") : "text-emerald-400"}>
+                      {active ? f.severity : "NOMINAL"}
+                    </span>
+                  </div>
+                  <div className="text-sm font-bold">{f.title}</div>
+                  <div className="text-[11px] text-slate-300">{f.symptom}</div>
+                  <div className="text-[10px] text-slate-400">Cause: {f.likelyCause}</div>
+                  {active ? (
+                    <button
+                      type="button"
+                      onClick={() => resolveFault(f.id)}
+                      className="w-full py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-[11px] font-bold cursor-pointer"
+                    >
+                      Repair: {f.correctiveAction}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => injectFault(f.id)}
+                      className="w-full py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-slate-700 text-slate-300 text-[11px] font-semibold cursor-pointer"
+                    >
+                      Simulate Fault
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* TAB 4: MISSION CONTROL */}
+        {tab === "control" && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-8 rounded-2xl border border-slate-700/60 bg-[#0d1526] p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-[#d4af37] flex items-center gap-2">
+                  <Cpu className="w-4 h-4" /> Flight Readiness Dashboard
+                </h2>
+                <span className={`px-3 py-1 rounded-full text-[11px] font-bold ${launchGate.ready ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/50" : "bg-rose-500/20 text-rose-300 border border-rose-400/50"}`}>
+                  {launchGate.ready ? "GO FOR LAUNCH" : "HOLD — ACTION REQUIRED"}
+                </span>
+              </div>
+              <div className="h-3 rounded-full bg-black/60 overflow-hidden border border-slate-700">
+                <div
+                  className={`h-full transition-all ${launchGate.ready ? "bg-emerald-400" : "bg-amber-400"}`}
+                  style={{ width: `${launchGate.readinessPct}%` }}
+                />
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                {["ENGINES", "FUEL", "POWER", "WEATHER", "AVIONICS", "OXYGEN", "COMMS", "LANDING"].map((sys) => {
+                  const hasFault = FAULT_SCENARIOS_15.some(
+                    (f) => f.subsystem === sys && career.activeFaultIds.includes(f.id)
+                  );
+                  return (
+                    <div
+                      key={sys}
+                      className={`p-3 rounded-xl border text-center font-bold ${
+                        hasFault
+                          ? "bg-rose-500/15 border-rose-500/60 text-rose-300"
+                          : "bg-emerald-500/10 border-emerald-500/40 text-emerald-300"
+                      }`}
+                    >
+                      <div className="text-[10px] text-slate-400">{sys}</div>
+                      <div>{hasFault ? "FAULT" : "NOMINAL"}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="lg:col-span-4 rounded-2xl border border-slate-700/60 bg-[#0d1526] p-5 space-y-3">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-amber-300 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4" /> Launch Gate Blockers
+              </h3>
+              <div className="text-xs text-slate-300 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span>Training passed</span>
+                  <span className={launchGate.passedCount >= launchGate.requiredMinPassed ? "text-emerald-400 font-bold" : "text-amber-300 font-bold"}>
+                    {launchGate.passedCount}/{launchGate.requiredMinPassed} min
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span>Critical faults open</span>
+                  <span className={launchGate.blockingFaults.length === 0 ? "text-emerald-400 font-bold" : "text-rose-400 font-bold"}>
+                    {launchGate.blockingFaults.length}
+                  </span>
+                </div>
+                {launchGate.blockingFaults.map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => resolveFault(b.id)}
+                    className="w-full text-left px-3 py-2 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-200 text-[11px] hover:bg-rose-500/25 cursor-pointer"
+                  >
+                    Fix {b.code}: {b.title} →
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 5: 20-STAGE INTERACTIVE LAUNCH COMPLEX */}
+        {tab === "launch" && (
+          <div className="max-w-3xl mx-auto rounded-2xl border border-[#d4af37]/50 bg-[#0d1526] p-6 space-y-5 text-center">
+            <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#d4af37]">
+              WILDARION SPACES — LUNAR MISSION • STEP {currentLaunchStage.step}/20
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold uppercase">
+              {currentLaunchStage.title}
+            </h2>
+            <div className="p-4 rounded-xl bg-black/40 border border-slate-700 text-sm">
+              <div className="text-[10px] uppercase font-bold text-[#d4af37] mb-1">
+                {currentSpeaker?.name ?? "Mission Control"}
+              </div>
+              <p className="italic text-slate-200">&ldquo;{currentLaunchStage.callout}&rdquo;</p>
+            </div>
+            <div className="h-2.5 rounded-full bg-black/60 overflow-hidden border border-slate-700">
+              <div
+                className="h-full bg-gradient-to-r from-[#d4af37] to-emerald-400 transition-all"
+                style={{ width: `${((launchStepIdx + 1) / LAUNCH_STAGES_20.length) * 100}%` }}
+              />
+            </div>
+            {!launchGate.ready ? (
+              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/50 text-xs text-rose-200">
+                Launch locked: pass at least {launchGate.requiredMinPassed} training sims and resolve {launchGate.blockingFaults.length} critical fault(s) in Engineering/Mission Control.
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setLaunchActive(true);
+                  advanceLaunchStage();
+                }}
+                className="px-8 py-3.5 rounded-full bg-gradient-to-r from-[#d4af37] to-emerald-400 text-black font-extrabold uppercase tracking-wider text-xs sm:text-sm cursor-pointer hover:brightness-110"
+              >
+                {launchActive || launchStepIdx > 0 ? currentLaunchStage.interactivePrompt : "Authorise Launch Sequence 🚀"}
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* TAB 6: MISSION LOG */}
+        {tab === "log" && (
+          <div className="rounded-2xl border border-slate-700/60 bg-[#0d1526] p-5 space-y-2.5">
+            {career.missionLog.map((entry) => (
+              <div key={entry.id} className="p-3 rounded-xl bg-black/35 border border-slate-800 flex items-start gap-3 text-xs">
+                <CheckCircle2 className={`w-4 h-4 shrink-0 mt-0.5 ${entry.kind === "FAIL" || entry.kind === "FAULT" ? "text-rose-400" : entry.kind === "HOLD" ? "text-amber-400" : "text-emerald-400"}`} />
+                <div>
+                  <div className="font-bold">
+                    <span className="text-slate-500 mr-2">{entry.timestamp}</span>
+                    {entry.title}
+                  </div>
+                  <div className="text-slate-400 text-[11px]">{entry.detail}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}

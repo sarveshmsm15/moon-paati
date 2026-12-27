@@ -210,10 +210,14 @@ export default function HomePage() {
               <Rocket className="w-4 h-4" />
               <span>Play Now</span>
             </Link>
-            <a href="#how-it-works" className="dxm-btn-secondary px-7">
-              <span>How to Play</span>
+            <Link
+              href="/campaign"
+              onClick={() => playSfx("click")}
+              className="dxm-btn-secondary px-7"
+            >
+              <span>Earth Campaign</span>
               <ArrowRight className="w-4 h-4" />
-            </a>
+            </Link>
           </div>
         </div>
 

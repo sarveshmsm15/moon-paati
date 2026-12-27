@@ -1644,6 +1644,7 @@ export default function PlayPage() {
                   { label: "World Hub", color: "from-[#0284c7] to-[#38bdf8]", onClick: () => { setWorldHubTab("missions"); setShowWorldHub(true); } },
                   { label: activeDelivery ? `Deliver ${deliveryTimeLeft}s` : "Delivery", color: "from-[#b45309] to-[#f59e0b]", onClick: () => setShowDeliveryModal(true) },
                   { label: "Party Games", color: "from-[#7c3aed] to-[#a855f7]", onClick: () => setShowPartyModal(true) },
+                  { label: "Earth Campaign", color: "from-[#d4af37] to-[#f59e0b]", onClick: () => { window.location.href = getAssetPath("/campaign"); } },
                 ].map((item) => (
                   <button
                     key={item.label}
