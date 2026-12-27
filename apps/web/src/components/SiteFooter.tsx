@@ -43,7 +43,8 @@ export function SiteFooter() {
           <div>
             <h3 className="text-sm font-semibold text-white mb-4">Explore</h3>
             <ul className="space-y-2.5 text-sm text-white/60">
-              <li><Link href="/play?mode=solo" className="hover:text-white transition-colors">Play Solo 3D</Link></li>
+              <li><Link href="/campaign" className="hover:text-white transition-colors">Earth Campaign (Start)</Link></li>
+              <li><Link href="/play?mode=solo" className="hover:text-white transition-colors">Moon Free Roam</Link></li>
               <li><Link href="/#worlds" className="hover:text-white transition-colors">30+ Lunar Cities</Link></li>
               <li><Link href="/arcade" className="hover:text-white transition-colors">Mini-Game Arcade</Link></li>
               <li><Link href="/leaderboard" className="hover:text-white transition-colors">Leaderboard</Link></li>

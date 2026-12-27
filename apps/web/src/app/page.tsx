@@ -41,7 +41,7 @@ const WORLD_BOOSTERS = [
     color: "#f23041",
     title: "Paati's Kitchen (L01)",
     desc: "Catch zero-G ingredients, spread batter, flip crispy golden dosas, and serve 12 authentic South Indian dishes under a warm golden dome.",
-    href: "/play?mode=solo",
+    href: "/campaign",
   },
   {
     id: "charisma",
@@ -49,7 +49,7 @@ const WORLD_BOOSTERS = [
     color: "#dcb44b",
     title: "VIP Moon City (L05)",
     desc: "Explore the Classic Manor, Mutant Club, Clubhouse, Floating Restaurant, Mally Market, and launch off into Luxury District nightlife.",
-    href: "/play?mode=solo",
+    href: "/campaign",
   },
   {
     id: "tech",
@@ -57,7 +57,7 @@ const WORLD_BOOSTERS = [
     color: "#0095bc",
     title: "O2 Mega City & Lab (L03–L04)",
     desc: "Repair 4×4 oxygen relays, ride the elevated cyan Lunar Metro Express, dodge flying Sky Cab taxis, and deliver orders by scooter or drone.",
-    href: "/play?mode=solo",
+    href: "/campaign",
   },
   {
     id: "perception",
@@ -65,7 +65,7 @@ const WORLD_BOOSTERS = [
     color: "#479ff8",
     title: "Lunar Greenhouse (L02)",
     desc: "Operate a 6-bay hydroponic irrigation deck growing starlight rice, crater onions, tomatoes, green chilies, and rare mutated crops.",
-    href: "/play?mode=solo",
+    href: "/campaign",
   },
   {
     id: "agility",
@@ -517,7 +517,7 @@ export default function HomePage() {
                   <p className="text-sm sm:text-base text-[#bfbccd] mb-6 leading-relaxed">
                     {activeCrew.ability}
                   </p>
-                  <Link href="/play?mode=solo" className="dxm-btn-primary">
+                  <Link href="/campaign" className="dxm-btn-primary">
                     <span>Play as {activeCrew.name} 🚀</span>
                   </Link>
                 </div>

@@ -122,7 +122,7 @@ export function Header() {
                 </Link>
               )}
 
-              <Link href="/play?mode=solo" className="dxm-btn-primary h-11 px-5 text-sm">
+              <Link href="/campaign" className="dxm-btn-primary h-11 px-5 text-sm">
                 <span>Play Now 🚀</span>
               </Link>
             </div>
@@ -130,7 +130,7 @@ export function Header() {
 
           {/* Mobile Controls */}
           <div className="flex lg:hidden items-center gap-2">
-            <Link href="/play?mode=solo" className="dxm-btn-primary h-10 px-4 text-xs">
+            <Link href="/campaign" className="dxm-btn-primary h-10 px-4 text-xs">
               <span>Play Now</span>
             </Link>
             <button
