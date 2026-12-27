@@ -79,6 +79,7 @@ import {
 } from "./FrontierCities3D";
 import { LivingWorld3D } from "./LivingWorld3D";
 import { HuntWorld3D } from "./HuntWorld3D";
+import { OuterSectorsTerrain3D } from "./OuterSectorsTerrain3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -1059,6 +1060,7 @@ function LunarSettlementSceneInner({
       <DistanceCull center={MUSIC_STUDIO_POS} maxDist={190}>
         <MusicStudio3D />
         <HuntWorld3D />
+        <OuterSectorsTerrain3D />
       </DistanceCull>
       {expeditions.length > 0 && (
         <ExpeditionCaves3D sites={expeditions} openedIds={openedChestIds} />
