@@ -5,6 +5,34 @@ import Link from "next/link";
 import { ArrowRight, Compass, Rocket, Search, Sparkles, Trophy, Utensils } from "lucide-react";
 import { getAssetPath } from "@/lib/assetPath";
 import { playSfx } from "@/lib/audio";
+import { PurpleWarpCanvas } from "@/components/PurpleWarpCanvas";
+
+const HOW_TO_PLAY_STEPS = [
+  {
+    step: "01",
+    color: "#38bdf8",
+    title: "Explore & Harvest",
+    desc: "Roam a colossal 2400m × 2400m lunar open world. Gather starlight rice, crater onions, spices, and glowing crystals across craters and greenhouses.",
+  },
+  {
+    step: "02",
+    color: "#e879f9",
+    title: "Cook in Zero-G with Paati",
+    desc: "Enter Paati's golden kitchen dome, catch floating ingredients, spread batter, flip crispy golden dosas, and serve 12 authentic Indian dishes.",
+  },
+  {
+    step: "03",
+    color: "#dcb44b",
+    title: "Deliver Across 30+ Cities",
+    desc: "Ride scooters, hover bikes, or cargo drones past the elevated Lunar Metro and flying taxis to finish timed delivery contracts for big rewards.",
+  },
+  {
+    step: "04",
+    color: "#a855f7",
+    title: "Adopt Pets, Build & Party",
+    desc: "Adopt animated pet companions, decorate your custom moon villa, repair O2 research labs, and jump into arcade mini-games anytime.",
+  },
+];
 
 const WORLD_BOOSTERS = [
   {
@@ -116,15 +144,6 @@ const MOON_GALLERY = [
   { src: "/images/apollo-surface.jpg", code: "ARC-06", title: "Apollo EVA Surface" },
 ];
 
-const SPEED_LINES = [
-  { left: "12%", delay: "0.2s", dur: "4.1s" },
-  { left: "26%", delay: "1.4s", dur: "3.8s" },
-  { left: "39%", delay: "2.3s", dur: "4.6s" },
-  { left: "58%", delay: "0.8s", dur: "4.0s" },
-  { left: "73%", delay: "1.9s", dur: "3.5s" },
-  { left: "87%", delay: "2.9s", dur: "4.3s" },
-];
-
 export default function HomePage() {
   const [cityFilter, setCityFilter] = useState<"all" | "metropolis" | "frontier" | "parks" | "heritage">("all");
   const [citySearch, setCitySearch] = useState("");
@@ -146,122 +165,117 @@ export default function HomePage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-black text-white">
       {/* =========================================================
-          SECTION 1: DXM.SPACE CINEMATIC LIGHTSPEED HERO
+          SECTION 1: PURPLE HYPERSPACE WARP HERO (EXACT DXM.SPACE LOOK)
       ========================================================= */}
-      <header className="relative min-h-[100svh] w-full flex flex-col items-center justify-center overflow-hidden px-5 pt-28 pb-16">
-        {/* Deep Space Nebula Backdrop */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-cover bg-center opacity-55 scale-105"
-          style={{ backgroundImage: `url(${getAssetPath("/images/deep-space-nebula.jpg")})` }}
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/35 to-black"
-        />
+      <header className="relative min-h-[100svh] w-full flex flex-col items-center justify-between overflow-hidden px-5 pt-28 pb-10 bg-black">
+        {/* Vibrant radial purple / magenta / electric-blue warp tunnel */}
+        <div aria-hidden="true" className="absolute inset-0 z-0">
+          <PurpleWarpCanvas intensity={1.05} />
+        </div>
 
-        {/* Rainbow Violet-Blue Flare (exact dxm.space mood) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full opacity-40 blur-3xl"
-          style={{
-            background: "radial-gradient(circle, rgba(118,42,255,0.65) 0%, rgba(59,130,246,0.35) 45%, transparent 72%)",
-          }}
-        />
+        {/* Spacer for balanced vertical framing under floating nav */}
+        <div className="h-4" aria-hidden="true" />
 
-        {/* Animated Vertical Lightspeed Streaks */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          {SPEED_LINES.map((s, idx) => (
-            <span
-              key={idx}
-              className="dxm-speed-line"
-              style={{ left: s.left, animationDelay: s.delay, animationDuration: s.dur }}
+        {/* Centered floating astronaut + mixed-fill headline */}
+        <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-6xl mx-auto text-center my-auto">
+          {/* Floating Lunar Hero Astronaut behind headline */}
+          <div
+            aria-hidden="true"
+            className="dxm-float pointer-events-none relative w-[240px] h-[270px] sm:w-[320px] sm:h-[360px] md:w-[370px] md:h-[410px] -mb-44 sm:-mb-56 md:-mb-64 flex items-center justify-center"
+          >
+            <img
+              src={getAssetPath("/images/crew/arjun.png")}
+              alt=""
+              className="w-full h-full object-contain dxm-astronaut-glow select-none"
             />
-          ))}
-        </div>
-
-        {/* Floating Astronaut & Paati Glass Portraits (Desktop) */}
-        <div
-          aria-hidden="true"
-          className="dxm-float hidden xl:block absolute left-[6%] bottom-[16%] w-44 rounded-3xl border border-white/15 bg-black/50 backdrop-blur-xl p-2 shadow-2xl"
-        >
-          <img
-            src={getAssetPath("/images/paati-ref.jpg")}
-            alt=""
-            className="w-full h-52 object-cover rounded-2xl"
-          />
-          <div className="pt-2 pb-1 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-[#c0bdf2]">
-            Paati • Head Chef
           </div>
-        </div>
 
-        <div
-          aria-hidden="true"
-          className="dxm-float hidden xl:block absolute right-[6%] top-[24%] w-44 rounded-3xl border border-white/15 bg-black/50 backdrop-blur-xl p-2 shadow-2xl"
-          style={{ animationDelay: "1.4s" }}
-        >
-          <img
-            src={getAssetPath("/images/astronaut-eva.jpg")}
-            alt=""
-            className="w-full h-52 object-cover rounded-2xl"
-          />
-          <div className="pt-2 pb-1 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-[#b2d8f1]">
-            Arjun • Sector 7
-          </div>
-        </div>
-
-        {/* Double-Layer Blur + Hollow Outline Headline */}
-        <div className="relative z-10 text-center max-w-5xl mx-auto dxm-hero-in">
-          <p className="text-lg sm:text-2xl md:text-3xl font-medium text-white/90 tracking-wide mb-4">
-            We launch lunar dosas
+          <p className="relative z-20 text-lg sm:text-2xl md:text-3xl font-medium text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)] tracking-wide mb-2">
+            Cook lunar dosas &amp; explore 30+ 3D cities
           </p>
 
-          <div className="relative inline-block mb-6">
-            <span
-              aria-hidden="true"
-              className="dxm-h1 text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] text-behind block opacity-65 select-none"
-            >
-              To the moon
-            </span>
-            <h1 className="dxm-h1 text-5xl sm:text-7xl md:text-8xl lg:text-[7.5rem] outline-text absolute inset-0 flex items-center justify-center">
-              To the moon
-            </h1>
-          </div>
+          <h1 className="relative z-20 dxm-h1 text-[3.1rem] sm:text-7xl md:text-[6.2rem] lg:text-[7.8rem] tracking-tight leading-[1.02] mb-7 dxm-hero-in">
+            <span className="dxm-hero-solid">TO</span>{" "}
+            <span className="outline-text">THE</span>{" "}
+            <span className="dxm-hero-solid">MOON</span>
+          </h1>
 
-          <p className="max-w-2xl mx-auto text-sm sm:text-base md:text-lg text-[#bfbccd] leading-relaxed mb-9">
-            A colossal <span className="text-white font-semibold">2400m × 2400m</span> open-world
-            3D lunar adventure with <span className="text-white font-semibold">30+ cities</span>,{" "}
-            <span className="text-white font-semibold">197 optimized 3D models</span>, interactive
-            cooking, animated pets, vehicles, and arcade party mini-games.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3.5">
+          <div className="relative z-20 flex flex-wrap items-center justify-center gap-3.5 mt-1">
             <Link
               href="/play?mode=solo"
               onClick={() => playSfx("click")}
-              className="dxm-btn-primary px-8"
+              className="dxm-btn-primary px-9"
             >
               <Rocket className="w-4 h-4" />
               <span>Play Now</span>
             </Link>
-            <a href="#boosters" className="dxm-btn-secondary px-7">
-              <span>Explore Worlds</span>
+            <a href="#how-it-works" className="dxm-btn-secondary px-7">
+              <span>How to Play</span>
               <ArrowRight className="w-4 h-4" />
             </a>
           </div>
         </div>
 
-        {/* dxm.space Bottom 2-Column Pillars + Scroll Indicator */}
-        <div className="relative z-10 mt-14 flex flex-col items-center gap-5">
-          <ul className="grid grid-cols-2 sm:grid-cols-4 gap-x-8 gap-y-2 text-center text-xs sm:text-sm text-white/75 font-medium">
-            <li>2400m Open World</li>
-            <li>30+ Cities &amp; Biomes</li>
-            <li>197 3D GLB Models</li>
-            <li>12-Dish Kitchen</li>
-          </ul>
+        {/* Exact dxm.space bottom 2-column descriptor bar with crisp vertical divider */}
+        <div className="relative z-20 mt-10 flex flex-col items-center gap-5 w-full">
+          <div className="flex items-center justify-center gap-6 sm:gap-10 text-center text-sm sm:text-base font-medium text-white/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+            <div className="space-y-0.5 text-right">
+              <div>2400m Open World</div>
+              <div className="text-white/80">30+ Cities &amp; Biomes</div>
+            </div>
+            <div className="w-[1.5px] h-10 bg-white/80 rounded-full shrink-0" aria-hidden="true" />
+            <div className="space-y-0.5 text-left">
+              <div>Zero-G Cooking</div>
+              <div className="text-white/80">Pets, Vehicles &amp; Arcade</div>
+            </div>
+          </div>
           <div className="dxm-scroll-line" aria-hidden="true" />
         </div>
       </header>
+
+      {/* =========================================================
+          SECTION 2: HOW MOON PAATI WORKS (CLEAR GAME EXPLAINER)
+      ========================================================= */}
+      <section id="how-it-works" className="relative py-20 sm:py-28 px-5 sm:px-8 bg-black">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#e879f9] mb-3">
+              What is Moon Paati?
+            </p>
+            <h2 className="text-3xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.1] mb-4">
+              <span className="text-gr-2">One giant moon.</span>{" "}
+              <span className="text-gr-3">Endless ways to play.</span>
+            </h2>
+            <p className="text-[#bfbccd] text-sm sm:text-base md:text-lg leading-relaxed">
+              MOON PAATI is a free 3D lunar adventure blending South Indian cooking, open-world
+              exploration, vehicles, pets, and party mini-games right in your browser.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {HOW_TO_PLAY_STEPS.map((item) => (
+              <div key={item.step} className="dxm-shiny-border">
+                <div className="dxm-shiny-inner p-7 flex flex-col justify-between min-h-[230px]">
+                  <div>
+                    <div
+                      className="text-2xl font-extrabold italic tracking-tight mb-3"
+                      style={{ color: item.color }}
+                    >
+                      {item.step}
+                    </div>
+                    <h3 className="text-lg sm:text-xl font-semibold text-white mb-2.5">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#bfbccd] leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* =========================================================
           SECTION 2: INTRO + LIVE COSMIC STATS

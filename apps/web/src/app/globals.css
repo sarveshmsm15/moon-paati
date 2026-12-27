@@ -45,7 +45,22 @@ body {
 
 .outline-text {
   color: transparent;
-  -webkit-text-stroke: 0.028em #ffffff;
+  -webkit-text-stroke: 0.03em #ffffff;
+  text-shadow: 0 0 28px rgba(232, 121, 249, 0.35);
+}
+
+.dxm-hero-solid {
+  color: #ffffff;
+  text-shadow:
+    0 0 24px rgba(255, 255, 255, 0.55),
+    0 0 54px rgba(192, 38, 211, 0.45);
+}
+
+.dxm-astronaut-glow {
+  filter:
+    drop-shadow(0 0 28px rgba(217, 70, 239, 0.55))
+    drop-shadow(0 0 64px rgba(59, 130, 246, 0.38))
+    drop-shadow(0 24px 48px rgba(0, 0, 0, 0.65));
 }
 
 .text-behind {

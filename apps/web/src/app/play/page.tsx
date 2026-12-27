@@ -57,6 +57,7 @@ import { MALLY_MARKET_WORLD_POS, SUPERMARKET_ITEMS } from "@/components/game/Vip
 import { Minimap } from "@/components/game/Minimap";
 import { VirtualJoystick } from "@/components/game/VirtualJoystick";
 import { ButtonDnd } from "@/components/ui/ButtonDnd";
+import { PurpleWarpCanvas } from "@/components/PurpleWarpCanvas";
 import { playSfx } from "@/lib/audio";
 import {
   Users,
@@ -1123,32 +1124,14 @@ export default function PlayPage() {
   if (!gameStarted) {
     return (
       <main className="min-h-screen bg-black text-white pt-16 pb-16 px-4 sm:px-8 flex items-center justify-center relative overflow-hidden">
-        {/* Subtle dxm.space deep-space backdrop + violet/blue glow + lightspeed streaks */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-cover bg-center opacity-35"
-          style={{ backgroundImage: `url(${getAssetPath("/images/deep-space-nebula.jpg")})` }}
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-black"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[620px] rounded-full opacity-35 blur-3xl"
-          style={{
-            background: "radial-gradient(circle, rgba(118,42,255,0.6) 0%, rgba(59,130,246,0.3) 45%, transparent 72%)",
-          }}
-        />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          {["14%", "34%", "68%", "86%"].map((left, i) => (
-            <span
-              key={left}
-              className="dxm-speed-line"
-              style={{ left, animationDelay: `${i * 0.9}s`, animationDuration: `${4 + i * 0.3}s` }}
-            />
-          ))}
+        {/* Vibrant purple hyperspace warp backdrop matching homepage */}
+        <div aria-hidden="true" className="absolute inset-0 z-0">
+          <PurpleWarpCanvas intensity={0.62} />
         </div>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/85"
+        />
 
         <div className="relative z-10 max-w-5xl w-full dxm-static-card shiny-top p-6 sm:p-10 space-y-7 shadow-[0_28px_80px_rgba(118,42,255,0.18)]">
           {/* Top Header */}
