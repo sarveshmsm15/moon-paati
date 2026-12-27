@@ -344,6 +344,33 @@ function LaunchRig({
         </Suspense>
       </group>
 
+      {/* Launch Complex Ground Support Vehicles, Floodlights & Radar Dish (CC BY 4.0) */}
+      <group position={[-20, 0, -6]} rotation={[0, 1.1, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="ws_fire_truck.glb" scale={1.2} />
+        </Suspense>
+      </group>
+      <group position={[19, 0, -8]} rotation={[0, -1.2, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="ws_fuel_tanker.glb" scale={1.25} />
+        </Suspense>
+      </group>
+      <group position={[-14, 0, -16]} rotation={[0, 0.7, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="ws_floodlight.glb" scale={1.3} />
+        </Suspense>
+      </group>
+      <group position={[14, 0, -17]} rotation={[0, -0.7, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="ws_floodlight.glb" scale={1.3} />
+        </Suspense>
+      </group>
+      <group position={[-28, 0, 14]} rotation={[0, 0.9, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="ws_satellite_dish.glb" scale={1.15} />
+        </Suspense>
+      </group>
+
       {/* Upgraded Fire, Exhaust, Smoke, Steam, Dark Plume & Embers */}
       <RocketVfxCluster
         ignitionLevel={ignitionLevel}
