@@ -165,36 +165,37 @@ export default function HomePage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-black text-white">
       {/* =========================================================
-          SECTION 1: PURPLE HYPERSPACE WARP HERO (EXACT DXM.SPACE LOOK)
+          SECTION 1: PURPLE HYPERSPACE WARP + MOON CRYSTAL HERO
       ========================================================= */}
       <header className="relative min-h-[100svh] w-full flex flex-col items-center justify-between overflow-hidden px-5 pt-28 pb-10 bg-black">
-        {/* Vibrant radial purple / magenta / electric-blue warp tunnel */}
-        <div aria-hidden="true" className="absolute inset-0 z-0">
-          <PurpleWarpCanvas intensity={1.05} />
+        {/* Full-bleed moon crystal hero image */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-0 bg-cover bg-center scale-[1.02]"
+          style={{ backgroundImage: `url(${getAssetPath("/images/hero-moon-crystal.jpg")})` }}
+        />
+
+        {/* Subtle purple hyperspace warp streaks blended over the sky */}
+        <div aria-hidden="true" className="absolute inset-0 z-[1] opacity-40 mix-blend-screen">
+          <PurpleWarpCanvas intensity={0.85} />
         </div>
+
+        {/* Clean dark vignettes so headline & nav stay crisp */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-b from-black/65 via-black/15 to-black"
+        />
 
         {/* Spacer for balanced vertical framing under floating nav */}
         <div className="h-4" aria-hidden="true" />
 
-        {/* Centered floating astronaut + mixed-fill headline */}
-        <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-6xl mx-auto text-center my-auto">
-          {/* Floating Lunar Hero Astronaut behind headline */}
-          <div
-            aria-hidden="true"
-            className="dxm-float pointer-events-none relative w-[240px] h-[270px] sm:w-[320px] sm:h-[360px] md:w-[370px] md:h-[410px] -mb-44 sm:-mb-56 md:-mb-64 flex items-center justify-center"
-          >
-            <img
-              src={getAssetPath("/images/crew/arjun.png")}
-              alt=""
-              className="w-full h-full object-contain dxm-astronaut-glow select-none"
-            />
-          </div>
-
-          <p className="relative z-20 text-lg sm:text-2xl md:text-3xl font-medium text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.85)] tracking-wide mb-2">
+        {/* Centered mixed-fill headline over the glowing crystal scene */}
+        <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-6xl mx-auto text-center my-auto pt-12 sm:pt-20">
+          <p className="relative z-20 text-lg sm:text-2xl md:text-3xl font-medium text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)] tracking-wide mb-2">
             Cook lunar dosas &amp; explore 30+ 3D cities
           </p>
 
-          <h1 className="relative z-20 dxm-h1 text-[3.1rem] sm:text-7xl md:text-[6.2rem] lg:text-[7.8rem] tracking-tight leading-[1.02] mb-7 dxm-hero-in">
+          <h1 className="relative z-20 dxm-h1 text-[3.1rem] sm:text-7xl md:text-[6.2rem] lg:text-[7.8rem] tracking-tight leading-[1.02] mb-7 dxm-hero-in drop-shadow-[0_8px_32px_rgba(0,0,0,0.75)]">
             <span className="dxm-hero-solid">TO</span>{" "}
             <span className="outline-text">THE</span>{" "}
             <span className="dxm-hero-solid">MOON</span>
