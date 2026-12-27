@@ -565,12 +565,12 @@ export const BOT_VIPE_MODULES: BotVipeModuleDef[] = [
 ];
 
 export const SKETCHFAB_ASSET_AUDIT = [
-  { category: "Aliens", asset: "green_alien.glb + crystal/queen rigs", status: "Local + Procedural Bosses", license: "Verified Local / Procedural", notes: "Replace procedural boss shells with CC BY GLBs anytime in public/assets/aliens/." },
-  { category: "Astronaut", asset: "astronaut_arjun.glb, astronaut_ananya.glb", status: "Verified Local GLB", license: "Project Asset", notes: "Already rigged & active in /play." },
-  { category: "Plants & Crops", asset: "sf_palm_tree.glb + greenhouse crops", status: "Verified Local GLB", license: "CC BY 4.0", notes: "6-bay greenhouse + new 10-crop Hunt expansion." },
-  { category: "Treasure & Crystals", asset: "sf_treasure_chest.glb + crystals_from_space.glb", status: "Verified Local GLB", license: "CC BY 4.0", notes: "Optimized in Blender 5.3; stray Icosphere cleaned." },
-  { category: "Environment", asset: "197 optimized GLBs in public/models/", status: "Verified Local GLB", license: "CC BY 4.0 / Project", notes: "Distance-culled across 2400m × 2400m Moon." },
-  { category: "Manual Expansion", asset: "Crystal Spider / Cave Worm / Rock Titan", status: "Concept Art Added", license: "Pending CC0/CC BY GLB", notes: "Download CC0/CC BY GLBs from sketchfab.com into public/assets/aliens/ and optimize via Blender." },
+  { category: "Aliens & Bosses (6 GLBs)", asset: "pp_spider, pp_alien_worm, pp_rock_titan, pp_alien_scout, pp_thorn_beast, pp_sky_stalker", status: "Optimized & Live", license: "CC0 / CC BY 3.0", notes: "Quaternius (CC0), Poly by Google, Meli M, NateGazzard (CC BY 3.0) via Poly.pizza." },
+  { category: "Crystals & Treasures (6 GLBs)", asset: "pp_crystal, pp_jewel, pp_chest, pp_crown, pp_coin, pp_meteorite", status: "Optimized & Live", license: "CC0 / CC BY 3.0", notes: "Quaternius (CC0), Zsky & Poly by Google (CC BY 3.0) via Poly.pizza." },
+  { category: "Crops & Produce (9 GLBs)", asset: "pp_carrot, pp_tomato, pp_pumpkin, pp_corn, pp_potato, pp_apple, pp_mushroom, pp_crops, pp_flowers", status: "Optimized & Live", license: "CC0 / CC BY 3.0", notes: "Kenney & Quaternius (CC0), Zoe XR & Poly by Google (CC BY 3.0) via Poly.pizza." },
+  { category: "Greenhouses & Ruins (4 GLBs)", asset: "pp_geodesic_dome, pp_greenhouse, pp_stalactites, pp_temple", status: "Optimized & Live", license: "CC0 / CC BY 3.0", notes: "Quaternius (CC0), J-Toastie & QuestionMark (CC BY 3.0) via Poly.pizza." },
+  { category: "Sci-Fi Gear (4 GLBs)", asset: "pp_pickaxe, pp_blaster, pp_radar, pp_shield", status: "Optimized & Live", license: "CC0 (Public Domain)", notes: "Quaternius (CC0) via Poly.pizza — normalized in Blender 5.3." },
+  { category: "Total Active Library", asset: "226 optimized GLBs (197 base + 29 Hunt pack)", status: "Verified Local", license: "CC0 / CC BY", notes: "Distance-culled across 2400m × 2400m Moon; Sketchfab had 504 outage during fetch." },
 ];
 
 /**
