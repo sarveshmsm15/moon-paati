@@ -1122,218 +1122,258 @@ export default function PlayPage() {
 
   if (!gameStarted) {
     return (
-      <main className="min-h-screen bg-[#E61A66] text-[#212121] pt-16 pb-16 px-4 sm:px-8 flex items-center justify-center relative overflow-hidden">
-        <div className="relative z-10 max-w-5xl w-full bg-[#F9F9ED] border-4 border-[#212121] rounded-3xl p-6 sm:p-10 space-y-7 shadow-[0_12px_0_0_#212121]">
+      <main className="min-h-screen bg-black text-white pt-16 pb-16 px-4 sm:px-8 flex items-center justify-center relative overflow-hidden">
+        {/* Subtle dxm.space deep-space backdrop + violet/blue glow + lightspeed streaks */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-cover bg-center opacity-35"
+          style={{ backgroundImage: `url(${getAssetPath("/images/deep-space-nebula.jpg")})` }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-black"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[620px] h-[620px] rounded-full opacity-35 blur-3xl"
+          style={{
+            background: "radial-gradient(circle, rgba(118,42,255,0.6) 0%, rgba(59,130,246,0.3) 45%, transparent 72%)",
+          }}
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          {["14%", "34%", "68%", "86%"].map((left, i) => (
+            <span
+              key={left}
+              className="dxm-speed-line"
+              style={{ left, animationDelay: `${i * 0.9}s`, animationDuration: `${4 + i * 0.3}s` }}
+            />
+          ))}
+        </div>
+
+        <div className="relative z-10 max-w-5xl w-full dxm-static-card shiny-top p-6 sm:p-10 space-y-7 shadow-[0_28px_80px_rgba(118,42,255,0.18)]">
           {/* Top Header */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#212121]/15 pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
             <div>
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#E61A66] animate-pulse" />
-                <p className="font-display uppercase tracking-[0.2em] text-xs font-bold text-[#E61A66]">
-                  SECTOR 7 AIRLOCK • MISSION BRIEFING
+                <span className="w-2 h-2 rounded-full bg-[#479ff8] animate-pulse shadow-[0_0_10px_#479ff8]" />
+                <p className="uppercase tracking-[0.18em] text-[11px] font-semibold text-[#b2d8f1]">
+                  Sector 7 Airlock • Mission Briefing
                 </p>
               </div>
-              <h1 className="sp-headline text-3xl sm:text-5xl text-[#212121] mt-1">
-                MOON PAATI — SOLO ADVENTURE
+              <h1 className="dxm-h1 text-3xl sm:text-5xl text-gr-1 mt-1.5">
+                Moon Paati — Solo Adventure
               </h1>
             </div>
             <Link
               href="/"
-              className="sp-btn-blue px-4 py-2 text-xs uppercase"
+              className="dxm-btn-secondary h-11 px-5 text-xs uppercase tracking-[0.06em]"
             >
-              ← Back to Home
+              <span>← Back to Home</span>
             </Link>
           </div>
 
           {!meLoading && !user && (
-            <div className="px-4 py-3 rounded-2xl bg-[#FFD400]/40 border-2 border-[#212121] text-xs sm:text-sm font-semibold text-[#212121] flex flex-wrap items-center justify-between gap-3">
+            <div className="px-4 py-3 rounded-2xl bg-white/5 border border-white/15 text-xs sm:text-sm font-medium text-[#bfbccd] flex flex-wrap items-center justify-between gap-3">
               <span>Playing as Guest. Sign in to save XP, Lunar Coins, and cooked dishes!</span>
-              <Link href="/login" className="text-[#E61A66] font-display text-xs font-bold uppercase hover:underline">
+              <Link href="/login" className="text-[#e7b4f6] text-xs font-semibold uppercase tracking-[0.06em] hover:text-white transition-colors">
                 Login / Register →
               </Link>
             </div>
           )}
 
           {wsError && (
-            <div className="p-3 rounded-xl bg-[#E61A66]/15 border-2 border-[#E61A66] text-xs font-semibold text-[#212121]">
+            <div className="p-3 rounded-xl bg-[#f23041]/15 border border-[#f23041]/50 text-xs font-medium text-[#ffb4bc]">
               {wsError}
             </div>
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Featured Solo Adventure Card (8 cols) */}
-            <div className="lg:col-span-8 bg-white border-4 border-[#212121] rounded-3xl p-6 space-y-5 shadow-[0_8px_0_0_#EB8D00] flex flex-col justify-between">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <Sparkles className="w-6 h-6 text-[#E61A66]" />
-                    <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[#212121]">
-                      Solo Adventure
-                    </h2>
+            <div className="lg:col-span-8 dxm-shiny-border">
+              <div className="dxm-shiny-inner p-6 sm:p-7 space-y-5 flex flex-col justify-between">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <Sparkles className="w-5 h-5 text-[#e7b4f6]" />
+                      <h2 className="text-2xl sm:text-3xl font-bold uppercase italic tracking-tight text-gr-2">
+                        Solo Adventure
+                      </h2>
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-gradient-to-r from-[#3b82f6]/25 to-[#762aff]/35 border border-[#762aff]/60 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#e7b4f6]">
+                      LIVE • 3D WORLD
+                    </span>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-[#FFD400] border-2 border-[#212121] text-[10px] font-display font-bold uppercase text-[#212121]">
-                    LIVE • 3D WORLD
-                  </span>
-                </div>
 
-                <p className="text-xs sm:text-sm text-[#212121]/80 leading-relaxed font-medium">
-                  Explore all 4 lunar zones with your GTA-style radar minimap, activate greenhouse
-                  irrigation, repair the research airlock, stun alien patrols, and cook Special Dosa
-                  with Paati.
-                </p>
-
-                {/* Specialist Hero Selection */}
-                <div>
-                  <p className="font-display text-[11px] font-bold uppercase tracking-wider text-[#212121]/60 mb-2.5">
-                    SELECT YOUR ASTRONAUT SPECIALIST
+                  <p className="text-xs sm:text-sm text-[#bfbccd] leading-relaxed">
+                    Explore the 2400m × 2400m lunar universe with 30+ cities, Lunar Atlas minimap,
+                    greenhouse irrigation, oxygen relay puzzles, alien patrols, and Special Dosa
+                    cooking with Paati.
                   </p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setHeroChoice("arjun")}
-                      className={`text-left p-4 rounded-2xl border-3 border-2 transition-all flex items-center gap-3 ${heroChoice === "arjun"
-                        ? "border-[#212121] bg-[#C2EFFF] shadow-[0_5px_0_0_#6DBAED]"
-                        : "border-[#212121]/20 bg-[#F9F9ED] hover:border-[#212121]"
-                        }`}
-                    >
-                      <img
-                        src={getAssetPath("/images/crew/arjun.png")}
-                        alt="Astronaut Arjun"
-                        className="w-12 h-14 rounded-xl object-contain bg-[#C2EFFF]/60 border-2 border-[#212121] shrink-0 p-0.5"
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="font-display text-sm font-bold uppercase text-[#212121]">
-                            👨‍🚀 Arjun
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full bg-[#212121] text-[9px] font-display font-bold text-[#FFD400]">
-                            STRIKER
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-[#212121]/75 font-medium">
-                          MMU EVA Suit • Stun blaster &amp; crater recon specialist.
-                        </p>
-                      </div>
-                    </button>
 
-                    <button
-                      type="button"
-                      onClick={() => setHeroChoice("ananya")}
-                      className={`text-left p-4 rounded-2xl border-2 transition-all flex items-center gap-3 ${heroChoice === "ananya"
-                        ? "border-[#212121] bg-[#FFD400] shadow-[0_5px_0_0_#EB8D00]"
-                        : "border-[#212121]/20 bg-[#F9F9ED] hover:border-[#212121]"
+                  {/* Specialist Hero Selection */}
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55 mb-2.5">
+                      Select Your Astronaut Specialist
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setHeroChoice("arjun")}
+                        className={`text-left p-4 rounded-2xl border transition-all flex items-center gap-3 cursor-pointer ${
+                          heroChoice === "arjun"
+                            ? "border-[#479ff8] bg-gradient-to-br from-[#3b82f6]/25 to-[#762aff]/20 shadow-[0_0_24px_rgba(71,159,248,0.22)]"
+                            : "border-white/12 bg-white/5 hover:border-white/30"
                         }`}
-                    >
-                      <img
-                        src={getAssetPath("/images/crew/ananya.png")}
-                        alt="Astronaut Ananya"
-                        className="w-12 h-14 rounded-xl object-contain bg-[#FFE14C]/60 border-2 border-[#212121] shrink-0 p-0.5"
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <span className="font-display text-sm font-bold uppercase text-[#212121]">
-                            👩‍🚀 Ananya
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full bg-[#E61A66] text-[9px] font-display font-bold text-white">
-                            SCOUT
-                          </span>
+                      >
+                        <img
+                          src={getAssetPath("/images/crew/arjun.png")}
+                          alt="Astronaut Arjun"
+                          className="w-12 h-14 rounded-xl object-contain bg-[#080e1d] border border-white/15 shrink-0 p-0.5"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="text-sm font-bold uppercase text-white">
+                              👨‍🚀 Arjun
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-[#479ff8]/20 border border-[#479ff8]/50 text-[9px] font-semibold text-[#b2d8f1]">
+                              STRIKER
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#bfbccd]">
+                            MMU EVA Suit • Stun blaster &amp; crater recon specialist.
+                          </p>
                         </div>
-                        <p className="text-[11px] text-[#212121]/75 font-medium">
-                          Crimson-Gold EVA Suit • {CHARACTER_ABILITIES[1].perkLabel}.
-                        </p>
-                      </div>
-                    </button>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setHeroChoice("ananya")}
+                        className={`text-left p-4 rounded-2xl border transition-all flex items-center gap-3 cursor-pointer ${
+                          heroChoice === "ananya"
+                            ? "border-[#dcb44b] bg-gradient-to-br from-[#dcb44b]/20 to-[#762aff]/20 shadow-[0_0_24px_rgba(220,180,75,0.2)]"
+                            : "border-white/12 bg-white/5 hover:border-white/30"
+                        }`}
+                      >
+                        <img
+                          src={getAssetPath("/images/crew/ananya.png")}
+                          alt="Astronaut Ananya"
+                          className="w-12 h-14 rounded-xl object-contain bg-[#080e1d] border border-white/15 shrink-0 p-0.5"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="text-sm font-bold uppercase text-white">
+                              👩‍🚀 Ananya
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-[#f23041]/20 border border-[#f23041]/50 text-[9px] font-semibold text-[#ffb4bc]">
+                              SCOUT
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#bfbccd]">
+                            Crimson-Gold EVA Suit • {CHARACTER_ABILITIES[1].perkLabel}.
+                          </p>
+                        </div>
+                      </button>
+                    </div>
+
+                    {/* Full Crew Ability Selector (All 7 Characters) */}
+                    <div className="flex flex-wrap gap-1.5 mt-3">
+                      {CHARACTER_ABILITIES.filter((a) => a.id !== "arjun" && a.id !== "ananya").map((char) => (
+                        <button
+                          key={char.id}
+                          type="button"
+                          onClick={() => setHeroChoice(char.id)}
+                          className={`px-3 py-1.5 rounded-full border text-[10px] font-semibold uppercase flex items-center gap-1.5 transition-all cursor-pointer ${
+                            heroChoice === char.id
+                              ? "border-[#e7b4f6] bg-gradient-to-r from-[#3b82f6]/40 to-[#762aff]/45 text-white"
+                              : "border-white/15 bg-white/5 text-[#bfbccd] hover:border-white/35 hover:text-white"
+                          }`}
+                          title={char.personality}
+                        >
+                          <span>{char.emoji}</span>
+                          <span>{char.name}</span>
+                          <span className="hidden sm:inline text-[9px] text-[#b2d8f1]">({char.perkLabel})</span>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-[#bfbccd] mt-2.5">
+                      Active Perk:{" "}
+                      <span className="font-semibold text-[#e7b4f6]">
+                        {activeAbility.emoji} {activeAbility.name}
+                      </span>{" "}
+                      — {activeAbility.perkLabel} • {activeAbility.personality}
+                    </p>
                   </div>
 
-                  {/* Full Crew Ability Selector (All 7 Characters with Real Gameplay Perks) */}
-                  <div className="flex flex-wrap gap-1.5 mt-3">
-                    {CHARACTER_ABILITIES.filter((a) => a.id !== "arjun" && a.id !== "ananya").map((char) => (
-                      <button
-                        key={char.id}
-                        type="button"
-                        onClick={() => setHeroChoice(char.id)}
-                        className={`px-2.5 py-1.5 rounded-xl border-2 text-[10px] font-display font-bold uppercase flex items-center gap-1.5 transition-all ${
-                          heroChoice === char.id
-                            ? "border-[#212121] bg-[#FFD400] text-[#212121] shadow-[0_3px_0_0_#212121]"
-                            : "border-[#212121]/20 bg-[#F9F9ED] text-[#212121]/80 hover:border-[#212121]"
-                        }`}
-                        title={char.personality}
+                  {/* 4 Lunar Zones Briefing Strip */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                    {[
+                      { name: "Paati's Kitchen", color: "#dcb44b", task: "Cook Feast" },
+                      { name: "Greenhouse", color: "#479ff8", task: "Irrigate & Harvest" },
+                      { name: "Research Station", color: "#0095bc", task: "Repair Airlock" },
+                      { name: "Crater Zone", color: "#f23041", task: "Stun Aliens" },
+                    ].map((z) => (
+                      <div
+                        key={z.name}
+                        className="rounded-xl border border-white/12 bg-white/5 px-3 py-2.5"
                       >
-                        <span>{char.emoji}</span>
-                        <span>{char.name}</span>
-                        <span className="hidden sm:inline text-[9px] text-[#E61A66]">({char.perkLabel})</span>
-                      </button>
+                        <p
+                          className="text-[10px] font-bold uppercase truncate"
+                          style={{ color: z.color }}
+                        >
+                          {z.name}
+                        </p>
+                        <p className="text-[10px] text-[#bfbccd] mt-0.5">{z.task}</p>
+                      </div>
                     ))}
                   </div>
-                  <p className="text-[11px] text-[#212121]/75 mt-2 font-medium">
-                    Active Perk: <span className="font-bold text-[#E61A66]">{activeAbility.emoji} {activeAbility.name}</span> — {activeAbility.perkLabel} • {activeAbility.personality}
-                  </p>
                 </div>
 
-                {/* 4 Lunar Zones Briefing Strip */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-                  {[
-                    { name: "Paati's Kitchen", bg: "#FFE14C", task: "Cook Feast" },
-                    { name: "Greenhouse", bg: "#C2EFFF", task: "Irrigate & Harvest" },
-                    { name: "Research Station", bg: "#F9F9ED", task: "Repair Airlock" },
-                    { name: "Crater Zone", bg: "#FFB0B5", task: "Stun Aliens" },
-                  ].map((z) => (
-                    <div
-                      key={z.name}
-                      className="rounded-xl border-2 border-[#212121] px-3 py-2"
-                      style={{ backgroundColor: z.bg }}
-                    >
-                      <p className="font-display text-[10px] font-bold uppercase text-[#212121] truncate">
-                        {z.name}
-                      </p>
-                      <p className="text-[10px] font-semibold text-[#212121]/75 mt-0.5">{z.task}</p>
-                    </div>
-                  ))}
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("solo");
+                      setGameStarted(true);
+                    }}
+                    className="dxm-btn-primary w-full h-12 text-sm uppercase tracking-[0.08em] cursor-pointer"
+                  >
+                    <span>Start Solo Adventure 🚀</span>
+                  </button>
                 </div>
-              </div>
-
-              <div className="pt-2">
-                <ButtonDnd
-                  variant="crimson"
-                  label="Start Solo Adventure"
-                  className="w-full text-center"
-                  onClick={() => {
-                    setMode("solo");
-                    setGameStarted(true);
-                  }}
-                />
               </div>
             </div>
 
             {/* Duo Co-op Coming Soon Card (4 cols) */}
-            <div className="lg:col-span-4 relative bg-[#AA33FF] text-[#FFFFF5] border-4 border-[#212121] rounded-3xl p-6 space-y-4 flex flex-col justify-between shadow-[0_8px_0_0_#212121]">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <Users className="w-7 h-7 text-[#FFD400]" />
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#FFD400] border-2 border-[#212121] text-[10px] font-display font-bold uppercase text-[#212121]">
-                    Coming Soon
-                  </span>
+            <div className="lg:col-span-4 dxm-shiny-border">
+              <div className="dxm-shiny-inner p-6 flex flex-col justify-between gap-5">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <Users className="w-7 h-7 text-[#e7b4f6]" />
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#762aff]/30 border border-[#762aff]/60 text-[10px] font-semibold uppercase text-[#e7b4f6]">
+                      Coming Soon
+                    </span>
+                  </div>
+                  <h2 className="text-2xl font-bold uppercase italic text-gr-3">
+                    Duo Co-op Room
+                  </h2>
+                  <p className="text-xs text-[#bfbccd] leading-relaxed">
+                    Two-player synchronized WebSocket co-op rooms (`MP-XXXXXX`) will unlock in the
+                    next multiplayer milestone. Focus on Solo Adventure for now!
+                  </p>
+                  <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 text-[11px] text-[#bfbccd] space-y-1.5">
+                    <p>• Shared Kitchen &amp; Greenhouse Sync</p>
+                    <p>• Dual Stun Blaster Combos</p>
+                    <p>• Team Chef Leaderboard</p>
+                  </div>
                 </div>
-                <h2 className="font-display text-2xl font-bold uppercase text-[#FFFFF5]">
-                  Duo Co-op Room
-                </h2>
-                <p className="text-xs text-[#FFFFF5]/85 leading-relaxed font-medium">
-                  Two-player synchronized WebSocket co-op rooms (`MP-XXXXXX`) will unlock in the
-                  next multiplayer milestone. Focus on Solo Adventure for now!
-                </p>
-                <div className="rounded-xl bg-[#212121]/25 border border-white/20 p-3 text-[11px] text-[#FFFFF5]/85 space-y-1 font-medium">
-                  <p>• Shared Kitchen &amp; Greenhouse Sync</p>
-                  <p>• Dual Stun Blaster Combos</p>
-                  <p>• Team Chef Leaderboard</p>
-                </div>
+                <button
+                  type="button"
+                  disabled
+                  className="w-full py-3 rounded-full bg-white/5 text-white/45 border border-white/15 uppercase font-semibold tracking-[0.08em] text-xs cursor-not-allowed"
+                >
+                  Duo Co-op — Coming Soon
+                </button>
               </div>
-              <button
-                type="button"
-                disabled
-                className="w-full py-3 rounded-full bg-[#212121]/40 text-[#FFFFF5]/60 border-2 border-[#212121] font-display uppercase font-bold tracking-wider text-xs cursor-not-allowed"
-              >
-                Duo Co-op — Coming Soon
-              </button>
             </div>
           </div>
         </div>
