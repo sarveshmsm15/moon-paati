@@ -85,6 +85,9 @@ interface HudSettings {
   controlScale: "compact" | "standard" | "large";
   graphicsMode: "smooth" | "high";
   touchControlsMode: "auto" | "on" | "off";
+  astronautSpeed: number;
+  botSpeed: number;
+  buttonScalePct: number;
 }
 
 const DEFAULT_HUD_SETTINGS: HudSettings = {
@@ -92,6 +95,9 @@ const DEFAULT_HUD_SETTINGS: HudSettings = {
   controlScale: "standard",
   graphicsMode: "smooth",
   touchControlsMode: "auto",
+  astronautSpeed: 1.0,
+  botSpeed: 1.0,
+  buttonScalePct: 100,
 };
 
 const PlayCanvasWrapper = dynamic(() => import("@/components/game/PlayCanvasWrapper"), {
@@ -159,6 +165,7 @@ export default function PlayPage() {
   const [showHuntModal, setShowHuntModal] = useState(false);
   const [showWorld100kModal, setShowWorld100kModal] = useState(false);
   const [showCraftModal, setShowCraftModal] = useState(false);
+  const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
   const [discoveredSectors, setDiscoveredSectors] = useState<string[]>(["S44"]);
@@ -303,6 +310,12 @@ export default function PlayPage() {
             parsed.touchControlsMode === "on" || parsed.touchControlsMode === "off"
               ? parsed.touchControlsMode
               : "auto",
+          astronautSpeed:
+            typeof parsed.astronautSpeed === "number" ? Math.min(3, Math.max(0.5, parsed.astronautSpeed)) : 1.0,
+          botSpeed:
+            typeof parsed.botSpeed === "number" ? Math.min(3, Math.max(0.5, parsed.botSpeed)) : 1.0,
+          buttonScalePct:
+            typeof parsed.buttonScalePct === "number" ? Math.min(140, Math.max(70, parsed.buttonScalePct)) : 100,
         };
         setHudSettings(merged);
         setDraftSettings(merged);
@@ -810,6 +823,12 @@ export default function PlayPage() {
       if (k === "m") setMapExpanded((v) => !v);
       if (k === "q") setPantryOpen((o) => !o);
       if (k === "v") setActiveVehicle("none");
+      if (k === "r") {
+        setPlayerPos((p) => ({ ...p, y: Math.min(120, Number((p.y + 4).toFixed(1))) }));
+      }
+      if (k === "f") {
+        setPlayerPos((p) => ({ ...p, y: Math.max(0, Number((p.y - 4).toFixed(1))) }));
+      }
       if (e.key === "Escape") setPaused((p) => !p);
     };
     window.addEventListener("keydown", onKey);
@@ -1593,132 +1612,50 @@ export default function PlayPage() {
               {activeRoomCode} ({remotePlayers.length + 1})
             </div>
           )}
-          <button
-            type="button"
-            data-testid="craft-hub-btn"
-            onClick={() => {
-              playSfx("click");
-              setShowCraftModal(true);
-            }}
-            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-gradient-to-r from-[#f59e0b] to-[#ea580c] hover:brightness-110 rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-black flex items-center gap-1 transition-all"
-          >
-            ⚒️ <span className="hidden sm:inline">Craft</span>
-          </button>
-          <button
-            type="button"
-            data-testid="world100k-hub-btn"
-            onClick={() => {
-              playSfx("click");
-              setShowWorld100kModal(true);
-            }}
-            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-gradient-to-r from-[#0ea5e9] to-[#6366f1] hover:brightness-110 rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-all"
-          >
-            🌌 <span className="hidden sm:inline">100km</span>
-          </button>
-          <button
-            type="button"
-            data-testid="hunt-hub-btn"
-            onClick={() => {
-              playSfx("click");
-              setShowHuntModal(true);
-            }}
-            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-gradient-to-r from-[#a855f7] to-[#ec4899] hover:brightness-110 rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-all"
-          >
-            🧭 <span className="hidden sm:inline">Hunt</span>
-          </button>
-          <button
-            type="button"
-            data-testid="bot-hub-btn"
-            onClick={() => {
-              playSfx("click");
-              setShowBotModal(true);
-            }}
-            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-[#0369A1] hover:bg-[#38BDF8] hover:text-[#051021] rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
-          >
-            🤖 <span className="hidden sm:inline">Bot</span>
-          </button>
-          <button
-            type="button"
-            data-testid="life-hub-btn"
-            onClick={() => {
-              playSfx("click");
-              setShowLifeModal(true);
-            }}
-            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-[#CA8A04] hover:bg-[#FACC15] hover:text-[#18100A] rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
-          >
-            📖 <span className="hidden sm:inline">Life</span>
-          </button>
-          <button
-            type="button"
-            data-testid="atmos-hub-btn"
-            onClick={() => {
-              playSfx("click");
-              setShowAtmosModal(true);
-            }}
-            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-[#4F46E5] hover:bg-[#6366F1] rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
-          >
-            ✨ <span className="hidden sm:inline">Atmos</span>
-          </button>
-          <button
-            type="button"
-            data-testid="studio-hub-btn"
-            onClick={() => {
-              playSfx("click");
-              setShowStudioModal(true);
-            }}
-            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-[#0891B2] hover:bg-[#22D3EE] hover:text-[#051021] rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
-          >
-            🎵 <span className="hidden sm:inline">Studio</span>
-          </button>
-          <button
-            type="button"
-            data-testid="phase8-hub-btn"
-            onClick={() => {
-              playSfx("click");
-              setShowPhase8Hub(true);
-            }}
-            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-[#C026D3] hover:bg-[#E879F9] hover:text-[#1E1033] rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
-          >
-            🎡 <span className="hidden sm:inline">Park</span>
-          </button>
-          <button
-            type="button"
-            data-testid="world-hub-btn"
-            onClick={() => {
-              playSfx("click");
-              setWorldHubTab("missions");
-              setShowWorldHub(true);
-            }}
-            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-[#0284C7] hover:bg-[#38BDF8] hover:text-[#051021] rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
-          >
-            🌐 <span className="hidden sm:inline">World</span>
-          </button>
-          <button
-            type="button"
-            data-testid="delivery-btn"
-            onClick={() => {
-              playSfx("click");
-              setShowDeliveryModal(true);
-            }}
-            className={`px-2 lg:px-3 py-0.5 lg:py-1 rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase flex items-center gap-1 transition-colors ${
-              activeDelivery
-                ? "bg-[#F59E0B] text-[#18100A] animate-pulse"
-                : "bg-[#B45309] hover:bg-[#D97706] text-white"
-            }`}
-          >
-            🚚 <span className="hidden sm:inline">{activeDelivery ? `${deliveryTimeLeft}s` : "Deliver"}</span>
-          </button>
-          <button
-            type="button"
-            data-testid="party-games-btn"
-            onClick={() => {
-              playSfx("click");
-              setShowPartyModal(true);
-            }}
-            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-[#7C3AED] hover:bg-[#9333EA] rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
-          >
-            🎉 <span className="hidden sm:inline">Party</span>
-          </button>
+          <div className="relative">
+            <button
+              type="button"
+              data-testid="hud-menu-toggle-btn"
+              onClick={() => {
+                playSfx("click");
+                setShowHudMenu((o) => !o);
+              }}
+              className="px-2.5 lg:px-3.5 py-1 bg-gradient-to-r from-[#3b82f6] to-[#a855f7] hover:brightness-110 rounded-full text-[10px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 shadow-lg cursor-pointer"
+            >
+              Menu {showHudMenu ? "▴" : "▾"}
+            </button>
+
+            {showHudMenu && (
+              <div className="absolute right-0 top-full mt-2 w-60 sm:w-72 rounded-2xl bg-[#070b18]/96 border border-white/20 backdrop-blur-xl shadow-2xl p-2.5 grid grid-cols-2 gap-1.5 z-50">
+                {[
+                  { label: "Craft", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => setShowCraftModal(true) },
+                  { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
+                  { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
+                  { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
+                  { label: "Life & Story", color: "from-[#ca8a04] to-[#facc15]", onClick: () => setShowLifeModal(true) },
+                  { label: "Atmosphere", color: "from-[#4f46e5] to-[#818cf8]", onClick: () => setShowAtmosModal(true) },
+                  { label: "Studio", color: "from-[#0891b2] to-[#22d3ee]", onClick: () => setShowStudioModal(true) },
+                  { label: "Park & Pets", color: "from-[#c026d3] to-[#e879f9]", onClick: () => setShowPhase8Hub(true) },
+                  { label: "World Hub", color: "from-[#0284c7] to-[#38bdf8]", onClick: () => { setWorldHubTab("missions"); setShowWorldHub(true); } },
+                  { label: activeDelivery ? `Deliver ${deliveryTimeLeft}s` : "Delivery", color: "from-[#b45309] to-[#f59e0b]", onClick: () => setShowDeliveryModal(true) },
+                  { label: "Party Games", color: "from-[#7c3aed] to-[#a855f7]", onClick: () => setShowPartyModal(true) },
+                ].map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => {
+                      playSfx("click");
+                      setShowHudMenu(false);
+                      item.onClick();
+                    }}
+                    className={`px-2.5 py-2 rounded-xl bg-gradient-to-r ${item.color} text-white text-[10px] font-orbitron font-bold uppercase tracking-wider hover:brightness-110 transition cursor-pointer text-left`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <button
             type="button"
             onClick={triggerStun}
@@ -2939,11 +2876,13 @@ export default function PlayPage() {
           <div
             style={{
               transform: `scale(${
-                hudSettings.controlScale === "compact"
+                ((hudSettings.controlScale === "compact"
                   ? 0.85
                   : hudSettings.controlScale === "large"
                     ? 1.15
-                    : 1
+                    : 1) *
+                  hudSettings.buttonScalePct) /
+                100
               })`,
               transformOrigin:
                 hudSettings.joystickSide === "right" ? "bottom right" : "bottom left",
@@ -2958,11 +2897,13 @@ export default function PlayPage() {
           <div
             style={{
               transform: `scale(${
-                hudSettings.controlScale === "compact"
+                ((hudSettings.controlScale === "compact"
                   ? 0.85
                   : hudSettings.controlScale === "large"
                     ? 1.15
-                    : 1
+                    : 1) *
+                  hudSettings.buttonScalePct) /
+                100
               })`,
               transformOrigin:
                 hudSettings.joystickSide === "right" ? "bottom left" : "bottom right",
@@ -2971,6 +2912,33 @@ export default function PlayPage() {
               hudSettings.joystickSide === "right" ? "left-3" : "right-3"
             }`}
           >
+            {/* Mobile Vertical Float Controls (UP / DOWN for 360° High-Altitude View) */}
+            <div className="flex flex-col gap-1.5">
+              <button
+                type="button"
+                aria-label="Float Up"
+                onClick={() => setPlayerPos((p) => ({ ...p, y: Math.min(120, Number((p.y + 5).toFixed(1))) }))}
+                onTouchStart={(e) => {
+                  e.preventDefault();
+                  setPlayerPos((p) => ({ ...p, y: Math.min(120, Number((p.y + 5).toFixed(1))) }));
+                }}
+                className="w-10 h-10 rounded-full bg-[#0ea5e9]/85 border border-white/40 text-white font-bold text-sm shadow-lg active:scale-95"
+              >
+                ▲
+              </button>
+              <button
+                type="button"
+                aria-label="Float Down"
+                onClick={() => setPlayerPos((p) => ({ ...p, y: Math.max(0, Number((p.y - 5).toFixed(1))) }))}
+                onTouchStart={(e) => {
+                  e.preventDefault();
+                  setPlayerPos((p) => ({ ...p, y: Math.max(0, Number((p.y - 5).toFixed(1))) }));
+                }}
+                className="w-10 h-10 rounded-full bg-[#6366f1]/85 border border-white/40 text-white font-bold text-sm shadow-lg active:scale-95"
+              >
+                ▼
+              </button>
+            </div>
             {/* Dedicated Mobile/Tablet COLLECT / INTERACT Button (equivalent to Desktop E) */}
             <button
               type="button"
@@ -3125,6 +3093,51 @@ export default function PlayPage() {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              <div>
+                <p className="text-[10px] font-display uppercase tracking-wider text-[#FBBF24] mb-1">
+                  Astronaut Speed ({draftSettings.astronautSpeed.toFixed(1)}×)
+                </p>
+                <input
+                  type="range"
+                  min={0.5}
+                  max={3.0}
+                  step={0.1}
+                  value={draftSettings.astronautSpeed}
+                  onChange={(e) => setDraftSettings((s) => ({ ...s, astronautSpeed: Number(e.target.value) }))}
+                  className="w-full accent-[#38BDF8]"
+                />
+              </div>
+
+              <div>
+                <p className="text-[10px] font-display uppercase tracking-wider text-[#FBBF24] mb-1">
+                  Bot Vipe Speed ({draftSettings.botSpeed.toFixed(1)}×)
+                </p>
+                <input
+                  type="range"
+                  min={0.5}
+                  max={3.0}
+                  step={0.1}
+                  value={draftSettings.botSpeed}
+                  onChange={(e) => setDraftSettings((s) => ({ ...s, botSpeed: Number(e.target.value) }))}
+                  className="w-full accent-[#a855f7]"
+                />
+              </div>
+
+              <div>
+                <p className="text-[10px] font-display uppercase tracking-wider text-[#FBBF24] mb-1">
+                  Mobile Button Scale ({draftSettings.buttonScalePct}%)
+                </p>
+                <input
+                  type="range"
+                  min={70}
+                  max={140}
+                  step={5}
+                  value={draftSettings.buttonScalePct}
+                  onChange={(e) => setDraftSettings((s) => ({ ...s, buttonScalePct: Number(e.target.value) }))}
+                  className="w-full accent-[#facc15]"
+                />
               </div>
 
               <div>

@@ -843,17 +843,17 @@ function MinimapInner({
                     style={{
                       left: pt.x + labelOffset.dx,
                       top: pt.y + labelOffset.dy,
-                      borderColor: isHov || isWp ? lm.color : "rgba(255,255,255,0.16)",
+                      textShadow: "0 1px 4px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.9)",
                     }}
-                    className={`absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-[#050914]/90 backdrop-blur-md border whitespace-nowrap transition-all cursor-pointer shadow-[0_4px_14px_rgba(0,0,0,0.75)] ${
-                      isHov || isWp ? "z-40 scale-105" : lm.tier === "hub" ? "z-20" : "z-10"
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 px-0.5 py-0 whitespace-nowrap transition-all cursor-pointer bg-transparent border-0 ${
+                      isHov || isWp ? "z-40 scale-110" : lm.tier === "hub" ? "z-20" : "z-10"
                     }`}
                   >
                     <span
-                      className={`font-display uppercase tracking-wide leading-none ${
+                      className={`font-display uppercase tracking-wider leading-none ${
                         lm.tier === "hub"
-                          ? "text-[10px] sm:text-[11px] font-bold"
-                          : "text-[9px] sm:text-[10px] font-semibold"
+                          ? "text-[8px] sm:text-[9px] font-bold"
+                          : "text-[7px] sm:text-[8px] font-semibold"
                       }`}
                       style={{ color: isHov || isWp ? "#FFFFFF" : lm.color }}
                     >
@@ -912,11 +912,11 @@ function MinimapInner({
                     style={{
                       left: pt.x + labelOffset.dx,
                       top: pt.y + labelOffset.dy,
-                      borderColor: isHov || isWp ? shop.accent : "rgba(255,255,255,0.18)",
+                      textShadow: "0 1px 4px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.9)",
                     }}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#050914]/92 backdrop-blur-md border whitespace-nowrap text-[9px] font-display font-bold uppercase tracking-wide cursor-pointer z-20 shadow-lg"
+                    className="absolute -translate-x-1/2 -translate-y-1/2 px-0.5 py-0 whitespace-nowrap text-[7px] sm:text-[8px] font-display font-semibold uppercase tracking-wider cursor-pointer z-20 bg-transparent border-0"
                   >
-                    <span style={{ color: shop.accent }}>🏪 {shop.name}</span>
+                    <span style={{ color: shop.accent }}>{shop.name}</span>
                     {isHov && (
                       <span className="ml-1 font-mono text-white/70">
                         {dist}m {dir}

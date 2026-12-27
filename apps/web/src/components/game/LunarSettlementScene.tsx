@@ -82,6 +82,8 @@ import { HuntWorld3D } from "./HuntWorld3D";
 import { OuterSectorsTerrain3D } from "./OuterSectorsTerrain3D";
 import { EcosystemAndBossArenas3D } from "./EcosystemAndBossArenas3D";
 import { RaceTrack3D } from "./RaceTrack3D";
+import { LocationNameBoards3D } from "./LocationNameBoards3D";
+import { FarSpacePlanets3D } from "./FarSpacePlanets3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -1065,6 +1067,8 @@ function LunarSettlementSceneInner({
         <OuterSectorsTerrain3D />
         <EcosystemAndBossArenas3D />
         <RaceTrack3D />
+        <LocationNameBoards3D />
+        <FarSpacePlanets3D />
       </DistanceCull>
       {expeditions.length > 0 && (
         <ExpeditionCaves3D sites={expeditions} openedIds={openedChestIds} />
