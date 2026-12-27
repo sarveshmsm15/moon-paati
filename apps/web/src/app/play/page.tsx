@@ -3029,12 +3029,12 @@ export default function PlayPage() {
 
       {/* HUD & CONTROLS SETTINGS MODAL */}
       {showSettingsModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
           <div
             data-testid="hud-settings-modal"
-            className="w-full max-w-sm bg-[#070B14] border-2 border-[#38BDF8]/60 rounded-2xl p-4 shadow-2xl space-y-4 text-[#F4EFE6]"
+            className="w-full max-w-sm max-h-[88svh] flex flex-col bg-[#070B14] border-2 border-[#38BDF8]/60 rounded-2xl shadow-2xl text-[#F4EFE6] overflow-hidden"
           >
-            <div className="flex items-center justify-between border-b border-white/15 pb-2">
+            <div className="flex items-center justify-between border-b border-white/15 px-4 py-3 shrink-0">
               <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#38BDF8] flex items-center gap-2">
                 <Settings className="w-4 h-4" /> Controls &amp; HUD Settings
               </h3>
@@ -3047,7 +3047,7 @@ export default function PlayPage() {
               </button>
             </div>
 
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3 text-xs overflow-y-auto flex-1 px-4 py-3">
               <div>
                 <p className="text-[10px] font-display uppercase tracking-wider text-[#FBBF24] mb-1.5">
                   Mobile Joystick &amp; Action Alignment
@@ -3168,7 +3168,7 @@ export default function PlayPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+            <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-white/10 shrink-0 bg-[#070B14]">
               <button
                 type="button"
                 onClick={() => setShowSettingsModal(false)}

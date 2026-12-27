@@ -762,14 +762,16 @@ function LunarSettlementSceneInner({
       posRef.current.z = wrapCoord(posRef.current.z + _inputVec.z * speed * dt);
       rotYRef.current = Math.atan2(_inputVec.x, _inputVec.z);
 
-      // Push astronaut cleanly around solid building colliders (no clipping inside buildings!)
-      for (const [ox, oz, rad] of SOLID_OBSTACLES) {
-        const dx = posRef.current.x - ox;
-        const dz = posRef.current.z - oz;
-        const d = Math.hypot(dx, dz);
-        if (d > 0.001 && d < rad) {
-          posRef.current.x = ox + (dx / d) * rad;
-          posRef.current.z = oz + (dz / d) * rad;
+      // Push astronaut cleanly around solid building colliders ONLY when near ground level
+      if (floatAltitude <= 2.5) {
+        for (const [ox, oz, rad] of SOLID_OBSTACLES) {
+          const dx = posRef.current.x - ox;
+          const dz = posRef.current.z - oz;
+          const d = Math.hypot(dx, dz);
+          if (d > 0.001 && d < rad) {
+            posRef.current.x = ox + (dx / d) * rad;
+            posRef.current.z = oz + (dz / d) * rad;
+          }
         }
       }
     }
@@ -888,7 +890,7 @@ function LunarSettlementSceneInner({
     }
     if (closest?.id !== nearTargetRef.current?.id) {
       nearTargetRef.current = closest;
-      onNearTargetChange(closest);
+      onNearTargetChange(floatAltitude > 2.5 ? null : closest);
     }
 
     // Throttled Alien AI update (~2.2Hz, only emitting React state when a nearby alien changes)
@@ -914,7 +916,7 @@ function LunarSettlementSceneInner({
           changed = true;
           if (dist <= a.attackRange && now - lastHurtAt.current > 1400) {
             lastHurtAt.current = now;
-            onPlayerDamage(a.damage);
+            if (floatAltitude <= 2.5) onPlayerDamage(a.damage);
           }
           const nx = dist > 0.1 ? a.position.x + (dx / dist) * a.speed * stepDt : a.position.x;
           const nz = dist > 0.1 ? a.position.z + (dz / dist) * a.speed * stepDt : a.position.z;
@@ -1053,7 +1055,7 @@ function LunarSettlementSceneInner({
         botSpeedMult={botSpeedMult}
         activeWaypoint={activeWaypoint}
       />
-      <ActivePetFollower3D pet={activePet} playerPosRef={posRef} />
+      {/* Luna pet follower removed per user request */}
       <DistanceCull center={AMUSEMENT_PARK_POS} maxDist={220}>
         <LunarAmusementPark3D />
       </DistanceCull>
@@ -1081,7 +1083,7 @@ function LunarSettlementSceneInner({
         <EcosystemAndBossArenas3D />
         <RaceTrack3D />
         <LocationNameBoards3D />
-        <FarSpacePlanets3D />
+        <FarSpacePlanets3D isCompact={isCompact} />
       </DistanceCull>
       {expeditions.length > 0 && (
         <ExpeditionCaves3D sites={expeditions} openedIds={openedChestIds} />

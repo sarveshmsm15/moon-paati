@@ -117,11 +117,6 @@ function LivingWorld3DInner({
         <Suspense fallback={null}>
           <GlbModel file="sf_delivery_bot.glb" />
         </Suspense>
-        <Html position={[0, 1.85, 0]} center zIndexRange={[10, 0]}>
-          <div className="px-1.5 py-0.5 bg-[#291706]/90 border border-[#F59E0B] rounded-full text-[8px] font-display font-bold uppercase text-[#FCD34D] whitespace-nowrap pointer-events-none">
-            {botMode === "follow" ? "BOT • FOLLOWING" : "BOT • EXPRESS"}
-          </div>
-        </Html>
       </group>
 
       {/* Autonomous Flying Delivery Drone (reusing sf_delivery_drone.glb) */}
