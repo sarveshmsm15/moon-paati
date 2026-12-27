@@ -1,14 +1,16 @@
 "use client";
 
-import React, { Suspense, useMemo, useRef } from "react";
+import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
 
 export type LaunchCamMode = "pad" | "tower" | "wide" | "follow" | "free";
+export type CampaignSceneId = "recruitment" | "training" | "engineering" | "control" | "launch" | "log";
 
 export interface LaunchVfxSceneProps {
+  activeScene: CampaignSceneId;
   launchStep: number; // 1..20
   hasEngineFault: boolean;
   hasElectricalFault: boolean;
@@ -17,24 +19,32 @@ export interface LaunchVfxSceneProps {
   windStrength?: number;
 }
 
-const SMOKE_COUNT = 210;
-const DARK_SMOKE_COUNT = 90;
-const FLAME_CORE_COUNT = 54;
-const FLAME_OUTER_COUNT = 72;
-const EMBER_COUNT = 85;
+/** Soft radial cloud texture so smoke & fire look wispy and photorealistic — ZERO blocky facets! */
+function createSoftGlowTexture(inner: string, mid: string, outer: string): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext("2d");
+  if (ctx) {
+    const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+    g.addColorStop(0, inner);
+    g.addColorStop(0.42, mid);
+    g.addColorStop(1, outer);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
 
-/**
- * Upgraded High-Drama Rocket Exhaust, Multi-Layer Billowing Smoke,
- * Dark Fire Plume, Floating Embers & Electrical Sparks
- * beneath `ws_falcon9_pad.glb`.
- */
-function RocketVfxCluster({
+function SoftParticlePlume({
   ignitionLevel,
   ascentY,
   hasEngineFault,
   hasElectricalFault,
   hasActiveFire,
-  windStrength = 1.0,
+  windStrength,
 }: {
   ignitionLevel: number;
   ascentY: number;
@@ -43,222 +53,192 @@ function RocketVfxCluster({
   hasActiveFire: boolean;
   windStrength: number;
 }) {
-  const smokeRef = useRef<THREE.InstancedMesh | null>(null);
-  const darkSmokeRef = useRef<THREE.InstancedMesh | null>(null);
-  const coreFlameRef = useRef<THREE.InstancedMesh | null>(null);
-  const outerFlameRef = useRef<THREE.InstancedMesh | null>(null);
-  const emberRef = useRef<THREE.InstancedMesh | null>(null);
-  const dummy = useMemo(() => new THREE.Object3D(), []);
+  const smokeGeoRef = useRef<THREE.BufferGeometry | null>(null);
+  const fireGeoRef = useRef<THREE.BufferGeometry | null>(null);
+  const sparkGeoRef = useRef<THREE.BufferGeometry | null>(null);
+
+  const smokeTex = useMemo(
+    () =>
+      createSoftGlowTexture(
+        "rgba(226, 232, 240, 0.42)",
+        "rgba(148, 163, 184, 0.22)",
+        "rgba(30, 41, 59, 0)"
+      ),
+    []
+  );
+  const fireTex = useMemo(
+    () =>
+      createSoftGlowTexture(
+        "rgba(255, 250, 210, 0.95)",
+        "rgba(249, 115, 22, 0.65)",
+        "rgba(185, 28, 28, 0)"
+      ),
+    []
+  );
+  const sparkTex = useMemo(
+    () =>
+      createSoftGlowTexture(
+        "rgba(254, 240, 138, 1)",
+        "rgba(251, 191, 36, 0.55)",
+        "rgba(245, 158, 11, 0)"
+      ),
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      smokeTex.dispose();
+      fireTex.dispose();
+      sparkTex.dispose();
+    };
+  }, [smokeTex, fireTex, sparkTex]);
+
+  const smokeCount = 150;
+  const fireCount = 75;
+  const sparkCount = 48;
 
   const smokeSeeds = useMemo(
     () =>
-      Array.from({ length: SMOKE_COUNT }, (_, i) => ({
-        angle: (i / SMOKE_COUNT) * Math.PI * 2 + Math.random() * 0.7,
+      Array.from({ length: smokeCount }, (_, i) => ({
+        angle: (i / smokeCount) * Math.PI * 2 + Math.random() * 0.5,
         phase: Math.random(),
-        radius: 2.0 + Math.random() * 20,
-        speed: 0.2 + Math.random() * 0.42,
-        size: 2.1 + Math.random() * 4.8,
+        spread: 1.5 + Math.random() * 14,
+        speed: 0.16 + Math.random() * 0.3,
       })),
     []
   );
 
-  const darkSeeds = useMemo(
+  const fireSeeds = useMemo(
     () =>
-      Array.from({ length: DARK_SMOKE_COUNT }, (_, i) => ({
-        angle: (i / DARK_SMOKE_COUNT) * Math.PI * 2 + Math.random(),
-        phase: Math.random(),
-        radius: 1.5 + Math.random() * 12,
-        speed: 0.22 + Math.random() * 0.35,
-        size: 1.8 + Math.random() * 3.8,
-      })),
-    []
-  );
-
-  const coreSeeds = useMemo(
-    () =>
-      Array.from({ length: FLAME_CORE_COUNT }, () => ({
+      Array.from({ length: fireCount }, () => ({
         angle: Math.random() * Math.PI * 2,
         phase: Math.random(),
-        spread: Math.random() * 0.9,
-        speed: 2.8 + Math.random() * 2.2,
-        size: 0.7 + Math.random() * 1.1,
+        spread: Math.random() * 1.4,
+        speed: 1.8 + Math.random() * 1.8,
       })),
     []
   );
 
-  const outerSeeds = useMemo(
+  const sparkSeeds = useMemo(
     () =>
-      Array.from({ length: FLAME_OUTER_COUNT }, () => ({
+      Array.from({ length: sparkCount }, () => ({
         angle: Math.random() * Math.PI * 2,
         phase: Math.random(),
-        spread: 0.5 + Math.random() * 2.1,
-        speed: 2.0 + Math.random() * 2.0,
-        size: 0.9 + Math.random() * 1.8,
+        radius: 0.8 + Math.random() * 5.2,
+        speed: 0.9 + Math.random() * 1.4,
       })),
     []
   );
 
-  const emberSeeds = useMemo(
-    () =>
-      Array.from({ length: EMBER_COUNT }, () => ({
-        angle: Math.random() * Math.PI * 2,
-        phase: Math.random(),
-        speed: 0.9 + Math.random() * 1.9,
-        radius: 1.2 + Math.random() * 8.5,
-      })),
-    []
-  );
+  const smokePositions = useMemo(() => new Float32Array(smokeCount * 3), []);
+  const firePositions = useMemo(() => new Float32Array(fireCount * 3), []);
+  const sparkPositions = useMemo(() => new Float32Array(sparkCount * 3), []);
 
   useFrame(({ clock }) => {
     const t = clock.getElapsedTime();
-    const activeSmoke = ignitionLevel > 0.05 || hasActiveFire;
-    const activeFire = ignitionLevel > 0.08 || hasActiveFire;
+    const showSmoke = ignitionLevel > 0.05 || hasActiveFire;
+    const showFire = ignitionLevel > 0.08 || hasActiveFire;
+    const showSparks = showFire || hasElectricalFault || hasEngineFault;
 
-    // 1. Massive White-Grey Rolling Steam & Pad Smoke Cloud
-    if (smokeRef.current) {
-      for (let i = 0; i < SMOKE_COUNT; i++) {
-        const s = smokeSeeds[i];
-        const life = (s.phase + t * s.speed * (0.45 + ignitionLevel * 0.95)) % 1;
-        if (!activeSmoke && life > 0.2) {
-          dummy.scale.set(0, 0, 0);
-        } else {
-          const expand = 2.0 + life * s.radius * (0.7 + ignitionLevel * 1.25);
-          const x = Math.cos(s.angle) * expand + life * 6.5 * windStrength;
-          const z = Math.sin(s.angle) * expand * 0.9;
-          const y = 0.6 + life * (8 + ignitionLevel * 7);
-          const puff = s.size * (0.45 + life * 1.45) * (1 - Math.max(0, life - 0.72) / 0.28);
-          const sc = activeSmoke ? puff : puff * 0.35;
-          dummy.position.set(x, y, z);
-          dummy.scale.set(sc, sc * 0.68, sc);
-        }
-        dummy.updateMatrix();
-        smokeRef.current.setMatrixAt(i, dummy.matrix);
-      }
-      smokeRef.current.instanceMatrix.needsUpdate = true;
-    }
-
-    // 2. Rising Dark Billowing Fire Smoke Plume
-    if (darkSmokeRef.current) {
-      for (let i = 0; i < DARK_SMOKE_COUNT; i++) {
-        const s = darkSeeds[i];
+    // 1. Soft Wispy Ground Smoke & Steam (never hides the rocket!)
+    for (let i = 0; i < smokeCount; i++) {
+      const s = smokeSeeds[i];
+      if (!showSmoke) {
+        smokePositions[i * 3 + 1] = -999;
+      } else {
         const life = (s.phase + t * s.speed) % 1;
-        if (!hasActiveFire && !hasEngineFault) {
-          dummy.scale.set(0, 0, 0);
-        } else {
-          const x = Math.cos(s.angle) * (1.2 + life * s.radius * 0.65) + life * 5.0 * windStrength;
-          const z = Math.sin(s.angle) * (1.2 + life * s.radius * 0.65);
-          const y = 3.5 + life * 18;
-          const sc = s.size * (0.5 + life * 1.25) * (1 - life * 0.65);
-          dummy.position.set(x, y, z);
-          dummy.scale.set(sc, sc * 0.85, sc);
-        }
-        dummy.updateMatrix();
-        darkSmokeRef.current.setMatrixAt(i, dummy.matrix);
+        const r = 1.6 + life * s.spread * (0.65 + ignitionLevel * 0.9);
+        smokePositions[i * 3] = Math.cos(s.angle) * r + life * 6.0 * windStrength;
+        smokePositions[i * 3 + 1] = 0.6 + life * (hasActiveFire ? 10 : 5.5 + ignitionLevel * 3.5);
+        smokePositions[i * 3 + 2] = Math.sin(s.angle) * r * 0.85;
       }
-      darkSmokeRef.current.instanceMatrix.needsUpdate = true;
     }
+    if (smokeGeoRef.current) smokeGeoRef.current.attributes.position.needsUpdate = true;
 
-    // 3. White-Hot Inner Rocket Exhaust Core
-    if (coreFlameRef.current) {
-      for (let i = 0; i < FLAME_CORE_COUNT; i++) {
-        const f = coreSeeds[i];
-        if (!activeFire) {
-          dummy.scale.set(0, 0, 0);
-        } else {
-          const life = (f.phase + t * f.speed) % 1;
-          const r = f.spread * (0.25 + life * 0.8);
-          const fy = hasActiveFire && ignitionLevel < 0.15
-            ? 1.8 + life * 4.8
-            : ascentY + 1.6 - life * (5.2 + ignitionLevel * 8.5);
-          const sc = f.size * (0.95 + ignitionLevel * 0.9) * (1 - life * 0.7);
-          dummy.position.set(Math.cos(f.angle + t * 3) * r, Math.max(0.2, fy), Math.sin(f.angle + t * 3) * r);
-          dummy.scale.set(sc, sc * 2.4, sc);
-        }
-        dummy.updateMatrix();
-        coreFlameRef.current.setMatrixAt(i, dummy.matrix);
+    // 2. Layered Hot Rocket Exhaust Plume / Equipment Fire
+    for (let i = 0; i < fireCount; i++) {
+      const f = fireSeeds[i];
+      if (!showFire) {
+        firePositions[i * 3 + 1] = -999;
+      } else {
+        const life = (f.phase + t * f.speed) % 1;
+        const r = f.spread * (0.25 + life * 1.15);
+        firePositions[i * 3] = Math.cos(f.angle + t * 2) * r;
+        firePositions[i * 3 + 1] = hasActiveFire && ignitionLevel < 0.15
+          ? 1.2 + life * 5.2
+          : Math.max(0.25, ascentY + 1.8 - life * (4.2 + ignitionLevel * 6.5));
+        firePositions[i * 3 + 2] = Math.sin(f.angle + t * 2) * r;
       }
-      coreFlameRef.current.instanceMatrix.needsUpdate = true;
     }
+    if (fireGeoRef.current) fireGeoRef.current.attributes.position.needsUpdate = true;
 
-    // 4. Outer Layered Orange/Red Fire & Exhaust Expansion
-    if (outerFlameRef.current) {
-      for (let i = 0; i < FLAME_OUTER_COUNT; i++) {
-        const f = outerSeeds[i];
-        if (!activeFire) {
-          dummy.scale.set(0, 0, 0);
-        } else {
-          const life = (f.phase + t * f.speed) % 1;
-          const r = f.spread * (0.4 + life * 1.6);
-          const fy = hasActiveFire && ignitionLevel < 0.15
-            ? 1.5 + life * 6.4
-            : ascentY + 1.2 - life * (4.8 + ignitionLevel * 7.8);
-          const flicker = hasEngineFault ? 0.6 + Math.sin(t * 28 + i) * 0.38 : 1.0;
-          const sc = f.size * flicker * (0.85 + ignitionLevel * 1.05) * (1 - life * 0.68);
-          dummy.position.set(Math.cos(f.angle + t * 2) * r, Math.max(0.2, fy), Math.sin(f.angle + t * 2) * r);
-          dummy.scale.set(sc, sc * 2.2, sc);
-        }
-        dummy.updateMatrix();
-        outerFlameRef.current.setMatrixAt(i, dummy.matrix);
+    // 3. Soft Glowing Embers & Sparks
+    for (let i = 0; i < sparkCount; i++) {
+      const sp = sparkSeeds[i];
+      if (!showSparks) {
+        sparkPositions[i * 3 + 1] = -999;
+      } else {
+        const life = (sp.phase + t * sp.speed) % 1;
+        sparkPositions[i * 3] = Math.cos(sp.angle) * sp.radius * life + (hasElectricalFault ? 3.5 : 0);
+        sparkPositions[i * 3 + 1] = 1.4 + life * 11;
+        sparkPositions[i * 3 + 2] = Math.sin(sp.angle) * sp.radius * life;
       }
-      outerFlameRef.current.instanceMatrix.needsUpdate = true;
     }
-
-    // 5. Floating Glowing Embers & Electrical Sparks
-    if (emberRef.current) {
-      const showEmbers = activeFire || hasElectricalFault || hasEngineFault;
-      for (let i = 0; i < EMBER_COUNT; i++) {
-        const e = emberSeeds[i];
-        if (!showEmbers) {
-          dummy.scale.set(0, 0, 0);
-        } else {
-          const life = (e.phase + t * e.speed) % 1;
-          const sx = Math.cos(e.angle) * e.radius * life + (hasElectricalFault ? 3.5 : 0) + life * 2.5 * windStrength;
-          const sz = Math.sin(e.angle) * e.radius * life;
-          const sy = 1.4 + life * 14 + Math.sin(t * 6 + i) * 0.6;
-          const sc = 0.28 * (1 - life * 0.78);
-          dummy.position.set(sx, sy, sz);
-          dummy.scale.set(sc, sc, sc);
-        }
-        dummy.updateMatrix();
-        emberRef.current.setMatrixAt(i, dummy.matrix);
-      }
-      emberRef.current.instanceMatrix.needsUpdate = true;
-    }
+    if (sparkGeoRef.current) sparkGeoRef.current.attributes.position.needsUpdate = true;
   });
 
   return (
     <group>
-      <instancedMesh ref={smokeRef} args={[undefined, undefined, SMOKE_COUNT]}>
-        <dodecahedronGeometry args={[1, 0]} />
-        <meshStandardMaterial color="#e2e8f0" roughness={0.95} transparent opacity={0.58} depthWrite={false} />
-      </instancedMesh>
+      <points frustumCulled={false}>
+        <bufferGeometry ref={smokeGeoRef}>
+          <bufferAttribute attach="attributes-position" args={[smokePositions, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          map={smokeTex}
+          size={11}
+          transparent
+          opacity={0.45}
+          depthWrite={false}
+          sizeAttenuation
+        />
+      </points>
 
-      <instancedMesh ref={darkSmokeRef} args={[undefined, undefined, DARK_SMOKE_COUNT]}>
-        <dodecahedronGeometry args={[1, 0]} />
-        <meshStandardMaterial color="#334155" roughness={0.98} transparent opacity={0.62} depthWrite={false} />
-      </instancedMesh>
+      <points frustumCulled={false}>
+        <bufferGeometry ref={fireGeoRef}>
+          <bufferAttribute attach="attributes-position" args={[firePositions, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          map={fireTex}
+          size={6.5}
+          transparent
+          opacity={0.85}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          sizeAttenuation
+        />
+      </points>
 
-      <instancedMesh ref={coreFlameRef} args={[undefined, undefined, FLAME_CORE_COUNT]}>
-        <coneGeometry args={[0.85, 2.0, 7]} />
-        <meshBasicMaterial color="#fef08a" transparent opacity={0.92} depthWrite={false} />
-      </instancedMesh>
-
-      <instancedMesh ref={outerFlameRef} args={[undefined, undefined, FLAME_OUTER_COUNT]}>
-        <coneGeometry args={[1.05, 2.1, 7]} />
-        <meshBasicMaterial color={hasActiveFire ? "#ef4444" : "#f97316"} transparent opacity={0.82} depthWrite={false} />
-      </instancedMesh>
-
-      <instancedMesh ref={emberRef} args={[undefined, undefined, EMBER_COUNT]}>
-        <octahedronGeometry args={[0.85, 0]} />
-        <meshBasicMaterial color="#fde047" />
-      </instancedMesh>
+      <points frustumCulled={false}>
+        <bufferGeometry ref={sparkGeoRef}>
+          <bufferAttribute attach="attributes-position" args={[sparkPositions, 3]} />
+        </bufferGeometry>
+        <pointsMaterial
+          map={sparkTex}
+          size={1.6}
+          transparent
+          opacity={0.95}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          sizeAttenuation
+        />
+      </points>
 
       {(ignitionLevel > 0.08 || hasActiveFire) && (
         <pointLight
           position={[0, Math.max(2.5, ascentY + 2), 0]}
           color="#fb923c"
-          intensity={28 + ignitionLevel * 45}
-          distance={75}
+          intensity={32 + ignitionLevel * 42}
+          distance={70}
           decay={2}
         />
       )}
@@ -266,7 +246,8 @@ function RocketVfxCluster({
   );
 }
 
-function LaunchRig({
+function SceneCameraAndWorld({
+  activeScene,
   launchStep,
   hasEngineFault,
   hasElectricalFault,
@@ -277,77 +258,107 @@ function LaunchRig({
   const { camera } = useThree();
   const rocketRef = useRef<THREE.Group | null>(null);
   const ascentRef = useRef(0);
+  const userOrbitedRef = useRef(false);
 
   const ignitionLevel =
     launchStep >= 12 ? 1.0 : launchStep >= 10 ? 0.65 : hasEngineFault ? 0.35 : 0.0;
   const targetAscent =
     launchStep >= 17 ? 52 : launchStep >= 14 ? 32 : launchStep >= 13 ? 18 : launchStep >= 12 ? 8 : 0;
 
+  // Reset free-orbit override whenever user switches scene or camera button
+  useEffect(() => {
+    userOrbitedRef.current = camMode === "free";
+  }, [activeScene, camMode]);
+
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = clock.getElapsedTime();
 
-    ascentRef.current += (targetAscent - ascentRef.current) * (1 - Math.exp(-1.6 * dt));
+    ascentRef.current += (targetAscent - ascentRef.current) * (1 - Math.exp(-1.5 * dt));
 
     if (rocketRef.current) {
-      const shake = ignitionLevel * 0.22 + (hasEngineFault ? 0.14 : 0);
+      const shake = ignitionLevel * 0.14;
       rocketRef.current.position.set(
-        Math.sin(t * 42) * shake,
+        Math.sin(t * 40) * shake,
         ascentRef.current,
-        Math.cos(t * 37) * shake
+        Math.cos(t * 36) * shake
       );
     }
 
-    if (camMode !== "free") {
-      const vib = ignitionLevel * 0.16 * Math.sin(t * 35);
-      const camPos: [number, number, number] =
-        camMode === "pad"
-          ? [24 + vib, 7 + vib, 26]
-          : camMode === "tower"
-          ? [11 + vib, 19 + ascentRef.current * 0.45, 17]
-          : camMode === "follow"
-          ? [26, 15 + ascentRef.current * 0.9, 30]
-          : [48, 24 + ascentRef.current * 0.3, 48];
-      camera.position.lerp(new THREE.Vector3(...camPos), 1 - Math.exp(-3.2 * dt));
-      camera.lookAt(0, 9 + ascentRef.current * 0.85, 0);
+    if (!userOrbitedRef.current) {
+      let desiredPos: [number, number, number] = [28, 12, 32];
+      let lookTarget: [number, number, number] = [0, 10, 0];
+
+      if (activeScene === "recruitment") {
+        desiredPos = [-22, 7.5, 22];
+        lookTarget = [-15, 2.2, 12];
+      } else if (activeScene === "training") {
+        desiredPos = [24, 9, 24];
+        lookTarget = [18, 2.6, 10];
+      } else if (activeScene === "engineering") {
+        desiredPos = [24, 6.5, -16];
+        lookTarget = [12, 2.4, -6];
+      } else if (activeScene === "control") {
+        desiredPos = [-36, 11, 24];
+        lookTarget = [-24, 4, 14];
+      } else if (camMode === "tower") {
+        desiredPos = [12, 20 + ascentRef.current * 0.4, 18];
+        lookTarget = [0, 10 + ascentRef.current * 0.85, 0];
+      } else if (camMode === "follow") {
+        desiredPos = [26, 16 + ascentRef.current * 0.9, 32];
+        lookTarget = [0, 9 + ascentRef.current * 0.85, 0];
+      } else if (camMode === "wide") {
+        desiredPos = [52, 26 + ascentRef.current * 0.3, 52];
+        lookTarget = [0, 10 + ascentRef.current * 0.5, 0];
+      } else {
+        desiredPos = [28, 11, 32];
+        lookTarget = [0, 11 + ascentRef.current * 0.8, 0];
+      }
+
+      camera.position.lerp(new THREE.Vector3(...desiredPos), 1 - Math.exp(-3.0 * dt));
+      camera.lookAt(...lookTarget);
     }
   });
 
   return (
     <group>
-      {/* Concrete Launch Pad & Safety Apron */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
-        <circleGeometry args={[72, 48]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.9} metalness={0.15} />
+      <Stars radius={240} depth={80} count={1800} factor={3} fade speed={0.5} />
+
+      {/* Grounded Aerospace Campus Apron */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
+        <circleGeometry args={[120, 64]} />
+        <meshStandardMaterial color="#0f172a" roughness={0.92} metalness={0.18} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-        <ringGeometry args={[12.5, 13.8, 36]} />
+        <ringGeometry args={[12.5, 13.6, 48]} />
         <meshBasicMaterial color={hasEngineFault || hasActiveFire ? "#ef4444" : "#d4af37"} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Real Blender-optimized Sketchfab Falcon 9 & Launch Pad */}
+      {/* Scene 5 / Centerpiece: Falcon 9 & Launch Tower */}
       <group ref={rocketRef}>
         <Suspense fallback={null}>
           <GlbModel file="ws_falcon9_pad.glb" scale={1.0} />
         </Suspense>
       </group>
 
-      {/* Mission Control Hologram Console & Space Capsule Props */}
-      <group position={[-15, 0, 12]} rotation={[0, 0.6, 0]}>
+      {/* Scene 1: Recruitment Hologram Console */}
+      <group position={[-15, 0, 12]} rotation={[0, 0.65, 0]}>
         <Suspense fallback={null}>
-          <GlbModel file="ws_hologram_console.glb" scale={1.25} />
-        </Suspense>
-      </group>
-      <group position={[18, 0, 10]} rotation={[0, -0.5, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="ws_space_capsule.glb" scale={1.1} />
+          <GlbModel file="ws_hologram_console.glb" scale={1.35} />
         </Suspense>
       </group>
 
-      {/* Launch Complex Ground Support Vehicles, Floodlights & Radar Dish (CC BY 4.0) */}
+      {/* Scene 2: Training & Space Capsule Bay */}
+      <group position={[18, 0, 10]} rotation={[0, -0.5, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="ws_space_capsule.glb" scale={1.15} />
+        </Suspense>
+      </group>
+
+      {/* Scene 3: Emergency Fire Truck & Fuel Tanker */}
       <group position={[-20, 0, -6]} rotation={[0, 1.1, 0]}>
         <Suspense fallback={null}>
-          <GlbModel file="ws_fire_truck.glb" scale={1.2} />
+          <GlbModel file="ws_fire_truck.glb" scale={1.25} />
         </Suspense>
       </group>
       <group position={[19, 0, -8]} rotation={[0, -1.2, 0]}>
@@ -355,24 +366,28 @@ function LaunchRig({
           <GlbModel file="ws_fuel_tanker.glb" scale={1.25} />
         </Suspense>
       </group>
+
+      {/* Twin Pad Floodlight Towers */}
       <group position={[-14, 0, -16]} rotation={[0, 0.7, 0]}>
         <Suspense fallback={null}>
-          <GlbModel file="ws_floodlight.glb" scale={1.3} />
+          <GlbModel file="ws_floodlight.glb" scale={1.35} />
         </Suspense>
       </group>
       <group position={[14, 0, -17]} rotation={[0, -0.7, 0]}>
         <Suspense fallback={null}>
-          <GlbModel file="ws_floodlight.glb" scale={1.3} />
-        </Suspense>
-      </group>
-      <group position={[-28, 0, 14]} rotation={[0, 0.9, 0]}>
-        <Suspense fallback={null}>
-          <GlbModel file="ws_satellite_dish.glb" scale={1.15} />
+          <GlbModel file="ws_floodlight.glb" scale={1.35} />
         </Suspense>
       </group>
 
-      {/* Upgraded Fire, Exhaust, Smoke, Steam, Dark Plume & Embers */}
-      <RocketVfxCluster
+      {/* Scene 4: Mission Control Satellite Dish */}
+      <group position={[-28, 0, 14]} rotation={[0, 0.9, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="ws_satellite_dish.glb" scale={1.2} />
+        </Suspense>
+      </group>
+
+      {/* Soft Realistic Exhaust, Fire, Smoke & Sparks */}
+      <SoftParticlePlume
         ignitionLevel={ignitionLevel}
         ascentY={ascentRef.current}
         hasEngineFault={hasEngineFault}
@@ -381,27 +396,32 @@ function LaunchRig({
         windStrength={windStrength}
       />
 
-      {/* Hand-drag / pinch / scroll 360° camera control */}
-      <OrbitControls enableDamping dampingFactor={0.07} maxPolarAngle={Math.PI * 0.49} minDistance={8} maxDistance={110} />
+      <OrbitControls
+        enableDamping
+        dampingFactor={0.07}
+        maxPolarAngle={Math.PI * 0.49}
+        minDistance={6}
+        maxDistance={120}
+        onStart={() => {
+          userOrbitedRef.current = true;
+        }}
+      />
 
-      <ambientLight intensity={0.48} color="#cbd5e1" />
-      <directionalLight position={[40, 60, 30]} intensity={1.9} color="#fff7ed" />
-      <directionalLight position={[-30, 20, -40]} intensity={0.65} color="#38bdf8" />
+      <ambientLight intensity={0.55} color="#dbeafe" />
+      <directionalLight position={[42, 68, 32]} intensity={2.2} color="#fff7ed" />
+      <directionalLight position={[-35, 22, -45]} intensity={0.8} color="#38bdf8" />
     </group>
   );
 }
 
 export function LaunchVfxScene(props: LaunchVfxSceneProps) {
   return (
-    <div className="w-full h-[320px] sm:h-[410px] rounded-2xl overflow-hidden border border-slate-700/70 bg-[#050914] relative">
-      <Canvas camera={{ position: [24, 7, 26], fov: 48, near: 0.5, far: 400 }} dpr={[1, 1.5]}>
-        <color attach="background" args={["#050a18"]} />
-        <fog attach="fog" args={["#050a18", 55, 200]} />
-        <LaunchRig {...props} />
+    <div className="w-full h-full relative bg-[#030712]">
+      <Canvas camera={{ position: [28, 11, 32], fov: 46, near: 0.5, far: 450 }} dpr={[1, 1.5]}>
+        <color attach="background" args={["#040916"]} />
+        <fog attach="fog" args={["#040916", 65, 220]} />
+        <SceneCameraAndWorld {...props} />
       </Canvas>
-      <div className="pointer-events-none absolute bottom-2 left-3 text-[10px] uppercase tracking-wider text-slate-300/80 bg-black/50 px-2.5 py-1 rounded-full">
-        Drag to orbit 360° • Scroll / Pinch to zoom
-      </div>
     </div>
   );
 }

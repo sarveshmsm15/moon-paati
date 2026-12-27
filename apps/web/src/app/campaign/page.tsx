@@ -67,6 +67,7 @@ export default function WildarionCampaignPage() {
   const [launchActive, setLaunchActive] = useState(false);
   const [launchCamMode, setLaunchCamMode] = useState<LaunchCamMode>("pad");
   const [fireDrillActive, setFireDrillActive] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(true);
 
   // Load persisted career state safely
   useEffect(() => {
@@ -254,123 +255,89 @@ export default function WildarionCampaignPage() {
   const currentSpeaker = WILDARION_NPCS.find((n) => n.id === currentLaunchStage.speakerId);
 
   return (
-    <main
-      className="min-h-screen bg-[#060b16] text-slate-100 pt-20 pb-20 px-3 sm:px-6 overflow-y-auto overflow-x-hidden"
-      style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
-    >
-      <div className="max-w-7xl mx-auto space-y-5">
-        {/* Live 3D Launch Complex & Rocket VFX Preview (always accessible, natural page scroll!) */}
-        <div className="space-y-2.5">
-          <LaunchVfxScene
-            launchStep={tab === "launch" ? currentLaunchStage.step : fireDrillActive ? 11 : 1}
-            hasEngineFault={career.activeFaultIds.includes("flt_engine_start")}
-            hasElectricalFault={career.activeFaultIds.includes("flt_electrical")}
-            hasActiveFire={fireDrillActive || career.activeFaultIds.includes("flt_abort_seq")}
-            camMode={launchCamMode}
-            windStrength={career.activeFaultIds.includes("flt_weather_hold") ? 1.8 : 0.7}
-          />
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex flex-wrap gap-1.5">
-              {(["pad", "tower", "follow", "wide", "free"] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => setLaunchCamMode(m)}
-                  className={`px-3 py-1 rounded-full uppercase font-bold text-[10px] border cursor-pointer transition ${
-                    launchCamMode === m
-                      ? "bg-[#d4af37] text-black border-[#d4af37]"
-                      : "bg-[#0e1626] text-slate-300 border-slate-700"
-                  }`}
-                >
-                  {m} Cam
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                playSfx(fireDrillActive ? "success" : "error");
-                setFireDrillActive((f) => !f);
-              }}
-              className={`px-3.5 py-1 rounded-full uppercase font-bold text-[10px] border cursor-pointer transition ${
-                fireDrillActive
-                  ? "bg-emerald-500 text-black border-emerald-400"
-                  : "bg-rose-600/25 text-rose-200 border-rose-500/60 hover:bg-rose-600/40"
-              }`}
-            >
-              {fireDrillActive ? "Extinguish Fire & Steam ✓" : "Test Engine Fire & Smoke"}
-            </button>
+    <main className="fixed inset-0 bg-[#030712] text-slate-100 overflow-hidden">
+      {/* FULL-SCREEN 3D WILDARION SPACES CAMPUS (scene-by-scene camera + 360° hand orbit) */}
+      <div className="absolute inset-0 z-0">
+        <LaunchVfxScene
+          activeScene={tab}
+          launchStep={tab === "launch" ? currentLaunchStage.step : fireDrillActive ? 11 : 1}
+          hasEngineFault={career.activeFaultIds.includes("flt_engine_start")}
+          hasElectricalFault={career.activeFaultIds.includes("flt_electrical")}
+          hasActiveFire={fireDrillActive || career.activeFaultIds.includes("flt_abort_seq")}
+          camMode={launchCamMode}
+          windStrength={career.activeFaultIds.includes("flt_weather_hold") ? 1.8 : 0.7}
+        />
+      </div>
+
+      {/* FLOATING TOP GAME HUD */}
+      <div className="pointer-events-none fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2">
+        <div className="pointer-events-auto rounded-2xl border border-slate-700/60 bg-[#070d1c]/82 backdrop-blur-xl px-4 py-2.5 shadow-2xl">
+          <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#d4af37]">
+            WILDARION SPACES • Earth Facility
           </div>
-        </div>
-        {/* Facility Header */}
-        <div className="rounded-2xl border border-slate-700/60 bg-[#0d1526]/90 p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#d4af37]">
-              WILDARION SPACES • Earth-to-Moon Campaign
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight">
-              {career.astronautName} <span className="text-slate-400 font-semibold text-lg">({career.badge})</span>
-            </h1>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Rank: <span className="text-[#f3d98b] font-semibold">{rank.title}</span> • Passed{" "}
-              {career.passedChallengeIds.length}/24 • Attempts: {career.totalAttempts} • Readiness:{" "}
-              <span className={launchGate.ready ? "text-emerald-400 font-bold" : "text-amber-400 font-bold"}>
-                {launchGate.readinessPct}%
-              </span>
-            </p>
+          <div className="text-sm sm:text-base font-extrabold uppercase tracking-tight">
+            {career.astronautName} <span className="text-slate-400 text-xs font-semibold">({rank.title})</span>
           </div>
-          <div className="flex items-center gap-2.5">
-            <Link
-              href="/play?mode=solo"
-              className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold uppercase tracking-wider"
-            >
-              Launch Moon World
-            </Link>
-            <button
-              type="button"
-              onClick={() => setTab("launch")}
-              className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer ${
-                launchGate.ready
-                  ? "bg-emerald-500 text-black hover:bg-emerald-400"
-                  : "bg-slate-700/80 text-slate-300"
-              }`}
-            >
-              <Rocket className="w-3.5 h-3.5" /> {launchGate.ready ? "Launch Cleared" : "Launch Locked"}
-            </button>
+          <div className="text-[10px] text-slate-300">
+            Passed {career.passedChallengeIds.length}/24 • Readiness{" "}
+            <span className={launchGate.ready ? "text-emerald-400 font-bold" : "text-amber-400 font-bold"}>
+              {launchGate.readinessPct}%
+            </span>
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="flex gap-1.5 overflow-x-auto pb-1">
-          {([
-            { id: "recruitment", label: "Recruitment", icon: UserCheck },
-            { id: "training", label: "Training (24)", icon: Shield },
-            { id: "engineering", label: "Faults (15)", icon: Wrench },
-            { id: "control", label: "Mission Control", icon: Radio },
-            { id: "launch", label: "Launch Complex", icon: Rocket },
-            { id: "log", label: "Career Log", icon: ClipboardList },
-          ] as const).map((t) => {
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => {
-                  playSfx("click");
-                  setTab(t.id);
-                }}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap cursor-pointer border transition ${
-                  tab === t.id
-                    ? "bg-[#d4af37] text-[#0b0e14] border-[#d4af37]"
-                    : "bg-[#0e1626] text-slate-300 border-slate-700/60 hover:bg-slate-800"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                {t.label}
-              </button>
-            );
-          })}
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
+          {(["pad", "tower", "follow", "wide", "free"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => setLaunchCamMode(m)}
+              className={`px-2.5 py-1.5 rounded-full uppercase font-bold text-[10px] border backdrop-blur-md cursor-pointer transition ${
+                launchCamMode === m
+                  ? "bg-[#d4af37] text-black border-[#d4af37]"
+                  : "bg-[#070d1c]/80 text-slate-200 border-slate-600/70"
+              }`}
+            >
+              {m}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              playSfx(fireDrillActive ? "success" : "error");
+              setFireDrillActive((f) => !f);
+            }}
+            className={`px-3 py-1.5 rounded-full uppercase font-bold text-[10px] border backdrop-blur-md cursor-pointer transition ${
+              fireDrillActive
+                ? "bg-emerald-500 text-black border-emerald-400"
+                : "bg-rose-600/80 text-white border-rose-400/70"
+            }`}
+          >
+            {fireDrillActive ? "Extinguish ✓" : "Fire & Smoke"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setPanelOpen((o) => !o)}
+            className="px-3 py-1.5 rounded-full bg-slate-800/85 hover:bg-slate-700 border border-slate-500/60 text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+          >
+            {panelOpen ? "Hide Panel" : "Show Panel"}
+          </button>
+          <Link
+            href="/play?mode=solo"
+            className="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-[10px] font-bold uppercase tracking-wider"
+          >
+            Moon World →
+          </Link>
         </div>
+      </div>
+
+      {/* FLOATING RIGHT/BOTTOM SCENE DRAWER (naturally scrollable by touch & wheel!) */}
+      <div
+        className={`fixed bottom-16 right-3 left-3 sm:left-auto sm:w-[400px] lg:w-[440px] max-h-[54vh] sm:max-h-[68vh] z-20 rounded-2xl border border-slate-700/70 bg-[#070d1c]/86 backdrop-blur-xl shadow-2xl overflow-y-auto p-4 space-y-4 transition-all ${
+          panelOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none translate-y-4"
+        }`}
+        style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
+      >
 
         {/* TAB 1: RECRUITMENT & TEAM */}
         {tab === "recruitment" && (
@@ -671,6 +638,41 @@ export default function WildarionCampaignPage() {
             ))}
           </div>
         )}
+      </div>
+
+      {/* BOTTOM SCENE-BY-SCENE NAVIGATION BAR */}
+      <div className="fixed bottom-3 left-3 right-3 z-30 flex items-center justify-center">
+        <div className="flex gap-1.5 overflow-x-auto max-w-full rounded-full border border-slate-700/70 bg-[#070d1c]/88 backdrop-blur-xl p-1.5 shadow-2xl">
+          {([
+            { id: "recruitment", label: "1. Recruitment", icon: UserCheck },
+            { id: "training", label: "2. Training", icon: Shield },
+            { id: "engineering", label: "3. Faults", icon: Wrench },
+            { id: "control", label: "4. Control", icon: Radio },
+            { id: "launch", label: "5. Launch", icon: Rocket },
+            { id: "log", label: "6. Log", icon: ClipboardList },
+          ] as const).map((t) => {
+            const Icon = t.icon;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => {
+                  playSfx("click");
+                  setTab(t.id);
+                  setPanelOpen(true);
+                }}
+                className={`px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition ${
+                  tab === t.id
+                    ? "bg-[#d4af37] text-[#0b0e14]"
+                    : "text-slate-300 hover:bg-white/10"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </main>
   );
