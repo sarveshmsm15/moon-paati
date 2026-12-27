@@ -271,7 +271,7 @@ export default function WildarionCampaignPage() {
           />
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex flex-wrap gap-1.5">
-              {(["pad", "tower", "follow", "wide"] as const).map((m) => (
+              {(["pad", "tower", "follow", "wide", "free"] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
