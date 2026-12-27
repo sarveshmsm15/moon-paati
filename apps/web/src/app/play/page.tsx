@@ -2816,7 +2816,14 @@ export default function PlayPage() {
         />
       )}
 
-      {/* PAUSE MODAL */}
+      {/* Hide all floating 3D HTML wording labels; grounded 3D name_board_for_prinu.glb signboards show names instead */}
+      <style jsx global>{`
+        .mp-3d-canvas-wrap canvas ~ div,
+        .mp-3d-canvas-wrap [style*="translate3d"],
+        .mp-3d-canvas-wrap [style*="matrix3d"] {
+          display: none !important;
+        }
+      `}</style>
       {paused && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
           <div className="bg-[#111726] border border-[#DE8435] max-w-sm w-full p-6 text-center space-y-4">

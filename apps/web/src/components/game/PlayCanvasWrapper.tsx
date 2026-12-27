@@ -243,7 +243,8 @@ function PlayCanvasWrapperInner(props: PlayCanvasWrapperProps) {
 
   return (
     <SceneErrorBoundary>
-      <Canvas
+      <div className="mp-3d-canvas-wrap w-full h-full">
+        <Canvas
         key={canvasKey}
         shadows={qTier === "high" || qTier === "ultra"}
         camera={{ position: [0, 5, 10], fov: 50, near: 0.25, far: 1650 }}
@@ -268,7 +269,8 @@ function PlayCanvasWrapperInner(props: PlayCanvasWrapperProps) {
         <Suspense fallback={null}>
           <LunarSettlementScene {...props} isCompact={isTouchOrCompact} />
         </Suspense>
-      </Canvas>
+        </Canvas>
+      </div>
     </SceneErrorBoundary>
   );
 }
