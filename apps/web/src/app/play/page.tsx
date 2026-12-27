@@ -20,6 +20,8 @@ import {
   createInitialAliens,
   generateExpeditionSites,
   generateInfiniteMission,
+  INITIAL_HUNT_PROGRESS,
+  type HuntProgressState,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -39,6 +41,7 @@ import { SportsStudioModal } from "@/components/game/SportsStudioModal";
 import { EnvironmentPanelModal, type VehicleStyle } from "@/components/game/EnvironmentPanelModal";
 import { Phase9LifeModal } from "@/components/game/Phase9LifeModal";
 import { BotVipeAndPlanetsModal } from "@/components/game/BotVipeAndPlanetsModal";
+import { IngredientHuntModal } from "@/components/game/IngredientHuntModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -151,6 +154,8 @@ export default function PlayPage() {
   const [showAtmosModal, setShowAtmosModal] = useState(false);
   const [showLifeModal, setShowLifeModal] = useState(false);
   const [showBotModal, setShowBotModal] = useState(false);
+  const [showHuntModal, setShowHuntModal] = useState(false);
+  const [huntProgress, setHuntProgress] = useState<HuntProgressState>(INITIAL_HUNT_PROGRESS);
   const [botUpgrades, setBotUpgrades] = useState<string[]>([]);
   const [exploredPlanets, setExploredPlanets] = useState<string[]>([]);
   const [photoIds, setPhotoIds] = useState<string[]>([]);
@@ -365,6 +370,13 @@ export default function PlayPage() {
 
   useEffect(() => {
     try {
+      const hRaw = localStorage.getItem("moonpaati_hunt_v1");
+      if (hRaw) {
+        const parsed = JSON.parse(hRaw) as HuntProgressState;
+        if (parsed && Array.isArray(parsed.completedChapterIds)) {
+          setHuntProgress({ ...INITIAL_HUNT_PROGRESS, ...parsed });
+        }
+      }
       const bRaw = localStorage.getItem("moonpaati_phase10_v1");
       if (bRaw) {
         const b = JSON.parse(bRaw) as { botUpgrades?: string[]; exploredPlanets?: string[] };
@@ -537,6 +549,13 @@ export default function PlayPage() {
 
   useEffect(() => {
     try {
+      const hRaw = localStorage.getItem("moonpaati_hunt_v1");
+      if (hRaw) {
+        const parsed = JSON.parse(hRaw) as HuntProgressState;
+        if (parsed && Array.isArray(parsed.completedChapterIds)) {
+          setHuntProgress({ ...INITIAL_HUNT_PROGRESS, ...parsed });
+        }
+      }
       const bRaw = localStorage.getItem("moonpaati_phase10_v1");
       if (bRaw) {
         const b = JSON.parse(bRaw) as { botUpgrades?: string[]; exploredPlanets?: string[] };
@@ -1545,6 +1564,17 @@ export default function PlayPage() {
               {activeRoomCode} ({remotePlayers.length + 1})
             </div>
           )}
+          <button
+            type="button"
+            data-testid="hunt-hub-btn"
+            onClick={() => {
+              playSfx("click");
+              setShowHuntModal(true);
+            }}
+            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-gradient-to-r from-[#a855f7] to-[#ec4899] hover:brightness-110 rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-all"
+          >
+            🧭 <span className="hidden sm:inline">Hunt</span>
+          </button>
           <button
             type="button"
             data-testid="bot-hub-btn"
@@ -2658,6 +2688,53 @@ export default function PlayPage() {
             showToast(`📡 Waypoint set: ${label}`);
           }}
           onClose={() => setShowBotModal(false)}
+        />
+      )}
+
+      {/* THE GREAT LUNAR INGREDIENT HUNT HUB */}
+      {showHuntModal && (
+        <IngredientHuntModal
+          inventory={invMap}
+          coins={(user?.lunarCoins ?? 0) + earnedCoins}
+          playerPos={playerPos}
+          progress={huntProgress}
+          onAddItems={(items) => {
+            setGuestInventory((prev) => {
+              const next = { ...prev };
+              for (const [k, v] of Object.entries(items)) {
+                next[k] = (next[k] ?? 0) + v;
+              }
+              return next;
+            });
+          }}
+          onSpendCoins={(amount) => {
+            const total = (user?.lunarCoins ?? 0) + earnedCoins;
+            if (total < amount) return false;
+            setEarnedCoins((c) => c - amount);
+            return true;
+          }}
+          onReward={(xp, c, msg) => {
+            setSessionXp((x) => x + xp);
+            setEarnedCoins((prev) => prev + c);
+            showToast(msg);
+          }}
+          onUpdateProgress={(updater) => {
+            setHuntProgress((prev) => {
+              const next = updater(prev);
+              try {
+                localStorage.setItem("moonpaati_hunt_v1", JSON.stringify(next));
+              } catch {
+                // ignore storage errors
+              }
+              return next;
+            });
+          }}
+          onSetWaypoint={(pos, label) => {
+            setCustomWaypoint(pos);
+            setCustomWaypointLabel(label);
+            showToast(`📡 Hunt Waypoint: ${label}`);
+          }}
+          onClose={() => setShowHuntModal(false)}
         />
       )}
 
