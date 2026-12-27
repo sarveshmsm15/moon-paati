@@ -278,6 +278,9 @@ interface LunarSettlementSceneProps {
   onStarGatePassed?: (gateId: number, totalPassed: number) => void;
   activeVehicle?: "none" | "bike" | "car" | "scooter" | "drone";
   botMode?: "patrol" | "follow";
+  astronautSpeedMult?: number;
+  botSpeedMult?: number;
+  floatAltitude?: number;
   activePet?: OwnedPet | null;
   homeStyleId?: string;
   wallColor?: string;
@@ -432,6 +435,9 @@ function LunarSettlementSceneInner({
   onStarGatePassed,
   activeVehicle = "none",
   botMode = "patrol",
+  astronautSpeedMult = 1.0,
+  botSpeedMult = 1.0,
+  floatAltitude = 0,
   activePet = null,
   homeStyleId = "pod",
   wallColor = "#E2E8F0",
@@ -745,7 +751,7 @@ function LunarSettlementSceneInner({
       activeVehicle !== "none"
         ? 1 + (vehicleStyle.boostTier - 1) * 0.15
         : 1.0;
-    const speed = (isBoosted ? baseSpeed * 1.4 : baseSpeed) * tuneMult;
+    const speed = (isBoosted ? baseSpeed * 1.4 : baseSpeed) * tuneMult * Math.max(0.5, Math.min(5.0, astronautSpeedMult));
 
     if (isMoving) {
       _inputVec.set(moveX, 0, moveZ).normalize();
@@ -784,11 +790,16 @@ function LunarSettlementSceneInner({
         : cemDist < 30
           ? 2.15 * (1 - (cemDist - 24) / 6.0)
           : 0;
-    const floorY = Math.max(baseTerrainY, marsFloor, cemFloor);
+    const floorY = Math.max(baseTerrainY, marsFloor, cemFloor) + Math.max(0, Math.min(120, floatAltitude));
 
-    // Reactive walking-vs-floating toggle with doorway hysteresis (walking ONLY inside Paati's Kitchen!)
+    // Reactive walking-vs-floating toggle with doorway hysteresis (walking ONLY inside Paati's Kitchen when on ground!)
     const kitchenDist = Math.hypot(posRef.current.x, posRef.current.z + 7);
-    if (!inKitchenRef.current && kitchenDist < 7.0) {
+    if (floatAltitude > 0.5) {
+      if (inKitchenRef.current) {
+        inKitchenRef.current = false;
+        setIsPlayerFloating(true);
+      }
+    } else if (!inKitchenRef.current && kitchenDist < 7.0) {
       inKitchenRef.current = true;
       setIsPlayerFloating(false);
     } else if (inKitchenRef.current && kitchenDist > 7.7) {
@@ -814,10 +825,11 @@ function LunarSettlementSceneInner({
       posRef.current.y = Math.max(floorY, posRef.current.y + velYRef.current * dt);
       if (posRef.current.y <= floorY && velYRef.current < 0) velYRef.current = 0;
     } else if (activeVehicle !== "drone") {
-      // Smoothly hug undulating lunar craters & ramps without popping or sinking underground
+      // Smoothly glide to terrain + requested floatAltitude without snapping or sinking
       velYRef.current = 0;
-      posRef.current.y += (floorY - posRef.current.y) * (1 - Math.exp(-12 * dt));
-      if (posRef.current.y < floorY) posRef.current.y = floorY;
+      const climbLerp = floatAltitude > 0.2 ? 6.5 : 12;
+      posRef.current.y += (floorY - posRef.current.y) * (1 - Math.exp(-climbLerp * dt));
+      if (posRef.current.y < floorY && floatAltitude <= 0.2) posRef.current.y = floorY;
     }
 
     const nextAnim: AnimationState =
@@ -1038,6 +1050,7 @@ function LunarSettlementSceneInner({
         isCompact={isCompact}
         playerPosRef={posRef}
         botMode={botMode}
+        botSpeedMult={botSpeedMult}
         activeWaypoint={activeWaypoint}
       />
       <ActivePetFollower3D pet={activePet} playerPosRef={posRef} />

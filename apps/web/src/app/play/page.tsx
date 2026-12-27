@@ -141,6 +141,7 @@ export default function PlayPage() {
   const [playerHp, setPlayerHp] = useState(100);
   const [playerEnergy, setPlayerEnergy] = useState(100);
   const [playerPos, setPlayerPos] = useState<Vector3Tuple>({ x: 0, y: 0, z: 2 });
+  const [floatAltitude, setFloatAltitude] = useState(0);
   const [playerRotY, setPlayerRotY] = useState(Math.PI);
   const [aliens, setAliens] = useState<AlienEnemyState[]>(() => createInitialAliens());
   const [stunSeq, setStunSeq] = useState(0);
@@ -311,9 +312,9 @@ export default function PlayPage() {
               ? parsed.touchControlsMode
               : "auto",
           astronautSpeed:
-            typeof parsed.astronautSpeed === "number" ? Math.min(3, Math.max(0.5, parsed.astronautSpeed)) : 1.0,
+            typeof parsed.astronautSpeed === "number" ? Math.min(5, Math.max(0.5, parsed.astronautSpeed)) : 1.0,
           botSpeed:
-            typeof parsed.botSpeed === "number" ? Math.min(3, Math.max(0.5, parsed.botSpeed)) : 1.0,
+            typeof parsed.botSpeed === "number" ? Math.min(5, Math.max(0.5, parsed.botSpeed)) : 1.0,
           buttonScalePct:
             typeof parsed.buttonScalePct === "number" ? Math.min(140, Math.max(70, parsed.buttonScalePct)) : 100,
         };
@@ -823,11 +824,12 @@ export default function PlayPage() {
       if (k === "m") setMapExpanded((v) => !v);
       if (k === "q") setPantryOpen((o) => !o);
       if (k === "v") setActiveVehicle("none");
-      if (k === "r") {
-        setPlayerPos((p) => ({ ...p, y: Math.min(120, Number((p.y + 4).toFixed(1))) }));
+      // R / PageUp = Float Up, G / PageDown = Float Down (keeps F 100% dedicated to shooting/stun!)
+      if (k === "r" || e.key === "PageUp") {
+        setFloatAltitude((a) => Math.min(120, Number((a + 6).toFixed(1))));
       }
-      if (k === "f") {
-        setPlayerPos((p) => ({ ...p, y: Math.max(0, Number((p.y - 4).toFixed(1))) }));
+      if (k === "g" || e.key === "PageDown") {
+        setFloatAltitude((a) => Math.max(0, Number((a - 6).toFixed(1))));
       }
       if (e.key === "Escape") setPaused((p) => !p);
     };
@@ -1454,6 +1456,9 @@ export default function PlayPage() {
         onPlayerMoveSync={handlePlayerMoveSync}
         activeVehicle={activeVehicle}
         botMode={botMode}
+        astronautSpeedMult={hudSettings.astronautSpeed}
+        botSpeedMult={hudSettings.botSpeed}
+        floatAltitude={floatAltitude}
         activePet={activePet}
         homeStyleId={homeStyleId}
         wallColor={wallColor}
@@ -2917,10 +2922,10 @@ export default function PlayPage() {
               <button
                 type="button"
                 aria-label="Float Up"
-                onClick={() => setPlayerPos((p) => ({ ...p, y: Math.min(120, Number((p.y + 5).toFixed(1))) }))}
+                onClick={() => setFloatAltitude((a) => Math.min(120, Number((a + 6).toFixed(1))))}
                 onTouchStart={(e) => {
                   e.preventDefault();
-                  setPlayerPos((p) => ({ ...p, y: Math.min(120, Number((p.y + 5).toFixed(1))) }));
+                  setFloatAltitude((a) => Math.min(120, Number((a + 6).toFixed(1))));
                 }}
                 className="w-10 h-10 rounded-full bg-[#0ea5e9]/85 border border-white/40 text-white font-bold text-sm shadow-lg active:scale-95"
               >
@@ -2929,10 +2934,10 @@ export default function PlayPage() {
               <button
                 type="button"
                 aria-label="Float Down"
-                onClick={() => setPlayerPos((p) => ({ ...p, y: Math.max(0, Number((p.y - 5).toFixed(1))) }))}
+                onClick={() => setFloatAltitude((a) => Math.max(0, Number((a - 6).toFixed(1))))}
                 onTouchStart={(e) => {
                   e.preventDefault();
-                  setPlayerPos((p) => ({ ...p, y: Math.max(0, Number((p.y - 5).toFixed(1))) }));
+                  setFloatAltitude((a) => Math.max(0, Number((a - 6).toFixed(1))));
                 }}
                 className="w-10 h-10 rounded-full bg-[#6366f1]/85 border border-white/40 text-white font-bold text-sm shadow-lg active:scale-95"
               >
@@ -3102,7 +3107,7 @@ export default function PlayPage() {
                 <input
                   type="range"
                   min={0.5}
-                  max={3.0}
+                  max={5.0}
                   step={0.1}
                   value={draftSettings.astronautSpeed}
                   onChange={(e) => setDraftSettings((s) => ({ ...s, astronautSpeed: Number(e.target.value) }))}
@@ -3117,7 +3122,7 @@ export default function PlayPage() {
                 <input
                   type="range"
                   min={0.5}
-                  max={3.0}
+                  max={5.0}
                   step={0.1}
                   value={draftSettings.botSpeed}
                   onChange={(e) => setDraftSettings((s) => ({ ...s, botSpeed: Number(e.target.value) }))}

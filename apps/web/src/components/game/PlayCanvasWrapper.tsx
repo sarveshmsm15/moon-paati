@@ -50,6 +50,9 @@ interface PlayCanvasWrapperProps {
   onStarGatePassed?: (gateId: number, totalPassed: number) => void;
   activeVehicle?: "none" | "bike" | "car" | "scooter" | "drone";
   botMode?: "patrol" | "follow";
+  astronautSpeedMult?: number;
+  botSpeedMult?: number;
+  floatAltitude?: number;
   activePet?: OwnedPet | null;
   homeStyleId?: string;
   wallColor?: string;

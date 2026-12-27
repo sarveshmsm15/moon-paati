@@ -11,6 +11,7 @@ interface LivingWorld3DProps {
   isCompact?: boolean;
   playerPosRef: React.MutableRefObject<THREE.Vector3>;
   botMode: "patrol" | "follow";
+  botSpeedMult?: number;
   activeWaypoint: [number, number, number] | null;
 }
 
@@ -61,6 +62,7 @@ function LivingWorld3DInner({
   isCompact = false,
   playerPosRef,
   botMode,
+  botSpeedMult = 1.0,
   activeWaypoint,
 }: LivingWorld3DProps) {
   const botRef = useRef<THREE.Group>(null);
@@ -78,13 +80,14 @@ function LivingWorld3DInner({
       const dx = targetX - botRef.current.position.x;
       const dz = targetZ - botRef.current.position.z;
       const dist = Math.hypot(dx, dz);
-      const speed = botMode === "follow" ? 10.5 : 4.2;
+      const speed = (botMode === "follow" ? 10.5 : 4.2) * Math.max(0.5, Math.min(5.0, botSpeedMult));
       if (dist > 0.25) {
         botRef.current.position.x += (dx / dist) * Math.min(dist, speed * dt);
         botRef.current.position.z += (dz / dist) * Math.min(dist, speed * dt);
         botRef.current.rotation.y = Math.atan2(dx, dz);
       }
-      botRef.current.position.y = 0.08 + Math.abs(Math.sin(t * 3.5)) * 0.04;
+      botRef.current.position.y =
+        (botMode === "follow" ? playerPosRef.current.y : 0) + 0.08 + Math.abs(Math.sin(t * 3.5)) * 0.04;
     }
 
     // Autonomous Flying Delivery Drone (flies overhead toward active delivery or circles base)
@@ -93,7 +96,7 @@ function LivingWorld3DInner({
       const baseZ = activeWaypoint ? (activeWaypoint[2] * 0.14 + playerPosRef.current.z * 0.86) : playerPosRef.current.z + 2.1;
       const tx = baseX + Math.cos(t * 0.8) * 2.8;
       const tz = baseZ + Math.sin(t * 0.8) * 2.8;
-      const ty = 3.4 + Math.sin(t * 2.1) * 0.35;
+      const ty = playerPosRef.current.y + 3.4 + Math.sin(t * 2.1) * 0.35;
       droneRef.current.position.lerp(
         { x: tx, y: ty, z: tz } as THREE.Vector3,
         1 - Math.exp(-3.0 * dt)
