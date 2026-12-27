@@ -203,7 +203,7 @@ export default function HomePage() {
 
           <div className="relative z-20 flex flex-wrap items-center justify-center gap-3.5 mt-1">
             <Link
-              href="/play?mode=solo"
+              href="/campaign"
               onClick={() => playSfx("click")}
               className="dxm-btn-primary px-9"
             >
@@ -211,11 +211,11 @@ export default function HomePage() {
               <span>Play Now</span>
             </Link>
             <Link
-              href="/campaign"
+              href="/play?mode=solo"
               onClick={() => playSfx("click")}
               className="dxm-btn-secondary px-7"
             >
-              <span>Earth Campaign</span>
+              <span>Moon Free Roam</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

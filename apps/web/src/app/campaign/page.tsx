@@ -2,7 +2,14 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
+import type { LaunchCamMode } from "@/components/campaign/LaunchVfxScene";
+
+const LaunchVfxScene = dynamic(
+  () => import("@/components/campaign/LaunchVfxScene").then((m) => m.LaunchVfxScene),
+  { ssr: false }
+);
 import {
   FAULT_SCENARIOS_15,
   INITIAL_WILDARION_CAREER,
@@ -58,6 +65,8 @@ export default function WildarionCampaignPage() {
   const [career, setCareer] = useState<WildarionCareerState>(INITIAL_WILDARION_CAREER);
   const [launchStepIdx, setLaunchStepIdx] = useState(0);
   const [launchActive, setLaunchActive] = useState(false);
+  const [launchCamMode, setLaunchCamMode] = useState<LaunchCamMode>("pad");
+  const [fireDrillActive, setFireDrillActive] = useState(false);
 
   // Load persisted career state safely
   useEffect(() => {
@@ -245,8 +254,54 @@ export default function WildarionCampaignPage() {
   const currentSpeaker = WILDARION_NPCS.find((n) => n.id === currentLaunchStage.speakerId);
 
   return (
-    <main className="min-h-screen bg-[#060b16] text-slate-100 pt-20 pb-16 px-3 sm:px-6">
+    <main
+      className="min-h-screen bg-[#060b16] text-slate-100 pt-20 pb-20 px-3 sm:px-6 overflow-y-auto overflow-x-hidden"
+      style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
+    >
       <div className="max-w-7xl mx-auto space-y-5">
+        {/* Live 3D Launch Complex & Rocket VFX Preview (always accessible, natural page scroll!) */}
+        <div className="space-y-2.5">
+          <LaunchVfxScene
+            launchStep={tab === "launch" ? currentLaunchStage.step : fireDrillActive ? 11 : 1}
+            hasEngineFault={career.activeFaultIds.includes("flt_engine_start")}
+            hasElectricalFault={career.activeFaultIds.includes("flt_electrical")}
+            hasActiveFire={fireDrillActive || career.activeFaultIds.includes("flt_abort_seq")}
+            camMode={launchCamMode}
+            windStrength={career.activeFaultIds.includes("flt_weather_hold") ? 1.8 : 0.7}
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap gap-1.5">
+              {(["pad", "tower", "follow", "wide"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setLaunchCamMode(m)}
+                  className={`px-3 py-1 rounded-full uppercase font-bold text-[10px] border cursor-pointer transition ${
+                    launchCamMode === m
+                      ? "bg-[#d4af37] text-black border-[#d4af37]"
+                      : "bg-[#0e1626] text-slate-300 border-slate-700"
+                  }`}
+                >
+                  {m} Cam
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                playSfx(fireDrillActive ? "success" : "error");
+                setFireDrillActive((f) => !f);
+              }}
+              className={`px-3.5 py-1 rounded-full uppercase font-bold text-[10px] border cursor-pointer transition ${
+                fireDrillActive
+                  ? "bg-emerald-500 text-black border-emerald-400"
+                  : "bg-rose-600/25 text-rose-200 border-rose-500/60 hover:bg-rose-600/40"
+              }`}
+            >
+              {fireDrillActive ? "Extinguish Fire & Steam ✓" : "Test Engine Fire & Smoke"}
+            </button>
+          </div>
+        </div>
         {/* Facility Header */}
         <div className="rounded-2xl border border-slate-700/60 bg-[#0d1526]/90 p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
           <div>
