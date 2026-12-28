@@ -1,0 +1,443 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import dynamic from "next/dynamic";
+import {
+  BASE_MODULES_10,
+  COCKPIT_SYSTEMS_8,
+  GAME_CHAPTERS_5,
+  INITIAL_SPACE_EXPANSION_STATE,
+  MYSTERY_CLUES_11,
+  ORBITAL_MISSIONS_6,
+  RIVAL_ASTRONAUT,
+  WILDARION_NPCS,
+  applyTrustDelta,
+  selectDynamicScenario,
+  type SpaceExpansionSaveState,
+} from "@moon-paati/game-core";
+import type { CockpitCamMode } from "@/components/campaign/CockpitScene";
+import { playSfx } from "@/lib/audio";
+import { ArrowRight, CheckCircle2, Compass, Eye, Gauge, Rocket, ShieldAlert, Sparkles, Users } from "lucide-react";
+
+const CockpitScene = dynamic(() => import("@/components/campaign/CockpitScene"), {
+  ssr: false,
+});
+
+type OrbitTab = "cockpit" | "missions" | "crew" | "base" | "mystery";
+
+const SAVE_KEY = "moonpaati_space_exp_v1";
+
+export default function OrbitPage() {
+  const [state, setState] = useState<SpaceExpansionSaveState>(INITIAL_SPACE_EXPANSION_STATE);
+  const [tab, setTab] = useState<OrbitTab>("cockpit");
+  const [camMode, setCamMode] = useState<CockpitCamMode>("first_person");
+  const [selectedMissionId, setSelectedMissionId] = useState(ORBITAL_MISSIONS_6[0].id);
+  const [scenarioSeed, setScenarioSeed] = useState(101);
+  const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<SpaceExpansionSaveState>;
+        setState((prev) => ({
+          ...prev,
+          ...parsed,
+          crewTrust: { ...prev.crewTrust, ...(parsed.crewTrust ?? {}) },
+          builtBaseModules: { ...prev.builtBaseModules, ...(parsed.builtBaseModules ?? {}) },
+        }));
+      }
+    } catch {
+      // ignore corrupted save
+    }
+  }, []);
+
+  const persist = (next: SpaceExpansionSaveState) => {
+    setState(next);
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(next));
+    } catch {
+      // ignore
+    }
+  };
+
+  const notify = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast((t) => (t === msg ? null : t)), 3200);
+  };
+
+  const activeMission = useMemo(
+    () => ORBITAL_MISSIONS_6.find((m) => m.id === selectedMissionId) ?? ORBITAL_MISSIONS_6[0],
+    [selectedMissionId]
+  );
+
+  const dynamicScenario = useMemo(
+    () =>
+      selectDynamicScenario({
+        seed: scenarioSeed,
+        attempts: state.completedOrbitalMissionIds.length + 1,
+        failedCount: 0,
+        activeFaultCount: Math.max(0, 8 - state.activeCockpitSystems.length),
+        difficulty: state.difficulty,
+      }),
+    [scenarioSeed, state.completedOrbitalMissionIds.length, state.activeCockpitSystems.length, state.difficulty]
+  );
+
+  const toggleSystem = (id: string) => {
+    playSfx("click");
+    const has = state.activeCockpitSystems.includes(id);
+    const nextSys = has
+      ? state.activeCockpitSystems.filter((s) => s !== id)
+      : [...state.activeCockpitSystems, id];
+    persist({ ...state, activeCockpitSystems: nextSys });
+  };
+
+  const advanceMissionStep = (missionId: string) => {
+    const mission = ORBITAL_MISSIONS_6.find((m) => m.id === missionId);
+    if (!mission) return;
+    const missing = mission.requiredSystemIds.filter((s) => !state.activeCockpitSystems.includes(s));
+    if (missing.length > 0) {
+      playSfx("error");
+      notify(`Enable required cockpit systems first: ${missing.join(", ")}`);
+      return;
+    }
+    playSfx("success");
+    const curStep = state.missionStepProgress[missionId] ?? 0;
+    const nextStep = curStep + 1;
+    const done = nextStep >= mission.steps.length;
+    const completed = done && !state.completedOrbitalMissionIds.includes(missionId)
+      ? [...state.completedOrbitalMissionIds, missionId]
+      : state.completedOrbitalMissionIds;
+    const trust = done
+      ? {
+          ...state.crewTrust,
+          [mission.trustBonusNpcId]: applyTrustDelta(state.crewTrust[mission.trustBonusNpcId] ?? 50, 12),
+          npc_rival: applyTrustDelta(state.crewTrust.npc_rival ?? 40, 5),
+        }
+      : state.crewTrust;
+    persist({
+      ...state,
+      missionStepProgress: { ...state.missionStepProgress, [missionId]: Math.min(nextStep, mission.steps.length) },
+      completedOrbitalMissionIds: completed,
+      crewTrust: trust,
+      rivalScore: done ? state.rivalScore + 65 : state.rivalScore,
+    });
+    notify(
+      done
+        ? `Mission #${mission.number} Complete! +${mission.rewardCoins}🪙 & crew trust raised!`
+        : `Step ${nextStep}/${mission.steps.length} complete!`
+    );
+  };
+
+  const upgradeBaseModule = (id: string, maxLevel: number, name: string) => {
+    const cur = state.builtBaseModules[id] ?? 0;
+    if (cur >= maxLevel) return;
+    playSfx("success");
+    persist({
+      ...state,
+      builtBaseModules: { ...state.builtBaseModules, [id]: cur + 1 },
+    });
+    notify(`${name} ${cur === 0 ? "constructed" : `upgraded to Lv.${cur + 1}`}!`);
+  };
+
+  const unlockNextMystery = () => {
+    if (state.unlockedMysteryStep >= MYSTERY_CLUES_11.length) return;
+    playSfx("success");
+    const next = state.unlockedMysteryStep + 1;
+    persist({ ...state, unlockedMysteryStep: next });
+    notify(`Clue #${next} decoded: ${MYSTERY_CLUES_11[next - 1].title}`);
+  };
+
+  const alertActive = state.activeCockpitSystems.length < 4;
+
+  return (
+    <div className="fixed inset-0 bg-[#020512] text-white flex flex-col overflow-hidden">
+      {/* Live Full-Screen 3D Cockpit Backdrop */}
+      <div className="absolute inset-0 z-0">
+        <CockpitScene
+          activeSystems={state.activeCockpitSystems}
+          camMode={camMode}
+          alertActive={alertActive}
+        />
+      </div>
+
+      {/* Top 5-Chapter Continuous Navigation Bar */}
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#050914]/88 backdrop-blur-md border-b border-white/15">
+        <div className="flex items-center gap-2">
+          <Rocket className="w-4 h-4 text-[#facc15]" />
+          <span className="font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider">
+            Chapter 2 • Orbit &amp; Spacecraft
+          </span>
+        </div>
+        <div className="hidden lg:flex items-center gap-1.5 text-[10px]">
+          {GAME_CHAPTERS_5.map((ch) => (
+            <Link
+              key={ch.id}
+              href={ch.route}
+              className={`px-2.5 py-1 rounded-full font-bold uppercase tracking-wider border ${
+                ch.id === "orbit"
+                  ? "bg-[#facc15] text-black border-[#facc15]"
+                  : "bg-white/5 text-white/75 border-white/15 hover:bg-white/10"
+              }`}
+            >
+              Ch.{ch.number} {ch.id}
+            </Link>
+          ))}
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setCamMode((m) => (m === "first_person" ? "cabin" : "first_person"))}
+            className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-bold uppercase flex items-center gap-1 cursor-pointer"
+          >
+            <Eye className="w-3 h-3" /> {camMode === "first_person" ? "Cabin Cam" : "Pilot POV"}
+          </button>
+          <Link
+            href="/play?mode=solo"
+            className="px-3 py-1 rounded-full bg-gradient-to-r from-[#22c55e] to-[#0ea5e9] text-black text-[10px] font-extrabold uppercase flex items-center gap-1"
+          >
+            Enter Moon <ArrowRight className="w-3 h-3" />
+          </Link>
+        </div>
+      </div>
+
+      {/* Main Overlay Side Drawer */}
+      <div className="relative z-10 flex-1 overflow-hidden flex justify-end p-3 sm:p-4 pointer-events-none">
+        <div className="pointer-events-auto w-full max-w-md max-h-full flex flex-col rounded-2xl border border-white/15 bg-[#050914]/90 backdrop-blur-md shadow-2xl overflow-hidden">
+          <div className="flex gap-1 p-2 border-b border-white/10 overflow-x-auto bg-black/30">
+            {([
+              { id: "cockpit", label: "Cockpit", icon: Gauge },
+              { id: "missions", label: "Missions (6)", icon: Compass },
+              { id: "crew", label: "Crew Trust", icon: Users },
+              { id: "base", label: "Moon Base", icon: ShieldAlert },
+              { id: "mystery", label: "Mystery", icon: Sparkles },
+            ] as const).map((t) => {
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={`px-2.5 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap flex items-center gap-1 cursor-pointer ${
+                    tab === t.id ? "bg-[#facc15] text-black" : "bg-white/5 text-white/75"
+                  }`}
+                >
+                  <Icon className="w-3 h-3" /> {t.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5 text-xs">
+            {tab === "cockpit" && (
+              <>
+                <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-sky-300 font-bold">
+                  <span>Interactive Spacecraft Systems</span>
+                  <span>{state.activeCockpitSystems.length}/8 Online</span>
+                </div>
+                <div className="grid grid-cols-1 gap-2">
+                  {COCKPIT_SYSTEMS_8.map((sys) => {
+                    const online = state.activeCockpitSystems.includes(sys.id);
+                    return (
+                      <button
+                        key={sys.id}
+                        type="button"
+                        onClick={() => toggleSystem(sys.id)}
+                        className={`text-left p-2.5 rounded-xl border transition cursor-pointer ${
+                          online
+                            ? "bg-emerald-500/15 border-emerald-400/50"
+                            : "bg-white/5 border-white/10 hover:bg-white/10"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-white">{sys.code} • {sys.label}</span>
+                          <span className={`text-[9px] font-black uppercase ${online ? "text-emerald-300" : "text-amber-300"}`}>
+                            {online ? "ONLINE" : "STANDBY"}
+                          </span>
+                        </div>
+                        <div className="text-[10px] text-white/65 mt-0.5">{sys.description}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+
+            {tab === "missions" && (
+              <>
+                <div className="rounded-xl bg-purple-500/15 border border-purple-400/35 p-2.5 space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase text-purple-200">Dynamic Mission Director</span>
+                    <button
+                      type="button"
+                      onClick={() => setScenarioSeed((s) => s + 1)}
+                      className="text-[9px] px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 cursor-pointer"
+                    >
+                      Reroll #{scenarioSeed}
+                    </button>
+                  </div>
+                  {dynamicScenario.conditions.map((c) => (
+                    <div key={c.id} className="text-[10px] text-white/80">
+                      • <strong>{c.title}</strong>: {c.recoveryAction}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 gap-2">
+                  {ORBITAL_MISSIONS_6.map((m) => {
+                    const done = state.completedOrbitalMissionIds.includes(m.id);
+                    const step = state.missionStepProgress[m.id] ?? 0;
+                    const selected = m.id === selectedMissionId;
+                    return (
+                      <div
+                        key={m.id}
+                        onClick={() => setSelectedMissionId(m.id)}
+                        className={`p-3 rounded-xl border cursor-pointer ${
+                          done
+                            ? "bg-emerald-500/12 border-emerald-400/50"
+                            : selected
+                              ? "bg-sky-500/15 border-sky-400/60"
+                              : "bg-white/5 border-white/10"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold">#{m.number} {m.title}</span>
+                          {done ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                          ) : (
+                            <span className="text-[10px] text-amber-300">{step}/{m.steps.length}</span>
+                          )}
+                        </div>
+                        <div className="text-[10px] text-white/65 mt-0.5">{m.summary}</div>
+                        {selected && !done && (
+                          <div className="mt-2 space-y-1.5">
+                            <div className="text-[10px] text-sky-200 font-semibold">
+                              Next: {m.steps[step] ?? "Ready to finish"}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                advanceMissionStep(m.id);
+                              }}
+                              className="w-full py-1.5 rounded-full bg-[#facc15] text-black text-[10px] font-extrabold uppercase cursor-pointer"
+                            >
+                              Execute Step {step + 1}/{m.steps.length}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                {activeMission && (
+                  <div className="text-[10px] text-white/55 text-center">
+                    Required systems: {activeMission.requiredSystemIds.join(", ")}
+                  </div>
+                )}
+              </>
+            )}
+
+            {tab === "crew" && (
+              <div className="space-y-2">
+                {[...WILDARION_NPCS, RIVAL_ASTRONAUT].map((npc) => {
+                  const val = state.crewTrust[npc.id] ?? 50;
+                  return (
+                    <div key={npc.id} className="p-2.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold">{npc.name}</span>
+                        <span className="text-[10px] font-mono text-sky-300">{val}% Trust</span>
+                      </div>
+                      <div className="text-[10px] text-white/60">{npc.role}</div>
+                      <div className="h-1.5 w-full bg-black/60 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-[#0ea5e9] to-[#22c55e]"
+                          style={{ width: `${val}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+                <div className="text-[10px] text-amber-300 text-center font-semibold">
+                  Rival {RIVAL_ASTRONAUT.name} ({RIVAL_ASTRONAUT.badge}) Score: {state.rivalScore}
+                </div>
+              </div>
+            )}
+
+            {tab === "base" && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-[10px] uppercase text-white/65">
+                  <span>Survival Mode</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      persist({
+                        ...state,
+                        survivalMode: state.survivalMode === "standard" ? "relaxed" : "standard",
+                      })
+                    }
+                    className="px-2 py-0.5 rounded bg-white/10 font-bold text-white cursor-pointer"
+                  >
+                    {state.survivalMode}
+                  </button>
+                </div>
+                {BASE_MODULES_10.map((mod) => {
+                  const lvl = state.builtBaseModules[mod.id] ?? 0;
+                  return (
+                    <div key={mod.id} className="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+                      <div>
+                        <div className="font-bold">{mod.name} <span className="text-[10px] text-sky-300">Lv.{lvl}/{mod.maxLevel}</span></div>
+                        <div className="text-[10px] text-white/60">{mod.role} ({mod.powerDraw})</div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={lvl >= mod.maxLevel}
+                        onClick={() => upgradeBaseModule(mod.id, mod.maxLevel, mod.name)}
+                        className="px-2.5 py-1 rounded-full bg-emerald-500 disabled:bg-white/10 text-black disabled:text-white/40 text-[9px] font-extrabold uppercase cursor-pointer"
+                      >
+                        {lvl === 0 ? "Build" : lvl >= mod.maxLevel ? "Max" : "Upgrade"}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {tab === "mystery" && (
+              <div className="space-y-2">
+                <div className="text-[10px] font-bold uppercase text-amber-300">
+                  The Ancient Lunar Civilisation ({state.unlockedMysteryStep}/11)
+                </div>
+                {MYSTERY_CLUES_11.map((c) => {
+                  const open = c.step <= state.unlockedMysteryStep;
+                  return (
+                    <div key={c.id} className={`p-2.5 rounded-xl border ${open ? "bg-amber-500/10 border-amber-400/40" : "bg-white/5 border-white/10 opacity-50"}`}>
+                      <div className="font-bold">#{c.step} {open ? c.title : "Encrypted Signal"}</div>
+                      <div className="text-[10px] text-white/70">{open ? c.clue : "Decode previous clue to reveal."}</div>
+                    </div>
+                  );
+                })}
+                {state.unlockedMysteryStep < MYSTERY_CLUES_11.length && (
+                  <button
+                    type="button"
+                    onClick={unlockNextMystery}
+                    className="w-full py-2 rounded-full bg-gradient-to-r from-[#facc15] to-[#f97316] text-black text-[10px] font-extrabold uppercase cursor-pointer"
+                  >
+                    Decode Next Clue
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {toast && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#070b14]/95 border border-[#facc15] text-xs font-bold text-[#facc15] shadow-2xl">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}

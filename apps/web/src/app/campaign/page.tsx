@@ -323,6 +323,12 @@ export default function WildarionCampaignPage() {
             {panelOpen ? "Hide Panel" : "Show Panel"}
           </button>
           <Link
+            href="/orbit"
+            className="px-3 py-1.5 rounded-full bg-[#facc15]/20 hover:bg-[#facc15]/35 backdrop-blur-md border border-[#facc15]/60 text-[10px] font-bold uppercase tracking-wider text-[#fde68a]"
+          >
+            Ch.2 Orbit →
+          </Link>
+          <Link
             href="/play?mode=solo"
             className="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-[10px] font-bold uppercase tracking-wider"
           >

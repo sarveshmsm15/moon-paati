@@ -56,4 +56,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await expect(page.locator("canvas").first()).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test("orbit chapter renders interactive 3D cockpit, missions, crew trust & mystery", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/orbit");
+    await expect(page.getByText(/Chapter 2 • Orbit/i)).toBeVisible();
+    await expect(page.locator("canvas").first()).toBeVisible();
+    await page.getByRole("button", { name: /Missions \(6\)/i }).click();
+    await expect(page.getByText(/Dynamic Mission Director/i)).toBeVisible();
+    await page.getByRole("button", { name: /Crew Trust/i }).click();
+    await expect(page.getByText(/Candidate Aarav/i).first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });
