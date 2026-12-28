@@ -6,6 +6,7 @@ import type { Group } from "three";
 import { DistanceCull } from "./DistanceCull";
 import { GlbModel } from "./GlbModel";
 import { MoonExpansionBatch3 } from "./MoonExpansionBatch3";
+import { MoonExpansionBatch4 } from "./MoonExpansionBatch4";
 
 interface ModuleSpot {
   id: string;
@@ -136,6 +137,7 @@ function MoonBaseModules3DInner({
     <group>
       <OrbitingSkyFleet />
       <MoonExpansionBatch3 />
+      <MoonExpansionBatch4 />
       {MODULE_SPOTS.map((spot) => {
         const lvl = builtModules[spot.id] ?? 0;
         if (lvl <= 0) return null;
