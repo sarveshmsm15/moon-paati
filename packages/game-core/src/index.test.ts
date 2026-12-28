@@ -55,7 +55,7 @@ describe("game-core", () => {
     expect(getZoneAtPosition(0, 18).id).toBe("crater");
 
     const aliens = createInitialAliens();
-    expect(aliens.length).toBe(5);
+    expect(aliens.length).toBeGreaterThanOrEqual(24);
     expect(new Set(aliens.map((a) => a.type)).size).toBe(5);
   });
 

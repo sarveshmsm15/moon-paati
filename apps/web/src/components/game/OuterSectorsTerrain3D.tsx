@@ -32,12 +32,15 @@ const CHUNK_COUNT = 12;
 function OuterSectorsTerrain3DInner({
   playerPos = [0, 0, 0],
   surfaceTex = null,
+  activeChallengePos = null,
 }: {
   playerPos?: [number, number, number];
   surfaceTex?: THREE.Texture | null;
+  activeChallengePos?: [number, number, number] | null;
 }) {
   const dustRef = useRef<THREE.Points | null>(null);
   const flareRingRef = useRef<THREE.Mesh | null>(null);
+  const beaconRef = useRef<THREE.Mesh | null>(null);
 
   const px = playerPos[0];
   const pz = playerPos[2];
@@ -157,6 +160,10 @@ function OuterSectorsTerrain3DInner({
     if (flareRingRef.current) {
       flareRingRef.current.rotation.z += dt * 0.025;
     }
+    if (beaconRef.current) {
+      beaconRef.current.rotation.y += dt * 1.8;
+      beaconRef.current.position.y = 3.2 + Math.sin(performance.now() * 0.004) * 0.5;
+    }
   });
 
   return (
@@ -219,6 +226,24 @@ function OuterSectorsTerrain3DInner({
           sizeAttenuation
         />
       </points>
+
+      {/* Active 100-Challenge Live 3D Golden Beacon on the Moon */}
+      {activeChallengePos && (
+        <group position={[activeChallengePos[0], 0, activeChallengePos[2]]}>
+          <mesh ref={beaconRef} position={[0, 3.2, 0]}>
+            <octahedronGeometry args={[0.95, 0]} />
+            <meshStandardMaterial color="#facc15" emissive="#facc15" emissiveIntensity={1.6} />
+          </mesh>
+          <mesh position={[0, 0.18, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[3.2, 3.8, 32]} />
+            <meshBasicMaterial color="#facc15" transparent opacity={0.8} side={THREE.DoubleSide} />
+          </mesh>
+          <mesh position={[0, 12, 0]}>
+            <cylinderGeometry args={[0.08, 0.25, 24, 8]} />
+            <meshBasicMaterial color="#facc15" transparent opacity={0.22} depthWrite={false} />
+          </mesh>
+        </group>
+      )}
 
       {/* Distant High-Altitude Solar Flare / Horizon Aurora Ring */}
       <mesh

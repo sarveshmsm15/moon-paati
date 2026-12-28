@@ -22,6 +22,7 @@ import {
   generateInfiniteMission,
   getSectorAtWorldPos,
   INITIAL_HUNT_PROGRESS,
+  LUNAR_100_CHALLENGES,
   type HuntProgressState,
   PET_CATALOG,
   type BusinessState,
@@ -172,6 +173,47 @@ export default function PlayPage() {
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
   const [discoveredSectors, setDiscoveredSectors] = useState<string[]>(["S55"]);
   const [teleportTarget, setTeleportTarget] = useState<{ pos: [number, number, number]; seq: number } | null>(null);
+  const [challenge100Idx, setChallenge100Idx] = useState<number>(0);
+
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem("moonpaati_c100_v1") ?? "0");
+      if (Number.isFinite(saved) && saved >= 0 && saved < LUNAR_100_CHALLENGES.length) {
+        setChallenge100Idx(Math.floor(saved));
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const activeChallenge100 =
+    challenge100Idx < LUNAR_100_CHALLENGES.length ? LUNAR_100_CHALLENGES[challenge100Idx] : null;
+
+  // Auto-complete active #N/100 Moon map challenge when astronaut reaches its golden beacon (< 8.5m)
+  useEffect(() => {
+    if (!activeChallenge100) return;
+    const dist = Math.hypot(
+      playerPos.x - activeChallenge100.pos[0],
+      playerPos.z - activeChallenge100.pos[2]
+    );
+    if (dist < 8.5) {
+      const nextIdx = Math.min(LUNAR_100_CHALLENGES.length, challenge100Idx + 1);
+      setChallenge100Idx(nextIdx);
+      setEarnedCoins((c) => c + activeChallenge100.rewardCoins);
+      setSessionXp((x) => x + activeChallenge100.rewardXp);
+      try {
+        localStorage.setItem("moonpaati_c100_v1", String(nextIdx));
+      } catch {
+        // ignore
+      }
+      const nextCh = LUNAR_100_CHALLENGES[nextIdx];
+      showToast(
+        nextCh
+          ? `Challenge #${activeChallenge100.number}/100 Clear! +${activeChallenge100.rewardCoins}🪙 → Next: #${nextCh.number} ${nextCh.title}`
+          : `All 100 Lunar Challenges Complete!`
+      );
+    }
+  }, [playerPos.x, playerPos.z, activeChallenge100, challenge100Idx]);
   const currentSector = useMemo(
     () => getSectorAtWorldPos(playerPos.x, playerPos.z),
     [playerPos.x, playerPos.z]
@@ -1499,6 +1541,7 @@ export default function PlayPage() {
         collectedCoinIds={collectedCoinIds}
         onCoinCollected={handleCoinCollected}
         teleportTarget={teleportTarget}
+        activeChallengePos={activeChallenge100?.pos ?? null}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -1570,6 +1613,58 @@ export default function PlayPage() {
         </div>
       </div>
 
+      {/* ACTIVE 100-CHALLENGE SEQUENTIAL HUD TRACKER (LIVE ON MOON MAP) */}
+      {activeChallenge100 && (
+        <div className="pointer-events-auto fixed bottom-3 left-3 z-30 max-w-[235px] sm:max-w-[270px] rounded-xl bg-[#060B16]/90 border border-[#FACC15]/50 px-3 py-2 backdrop-blur-md shadow-xl">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#FACC15]">
+              Challenge {activeChallenge100.number}/100 • {activeChallenge100.type}
+            </span>
+            <span className="text-[9px] font-mono text-white/70">
+              {Math.round(
+                Math.hypot(
+                  playerPos.x - activeChallenge100.pos[0],
+                  playerPos.z - activeChallenge100.pos[2]
+                )
+              )}m
+            </span>
+          </div>
+          <div className="text-[11px] font-bold text-white truncate mt-0.5">
+            {activeChallenge100.title}
+          </div>
+          <div className="text-[9px] text-white/65 line-clamp-1 mt-0.5">
+            {activeChallenge100.goal}
+          </div>
+          <div className="flex items-center gap-1.5 mt-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setCustomWaypoint(activeChallenge100.pos);
+                setCustomWaypointLabel(`CH #${activeChallenge100.number}`);
+                setTeleportTarget((prev) => ({
+                  pos: [activeChallenge100.pos[0] + 10, 0.5, activeChallenge100.pos[2] + 10],
+                  seq: (prev?.seq ?? 0) + 1,
+                }));
+                showToast(`Heading to Challenge #${activeChallenge100.number}`);
+              }}
+              className="flex-1 py-1 rounded-full bg-[#FACC15] text-[#050811] text-[9px] font-extrabold uppercase tracking-wider cursor-pointer hover:brightness-110"
+            >
+              Go to Beacon
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCustomWaypoint(activeChallenge100.pos);
+                setCustomWaypointLabel(`CH #${activeChallenge100.number}`);
+              }}
+              className="px-2.5 py-1 rounded-full bg-white/10 text-white text-[9px] font-bold uppercase cursor-pointer hover:bg-white/20"
+            >
+              Pin
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* TOP-LEFT: GTA-STYLE MINIMAP + PLAYER PORTRAIT / HP / ENERGY */}
       <div className="pointer-events-none fixed top-3 left-3 flex items-start gap-3 z-30">
         <Minimap
@@ -1577,6 +1672,11 @@ export default function PlayPage() {
           playerRotY={playerRotY}
           aliens={aliens}
           activeWaypoint={customWaypoint ?? activeWaypoint}
+          activeChallenge={
+            activeChallenge100
+              ? { number: activeChallenge100.number, title: activeChallenge100.title, pos: activeChallenge100.pos }
+              : null
+          }
           inventoryMap={invMap}
           collectedNodeIds={collectedNodeIds}
           collectedCoinIds={collectedCoinIds}

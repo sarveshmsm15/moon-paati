@@ -345,3 +345,87 @@ export function computeExplorationStats(discoveredSectorIds: string[]): {
     percentage: Number(((unique.size / WORLD_100K_SECTORS.length) * 100).toFixed(1)),
   };
 }
+
+export interface SequentialChallengeDef {
+  id: string;
+  number: number; // 1..100
+  title: string;
+  goal: string;
+  type: "visit" | "combat" | "collect" | "explore";
+  pos: [number, number, number];
+  sectorId: string;
+  rewardCoins: number;
+  rewardXp: number;
+}
+
+const C100_ANCHORS: Array<[string, number, number, string]> = [
+  ["Crater Rim", -18, 22, "S55"],
+  ["Greenhouse Gate", 18, -4, "S55"],
+  ["Sci-Fi Lab Plaza", -18, -4, "S55"],
+  ["Alien Outpost", 18, 18, "S55"],
+  ["Night Food Stall", 62, -50, "S55"],
+  ["MoonBrew Corner", -130, -125, "S55"],
+  ["OrbitTech Hub", 130, -125, "S55"],
+  ["LunarPharma Deck", -130, 125, "S55"],
+  ["LunarMart Gate", 130, 125, "S55"],
+  ["Golf Club Fairway", 205, -85, "S55"],
+  ["Hover Race Arena", -215, 75, "S55"],
+  ["Moon Forest Clearing", 0, -295, "S55"],
+  ["O2 Mega City Plaza", -290, -280, "S55"],
+  ["VIP Moon City", 240, -320, "S55"],
+  ["Mars Diorama Pad", 295, 285, "S55"],
+  ["Persian Oasis Gate", 420, 185, "S55"],
+  ["Dockside Harbor", -420, -200, "S55"],
+  ["Cyber City 2099", -400, 390, "S55"],
+  ["Japanese Temple", 415, -395, "S55"],
+  ["Crystal Observatory", 0, 415, "S55"],
+];
+
+const C100_TITLES = [
+  "Scout Beacon",
+  "Alien Patrol Clear",
+  "Lunar Harvest Sweep",
+  "Deep Crater Recon",
+  "Supply Relay Check",
+  "Ambush Defense",
+  "Rare Crystal Scan",
+  "Outpost Link-Up",
+  "Raider Skirmish",
+  "Frontier Telemetry",
+];
+
+/**
+ * 100 Sequential Lunar Map Challenges (#1..#100) unlocked one-by-one.
+ * Every challenge has an exact coordinate rendered directly on the Minimap,
+ * Full-Screen Atlas, and live 3D Moon surface beacon.
+ */
+export const LUNAR_100_CHALLENGES: SequentialChallengeDef[] = Array.from({ length: 100 }, (_, i) => {
+  const num = i + 1;
+  const anchor = C100_ANCHORS[i % C100_ANCHORS.length];
+  const ring = Math.floor(i / C100_ANCHORS.length);
+  const angle = (i * 1.17) % (Math.PI * 2);
+  const offsetR = ring === 0 ? 0 : 12 + ring * 18;
+  const x = Math.round(anchor[1] + Math.cos(angle) * offsetR);
+  const z = Math.round(anchor[2] + Math.sin(angle) * offsetR);
+  const types: SequentialChallengeDef["type"][] = ["visit", "combat", "collect", "explore"];
+  const type = types[i % types.length];
+  const label = `${C100_TITLES[i % C100_TITLES.length]} — ${anchor[0]}`;
+  const goal =
+    type === "combat"
+      ? `Stun/defeat 1 alien near ${anchor[0]} or reach the beacon`
+      : type === "collect"
+        ? `Gather ingredients & reach the beacon at ${anchor[0]}`
+        : `Travel to the golden beacon at ${anchor[0]}`;
+
+  return {
+    id: `mc100_${String(num).padStart(3, "0")}`,
+    number: num,
+    title: label,
+    goal,
+    type,
+    pos: [x, 0, z],
+    sectorId: anchor[3],
+    rewardCoins: 45 + Math.floor(i / 5) * 15,
+    rewardXp: 70 + Math.floor(i / 4) * 20,
+  };
+});

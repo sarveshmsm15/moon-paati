@@ -72,6 +72,7 @@ interface MinimapProps {
   playerRotY: number;
   aliens: AlienEnemyState[];
   activeWaypoint: [number, number, number] | null;
+  activeChallenge?: { number: number; title: string; pos: [number, number, number] } | null;
   inventoryMap: Record<string, number>;
   collectedNodeIds?: string[];
   collectedCoinIds?: string[];
@@ -251,6 +252,7 @@ function MinimapInner({
   playerRotY,
   aliens,
   activeWaypoint,
+  activeChallenge = null,
   collectedNodeIds = [],
   collectedCoinIds = [],
   sectorId = "S55",
@@ -789,6 +791,33 @@ function MinimapInner({
         })}
 
         {/* Sleek Beacon Pins + Non-Overlapping Glass Labels */}
+        {activeChallenge && (() => {
+          const cpt = toScreen(activeChallenge.pos[0], activeChallenge.pos[2]);
+          if (cpt.x < -60 || cpt.x > mapW + 60 || cpt.y < -60 || cpt.y > mapH + 60) return null;
+          return (
+            <button
+              type="button"
+              onClick={() => {
+                onSelectWaypoint?.(activeChallenge.pos, `CH #${activeChallenge.number}: ${activeChallenge.title}`);
+                onToggleExpand();
+              }}
+              style={{
+                left: 0,
+                top: 0,
+                transform: `translate3d(${Math.round(cpt.x)}px, ${Math.round(cpt.y)}px, 0) translate(-50%, -50%)`,
+                willChange: "transform",
+              }}
+              className="absolute z-40 flex flex-col items-center cursor-pointer bg-transparent border-0"
+            >
+              <span className="w-6 h-6 rounded-full border-2 border-[#FACC15] bg-[#FACC15]/25 shadow-[0_0_16px_rgba(250,204,21,0.9)] flex items-center justify-center text-[9px] font-black text-[#FACC15]">
+                {activeChallenge.number}
+              </span>
+              <span className="mt-0.5 text-[8px] font-bold uppercase tracking-wider text-[#FACC15] whitespace-nowrap" style={{ textShadow: "0 1px 4px #000" }}>
+                CH #{activeChallenge.number}
+              </span>
+            </button>
+          );
+        })()}
         {showPlaces &&
           LANDMARKS.map((lm) => {
             const pt = toScreen(lm.pos[0], lm.pos[2]);
@@ -811,9 +840,14 @@ function MinimapInner({
                     onSelectWaypoint?.(lm.pos, lm.name);
                     onToggleExpand();
                   }}
-                  style={{ left: pt.x, top: pt.y }}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center justify-center cursor-pointer transition-transform ${
-                    isHov || isWp ? "z-30 scale-125" : lm.tier === "hub" ? "z-20 hover:scale-125" : "z-10 hover:scale-125"
+                  style={{
+                    left: 0,
+                    top: 0,
+                    transform: `translate3d(${Math.round(pt.x)}px, ${Math.round(pt.y)}px, 0) translate(-50%, -50%)`,
+                    willChange: "transform",
+                  }}
+                  className={`absolute flex items-center justify-center cursor-pointer ${
+                    isHov || isWp ? "z-30" : lm.tier === "hub" ? "z-20" : "z-10"
                   }`}
                 >
                   {lm.tier === "cave" ? (
@@ -845,12 +879,14 @@ function MinimapInner({
                       onToggleExpand();
                     }}
                     style={{
-                      left: pt.x + labelOffset.dx,
-                      top: pt.y + labelOffset.dy,
+                      left: 0,
+                      top: 0,
+                      transform: `translate3d(${Math.round(pt.x + labelOffset.dx)}px, ${Math.round(pt.y + labelOffset.dy)}px, 0) translate(-50%, -50%)`,
+                      willChange: "transform",
                       textShadow: "0 1px 4px rgba(0,0,0,0.95), 0 0 8px rgba(0,0,0,0.9)",
                     }}
-                    className={`absolute -translate-x-1/2 -translate-y-1/2 px-0.5 py-0 whitespace-nowrap transition-all cursor-pointer bg-transparent border-0 ${
-                      isHov || isWp ? "z-40 scale-110" : lm.tier === "hub" ? "z-20" : "z-10"
+                    className={`absolute px-0.5 py-0 whitespace-nowrap cursor-pointer bg-transparent border-0 ${
+                      isHov || isWp ? "z-40" : lm.tier === "hub" ? "z-20" : "z-10"
                     }`}
                   >
                     <span
@@ -1329,6 +1365,17 @@ function MinimapInner({
           })}
 
           {wp && <circle cx={wp.x} cy={wp.y} r="7" fill="none" stroke="#FBBF24" strokeWidth="1.6" />}
+
+          {/* Active Sequential Challenge (#1–#100) Pulsing Beacon */}
+          {activeChallenge && (() => {
+            const cpt = toMap(activeChallenge.pos[0], activeChallenge.pos[2]);
+            return (
+              <g key={`ch_${activeChallenge.number}`}>
+                <circle cx={cpt.x} cy={cpt.y} r="8" fill="none" stroke="#FACC15" strokeWidth="1.8" strokeDasharray="3 2" />
+                <circle cx={cpt.x} cy={cpt.y} r="3.4" fill="#FACC15" stroke="#050914" strokeWidth="1" />
+              </g>
+            );
+          })()}
 
           {/* Player Direction Chevron */}
           <g transform={`translate(${size / 2}, ${size / 2}) rotate(${(-playerRotY * 180) / Math.PI + 180})`}>

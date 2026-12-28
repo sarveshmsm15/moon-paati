@@ -299,6 +299,7 @@ interface LunarSettlementSceneProps {
   collectedCoinIds?: string[];
   onCoinCollected?: (coinId: string) => void;
   teleportTarget?: { pos: [number, number, number]; seq: number } | null;
+  activeChallengePos?: [number, number, number] | null;
 }
 
 const STAR_GATES: Array<{ id: number; pos: [number, number, number]; color: string }> = [
@@ -457,6 +458,7 @@ function LunarSettlementSceneInner({
   collectedCoinIds = [],
   onCoinCollected,
   teleportTarget = null,
+  activeChallengePos = null,
 }: LunarSettlementSceneProps) {
   const { camera } = useThree();
   const keys = useRef<Record<string, boolean>>({});
@@ -1103,7 +1105,11 @@ function LunarSettlementSceneInner({
       </DistanceCull>
       {/* Global World Systems (NEVER culled by Music Studio distance!) */}
       <HuntWorld3D />
-      <OuterSectorsTerrain3D playerPos={outerSectorPos} surfaceTex={surfaceTex} />
+      <OuterSectorsTerrain3D
+        playerPos={outerSectorPos}
+        surfaceTex={surfaceTex}
+        activeChallengePos={activeChallengePos}
+      />
       <EcosystemAndBossArenas3D />
       <RaceTrack3D />
       <LocationNameBoards3D />
