@@ -70,6 +70,7 @@ interface PlayCanvasWrapperProps {
   collectedNodeIds?: string[];
   collectedCoinIds?: string[];
   onCoinCollected?: (coinId: string) => void;
+  teleportTarget?: { pos: [number, number, number]; seq: number } | null;
 }
 
 function AdaptiveQualityMonitor({

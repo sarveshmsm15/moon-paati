@@ -20,19 +20,23 @@ type WorldTab = "atlas" | "regions" | "ecosystem" | "bosses" | "story" | "challe
 
 interface World100kModalProps {
   discoveredSectors: string[];
+  currentSectorId?: string;
   onDiscoverSector: (sectorId: string) => void;
   onSelectRegion: (region: MajorRegionDef) => void;
+  onWarpToSector?: (worldX: number, worldZ: number, label: string) => void;
   onClose: () => void;
 }
 
 export function World100kModal({
   discoveredSectors,
+  currentSectorId,
   onDiscoverSector,
   onSelectRegion,
+  onWarpToSector,
   onClose,
 }: World100kModalProps) {
   const [tab, setTab] = useState<WorldTab>("atlas");
-  const [focusSectorId, setFocusSectorId] = useState("S44");
+  const [focusSectorId, setFocusSectorId] = useState(currentSectorId ?? "S55");
 
   const focusSector = useMemo(
     () => WORLD_100K_SECTORS.find((s) => s.id === focusSectorId) ?? WORLD_100K_SECTORS[44],
@@ -60,7 +64,7 @@ export function World100kModal({
         <div className="px-4 sm:px-6 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-[#081a30] via-[#120d2c] to-[#1f0c32]">
           <div>
             <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#38bdf8]">
-              100 km × 100 km Streamed Lunar World • 666 Verified Unique GLBs
+              100 km × 100 km Streamed Lunar World • 677 Verified Unique GLBs
             </div>
             <h2 className="text-lg sm:text-2xl font-extrabold italic uppercase tracking-tight">
               Sector Streaming Atlas ({stats.percentage}% Explored)
@@ -172,6 +176,24 @@ export function World100kModal({
                   <div>Curvature drop @10km: {lunarCurvatureDropMeters(10_000).toFixed(2)} m</div>
                   <div>Streaming: {stream.highDetail.length} high / {stream.midLod.length} LOD / {stream.unloadedCount} unloaded</div>
                 </div>
+                {onWarpToSector && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onDiscoverSector(focusSector.id);
+                      const isCore = focusSector.id === "S55";
+                      onWarpToSector(
+                        isCore ? 0 : focusSector.centerX,
+                        isCore ? 0 : focusSector.centerZ,
+                        `${focusSector.id} • ${focusSector.biome}`
+                      );
+                      onClose();
+                    }}
+                    className="w-full py-2 rounded-full bg-gradient-to-r from-[#22c55e] to-[#0ea5e9] text-xs font-extrabold uppercase tracking-wider text-black cursor-pointer hover:brightness-110 transition"
+                  >
+                    🚀 {focusSector.id === "S55" ? "Return to Core Base (S55)" : `Warp to ${focusSector.id}`}
+                  </button>
+                )}
                 {focusSector.regionId && (() => {
                   const reg = MAJOR_REGIONS_20.find((r) => r.id === focusSector.regionId)!;
                   return (
@@ -212,11 +234,16 @@ export function World100kModal({
                     onClick={() => {
                       onDiscoverSector(r.sectorId);
                       onSelectRegion(r);
+                      const sec = WORLD_100K_SECTORS.find((s) => s.id === r.sectorId);
+                      if (onWarpToSector && sec) {
+                        const isCore = sec.id === "S55";
+                        onWarpToSector(isCore ? 0 : sec.centerX, isCore ? 0 : sec.centerZ, `${r.name} (${r.sectorId})`);
+                      }
                       onClose();
                     }}
                     className="w-full py-1.5 rounded-full bg-white/10 hover:bg-sky-500/30 text-[10px] font-bold cursor-pointer"
                   >
-                    Discover &amp; Track
+                    🚀 Warp &amp; Track
                   </button>
                 </div>
               ))}

@@ -3,7 +3,7 @@
 import React, { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { lunarCurvatureDropMeters } from "@moon-paati/game-core";
+import { getSectorAtWorldPos, lunarCurvatureDropMeters } from "@moon-paati/game-core";
 import { DistanceCull } from "./DistanceCull";
 import { GlbModel } from "./GlbModel";
 
@@ -24,13 +24,60 @@ const CHUNK_COUNT = 12;
  * Milestones 3 & 4: Streamed Outer-Sector Terrain Chunks & Dynamic Lunar Weather FX.
  * - Uses 12 deterministic streamed sector-rim chunks (radius 250m..460m) with true
  *   lunar horizon curvature drop (`lunarCurvatureDropMeters`).
+ * - When the astronaut travels or warps out across the 100 km × 100 km Moon (> 1200m),
+ *   streams a live player-following regolith apron + deterministic sector landmark
+ *   outcrops for the exact sector (`S00`–`S99`) the astronaut is exploring!
  * - Powered exclusively by verified CC0 Kenney GLBs (`kn2_*` cliffs/caves, `ks2_*` crystal rocks/rockets).
- * - Every chunk is wrapped in <DistanceCull> so distant chunks incur ZERO GPU draw calls.
- * - Adds a single GPU-friendly drifting lunar dust / crystal-fog Points buffer with zero React state updates.
  */
-function OuterSectorsTerrain3DInner() {
+function OuterSectorsTerrain3DInner({
+  playerPos = [0, 0, 0],
+  surfaceTex = null,
+}: {
+  playerPos?: [number, number, number];
+  surfaceTex?: THREE.Texture | null;
+}) {
   const dustRef = useRef<THREE.Points | null>(null);
   const flareRingRef = useRef<THREE.Mesh | null>(null);
+
+  const px = playerPos[0];
+  const pz = playerPos[2];
+  const isDeepSector = Math.hypot(px, pz) > 1100;
+  const activeSector = useMemo(() => getSectorAtWorldPos(px, pz), [px, pz]);
+
+  // Snap outer apron to a 120m grid so it stays seamlessly under the astronaut across all ±50 km with zero jitter
+  const apronX = Math.round(px / 120) * 120;
+  const apronZ = Math.round(pz / 120) * 120;
+
+  const deepSectorProps = useMemo(() => {
+    const primaries = [
+      "kn2_cliff_cave_rock.glb",
+      "kn2_cliff_block_rock.glb",
+      "kn2_cliff_blockslope_rock.glb",
+      "kn2_cliff_cornerlarge_rock.glb",
+      "kn2_cliff_cave_stone.glb",
+    ];
+    const secondaries = [
+      "ks2_rock_crystalslargea.glb",
+      "ks2_rock_crystalslargeb.glb",
+      "ks2_rock_largea.glb",
+      "ks2_rock_largeb.glb",
+    ];
+    const accents = [
+      "ks2_rock_crystals.glb",
+      "ks2_rocket_basea.glb",
+      "ks2_monorail_trainfront.glb",
+    ];
+    const colors = ["#38bdf8", "#a855f7", "#22d3ee", "#facc15", "#10b981", "#f472b6"];
+    const seed = activeSector.row * 17 + activeSector.col * 31 + 7;
+    return {
+      cx: activeSector.centerX,
+      cz: activeSector.centerZ,
+      primaryGlb: primaries[seed % primaries.length],
+      secondaryGlb: secondaries[(seed * 3) % secondaries.length],
+      accentGlb: accents[(seed * 5) % accents.length],
+      ringColor: colors[seed % colors.length],
+    };
+  }, [activeSector]);
 
   const chunks = useMemo<TerrainChunkSpec[]>(() => {
     const primaries = [
@@ -133,8 +180,36 @@ function OuterSectorsTerrain3DInner() {
         </DistanceCull>
       ))}
 
+      {/* Live 100 km × 100 km Sector Floor & Deterministic Outcrops when exploring past core rim */}
+      {isDeepSector && (
+        <group>
+          <mesh position={[apronX, -0.05, apronZ]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <planeGeometry args={[2800, 2800, 1, 1]} />
+            <meshStandardMaterial
+              map={surfaceTex}
+              color={surfaceTex ? "#9aa9bc" : "#4b5563"}
+              roughness={0.96}
+              metalness={0.03}
+            />
+          </mesh>
+          <group position={[deepSectorProps.cx, 0, deepSectorProps.cz]}>
+            <GlbModel file={deepSectorProps.primaryGlb} scale={6.2} />
+            <group position={[18, 0, 8]}>
+              <GlbModel file={deepSectorProps.secondaryGlb} scale={5.2} />
+            </group>
+            <group position={[-16, 0, -10]}>
+              <GlbModel file={deepSectorProps.accentGlb} scale={4.6} />
+            </group>
+            <mesh position={[0, 0.25, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[20, 22, 32]} />
+              <meshBasicMaterial color={deepSectorProps.ringColor} transparent opacity={0.48} side={THREE.DoubleSide} />
+            </mesh>
+          </group>
+        </group>
+      )}
+
       {/* Dynamic Lunar Dust & Crystal-Fog Shimmer */}
-      <points ref={dustRef} geometry={dustGeo} frustumCulled={false}>
+      <points ref={dustRef} position={[apronX, 0, apronZ]} geometry={dustGeo} frustumCulled={false}>
         <pointsMaterial
           size={0.55}
           vertexColors

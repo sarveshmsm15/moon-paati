@@ -20,6 +20,7 @@ import {
   createInitialAliens,
   generateExpeditionSites,
   generateInfiniteMission,
+  getSectorAtWorldPos,
   INITIAL_HUNT_PROGRESS,
   type HuntProgressState,
   PET_CATALOG,
@@ -169,7 +170,25 @@ export default function PlayPage() {
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
-  const [discoveredSectors, setDiscoveredSectors] = useState<string[]>(["S44"]);
+  const [discoveredSectors, setDiscoveredSectors] = useState<string[]>(["S55"]);
+  const [teleportTarget, setTeleportTarget] = useState<{ pos: [number, number, number]; seq: number } | null>(null);
+  const currentSector = useMemo(
+    () => getSectorAtWorldPos(playerPos.x, playerPos.z),
+    [playerPos.x, playerPos.z]
+  );
+
+  useEffect(() => {
+    setDiscoveredSectors((prev) => {
+      if (prev.includes(currentSector.id)) return prev;
+      const next = [...prev, currentSector.id];
+      try {
+        localStorage.setItem("moonpaati_world100k_v1", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, [currentSector.id]);
   const [huntProgress, setHuntProgress] = useState<HuntProgressState>(INITIAL_HUNT_PROGRESS);
   const [botUpgrades, setBotUpgrades] = useState<string[]>([]);
   const [exploredPlanets, setExploredPlanets] = useState<string[]>([]);
@@ -1479,6 +1498,7 @@ export default function PlayPage() {
         collectedNodeIds={collectedNodeIds}
         collectedCoinIds={collectedCoinIds}
         onCoinCollected={handleCoinCollected}
+        teleportTarget={teleportTarget}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -1560,6 +1580,8 @@ export default function PlayPage() {
           inventoryMap={invMap}
           collectedNodeIds={collectedNodeIds}
           collectedCoinIds={collectedCoinIds}
+          sectorId={currentSector.id}
+          exploredPct={Math.max(1, Math.round((discoveredSectors.length / 100) * 100))}
           expanded={mapExpanded}
           onToggleExpand={() => setMapExpanded((v) => !v)}
           onSelectWaypoint={(pos, label) => {
@@ -2751,6 +2773,7 @@ export default function PlayPage() {
       {showWorld100kModal && (
         <World100kModal
           discoveredSectors={discoveredSectors}
+          currentSectorId={currentSector.id}
           onDiscoverSector={(sectorId) => {
             setDiscoveredSectors((prev) => {
               if (prev.includes(sectorId)) return prev;
@@ -2764,7 +2787,14 @@ export default function PlayPage() {
             });
           }}
           onSelectRegion={(region) => {
-            showToast(`🌌 Tracking ${region.name} (${region.sectorId})`);
+            showToast(`Tracking ${region.name} (${region.sectorId})`);
+          }}
+          onWarpToSector={(worldX, worldZ, label) => {
+            setTeleportTarget((prev) => ({
+              pos: [worldX, 0.5, worldZ],
+              seq: (prev?.seq ?? 0) + 1,
+            }));
+            showToast(`Warped to ${label}`);
           }}
           onClose={() => setShowWorld100kModal(false)}
         />

@@ -75,6 +75,8 @@ interface MinimapProps {
   inventoryMap: Record<string, number>;
   collectedNodeIds?: string[];
   collectedCoinIds?: string[];
+  sectorId?: string;
+  exploredPct?: number;
   expanded: boolean;
   onToggleExpand: () => void;
   onSelectWaypoint?: (pos: [number, number, number] | null, label?: string) => void;
@@ -251,6 +253,8 @@ function MinimapInner({
   activeWaypoint,
   collectedNodeIds = [],
   collectedCoinIds = [],
+  sectorId = "S55",
+  exploredPct = 1,
   expanded,
   onToggleExpand,
   onSelectWaypoint,
@@ -940,7 +944,7 @@ function MinimapInner({
                 LUNAR ATLAS
               </span>
               <span className="hidden sm:inline text-[9px] font-mono uppercase text-white/55 tracking-wider">
-                2400M × 2400M • Drag / Scroll / Pinch • Click any beacon
+                100 KM × 100 KM • {sectorId} ({exploredPct}%) • Drag / Scroll / Pinch • Click any beacon
               </span>
             </div>
           </div>
@@ -1333,7 +1337,7 @@ function MinimapInner({
         </svg>
 
         <div className="absolute bottom-0 left-0 right-0 bg-[#050914]/90 px-2 py-0.5 text-[8px] sm:text-[9px] font-condensed uppercase tracking-wider text-[#BDD6E6] text-center border-t border-[#BDD6E6]/20 truncate">
-          {wpDist !== null && wpDir ? `${zone.label} • ${wpDist}m ${wpDir}` : zone.label}
+          {wpDist !== null && wpDir ? `${sectorId} • ${zone.label} • ${wpDist}m ${wpDir}` : `${sectorId} • ${zone.label}`}
         </div>
       </div>
     </div>

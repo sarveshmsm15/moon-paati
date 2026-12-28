@@ -298,6 +298,7 @@ interface LunarSettlementSceneProps {
   collectedNodeIds?: string[];
   collectedCoinIds?: string[];
   onCoinCollected?: (coinId: string) => void;
+  teleportTarget?: { pos: [number, number, number]; seq: number } | null;
 }
 
 const STAR_GATES: Array<{ id: number; pos: [number, number, number]; color: string }> = [
@@ -455,10 +456,25 @@ function LunarSettlementSceneInner({
   collectedNodeIds = [],
   collectedCoinIds = [],
   onCoinCollected,
+  teleportTarget = null,
 }: LunarSettlementSceneProps) {
   const { camera } = useThree();
   const keys = useRef<Record<string, boolean>>({});
   const posRef = useRef(new THREE.Vector3(0, 0, 2));
+  const [outerSectorPos, setOuterSectorPos] = useState<[number, number, number]>([0, 0, 2]);
+  const lastTeleportSeqRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!teleportTarget || teleportTarget.seq === lastTeleportSeqRef.current) return;
+    lastTeleportSeqRef.current = teleportTarget.seq;
+    const [tx, ty, tz] = teleportTarget.pos;
+    posRef.current.set(tx, ty, tz);
+    velYRef.current = 0;
+    camera.position.set(tx, ty + 6, tz + 12);
+    camera.lookAt(tx, ty + 1.5, tz);
+    setOuterSectorPos([tx, ty, tz]);
+    onPlayerMoveSync({ x: tx, y: ty, z: tz }, rotYRef.current, "idle");
+  }, [teleportTarget, camera, onPlayerMoveSync]);
   const velYRef = useRef(0);
   const rotYRef = useRef(Math.PI);
   const animRef = useRef<AnimationState>("idle");
@@ -756,8 +772,8 @@ function LunarSettlementSceneInner({
     if (isMoving) {
       _inputVec.set(moveX, 0, moveZ).normalize();
       _inputVec.applyAxisAngle(_upAxis, cameraYaw.current);
-      // Colossal 2400m x 2400m infinite toroidal planetoid wrap at ±1200m
-      const wrapCoord = (v: number) => ((((v + 1200) % 2400) + 2400) % 2400) - 1200;
+      // True 100 km × 100 km seamless lunar wrap at ±50,000m (core settlement stays at origin / S55)
+      const wrapCoord = (v: number) => ((((v + 50_000) % 100_000) + 100_000) % 100_000) - 50_000;
       posRef.current.x = wrapCoord(posRef.current.x + _inputVec.x * speed * dt);
       posRef.current.z = wrapCoord(posRef.current.z + _inputVec.z * speed * dt);
       rotYRef.current = Math.atan2(_inputVec.x, _inputVec.z);
@@ -979,6 +995,12 @@ function LunarSettlementSceneInner({
           rotYRef.current,
           animRef.current
         );
+        if (
+          Math.abs(posRef.current.x - outerSectorPos[0]) > 90 ||
+          Math.abs(posRef.current.z - outerSectorPos[2]) > 90
+        ) {
+          setOuterSectorPos([posRef.current.x, posRef.current.y, posRef.current.z]);
+        }
       }
     }
   });
@@ -1078,13 +1100,14 @@ function LunarSettlementSceneInner({
       </DistanceCull>
       <DistanceCull center={MUSIC_STUDIO_POS} maxDist={190}>
         <MusicStudio3D />
-        <HuntWorld3D />
-        <OuterSectorsTerrain3D />
-        <EcosystemAndBossArenas3D />
-        <RaceTrack3D />
-        <LocationNameBoards3D />
-        <FarSpacePlanets3D isCompact={isCompact} />
       </DistanceCull>
+      {/* Global World Systems (NEVER culled by Music Studio distance!) */}
+      <HuntWorld3D />
+      <OuterSectorsTerrain3D playerPos={outerSectorPos} surfaceTex={surfaceTex} />
+      <EcosystemAndBossArenas3D />
+      <RaceTrack3D />
+      <LocationNameBoards3D />
+      <FarSpacePlanets3D isCompact={isCompact} />
       {expeditions.length > 0 && (
         <ExpeditionCaves3D sites={expeditions} openedIds={openedChestIds} />
       )}

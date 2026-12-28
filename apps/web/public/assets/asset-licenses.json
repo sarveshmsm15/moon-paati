@@ -1,5 +1,11 @@
 {
-  "commercialCompatible": true,
-  "ncAssetsIncluded": 0,
-  "verifiedTotal": 666
+  "generatedAt": "2026-12-28",
+  "totalFiles": 677,
+  "uniqueBySha256": 677,
+  "sources": {
+    "Bundled Project Asset (Project / See asset-attributions.json)": 50,
+    "Kenney.nl (CC0 1.0)": 440,
+    "Poly.pizza (CC0 / CC BY 3.0)": 29,
+    "Sketchfab / User Upload (CC BY 4.0 / See asset-attributions.json)": 158
+  }
 }

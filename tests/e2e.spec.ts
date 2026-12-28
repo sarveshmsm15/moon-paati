@@ -34,8 +34,9 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await page.getByRole("button", { name: /Start Solo Adventure/i }).click();
 
     await expect(page.locator("canvas")).toBeVisible();
-    await expect(page.getByText("Astronaut Ananya").first()).toBeVisible();
+    await expect(page.getByText("Astronaut Ananya").last()).toBeVisible();
     await expect(page.getByText(/Crater Exploration Zone|Paati's Kitchen/)).toBeVisible();
+    await expect(page.getByText(/S55 •/).first()).toBeVisible();
     await expect(page.getByText(/Paati's First Lunar Dosa/i)).toBeVisible();
     await page.getByTestId("unified-pantry-toggle").click();
     const drawer = page.getByTestId("unified-pantry-drawer");
@@ -43,5 +44,16 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await expect(drawer.getByText("Starlight Rice")).toBeVisible();
     await expect(drawer.getByText("Crater Onion")).toBeVisible();
     await expect(drawer.getByText("Space Health Kit")).toBeVisible();
+  });
+
+  test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/campaign");
+    await expect(page.getByText(/WILDARION SPACES/i).first()).toBeVisible();
+    await page.getByRole("button", { name: /Enter Wildarion Facility/i }).click();
+    await expect(page.locator("canvas").first()).toBeVisible();
+    expect(errors).toEqual([]);
   });
 });
