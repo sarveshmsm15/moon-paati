@@ -19,10 +19,10 @@ export const GAME_CHAPTERS_5: GameChapterDef[] = [
   {
     number: 1,
     id: "earth",
-    title: "EARTH — LOSH & Kaelen Vance",
-    subtitle: "Love Story & 1G City",
+    title: "EARTH — LOSH & Rex",
+    subtitle: "Love Story & Research Park",
     route: "/earth",
-    summary: "Playable sunlit Earth city with 1G gravity, Love Park, party pups, and Earth Flight Certificate.",
+    summary: "Playable 1G Earth city with Love Park, Rex, Dr. Mitu's Research Park & Earth Flight Certificate.",
   },
   {
     number: 2,

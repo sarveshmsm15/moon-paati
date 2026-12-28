@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
 import { getAssetPath } from "@/lib/assetPath";
@@ -18,77 +19,76 @@ export interface EarthStoryObjective {
 export const EARTH_STORY_OBJECTIVES: EarthStoryObjective[] = [
   {
     step: 1,
-    title: "Meet Kaelen at Love Park",
+    title: "Meet Rex at Love Park",
     speaker: "LOSH",
-    dialogue: "Kaelen! The golden fountain looks magical today — are we really leaving Earth soon?",
+    dialogue: "Rex! The fountain plaza looks amazing today — ready to explore the city together?",
     pos: [0, 0, -18],
   },
   {
     step: 2,
     title: "Boardwalk Coffee & Promise",
-    speaker: "Kaelen Vance",
-    dialogue: "Wherever the stars take us, Losh, we fly together. Let's check the training track next.",
-    pos: [24, 0, -12],
+    speaker: "Rex",
+    dialogue: "Wherever the stars take us, Losh, we stay together. Let's head up the avenue!",
+    pos: [32, 0, -24],
   },
   {
     step: 3,
-    title: "Gravity Sprint Track",
+    title: "Gravity Sprint Boulevard",
     speaker: "LOSH",
-    dialogue: "1G training under the open sky feels amazing — full sprint to the south gate!",
-    pos: [-26, 0, -24],
+    dialogue: "1G running down the palm avenue feels unreal — full speed to the gym!",
+    pos: [-42, 0, -48],
   },
   {
     step: 4,
     title: "Party Plaza with Friends & Pups",
-    speaker: "Kaelen Vance",
-    dialogue: "Everyone came to wish us luck before launch. Let's greet them at the plaza!",
-    pos: [18, 0, 20],
+    speaker: "Rex",
+    dialogue: "Everyone came out to cheer us on. Now let's check the northern Research Park!",
+    pos: [26, 0, 28],
   },
   {
     step: 5,
-    title: "Centrifuge & High-G Readiness",
+    title: "High-G Centrifuge Bay",
     speaker: "LOSH",
-    dialogue: "Spinning up to 4.5G without losing vision — my body is ready for liftoff!",
-    pos: [-32, 0, 12],
+    dialogue: "Passed 4.5G conditioning! Mission control cleared us to visit Dr. Mitu at Research Park.",
+    pos: [-38, 0, 20],
   },
   {
     step: 6,
-    title: "Crew Boarding & Suit Seal Check",
-    speaker: "Kaelen Vance",
-    dialogue: "Crew seats locked inside the Wildarion capsule. Checking oxygen & harness seals.",
-    pos: [22, 0, -34],
+    title: "Arrive at Wildarion Research Park",
+    speaker: "Dr. Mitu",
+    dialogue: "Welcome, LOSH & Rex! Our medical & engineering team has prepared the spacecraft ahead!",
+    pos: [0, 0, -108],
   },
   {
     step: 7,
-    title: "Rocket Pad Final Inspection",
-    speaker: "LOSH",
-    dialogue: "Engine manifold telemetry looks sharp — clearing the final launch abort drill!",
-    pos: [-12, 0, -40],
+    title: "Lady Doctors Bio-Check & Suit Seal",
+    speaker: "Dr. Mitu",
+    dialogue: "Dr. Priya, Dr. Elena & I verified your vitals and oxygen seals — you're cleared for the pad!",
+    pos: [-14, 0, -128],
   },
   {
     step: 8,
-    title: "Earn Earth Flight Certificate",
+    title: "Inspect Spacecraft & Earn Certificate",
     speaker: "WILDARION COMMAND",
-    dialogue: "Congratulations, LOSH & Kaelen Vance! You earned your Earth Flight Certificate. Crew Boarding & Moon Launch unlocked!",
-    pos: [0, 0, -46],
+    dialogue: "Earth Flight Certificate earned by LOSH & Rex! Board the spacecraft for Crew Launch!",
+    pos: [0, 0, -144],
   },
 ];
 
 function LoshHumanModel({ isMoving, isSprinting }: { isMoving: boolean; isSprinting: boolean }) {
-  const url = getAssetPath("/models/ec_losh_girl.glb");
+  const url = getAssetPath("/models/ec4_losh_walk.glb");
   const { scene, animations } = useGLTF(url);
   const mixerRef = useRef<THREE.AnimationMixer | null>(null);
   const bodyRef = useRef<THREE.Group>(null);
-  const stridePhase = useRef(0);
 
-  const cloned = useMemo(() => scene.clone(true), [scene]);
+  const cloned = useMemo(() => cloneSkinned(scene) as THREE.Object3D, [scene]);
 
   useEffect(() => {
     if (!animations || animations.length === 0) return;
     const mixer = new THREE.AnimationMixer(cloned);
     mixerRef.current = mixer;
     const walkClip =
-      animations.find((c) => /walk|run|move/i.test(c.name)) ?? animations[0];
+      animations.find((c) => /walk|run|mixamo|move/i.test(c.name)) ?? animations[0];
     const action = mixer.clipAction(walkClip);
     action.play();
     return () => {
@@ -100,21 +100,8 @@ function LoshHumanModel({ isMoving, isSprinting }: { isMoving: boolean; isSprint
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
     if (mixerRef.current) {
-      mixerRef.current.update(isMoving ? dt * (isSprinting ? 1.5 : 1.0) : dt * 0.15);
-    }
-    if (!bodyRef.current) return;
-    if (isMoving) {
-      const freq = isSprinting ? 13.5 : 9.2;
-      stridePhase.current += dt * freq;
-      // Realistic human walking stride: vertical step bounce, natural hip sway & slight forward lean
-      bodyRef.current.position.y = Math.abs(Math.sin(stridePhase.current)) * (isSprinting ? 0.09 : 0.055);
-      bodyRef.current.rotation.z = Math.sin(stridePhase.current) * 0.045;
-      bodyRef.current.rotation.x = isSprinting ? 0.12 : 0.06;
-    } else {
-      stridePhase.current += dt * 2.2;
-      bodyRef.current.position.y = Math.sin(stridePhase.current) * 0.012;
-      bodyRef.current.rotation.z *= 0.85;
-      bodyRef.current.rotation.x *= 0.85;
+      // Full skeletal Mixamo walk cycle when moving; gentle idle breath rate when stopped
+      mixerRef.current.update(isMoving ? dt * (isSprinting ? 1.55 : 1.05) : 0);
     }
   });
 
@@ -139,21 +126,40 @@ function WalkingGlbNpc({
   rotY?: number;
 }) {
   const ref = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
+  const { scene, animations } = useGLTF(getAssetPath(`/models/${file}`));
+  const cloned = useMemo(() => cloneSkinned(scene) as THREE.Object3D, [scene]);
+  const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+
+  useEffect(() => {
+    if (!animations || animations.length === 0) return;
+    const mixer = new THREE.AnimationMixer(cloned);
+    mixerRef.current = mixer;
+    const clip =
+      (patrolRadius > 0
+        ? animations.find((c) => /walk|run|anim|mixamo|base/i.test(c.name))
+        : animations.find((c) => /idle/i.test(c.name))) ?? animations[0];
+    mixer.clipAction(clip).play();
+    return () => {
+      mixer.stopAllAction();
+      mixerRef.current = null;
+    };
+  }, [cloned, animations, patrolRadius]);
+
+  useFrame(({ clock }, delta) => {
+    const dt = Math.min(delta, 0.05);
+    if (mixerRef.current) mixerRef.current.update(dt);
     if (!ref.current || patrolRadius <= 0) return;
     const t = clock.getElapsedTime() * speed;
     ref.current.position.set(
       startPos[0] + Math.cos(t * 0.45) * patrolRadius,
-      Math.abs(Math.sin(t * 3.8)) * 0.08,
+      0,
       startPos[2] + Math.sin(t * 0.45) * patrolRadius
     );
     ref.current.rotation.y = -t * 0.45;
   });
   return (
     <group ref={ref} position={startPos} rotation={[0, rotY, 0]}>
-      <Suspense fallback={null}>
-        <GlbModel file={file} scale={1} />
-      </Suspense>
+      <primitive object={cloned} />
     </group>
   );
 }
@@ -212,6 +218,30 @@ function EarthCityWorld({
   const [animMoving, setAnimMoving] = React.useState(false);
   const [animSprinting, setAnimSprinting] = React.useState(false);
   const pinchStartZoom = useRef(8.6);
+
+  const grassTex = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = "#2d5a27";
+      ctx.fillRect(0, 0, 256, 256);
+      const shades = ["#387030", "#22471d", "#45823b", "#4e8f42", "#1e3d19"];
+      for (let i = 0; i < 2400; i++) {
+        ctx.fillStyle = shades[i % shades.length];
+        const x = (i * 73) % 256;
+        const y = (i * 137) % 256;
+        ctx.fillRect(x, y, 2, 5);
+      }
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(44, 44);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
 
   const palms = useMemo<[number, number][]>(
     () => [
@@ -318,8 +348,8 @@ function EarthCityWorld({
     const speed = sprinting ? 13.5 : 8.5;
     if (moving) {
       const v = new THREE.Vector3(mx, 0, mz).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw.current);
-      posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -52, 52);
-      posRef.current.z = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -56, 36);
+      posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -145, 145);
+      posRef.current.z = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -160, 75);
       rotYRef.current = Math.atan2(v.x, v.z);
     }
 
@@ -368,21 +398,21 @@ function EarthCityWorld({
     <group>
       {/* Bright Daylight Golden-Hour Earth Sky */}
       <color attach="background" args={["#38bdf8"]} />
-      <fog attach="fog" args={["#bae6fd", 65, 180]} />
+      <fog attach="fog" args={["#bae6fd", 95, 240]} />
       <ambientLight intensity={0.78} color="#fef3c7" />
-      <directionalLight position={[35, 55, 25]} intensity={2.0} color="#fff7ed" castShadow />
+      <directionalLight position={[45, 65, 35]} intensity={2.0} color="#fff7ed" castShadow />
 
-      {/* Lush Green Park Ground + Paved Boulevard */}
+      {/* Lush Textured PBR Grass Lawn (380m x 380m Earth City!) + Paved Boulevards */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[160, 160]} />
-        <meshStandardMaterial color="#16a34a" roughness={0.92} />
+        <planeGeometry args={[380, 380]} />
+        <meshStandardMaterial map={grassTex} roughness={0.95} />
       </mesh>
-      <mesh position={[0, 0.02, -10]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[12, 120]} />
+      <mesh position={[0, 0.02, -45]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[14, 260]} />
         <meshStandardMaterial color="#334155" roughness={0.85} />
       </mesh>
       <mesh position={[0, 0.02, -18]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[90, 10]} />
+        <planeGeometry args={[180, 12]} />
         <meshStandardMaterial color="#475569" roughness={0.85} />
       </mesh>
 
@@ -409,8 +439,8 @@ function EarthCityWorld({
         <Suspense fallback={null}><GlbModel file="ec_shiny_bldg.glb" scale={1} /></Suspense>
       </group>
 
-      {/* Wildarion Spaceport Launch Arch */}
-      <group position={[0, 0, -46]}>
+      {/* Wildarion Research Park Entry Gate (far north at z=-108) */}
+      <group position={[0, 0, -108]}>
         <mesh position={[-5, 4, 0]}>
           <boxGeometry args={[1.2, 8, 1.2]} />
           <meshStandardMaterial color="#cbd5e1" metalness={0.7} />
@@ -462,11 +492,40 @@ function EarthCityWorld({
         </Suspense>
       </group>
 
-      {/* Partner Kaelen Vance + Walking City Girls & Citizens */}
-      <WalkingGlbNpc file="ec_kaelen_boy.glb" startPos={[2.4, 0, -15]} rotY={-0.35} />
-      <WalkingGlbNpc file="ec_city_girl_2.glb" startPos={[-12, 0, -8]} patrolRadius={5} speed={1.1} />
-      <WalkingGlbNpc file="ec_city_girl_2.glb" startPos={[14, 0, 6]} patrolRadius={6} speed={0.95} />
-      <WalkingGlbNpc file="ec_city_girl_2.glb" startPos={[18, 0, -24]} patrolRadius={4.5} speed={1.15} />
+      {/* Partner Rex (Animated Walking/Idle Male Partner) + Walking City Girls & Citizens */}
+      <WalkingGlbNpc file="ec3_lp_man.glb" startPos={[2.4, 0, -15]} rotY={-0.35} />
+      <WalkingGlbNpc file="ec4_jane_walk.glb" startPos={[-12, 0, -8]} patrolRadius={5} speed={1.0} />
+      <WalkingGlbNpc file="ec3_couple_walk.glb" startPos={[14, 0, 6]} patrolRadius={6} speed={0.95} />
+      <WalkingGlbNpc file="ec3_chibi_walk.glb" startPos={[18, 0, -24]} patrolRadius={4.5} speed={1.15} />
+
+      {/* Batch 8 Earth City Expansion: Villa, Shopping Center, Gas Station, Tesla, Cafe Tables, Maple Trees & Flower Bushes */}
+      <group position={[-48, 0, -64]}><Suspense fallback={null}><GlbModel file="ec4_villa.glb" scale={1} /></Suspense></group>
+      <group position={[54, 0, -56]}><Suspense fallback={null}><GlbModel file="ec4_shopping_center.glb" scale={1} /></Suspense></group>
+      <group position={[-52, 0, 38]}><Suspense fallback={null}><GlbModel file="ec4_gas_station.glb" scale={1} /></Suspense></group>
+      <group position={[6.5, 0, -6]}><Suspense fallback={null}><GlbModel file="ec4_tesla.glb" scale={1} /></Suspense></group>
+      <group position={[22, 0, -8]}><Suspense fallback={null}><GlbModel file="ec4_cafe_table.glb" scale={1} /></Suspense></group>
+      <group position={[24, 0, -8]}><Suspense fallback={null}><GlbModel file="ec4_cafe_table.glb" scale={1} /></Suspense></group>
+      {[[-16, -42], [16, -42], [-28, 12], [28, 12]].map(([x, z], i) => (
+        <group key={`mp_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec4_maple_tree.glb" scale={1} /></Suspense></group>
+      ))}
+      {[[-8, -18], [8, -18], [-8, -26], [8, -26]].map(([x, z], i) => (
+        <group key={`fb_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec4_flower_bushes.glb" scale={1} /></Suspense></group>
+      ))}
+      {[[-9, -62], [9, -62], [-9, -86], [9, -86]].map(([x, z], i) => (
+        <group key={`vl_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec4_victorian_lamp.glb" scale={1} /></Suspense></group>
+      ))}
+
+      {/* Wildarion Research Park & Hidden Spacecraft Launch Complex (far north at z=-145 — revealed on travel!) */}
+      <group position={[0, 0, -145]}>
+        <Suspense fallback={null}><GlbModel file="ws_falcon9_pad.glb" scale={0.9} /></Suspense>
+        <group position={[12, 0, 8]} rotation={[0, -0.5, 0]}>
+          <Suspense fallback={null}><GlbModel file="ws_space_capsule.glb" scale={1.1} /></Suspense>
+        </group>
+        {/* Dr. Mitu & Lady Doctors Team inspecting the spacecraft */}
+        <WalkingGlbNpc file="ec4_dr_mitu.glb" startPos={[-4, 0, 16]} rotY={0.4} />
+        <WalkingGlbNpc file="ec4_dr_elena.glb" startPos={[5, 0, 18]} rotY={-0.4} />
+        <WalkingGlbNpc file="ec4_dr_mitu.glb" startPos={[-10, 0, 14]} rotY={0.8} />
+      </group>
 
       {/* Party Pups & Cat running around the plaza */}
       <PartyPup pos={[4, 0, -12]} speed={1.4} />

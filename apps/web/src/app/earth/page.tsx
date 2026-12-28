@@ -76,7 +76,7 @@ export default function EarthStoryPage() {
             MOON <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-amber-300 to-sky-400">PAATI</span>
           </h1>
           <p className="text-sm sm:text-base font-medium text-white/85">
-            <strong>LOSH</strong> &amp; <strong>Kaelen Vance</strong> — Every cosmic journey begins on Earth.
+            <strong>LOSH</strong> &amp; <strong>Rex</strong> — Love, City Life &amp; Research Park to the Stars.
           </p>
 
           <div className="max-w-xs mx-auto space-y-2 pt-2">
@@ -119,17 +119,18 @@ export default function EarthStoryPage() {
         <div className="flex items-start gap-2.5">
           {/* Live Earth City Radar Minimap */}
           <div className="pointer-events-auto relative w-[104px] h-[104px] sm:w-[126px] sm:h-[126px] rounded-2xl overflow-hidden border-2 border-pink-400/60 bg-[#0c2918]/90 shadow-xl backdrop-blur-md shrink-0">
-            <svg viewBox="-60 -60 120 120" className="w-full h-full block">
-              <rect x="-60" y="-60" width="120" height="120" fill="#14532d" opacity="0.55" />
-              <rect x="-6" y="-60" width="12" height="120" fill="#334155" />
-              <rect x="-45" y="-23" width="90" height="10" fill="#475569" />
-              <circle cx="0" cy="-18" r="4.5" fill="#f43f5e" />
-              <circle cx="26" cy="-10" r="3" fill="#f59e0b" />
-              <circle cx="-32" cy="10" r="3" fill="#38bdf8" />
-              <circle cx="0" cy="-46" r="3.5" fill="#cbd5e1" />
-              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="5" fill="none" stroke="#facc15" strokeWidth="1.6" />
-              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="2.2" fill="#facc15" />
-              <circle cx={pos.x} cy={pos.z} r="3.2" fill="#ec4899" stroke="#ffffff" strokeWidth="1.2" />
+            <svg viewBox="-155 -165 310 250" className="w-full h-full block">
+              <rect x="-155" y="-165" width="310" height="250" fill="#1b4328" opacity="0.7" />
+              <rect x="-7" y="-165" width="14" height="250" fill="#334155" />
+              <rect x="-90" y="-24" width="180" height="12" fill="#475569" />
+              <circle cx="0" cy="-18" r="7" fill="#f43f5e" />
+              <circle cx="32" cy="-24" r="5.5" fill="#f59e0b" />
+              <circle cx="-38" cy="20" r="5.5" fill="#38bdf8" />
+              <circle cx="0" cy="-108" r="7" fill="#22d3ee" />
+              <circle cx="0" cy="-145" r="8" fill="#cbd5e1" />
+              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="10" fill="none" stroke="#facc15" strokeWidth="3" />
+              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="4.5" fill="#facc15" />
+              <circle cx={pos.x} cy={pos.z} r="6.5" fill="#ec4899" stroke="#ffffff" strokeWidth="2.2" />
             </svg>
             <div className="absolute bottom-0 inset-x-0 bg-black/75 text-[8px] font-bold uppercase tracking-wider text-center text-pink-200 py-0.5">
               Earth City • 1G
