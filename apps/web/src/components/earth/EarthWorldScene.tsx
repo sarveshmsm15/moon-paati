@@ -294,9 +294,9 @@ function EarthCityWorld({
         </group>
       ))}
 
-      {/* Playable Heroine LOSH (Real solid 3D volumetric GLB mesh built in Blender 5.3 from user's photos!) */}
+      {/* Playable Heroine LOSH (Real Solid 3D Rigged GLB) */}
       <group ref={playerRef} position={[0, 0, 6]}>
-        <Suspense fallback={null}><GlbModel file="ec_losh_3d.glb" scale={1} /></Suspense>
+        <Suspense fallback={null}><GlbModel file="ec_losh_girl.glb" scale={1} /></Suspense>
       </group>
 
       {/* Partner Kaelen Vance + Walking City Girls & Citizens */}
