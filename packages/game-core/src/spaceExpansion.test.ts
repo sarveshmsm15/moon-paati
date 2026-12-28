@@ -4,6 +4,7 @@ import {
   COCKPIT_SYSTEMS_8,
   COOP_ROLES_4,
   DYNAMIC_CONDITIONS_10,
+  EARTH_MASTERY_TRIALS_55,
   GAME_CHAPTERS_5,
   MYSTERY_CLUES_11,
   ORBITAL_MISSIONS_6,
@@ -38,6 +39,7 @@ describe("spaceExpansion core", () => {
 
   it("enforces authoritative co-op role permissions", () => {
     expect(COOP_ROLES_4).toHaveLength(4);
+    expect(EARTH_MASTERY_TRIALS_55).toHaveLength(55);
     expect(validateCoopRoleAction("commander", "authorize_launch")).toBe(true);
     expect(validateCoopRoleAction("pilot", "authorize_launch")).toBe(false);
     expect(validateCoopRoleAction("engineer", "repair_fault")).toBe(true);

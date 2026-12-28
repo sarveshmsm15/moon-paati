@@ -371,3 +371,40 @@ export function validateCoopRoleAction(role: CoopRoleId, action: string): boolea
   const def = COOP_ROLES_4.find((r) => r.id === role);
   return Boolean(def && def.allowedActions.includes(action));
 }
+
+export interface EarthMasteryTrialDef {
+  id: string;
+  number: number;
+  title: string;
+  phase: "earth_city" | "gravity_training" | "crew_boarding" | "launch_recovery";
+  failureRisk: string;
+}
+
+const TRIAL_PREFIXES = [
+  "1G Endurance Sprint",
+  "Centrifuge 4.5G Hold",
+  "Neutral Buoyancy Seal",
+  "Robotic Arm Berth",
+  "Oxygen Leak Recovery",
+  "Crew Seat Harness Lock",
+  "Turbopump Abort Reset",
+  "Telemetry Drift Check",
+  "UHF Backup Switch",
+  "Stage Separation Drill",
+  "Thermal Louver Purge",
+];
+
+/**
+ * 55 Pre-Moon Earth & Launch Mastery Trials (recoverable fail-and-retry loop
+ * before crew boarding, launch, orbit & Moon arrival).
+ */
+export const EARTH_MASTERY_TRIALS_55: EarthMasteryTrialDef[] = Array.from({ length: 55 }, (_, i) => {
+  const phases: EarthMasteryTrialDef["phase"][] = ["earth_city", "gravity_training", "crew_boarding", "launch_recovery"];
+  return {
+    id: `emt_${String(i + 1).padStart(2, "0")}`,
+    number: i + 1,
+    title: `${TRIAL_PREFIXES[i % TRIAL_PREFIXES.length]} #${i + 1}`,
+    phase: phases[Math.floor((i * 4) / 55)],
+    failureRisk: "Recoverable fault drill — diagnose and retry safely.",
+  };
+});

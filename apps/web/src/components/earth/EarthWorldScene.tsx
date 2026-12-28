@@ -44,9 +44,30 @@ export const EARTH_STORY_OBJECTIVES: EarthStoryObjective[] = [
   },
   {
     step: 5,
+    title: "Centrifuge & High-G Readiness",
+    speaker: "LOSH",
+    dialogue: "Spinning up to 4.5G without losing vision — my body is ready for liftoff!",
+    pos: [-32, 0, 12],
+  },
+  {
+    step: 6,
+    title: "Crew Boarding & Suit Seal Check",
+    speaker: "Kaelen Vance",
+    dialogue: "Crew seats locked inside the Wildarion capsule. Checking oxygen & harness seals.",
+    pos: [22, 0, -34],
+  },
+  {
+    step: 7,
+    title: "Rocket Pad Final Inspection",
+    speaker: "LOSH",
+    dialogue: "Engine manifold telemetry looks sharp — clearing the final launch abort drill!",
+    pos: [-12, 0, -40],
+  },
+  {
+    step: 8,
     title: "Earn Earth Flight Certificate",
     speaker: "WILDARION COMMAND",
-    dialogue: "Congratulations, LOSH & Kaelen Vance! You earned your Earth Flight Certificate. Orbit & Moon unlocked!",
+    dialogue: "Congratulations, LOSH & Kaelen Vance! You earned your Earth Flight Certificate. Crew Boarding & Moon Launch unlocked!",
     pos: [0, 0, -46],
   },
 ];
@@ -126,6 +147,14 @@ function EarthCityWorld({
   const rotYRef = useRef(Math.PI);
   const syncRef = useRef(0);
   const beaconRef = useRef<THREE.Mesh>(null);
+  const camYaw = useRef(0);
+  const camPitch = useRef(0.32);
+  const targetZoom = useRef(8.6);
+  const currentZoom = useRef(8.6);
+  const isDragging = useRef(false);
+  const lastMouse = useRef({ x: 0, y: 0 });
+  const pinchDist = useRef<number | null>(null);
+  const pinchStartZoom = useRef(8.6);
 
   const palms = useMemo<[number, number][]>(
     () => [
@@ -139,11 +168,71 @@ function EarthCityWorld({
   useEffect(() => {
     const down = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = true; };
     const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
+    const onPointerDown = (e: PointerEvent) => {
+      if ((e.target as HTMLElement)?.tagName === "CANVAS" && e.button === 0) {
+        isDragging.current = true;
+        lastMouse.current = { x: e.clientX, y: e.clientY };
+      }
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (!isDragging.current) return;
+      const dx = e.clientX - lastMouse.current.x;
+      const dy = e.clientY - lastMouse.current.y;
+      lastMouse.current = { x: e.clientX, y: e.clientY };
+      camYaw.current -= dx * 0.0075;
+      camPitch.current = THREE.MathUtils.clamp(camPitch.current + dy * 0.0055, 0.08, 1.05);
+    };
+    const onPointerUp = () => { isDragging.current = false; };
+    const onWheel = (e: WheelEvent) => {
+      if ((e.target as HTMLElement)?.tagName !== "CANVAS") return;
+      e.preventDefault();
+      targetZoom.current = THREE.MathUtils.clamp(targetZoom.current + e.deltaY * 0.012, 4.2, 20.0);
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      if ((e.target as HTMLElement)?.tagName !== "CANVAS") return;
+      if (e.touches.length === 2) {
+        pinchDist.current = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        pinchStartZoom.current = targetZoom.current;
+        isDragging.current = false;
+      } else if (e.touches.length === 1) {
+        isDragging.current = true;
+        lastMouse.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2 && pinchDist.current) {
+        e.preventDefault();
+        const cur = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        if (cur > 8) targetZoom.current = THREE.MathUtils.clamp(pinchStartZoom.current * (pinchDist.current / cur), 4.2, 20.0);
+      } else if (e.touches.length === 1 && isDragging.current) {
+        const dx = e.touches[0].clientX - lastMouse.current.x;
+        const dy = e.touches[0].clientY - lastMouse.current.y;
+        lastMouse.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        camYaw.current -= dx * 0.008;
+        camPitch.current = THREE.MathUtils.clamp(camPitch.current + dy * 0.0055, 0.08, 1.05);
+      }
+    };
+    const onTouchEnd = () => { isDragging.current = false; pinchDist.current = null; };
+
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd);
     return () => {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
     };
   }, []);
 
@@ -162,7 +251,7 @@ function EarthCityWorld({
     const moving = Math.abs(mx) > 0.05 || Math.abs(mz) > 0.05;
     const speed = k["shift"] ? 13.5 : 8.5;
     if (moving) {
-      const v = new THREE.Vector3(mx, 0, mz).normalize();
+      const v = new THREE.Vector3(mx, 0, mz).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw.current);
       posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -52, 52);
       posRef.current.z = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -56, 36);
       rotYRef.current = Math.atan2(v.x, v.z);
@@ -183,9 +272,15 @@ function EarthCityWorld({
       playerRef.current.rotation.y = rotYRef.current;
     }
 
-    const desired = new THREE.Vector3(posRef.current.x, posRef.current.y + 4.2, posRef.current.z + 8.6);
+    currentZoom.current += (targetZoom.current - currentZoom.current) * (1 - Math.exp(-9 * dt));
+    const horiz = Math.cos(camPitch.current) * currentZoom.current;
+    const desired = new THREE.Vector3(
+      posRef.current.x + Math.sin(camYaw.current) * horiz,
+      posRef.current.y + Math.sin(camPitch.current) * currentZoom.current + 1.4,
+      posRef.current.z + Math.cos(camYaw.current) * horiz
+    );
     camera.position.lerp(desired, 1 - Math.exp(-8 * dt));
-    camera.lookAt(posRef.current.x, posRef.current.y + 1.4, posRef.current.z - 1.5);
+    camera.lookAt(posRef.current.x, posRef.current.y + 1.35, posRef.current.z);
 
     if (beaconRef.current) {
       beaconRef.current.rotation.y += dt * 1.9;
@@ -294,16 +389,16 @@ function EarthCityWorld({
         </group>
       ))}
 
-      {/* Playable Heroine LOSH (Built directly from your 4 uploaded Front/Back/Left/Right views!) */}
+      {/* Playable Heroine LOSH (Real Sketchfab CC BY 4.0 3D Model!) */}
       <group ref={playerRef} position={[0, 0, 6]}>
-        <Suspense fallback={null}><GlbModel file="ec_losh_custom.glb" scale={1} /></Suspense>
+        <Suspense fallback={null}><GlbModel file="ec_losh_girl.glb" scale={1} /></Suspense>
       </group>
 
       {/* Partner Kaelen Vance + Walking City Girls & Citizens */}
       <WalkingGlbNpc file="ec_kaelen_boy.glb" startPos={[2.4, 0, -15]} rotY={-0.35} />
       <WalkingGlbNpc file="ec_city_girl_2.glb" startPos={[-12, 0, -8]} patrolRadius={5} speed={1.1} />
       <WalkingGlbNpc file="ec_city_girl_2.glb" startPos={[14, 0, 6]} patrolRadius={6} speed={0.95} />
-      <WalkingGlbNpc file="ec_losh_girl.glb" startPos={[18, 0, -24]} patrolRadius={4.5} speed={1.15} />
+      <WalkingGlbNpc file="ec_city_girl_2.glb" startPos={[18, 0, -24]} patrolRadius={4.5} speed={1.15} />
 
       {/* Party Pups running around the plaza */}
       <PartyPup pos={[4, 0, -12]} speed={1.4} />

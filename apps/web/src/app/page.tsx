@@ -203,7 +203,7 @@ export default function HomePage() {
 
           <div className="relative z-20 flex flex-wrap items-center justify-center gap-3.5 mt-1">
             <Link
-              href="/campaign"
+              href="/earth"
               onClick={() => playSfx("click")}
               className="dxm-btn-primary px-9"
             >
@@ -517,7 +517,7 @@ export default function HomePage() {
                   <p className="text-sm sm:text-base text-[#bfbccd] mb-6 leading-relaxed">
                     {activeCrew.ability}
                   </p>
-                  <Link href="/campaign" className="dxm-btn-primary">
+                  <Link href="/earth" className="dxm-btn-primary">
                     <span>Play as {activeCrew.name} 🚀</span>
                   </Link>
                 </div>

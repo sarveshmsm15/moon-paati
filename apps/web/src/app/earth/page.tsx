@@ -121,16 +121,16 @@ export default function EarthStoryPage() {
             LOSH • Earth Story ({step}/{EARTH_STORY_OBJECTIVES.length}) • 1G
           </div>
           <div className="text-xs font-bold mt-0.5">{currentObj.title}</div>
-          <div className="text-[10px] text-sky-300 font-mono">{dist}m ahead • WASD / Shift / Space</div>
+          <div className="text-[10px] text-sky-300 font-mono">{dist}m ahead • Drag 360° • Scroll Zoom • WASD</div>
         </div>
 
         <div className="pointer-events-auto flex items-center gap-2">
           {certEarned && (
             <Link
-              href="/orbit"
+              href="/campaign"
               className="px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 text-black text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 shadow-xl"
             >
-              <Award className="w-3.5 h-3.5" /> Orbit &amp; Launch <ArrowRight className="w-3 h-3" />
+              <Award className="w-3.5 h-3.5" /> Crew Boarding &amp; Launch <ArrowRight className="w-3 h-3" />
             </Link>
           )}
           <Link
