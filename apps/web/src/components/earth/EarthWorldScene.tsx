@@ -4,7 +4,6 @@ import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
-import { LoshCustomAvatar } from "./LoshCustomAvatar";
 
 export interface EarthStoryObjective {
   step: number;
@@ -295,9 +294,9 @@ function EarthCityWorld({
         </group>
       ))}
 
-      {/* Playable Heroine LOSH (Custom 4-View Avatar from user's uploaded front/back/left/right photos!) */}
+      {/* Playable Heroine LOSH (Real solid 3D volumetric GLB mesh built in Blender 5.3 from user's photos!) */}
       <group ref={playerRef} position={[0, 0, 6]}>
-        <Suspense fallback={null}><LoshCustomAvatar height={1.82} /></Suspense>
+        <Suspense fallback={null}><GlbModel file="ec_losh_3d.glb" scale={1} /></Suspense>
       </group>
 
       {/* Partner Kaelen Vance + Walking City Girls & Citizens */}
