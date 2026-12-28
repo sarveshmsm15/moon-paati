@@ -93,7 +93,7 @@ export const RECIPES: RecipeDefinition[] = [
 ];
 
 export interface CharacterAbility {
-  id: "arjun" | "ananya" | "paati" | "kavya" | "mani" | "vikram" | "meera";
+  id: "rex" | "arjun" | "ananya" | "paati" | "kavya" | "mani" | "vikram" | "meera";
   name: string;
   role: string;
   emoji: string;
@@ -108,6 +108,20 @@ export interface CharacterAbility {
 }
 
 export const CHARACTER_ABILITIES: CharacterAbility[] = [
+  {
+    id: "rex",
+    name: "Rex",
+    role: "Main Protagonist & Lead Astronaut",
+    emoji: "🧑‍🚀",
+    color: "#38BDF8",
+    perkLabel: "+35% Stun & Speed",
+    personality: "Earth-to-Moon lead astronaut on a mission with LOSH, Dr. Mitu, and Paati.",
+    stunDamageMult: 1.35,
+    gatherDoubleChance: 0.2,
+    cookRewardMult: 1.1,
+    coinBonusMult: 1.15,
+    healBonus: 5,
+  },
   {
     id: "arjun",
     name: "Arjun",

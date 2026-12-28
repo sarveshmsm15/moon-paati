@@ -119,7 +119,7 @@ export default function PlayPage() {
 
   const user = meData?.user;
   const customization = user?.customization ?? DEFAULT_CUSTOMIZATION;
-  const [heroChoice, setHeroChoice] = useState<CharacterAbility["id"]>("arjun");
+  const [heroChoice, setHeroChoice] = useState<CharacterAbility["id"]>("rex");
   const activeAbility = useMemo(
     () => CHARACTER_ABILITIES.find((a) => a.id === heroChoice) ?? CHARACTER_ABILITIES[0],
     [heroChoice]
@@ -1347,6 +1347,35 @@ export default function PlayPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <button
                         type="button"
+                        onClick={() => setHeroChoice("rex")}
+                        className={`text-left p-4 rounded-2xl border transition-all flex items-center gap-3 cursor-pointer sm:col-span-2 ${
+                          heroChoice === "rex"
+                            ? "border-[#38bdf8] bg-gradient-to-br from-[#38bdf8]/25 to-[#762aff]/25 shadow-[0_0_24px_rgba(56,189,248,0.28)]"
+                            : "border-white/12 bg-white/5 hover:border-white/30"
+                        }`}
+                      >
+                        <img
+                          src={getAssetPath("/images/crew/arjun.png")}
+                          alt="Astronaut Rex"
+                          className="w-12 h-14 rounded-xl object-contain bg-[#080e1d] border border-[#38bdf8]/40 shrink-0 p-0.5"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="text-sm font-bold uppercase text-white">
+                              🧑‍🚀 Rex (Main Protagonist)
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-[#38bdf8]/25 border border-[#38bdf8]/60 text-[9px] font-semibold text-[#bae6fd]">
+                              LEAD ASTRONAUT
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#bfbccd]">
+                            Wildarion Spaces Lead • Earth-to-Moon hero (+35% Stun, +20% Harvest, +15% Coins).
+                          </p>
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => setHeroChoice("arjun")}
                         className={`text-left p-4 rounded-2xl border transition-all flex items-center gap-3 cursor-pointer ${
                           heroChoice === "arjun"
@@ -1406,7 +1435,7 @@ export default function PlayPage() {
 
                     {/* Full Crew Ability Selector (All 7 Characters) */}
                     <div className="flex flex-wrap gap-1.5 mt-3">
-                      {CHARACTER_ABILITIES.filter((a) => a.id !== "arjun" && a.id !== "ananya").map((char) => (
+                      {CHARACTER_ABILITIES.filter((a) => a.id !== "rex" && a.id !== "arjun" && a.id !== "ananya").map((char) => (
                         <button
                           key={char.id}
                           type="button"

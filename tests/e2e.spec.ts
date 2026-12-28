@@ -71,13 +71,13 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     expect(errors).toEqual([]);
   });
 
-  test("earth chapter shows LOSH & Rex cinematic title card and loading bar", async ({ page }) => {
+  test("earth chapter shows Rex as protagonist with LOSH and loading bar", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
 
     await page.goto("/earth");
+    await expect(page.getByText(/Play as Rex/i).first()).toBeVisible();
     await expect(page.getByText(/LOSH/i).first()).toBeVisible();
-    await expect(page.getByText(/Rex/i).first()).toBeVisible();
     await expect(page.getByRole("button", { name: /Start Earth Story/i })).toBeVisible();
     expect(errors).toEqual([]);
   });

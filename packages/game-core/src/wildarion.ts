@@ -85,7 +85,7 @@ export interface WildarionCareerState {
 }
 
 export const INITIAL_WILDARION_CAREER: WildarionCareerState = {
-  astronautName: "Candidate Arjun",
+  astronautName: "Candidate Rex",
   suitColor: "#E2E8F0",
   helmetStyle: "gold_visor",
   badge: "WS-01",

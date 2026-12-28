@@ -24,15 +24,19 @@ export default function EarthStoryPage() {
     text: string;
     stepNum: number;
   } | null>({
-    speaker: "LOSH",
+    speaker: "REX",
     title: "Chapter 1 • Earth City",
-    text: "Welcome to Earth City! I'm LOSH. Meet Rex at Love Park ahead, explore the city, and find Dr. Mitu's Research Park!",
+    text: "I'm Rex — astronaut candidate for Wildarion Spaces. Meet LOSH at Love Park ahead, explore Earth City, and report to Dr. Mitu at Research Park!",
     stepNum: 0,
   });
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem("moonpaati_earth_losh_v1") ?? "null");
+      const saved = JSON.parse(
+        localStorage.getItem("moonpaati_earth_rex_v1") ??
+          localStorage.getItem("moonpaati_earth_losh_v1") ??
+          "null"
+      );
       if (saved?.step) setStep(saved.step);
       if (saved?.certEarned) setCertEarned(true);
     } catch {
@@ -67,7 +71,7 @@ export default function EarthStoryPage() {
     setStep(nextStep);
     if (earned) setCertEarned(true);
     try {
-      localStorage.setItem("moonpaati_earth_losh_v1", JSON.stringify({ step: nextStep, certEarned: earned || certEarned }));
+      localStorage.setItem("moonpaati_earth_rex_v1", JSON.stringify({ step: nextStep, certEarned: earned || certEarned }));
     } catch {
       // ignore
     }
@@ -91,7 +95,7 @@ export default function EarthStoryPage() {
             MOON <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-amber-300 to-sky-400">PAATI</span>
           </h1>
           <p className="text-sm sm:text-base font-medium text-white/85">
-            <strong>LOSH</strong> &amp; <strong>Rex</strong> — Love, City Life &amp; Research Park to the Stars.
+            Play as <strong>Rex</strong> alongside <strong>LOSH</strong> — Earth City, Research Park &amp; the Journey to the Moon.
           </p>
 
           <div className="max-w-xs mx-auto space-y-2 pt-2">
@@ -154,7 +158,7 @@ export default function EarthStoryPage() {
 
           <div className="pointer-events-auto rounded-2xl bg-[#070b14]/88 border border-pink-400/45 px-3.5 py-2 backdrop-blur-md text-white max-w-[230px] sm:max-w-[260px]">
             <div className="text-[9px] font-extrabold uppercase tracking-widest text-pink-300">
-              LOSH • Earth Story ({step}/{EARTH_STORY_OBJECTIVES.length}) • 1G
+              REX • Earth Story ({step}/{EARTH_STORY_OBJECTIVES.length}) • 1G
             </div>
             <div className="text-xs font-bold mt-0.5">{currentObj.title}</div>
             <div className="text-[10px] text-sky-300 font-mono">{dist}m ahead • Drag 360° • Scroll Zoom • WASD</div>

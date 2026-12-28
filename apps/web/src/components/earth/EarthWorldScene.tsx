@@ -19,9 +19,9 @@ export interface EarthStoryObjective {
 export const EARTH_STORY_OBJECTIVES: EarthStoryObjective[] = [
   {
     step: 1,
-    title: "Meet Rex at Love Park",
+    title: "Meet LOSH at Love Park",
     speaker: "LOSH",
-    dialogue: "Rex! The fountain plaza looks amazing today — ready to explore the city together?",
+    dialogue: "Rex! The fountain plaza looks amazing today — ready to explore Earth City together?",
     pos: [0, 0, -18],
   },
   {
@@ -34,78 +34,150 @@ export const EARTH_STORY_OBJECTIVES: EarthStoryObjective[] = [
   {
     step: 3,
     title: "Gravity Sprint Boulevard",
-    speaker: "LOSH",
-    dialogue: "1G running down the palm avenue feels unreal — full speed to the gym!",
+    speaker: "Rex",
+    dialogue: "1G running down the palm avenue feels unreal — full speed toward the training gym!",
     pos: [-42, 0, -48],
   },
   {
     step: 4,
     title: "Party Plaza with Friends & Pups",
-    speaker: "Rex",
-    dialogue: "Everyone came out to cheer us on. Now let's check the northern Research Park!",
+    speaker: "LOSH",
+    dialogue: "Everyone came out to cheer you on, Rex! Now let's check the northern Research Park!",
     pos: [26, 0, 28],
   },
   {
     step: 5,
     title: "High-G Centrifuge Bay",
-    speaker: "LOSH",
-    dialogue: "Passed 4.5G conditioning! Mission control cleared us to visit Dr. Mitu at Research Park.",
+    speaker: "Rex",
+    dialogue: "Passed 4.5G conditioning! Mission control cleared me to report to Dr. Mitu at Research Park.",
     pos: [-38, 0, 20],
   },
   {
     step: 6,
     title: "Arrive at Wildarion Research Park",
     speaker: "Dr. Mitu",
-    dialogue: "Welcome, LOSH & Rex! Our medical & engineering team has prepared the spacecraft ahead!",
+    dialogue: "Welcome, Rex & LOSH! Our medical & engineering team has prepared the spacecraft ahead!",
     pos: [0, 0, -108],
   },
   {
     step: 7,
     title: "Lady Doctors Bio-Check & Suit Seal",
     speaker: "Dr. Mitu",
-    dialogue: "Dr. Priya, Dr. Elena & I verified your vitals and oxygen seals — you're cleared for the pad!",
+    dialogue: "Dr. Priya, Dr. Elena & I verified your vitals and oxygen seals, Rex — you're cleared for the pad!",
     pos: [-14, 0, -128],
   },
   {
     step: 8,
     title: "Inspect Spacecraft & Earn Certificate",
     speaker: "WILDARION COMMAND",
-    dialogue: "Earth Flight Certificate earned by LOSH & Rex! Board the spacecraft for Crew Launch!",
+    dialogue: "Earth Flight Certificate earned by Rex! Board Wildarion Crew Launch to begin your Moon mission!",
     pos: [0, 0, -144],
   },
 ];
 
-function LoshHumanModel({ isMoving, isSprinting }: { isMoving: boolean; isSprinting: boolean }) {
-  const url = getAssetPath("/models/ec_losh_girl.glb");
-  const { scene } = useGLTF(url);
-  const bodyRef = useRef<THREE.Group>(null);
-  const stridePhase = useRef(0);
+function RexHumanController({
+  isMoving,
+  isSprinting,
+  isJumping,
+}: {
+  isMoving: boolean;
+  isSprinting: boolean;
+  isJumping: boolean;
+}) {
+  const url = getAssetPath("/models/ec3_lp_man.glb");
+  const { scene, animations } = useGLTF(url);
+  const cloned = useMemo(() => {
+    const copy = cloneSkinned(scene) as THREE.Object3D;
+    copy.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        const mesh = obj as THREE.Mesh;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+      }
+    });
+    return copy;
+  }, [scene]);
 
-  const cloned = useMemo(() => scene.clone(true), [scene]);
+  const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+  const actionsRef = useRef<Record<string, THREE.AnimationAction>>({});
+  const currentClipRef = useRef<string>("");
+
+  useEffect(() => {
+    if (!animations || animations.length === 0) return;
+    const mixer = new THREE.AnimationMixer(cloned);
+    mixerRef.current = mixer;
+    const map: Record<string, THREE.AnimationAction> = {};
+    animations.forEach((clip) => {
+      map[clip.name.toLowerCase()] = mixer.clipAction(clip);
+    });
+    actionsRef.current = map;
+
+    const initialName = map["idle"] ? "idle" : Object.keys(map)[0];
+    if (initialName && map[initialName]) {
+      map[initialName].reset().play();
+      currentClipRef.current = initialName;
+    }
+
+    return () => {
+      mixer.stopAllAction();
+      mixerRef.current = null;
+      actionsRef.current = {};
+      currentClipRef.current = "";
+    };
+  }, [cloned, animations]);
+
+  useEffect(() => {
+    const map = actionsRef.current;
+    if (!Object.keys(map).length) return;
+    const desired = isJumping
+      ? map["run"]
+        ? "run"
+        : "walk"
+      : isMoving
+        ? isSprinting && map["run"]
+          ? "run"
+          : map["walk"]
+            ? "walk"
+            : "idle"
+        : map["idle"]
+          ? "idle"
+          : Object.keys(map)[0];
+
+    const nextAction = map[desired];
+    if (!nextAction) return;
+    nextAction.timeScale = isJumping ? 0.55 : isSprinting ? 1.18 : isMoving ? 1.05 : 1.0;
+
+    if (currentClipRef.current !== desired) {
+      const prevAction = map[currentClipRef.current];
+      if (prevAction) prevAction.fadeOut(0.18);
+      nextAction.reset().fadeIn(0.18).play();
+      currentClipRef.current = desired;
+    }
+  }, [isMoving, isSprinting, isJumping]);
 
   useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
-    if (!bodyRef.current) return;
-    if (isMoving) {
-      const freq = isSprinting ? 14.0 : 9.6;
-      stridePhase.current += dt * freq;
-      // Lively human walking stride on the user's Meshy AI LOSH model
-      bodyRef.current.position.y = Math.abs(Math.sin(stridePhase.current)) * (isSprinting ? 0.11 : 0.065);
-      bodyRef.current.rotation.z = Math.sin(stridePhase.current) * 0.055;
-      bodyRef.current.rotation.y = Math.sin(stridePhase.current * 0.5) * 0.06;
-      bodyRef.current.rotation.x = isSprinting ? 0.14 : 0.07;
-    } else {
-      stridePhase.current += dt * 2.1;
-      bodyRef.current.position.y = Math.sin(stridePhase.current) * 0.015;
-      bodyRef.current.rotation.z *= 0.85;
-      bodyRef.current.rotation.y *= 0.85;
-      bodyRef.current.rotation.x *= 0.85;
+    if (mixerRef.current) {
+      mixerRef.current.update(Math.min(delta, 0.05));
     }
   });
 
+  return <primitive object={cloned} />;
+}
+
+function LoshPartnerNpc({ startPos, rotY = 0 }: { startPos: [number, number, number]; rotY?: number }) {
+  const { scene } = useGLTF(getAssetPath("/models/ec_losh_girl.glb"));
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+  const bodyRef = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!bodyRef.current) return;
+    const t = clock.getElapsedTime();
+    bodyRef.current.position.y = Math.sin(t * 2.0) * 0.015;
+  });
   return (
-    <group ref={bodyRef}>
-      <primitive object={cloned} />
+    <group position={startPos} rotation={[0, rotY, 0]}>
+      <group ref={bodyRef}>
+        <primitive object={cloned} />
+      </group>
     </group>
   );
 }
@@ -213,8 +285,10 @@ function EarthCityWorld({
   const pinchDist = useRef<number | null>(null);
   const isMovingRef = useRef(false);
   const isSprintingRef = useRef(false);
+  const isJumpingRef = useRef(false);
   const [animMoving, setAnimMoving] = React.useState(false);
   const [animSprinting, setAnimSprinting] = React.useState(false);
+  const [animJumping, setAnimJumping] = React.useState(false);
   const pinchStartZoom = useRef(8.6);
 
   const grassTex = useMemo(() => {
@@ -348,7 +422,11 @@ function EarthCityWorld({
       const v = new THREE.Vector3(mx, 0, mz).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw.current);
       posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -145, 145);
       posRef.current.z = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -160, 75);
-      rotYRef.current = Math.atan2(v.x, v.z);
+      const targetRot = Math.atan2(v.x, v.z);
+      let diff = targetRot - rotYRef.current;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      rotYRef.current += diff * (1 - Math.exp(-14 * dt));
     }
 
     // TRUE EARTH 1G GRAVITY (grounded walking/running & crisp jump — NO floating!)
@@ -359,6 +437,11 @@ function EarthCityWorld({
       velYRef.current -= 16.5 * dt;
       posRef.current.y = Math.max(0, posRef.current.y + velYRef.current * dt);
       if (posRef.current.y === 0 && velYRef.current < 0) velYRef.current = 0;
+    }
+    const jumpingNow = posRef.current.y > 0.06;
+    if (jumpingNow !== isJumpingRef.current) {
+      isJumpingRef.current = jumpingNow;
+      setAnimJumping(jumpingNow);
     }
 
     if (playerRef.current) {
@@ -483,15 +566,15 @@ function EarthCityWorld({
         </group>
       ))}
 
-      {/* Playable Heroine LOSH (Real Sketchfab / Meshy Human Model with Walking Stride!) */}
+      {/* Main Playable Protagonist: REX (Rigged Skeletal Idle/Walk/Run Humanoid) */}
       <group ref={playerRef} position={[0, 0, 6]}>
         <Suspense fallback={null}>
-          <LoshHumanModel isMoving={animMoving} isSprinting={animSprinting} />
+          <RexHumanController isMoving={animMoving} isSprinting={animSprinting} isJumping={animJumping} />
         </Suspense>
       </group>
 
-      {/* Partner Rex (Animated Walking/Idle Male Partner) + Walking City Girls & Citizens */}
-      <WalkingGlbNpc file="ec3_lp_man.glb" startPos={[2.4, 0, -15]} rotY={-0.35} />
+      {/* Supporting Co-Lead Partner: LOSH at Love Park + Walking City Citizens */}
+      <LoshPartnerNpc startPos={[2.4, 0, -15]} rotY={-0.35} />
       <WalkingGlbNpc file="ec4_jane_walk.glb" startPos={[-12, 0, -8]} patrolRadius={5} speed={1.0} />
       <WalkingGlbNpc file="ec3_couple_walk.glb" startPos={[14, 0, 6]} patrolRadius={6} speed={0.95} />
       <WalkingGlbNpc file="ec3_chibi_walk.glb" startPos={[18, 0, -24]} patrolRadius={4.5} speed={1.15} />
@@ -637,7 +720,7 @@ function EarthCityWorld({
       {/* Walking Citizens & Pets */}
       <WalkingGlbNpc file="ec3_couple_walk.glb" startPos={[8, 0, -24]} patrolRadius={3.5} speed={0.8} />
       <WalkingGlbNpc file="ec3_chibi_walk.glb" startPos={[-10, 0, 4]} patrolRadius={4.0} speed={1.0} />
-      <WalkingGlbNpc file="ec3_lp_man.glb" startPos={[12, 0, 22]} patrolRadius={3.2} speed={0.9} />
+      <WalkingGlbNpc file="ec4_jane_walk.glb" startPos={[12, 0, 22]} patrolRadius={3.2} speed={0.9} />
       <WalkingGlbNpc file="ec3_kiwi_run.glb" startPos={[-8, 0, -26]} patrolRadius={3.0} speed={1.4} />
       <WalkingGlbNpc file="ec3_doggy.glb" startPos={[6, 0, 10]} patrolRadius={3.8} speed={1.3} />
 
