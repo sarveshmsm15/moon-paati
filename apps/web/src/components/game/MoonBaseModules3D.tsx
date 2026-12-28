@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import { DistanceCull } from "./DistanceCull";
+import { GlbModel } from "./GlbModel";
 
 interface ModuleSpot {
   id: string;
@@ -113,6 +114,48 @@ function MoonBaseModules3DInner({
           </DistanceCull>
         );
       })}
+
+      {/* Newly downloaded & Blender-optimized CC BY 4.0 Sketchfab Space Expansion Showcase */}
+      <DistanceCull center={[-14, 0, 22]} maxDist={140}>
+        <group position={[-14, 0, 22]} rotation={[0, 0.7, 0]}>
+          <Suspense fallback={null}><GlbModel file="se_lunar_rover.glb" scale={1.15} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[16, 0, -20]} maxDist={140}>
+        <group position={[16, 0, -20]} rotation={[0, -0.5, 0]}>
+          <Suspense fallback={null}><GlbModel file="se_solar_panel.glb" scale={1.4} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[26, 0, 14]} maxDist={140}>
+        <group position={[26, 0, 14]}>
+          <Suspense fallback={null}><GlbModel file="se_pyramid_relic.glb" scale={1.6} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[-24, 0, 18]} maxDist={140}>
+        <group position={[-24, 0, 18]} rotation={[0, 1.1, 0]}>
+          <Suspense fallback={null}><GlbModel file="se_sat_dish.glb" scale={1.2} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[0, 14, -46]} maxDist={220}>
+        <group position={[0, 14, -46]} rotation={[0, 0.4, 0.08]}>
+          <Suspense fallback={null}><GlbModel file="se_spaceship.glb" scale={1.6} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[-28, 22, -52]} maxDist={240}>
+        <group position={[-28, 22, -52]}>
+          <Suspense fallback={null}><GlbModel file="se_asteroid_02.glb" scale={1.8} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[8, 0, -14]} maxDist={120}>
+        <group position={[8, 0, -14]} rotation={[0, -0.35, 0]}>
+          <Suspense fallback={null}><GlbModel file="se_astronaut.glb" scale={1.0} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[52, 0, -34]} maxDist={180}>
+        <group position={[52, 0, -34]} rotation={[0, -0.8, 0]}>
+          <Suspense fallback={null}><GlbModel file="se_space_wlp8.glb" scale={1.25} /></Suspense>
+        </group>
+      </DistanceCull>
     </group>
   );
 }

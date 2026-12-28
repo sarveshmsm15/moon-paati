@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useMemo, useRef } from "react";
+import React, { Suspense, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
+import { GlbModel } from "@/components/game/GlbModel";
 
 export type CockpitCamMode = "first_person" | "cabin";
 
@@ -79,12 +80,11 @@ function ExteriorMissionProp({ missionId }: { missionId?: string }) {
   if (missionId === "orb_04") {
     return (
       <group ref={ref} position={[0, 1.65, -7.2]}>
+        <Suspense fallback={null}>
+          <GlbModel file="se_space_station.glb" scale={1.35} />
+        </Suspense>
         <mesh>
-          <torusGeometry args={[1.65, 0.16, 14, 32]} />
-          <meshStandardMaterial color="#cbd5e1" metalness={0.85} roughness={0.25} />
-        </mesh>
-        <mesh>
-          <torusGeometry args={[1.25, 0.05, 8, 24]} />
+          <torusGeometry args={[1.35, 0.05, 8, 24]} />
           <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={1.6} />
         </mesh>
       </group>
@@ -92,23 +92,25 @@ function ExteriorMissionProp({ missionId }: { missionId?: string }) {
   }
   if (missionId === "orb_02" || missionId === "orb_03") {
     return (
-      <group ref={ref} position={[1.4, 1.65, -6.8]}>
-        <mesh>
-          <boxGeometry args={[0.9, 0.9, 0.9]} />
-          <meshStandardMaterial color="#eab308" metalness={0.8} roughness={0.28} />
-        </mesh>
-        <mesh position={[-1.4, 0, 0]}>
-          <boxGeometry args={[1.8, 0.06, 0.72]} />
-          <meshStandardMaterial color="#1d4ed8" emissive="#1e40af" emissiveIntensity={0.45} metalness={0.75} />
-        </mesh>
-        <mesh position={[1.4, 0, 0]}>
-          <boxGeometry args={[1.8, 0.06, 0.72]} />
-          <meshStandardMaterial color="#1d4ed8" emissive="#1e40af" emissiveIntensity={0.45} metalness={0.75} />
-        </mesh>
+      <group ref={ref} position={[1.2, 1.65, -6.5]}>
+        <Suspense fallback={null}>
+          <GlbModel file="se_satellite.glb" scale={1.2} />
+        </Suspense>
       </group>
     );
   }
-  return null;
+  return (
+    <group ref={ref} position={[3.2, 2.2, -9.5]} rotation={[0.1, -0.5, 0.1]}>
+      <Suspense fallback={null}>
+        <GlbModel file="se_space_shuttle.glb" scale={1.1} />
+      </Suspense>
+      <group position={[-7.5, -0.8, -5.0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="se_asteroid_01.glb" scale={1.3} />
+        </Suspense>
+      </group>
+    </group>
+  );
 }
 
 function InteriorContent({

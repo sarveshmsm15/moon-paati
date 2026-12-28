@@ -36,5 +36,91 @@
       "license": "CC BY 4.0",
       "url": "https://sketchfab.com/"
     }
+  ],
+  "assets": [
+    {
+      "file": "se_lunar_rover.glb",
+      "title": "Lunar Rover / Lunokhod (low poly)",
+      "author": "Akimkhan (@akimkhan)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/lunar-rover-lunokhod-low-poly-74cec71e4bb54973a9d599ce1d4af8de"
+    },
+    {
+      "file": "se_space_station.glb",
+      "title": "Low Poly space station.",
+      "author": "MisterH (@TGVMisterH)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/low-poly-space-station-5b153e559fff44728e6749aab9717a7b"
+    },
+    {
+      "file": "se_satellite.glb",
+      "title": "Low Poly Satellite",
+      "author": "Rectilon (@Rectilon)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/low-poly-satellite-964642731c274468bf9f7c03dbfdb8b9"
+    },
+    {
+      "file": "se_sat_dish.glb",
+      "title": "satellite dish",
+      "author": "Karabas Studio (@Alexei777)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/satellite-dish-8f62a86c721946fda9a439b03b28a6f9"
+    },
+    {
+      "file": "se_space_wlp8.glb",
+      "title": "Space exploration [WLP series #8]",
+      "author": "Shapernode (@shapernode)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/space-exploration-wlp-series-8-91964c1ce1a34c3985b6257441efa500"
+    },
+    {
+      "file": "se_astronaut.glb",
+      "title": "LOW POLY ASTRONAUT",
+      "author": "Colin.Greenall (@Colin.Greenall)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/low-poly-astronaut-a0858f7876e1432b94c4c0571ee4e17a"
+    },
+    {
+      "file": "se_pyramid_relic.glb",
+      "title": "Pyramid Relic Sci-Fi Free",
+      "author": "AMMediaGames (@AMMediaGames)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/pyramid-relic-sci-fi-free-d7c3d3f44dea457697b116e064056dca"
+    },
+    {
+      "file": "se_solar_panel.glb",
+      "title": "Solar Panel low poly",
+      "author": "Mehdi Shahsavan (@ahmagh2e)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/solar-panel-low-poly-be81ba18edb04e03a68954d1ae680a6d"
+    },
+    {
+      "file": "se_asteroid_01.glb",
+      "title": "Asteroid 01",
+      "author": "exabyte (@Oziry)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/asteroid-01-df95d3da67aa4c769ec81394e0b0ffef"
+    },
+    {
+      "file": "se_asteroid_02.glb",
+      "title": "Asteroid low poly",
+      "author": "pasquill (@pasquill)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/asteroid-low-poly-9a43ef48a70647188576ccb5987b7e64"
+    },
+    {
+      "file": "se_space_shuttle.glb",
+      "title": "SPACE SHUTTLE",
+      "author": "DURVESH S (@durvesh123)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/space-shuttle-3d94c44b36564ffcaea1d02dff6a4c74"
+    },
+    {
+      "file": "se_spaceship.glb",
+      "title": "Low Poly Spaceship",
+      "author": "GlitchNeo (@GlitchNeo)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/low-poly-spaceship-a7cbb27449c64f7ca0fa10d7b872ba0b"
+    }
   ]
 }
