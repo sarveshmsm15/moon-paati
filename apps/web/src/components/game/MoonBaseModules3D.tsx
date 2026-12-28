@@ -156,6 +156,53 @@ function MoonBaseModules3DInner({
           <Suspense fallback={null}><GlbModel file="se_space_wlp8.glb" scale={1.25} /></Suspense>
         </group>
       </DistanceCull>
+
+      {/* Batch 2 CC BY 4.0 Sketchfab Expansion: Portals, Crystals, Mushrooms, Bots & Crates */}
+      <DistanceCull center={[0, 0, -48]} maxDist={180}>
+        <group position={[0, 0, -48]}>
+          <Suspense fallback={null}><GlbModel file="se2_stargate.glb" scale={1.3} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[-52, 0, -8]} maxDist={170}>
+        <group position={[-52, 0, -8]} rotation={[0, 1.2, 0]}>
+          <Suspense fallback={null}><GlbModel file="se2_scifi_portal.glb" scale={1.2} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[-10, 0, -18]} maxDist={130}>
+        <group position={[-10, 0, -18]} rotation={[0, 0.35, 0]}>
+          <Suspense fallback={null}><GlbModel file="se2_cute_robots.glb" scale={1.0} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[12, 0, -10]} maxDist={130}>
+        <group position={[12, 0, -10]} rotation={[0, -0.4, 0]}>
+          <Suspense fallback={null}><GlbModel file="se2_robotic_arm.glb" scale={1.1} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[22, 0, 26]} maxDist={140}>
+        <group position={[22, 0, 26]}>
+          <Suspense fallback={null}><GlbModel file="se2_purple_crystal.glb" scale={1.5} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[-22, 0, -28]} maxDist={140}>
+        <group position={[-22, 0, -28]}>
+          <Suspense fallback={null}><GlbModel file="se2_stylized_crystal.glb" scale={1.35} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[-6, 0, 14]} maxDist={120}>
+        <group position={[-6, 0, 14]}>
+          <Suspense fallback={null}><GlbModel file="se2_scifi_crate.glb" scale={1.15} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[18, 0, -30]} maxDist={140}>
+        <group position={[18, 0, -30]}>
+          <Suspense fallback={null}><GlbModel file="se2_glow_mushroom.glb" scale={1.2} /></Suspense>
+        </group>
+      </DistanceCull>
+      <DistanceCull center={[28, 0, -38]} maxDist={150}>
+        <group position={[28, 0, -38]}>
+          <Suspense fallback={null}><GlbModel file="se2_alien_mushroom.glb" scale={1.2} /></Suspense>
+        </group>
+      </DistanceCull>
     </group>
   );
 }
