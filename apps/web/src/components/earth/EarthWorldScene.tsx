@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { GlbModel } from "@/components/game/GlbModel";
 
 export interface EarthStoryObjective {
   step: number;
@@ -50,64 +51,35 @@ export const EARTH_STORY_OBJECTIVES: EarthStoryObjective[] = [
   },
 ];
 
-function WalkingCharacter({
-  color,
-  hairColor,
+function WalkingGlbNpc({
+  file,
   startPos,
   patrolRadius = 0,
   speed = 1,
+  rotY = 0,
 }: {
-  color: string;
-  hairColor: string;
+  file: string;
   startPos: [number, number, number];
   patrolRadius?: number;
   speed?: number;
+  rotY?: number;
 }) {
   const ref = useRef<THREE.Group>(null);
-  const legL = useRef<THREE.Mesh>(null);
-  const legR = useRef<THREE.Mesh>(null);
-
   useFrame(({ clock }) => {
-    if (!ref.current) return;
+    if (!ref.current || patrolRadius <= 0) return;
     const t = clock.getElapsedTime() * speed;
-    if (patrolRadius > 0) {
-      const x = startPos[0] + Math.cos(t * 0.45) * patrolRadius;
-      const z = startPos[2] + Math.sin(t * 0.45) * patrolRadius;
-      ref.current.position.set(x, 0, z);
-      ref.current.rotation.y = -t * 0.45;
-      if (legL.current && legR.current) {
-        legL.current.rotation.x = Math.sin(t * 4.5) * 0.45;
-        legR.current.rotation.x = -Math.sin(t * 4.5) * 0.45;
-      }
-    }
+    ref.current.position.set(
+      startPos[0] + Math.cos(t * 0.45) * patrolRadius,
+      Math.abs(Math.sin(t * 3.8)) * 0.08,
+      startPos[2] + Math.sin(t * 0.45) * patrolRadius
+    );
+    ref.current.rotation.y = -t * 0.45;
   });
-
   return (
-    <group ref={ref} position={startPos}>
-      {/* Legs */}
-      <mesh ref={legL} position={[-0.14, 0.45, 0]}>
-        <boxGeometry args={[0.18, 0.82, 0.18]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.7} />
-      </mesh>
-      <mesh ref={legR} position={[0.14, 0.45, 0]}>
-        <boxGeometry args={[0.18, 0.82, 0.18]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.7} />
-      </mesh>
-      {/* Torso */}
-      <mesh position={[0, 1.15, 0]} castShadow>
-        <boxGeometry args={[0.52, 0.68, 0.28]} />
-        <meshStandardMaterial color={color} roughness={0.45} metalness={0.25} />
-      </mesh>
-      {/* Head */}
-      <mesh position={[0, 1.72, 0]} castShadow>
-        <sphereGeometry args={[0.24, 14, 12]} />
-        <meshStandardMaterial color="#f5d0b5" roughness={0.6} />
-      </mesh>
-      {/* Hair */}
-      <mesh position={[0, 1.84, -0.04]}>
-        <sphereGeometry args={[0.25, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.6]} />
-        <meshStandardMaterial color={hairColor} roughness={0.75} />
-      </mesh>
+    <group ref={ref} position={startPos} rotation={[0, rotY, 0]}>
+      <Suspense fallback={null}>
+        <GlbModel file={file} scale={1} />
+      </Suspense>
     </group>
   );
 }
@@ -117,23 +89,18 @@ function PartyPup({ pos, speed }: { pos: [number, number, number]; speed: number
   useFrame(({ clock }) => {
     if (!ref.current) return;
     const t = clock.getElapsedTime() * speed;
-    ref.current.position.set(pos[0] + Math.sin(t) * 4.5, Math.abs(Math.sin(t * 5)) * 0.22, pos[2] + Math.cos(t * 0.7) * 3.5);
+    ref.current.position.set(
+      pos[0] + Math.sin(t) * 4.5,
+      Math.abs(Math.sin(t * 5.2)) * 0.24,
+      pos[2] + Math.cos(t * 0.7) * 3.5
+    );
     ref.current.rotation.y = Math.atan2(Math.cos(t) * 4.5, -Math.sin(t * 0.7) * 2.45);
   });
   return (
     <group ref={ref} position={pos}>
-      <mesh position={[0, 0.28, 0]}>
-        <boxGeometry args={[0.32, 0.28, 0.56]} />
-        <meshStandardMaterial color="#f59e0b" roughness={0.8} />
-      </mesh>
-      <mesh position={[0, 0.44, 0.3]}>
-        <sphereGeometry args={[0.17, 10, 10]} />
-        <meshStandardMaterial color="#fbbf24" roughness={0.8} />
-      </mesh>
-      <mesh position={[0, 0.48, -0.32]} rotation={[0.6, 0, 0]}>
-        <boxGeometry args={[0.07, 0.26, 0.07]} />
-        <meshStandardMaterial color="#d97706" />
-      </mesh>
+      <Suspense fallback={null}>
+        <GlbModel file="ec_puppy.glb" scale={1} />
+      </Suspense>
     </group>
   );
 }
@@ -158,26 +125,13 @@ function EarthCityWorld({
   const velYRef = useRef(0);
   const rotYRef = useRef(Math.PI);
   const syncRef = useRef(0);
-  const camYaw = useRef(0);
   const beaconRef = useRef<THREE.Mesh>(null);
 
-  const buildings = useMemo(
-    () => [
-      { pos: [-38, 14, -18] as [number, number, number], size: [12, 28, 12] as [number, number, number], col: "#1e293b" },
-      { pos: [-38, 10, 16] as [number, number, number], size: [14, 20, 10] as [number, number, number], col: "#334155" },
-      { pos: [40, 18, -22] as [number, number, number], size: [14, 36, 14] as [number, number, number], col: "#0f172a" },
-      { pos: [42, 11, 14] as [number, number, number], size: [12, 22, 12] as [number, number, number], col: "#1e3a8a" },
-      { pos: [-18, 15, -56] as [number, number, number], size: [16, 30, 12] as [number, number, number], col: "#0f172a" },
-      { pos: [20, 16, -58] as [number, number, number], size: [16, 32, 12] as [number, number, number], col: "#1e293b" },
-    ],
-    []
-  );
-
-  const trees = useMemo<[number, number][]>(
+  const palms = useMemo<[number, number][]>(
     () => [
       [-10, -10], [10, -10], [-10, 8], [10, 8],
       [-20, -28], [20, -28], [-22, 22], [22, 24],
-      [-14, -38], [14, -38], [30, 2], [-30, 2],
+      [-14, -38], [14, -38],
     ],
     []
   );
@@ -214,12 +168,12 @@ function EarthCityWorld({
       rotYRef.current = Math.atan2(v.x, v.z);
     }
 
-    // TRUE EARTH 1G GRAVITY (-9.81 m/s² -> snappy, grounded, zero floating!)
+    // TRUE EARTH 1G GRAVITY (grounded walking/running & crisp jump — NO floating!)
     if ((k[" "] || touchJump) && posRef.current.y <= 0.02) {
-      velYRef.current = 5.4;
+      velYRef.current = 5.6;
     }
     if (posRef.current.y > 0 || velYRef.current > 0) {
-      velYRef.current -= 16.5 * dt; // crisp Earth game gravity feel
+      velYRef.current -= 16.5 * dt;
       posRef.current.y = Math.max(0, posRef.current.y + velYRef.current * dt);
       if (posRef.current.y === 0 && velYRef.current < 0) velYRef.current = 0;
     }
@@ -229,14 +183,9 @@ function EarthCityWorld({
       playerRef.current.rotation.y = rotYRef.current;
     }
 
-    // Smooth third-person follow camera
-    const desired = new THREE.Vector3(
-      posRef.current.x + Math.sin(camYaw.current) * 0,
-      posRef.current.y + 4.8,
-      posRef.current.z + 9.2
-    );
+    const desired = new THREE.Vector3(posRef.current.x, posRef.current.y + 4.2, posRef.current.z + 8.6);
     camera.position.lerp(desired, 1 - Math.exp(-8 * dt));
-    camera.lookAt(posRef.current.x, posRef.current.y + 1.5, posRef.current.z - 2.0);
+    camera.lookAt(posRef.current.x, posRef.current.y + 1.4, posRef.current.z - 1.5);
 
     if (beaconRef.current) {
       beaconRef.current.rotation.y += dt * 1.9;
@@ -258,9 +207,9 @@ function EarthCityWorld({
     <group>
       {/* Bright Daylight Golden-Hour Earth Sky */}
       <color attach="background" args={["#38bdf8"]} />
-      <fog attach="fog" args={["#7dd3fc", 65, 180]} />
-      <ambientLight intensity={0.68} color="#fef3c7" />
-      <directionalLight position={[35, 55, 25]} intensity={1.9} color="#fff7ed" castShadow />
+      <fog attach="fog" args={["#bae6fd", 65, 180]} />
+      <ambientLight intensity={0.78} color="#fef3c7" />
+      <directionalLight position={[35, 55, 25]} intensity={2.0} color="#fff7ed" castShadow />
 
       {/* Lush Green Park Ground + Paved Boulevard */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -276,20 +225,27 @@ function EarthCityWorld({
         <meshStandardMaterial color="#475569" roughness={0.85} />
       </mesh>
 
-      {/* Love Park Glowing Heart Fountain */}
+      {/* Real Sketchfab Stylized Love Park Fountain + Glowing Heart Arch */}
       <group position={[0, 0, -18]}>
-        <mesh position={[0, 0.35, 0]}>
-          <cylinderGeometry args={[4.2, 4.6, 0.7, 24]} />
-          <meshStandardMaterial color="#e2e8f0" roughness={0.3} />
+        <Suspense fallback={null}><GlbModel file="ec_fountain.glb" scale={1} /></Suspense>
+        <mesh position={[0, 3.6, 0]}>
+          <torusGeometry args={[1.05, 0.14, 12, 24]} />
+          <meshStandardMaterial color="#f43f5e" emissive="#f43f5e" emissiveIntensity={1.2} />
         </mesh>
-        <mesh position={[0, 0.72, 0]}>
-          <cylinderGeometry args={[3.6, 3.6, 0.08, 24]} />
-          <meshStandardMaterial color="#0ea5e9" emissive="#38bdf8" emissiveIntensity={0.4} roughness={0.1} />
-        </mesh>
-        <mesh position={[0, 2.2, 0]}>
-          <torusGeometry args={[1.1, 0.16, 12, 24]} />
-          <meshStandardMaterial color="#f43f5e" emissive="#f43f5e" emissiveIntensity={1.1} />
-        </mesh>
+      </group>
+
+      {/* Real Sketchfab Futuristic City Skylines */}
+      <group position={[-36, 0, -14]} rotation={[0, 0.6, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec_city_pack.glb" scale={1} /></Suspense>
+      </group>
+      <group position={[36, 0, -24]} rotation={[0, -0.5, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec_metropolis.glb" scale={1} /></Suspense>
+      </group>
+      <group position={[36, 0, 16]}>
+        <Suspense fallback={null}><GlbModel file="ec_shiny_bldg.glb" scale={1} /></Suspense>
+      </group>
+      <group position={[-36, 0, 18]} rotation={[0, Math.PI, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec_shiny_bldg.glb" scale={1} /></Suspense>
       </group>
 
       {/* Wildarion Spaceport Launch Arch */}
@@ -308,39 +264,46 @@ function EarthCityWorld({
         </mesh>
       </group>
 
-      {/* Futuristic City Skyscrapers */}
-      {buildings.map((b, i) => (
-        <mesh key={i} position={b.pos} castShadow receiveShadow>
-          <boxGeometry args={b.size} />
-          <meshStandardMaterial color={b.col} metalness={0.55} roughness={0.3} />
-        </mesh>
+      {/* Coconut Palms & Bamboo Bushes */}
+      {palms.map(([x, z], i) => (
+        <group key={i} position={[x, 0, z]} rotation={[0, i * 0.9, 0]}>
+          <Suspense fallback={null}><GlbModel file="ec_palm_tree.glb" scale={1} /></Suspense>
+        </group>
       ))}
-
-      {/* Park Trees */}
-      {trees.map(([x, z], i) => (
-        <group key={i} position={[x, 0, z]}>
-          <mesh position={[0, 1.4, 0]}>
-            <cylinderGeometry args={[0.25, 0.35, 2.8, 8]} />
-            <meshStandardMaterial color="#78350f" roughness={0.9} />
-          </mesh>
-          <mesh position={[0, 3.6, 0]}>
-            <coneGeometry args={[1.8, 3.2, 10]} />
-            <meshStandardMaterial color="#15803d" roughness={0.85} />
-          </mesh>
+      {[[-14, -22], [14, -22], [-18, 4], [18, 4]].map(([x, z], i) => (
+        <group key={`bm_${i}`} position={[x, 0, z]}>
+          <Suspense fallback={null}><GlbModel file="ec_bamboo.glb" scale={1} /></Suspense>
         </group>
       ))}
 
-      {/* Heroine LOSH (Player-Controlled, Grounded in 1G Earth Gravity!) */}
+      {/* Futuristic Sci-Fi Cars, Park Benches & Solar LED Street Lights */}
+      <group position={[-8.5, 0, -6]} rotation={[0, 0.25, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec_scifi_car.glb" scale={1} /></Suspense>
+      </group>
+      <group position={[9.5, 0, -24]} rotation={[0, -1.5, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec_scifi_car.glb" scale={1} /></Suspense>
+      </group>
+      {[[-7, -14], [7, -14]].map(([x, z], i) => (
+        <group key={`b_${i}`} position={[x, 0, z]} rotation={[0, i === 0 ? 1.57 : -1.57, 0]}>
+          <Suspense fallback={null}><GlbModel file="ec_bench.glb" scale={1} /></Suspense>
+        </group>
+      ))}
+      {[[-6.5, -2], [6.5, -2], [-6.5, -30], [6.5, -30]].map(([x, z], i) => (
+        <group key={`l_${i}`} position={[x, 0, z]} rotation={[0, i % 2 === 0 ? 0 : Math.PI, 0]}>
+          <Suspense fallback={null}><GlbModel file="ec_street_light.glb" scale={1} /></Suspense>
+        </group>
+      ))}
+
+      {/* Playable Heroine LOSH (Real Sketchfab CC BY 4.0 3D Model!) */}
       <group ref={playerRef} position={[0, 0, 6]}>
-        <WalkingCharacter color="#ec4899" hairColor="#1e1b4b" startPos={[0, 0, 0]} />
+        <Suspense fallback={null}><GlbModel file="ec_losh_girl.glb" scale={1} /></Suspense>
       </group>
 
       {/* Partner Kaelen Vance + Walking City Girls & Citizens */}
-      <WalkingCharacter color="#0ea5e9" hairColor="#0f172a" startPos={[2.2, 0, -15]} />
-      <WalkingCharacter color="#a855f7" hairColor="#451a03" startPos={[-12, 0, -8]} patrolRadius={5} speed={1.1} />
-      <WalkingCharacter color="#f43f5e" hairColor="#18181b" startPos={[14, 0, 6]} patrolRadius={6} speed={0.95} />
-      <WalkingCharacter color="#22c55e" hairColor="#3b0764" startPos={[16, 0, -24]} patrolRadius={4.5} speed={1.2} />
-      <WalkingCharacter color="#f59e0b" hairColor="#0f172a" startPos={[-18, 0, 10]} patrolRadius={5.5} speed={1.0} />
+      <WalkingGlbNpc file="ec_kaelen_boy.glb" startPos={[2.4, 0, -15]} rotY={-0.35} />
+      <WalkingGlbNpc file="ec_city_girl_2.glb" startPos={[-12, 0, -8]} patrolRadius={5} speed={1.1} />
+      <WalkingGlbNpc file="ec_city_girl_2.glb" startPos={[14, 0, 6]} patrolRadius={6} speed={0.95} />
+      <WalkingGlbNpc file="ec_losh_girl.glb" startPos={[18, 0, -24]} patrolRadius={4.5} speed={1.15} />
 
       {/* Party Pups running around the plaza */}
       <PartyPup pos={[4, 0, -12]} speed={1.4} />
@@ -372,7 +335,7 @@ export default function EarthWorldScene(props: {
   onReachObjective: (step: number) => void;
 }) {
   return (
-    <Canvas shadows camera={{ position: [0, 4.8, 15.2], fov: 54, near: 0.2, far: 300 }} dpr={[1, 1.5]}>
+    <Canvas shadows camera={{ position: [0, 4.2, 14.6], fov: 54, near: 0.2, far: 300 }} dpr={[1, 1.5]}>
       <EarthCityWorld {...props} />
     </Canvas>
   );
