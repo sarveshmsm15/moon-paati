@@ -114,14 +114,35 @@ export default function EarthStoryPage() {
         onReachObjective={handleReach}
       />
 
-      {/* Top Story HUD */}
+      {/* Top Story HUD + Earth City Minimap */}
       <div className="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-        <div className="pointer-events-auto rounded-2xl bg-[#070b14]/88 border border-pink-400/45 px-3.5 py-2 backdrop-blur-md text-white max-w-[260px]">
-          <div className="text-[9px] font-extrabold uppercase tracking-widest text-pink-300">
-            LOSH • Earth Story ({step}/{EARTH_STORY_OBJECTIVES.length}) • 1G
+        <div className="flex items-start gap-2.5">
+          {/* Live Earth City Radar Minimap */}
+          <div className="pointer-events-auto relative w-[104px] h-[104px] sm:w-[126px] sm:h-[126px] rounded-2xl overflow-hidden border-2 border-pink-400/60 bg-[#0c2918]/90 shadow-xl backdrop-blur-md shrink-0">
+            <svg viewBox="-60 -60 120 120" className="w-full h-full block">
+              <rect x="-60" y="-60" width="120" height="120" fill="#14532d" opacity="0.55" />
+              <rect x="-6" y="-60" width="12" height="120" fill="#334155" />
+              <rect x="-45" y="-23" width="90" height="10" fill="#475569" />
+              <circle cx="0" cy="-18" r="4.5" fill="#f43f5e" />
+              <circle cx="26" cy="-10" r="3" fill="#f59e0b" />
+              <circle cx="-32" cy="10" r="3" fill="#38bdf8" />
+              <circle cx="0" cy="-46" r="3.5" fill="#cbd5e1" />
+              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="5" fill="none" stroke="#facc15" strokeWidth="1.6" />
+              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="2.2" fill="#facc15" />
+              <circle cx={pos.x} cy={pos.z} r="3.2" fill="#ec4899" stroke="#ffffff" strokeWidth="1.2" />
+            </svg>
+            <div className="absolute bottom-0 inset-x-0 bg-black/75 text-[8px] font-bold uppercase tracking-wider text-center text-pink-200 py-0.5">
+              Earth City • 1G
+            </div>
           </div>
-          <div className="text-xs font-bold mt-0.5">{currentObj.title}</div>
-          <div className="text-[10px] text-sky-300 font-mono">{dist}m ahead • Drag 360° • Scroll Zoom • WASD</div>
+
+          <div className="pointer-events-auto rounded-2xl bg-[#070b14]/88 border border-pink-400/45 px-3.5 py-2 backdrop-blur-md text-white max-w-[230px] sm:max-w-[260px]">
+            <div className="text-[9px] font-extrabold uppercase tracking-widest text-pink-300">
+              LOSH • Earth Story ({step}/{EARTH_STORY_OBJECTIVES.length}) • 1G
+            </div>
+            <div className="text-xs font-bold mt-0.5">{currentObj.title}</div>
+            <div className="text-[10px] text-sky-300 font-mono">{dist}m ahead • Drag 360° • Scroll Zoom • WASD</div>
+          </div>
         </div>
 
         <div className="pointer-events-auto flex items-center gap-2">

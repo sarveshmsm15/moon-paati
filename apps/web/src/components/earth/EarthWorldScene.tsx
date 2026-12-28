@@ -2,8 +2,10 @@
 
 import React, { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
+import { getAssetPath } from "@/lib/assetPath";
 
 export interface EarthStoryObjective {
   step: number;
@@ -71,6 +73,57 @@ export const EARTH_STORY_OBJECTIVES: EarthStoryObjective[] = [
     pos: [0, 0, -46],
   },
 ];
+
+function LoshHumanModel({ isMoving, isSprinting }: { isMoving: boolean; isSprinting: boolean }) {
+  const url = getAssetPath("/models/ec_losh_girl.glb");
+  const { scene, animations } = useGLTF(url);
+  const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+  const bodyRef = useRef<THREE.Group>(null);
+  const stridePhase = useRef(0);
+
+  const cloned = useMemo(() => scene.clone(true), [scene]);
+
+  useEffect(() => {
+    if (!animations || animations.length === 0) return;
+    const mixer = new THREE.AnimationMixer(cloned);
+    mixerRef.current = mixer;
+    const walkClip =
+      animations.find((c) => /walk|run|move/i.test(c.name)) ?? animations[0];
+    const action = mixer.clipAction(walkClip);
+    action.play();
+    return () => {
+      mixer.stopAllAction();
+      mixerRef.current = null;
+    };
+  }, [cloned, animations]);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    if (mixerRef.current) {
+      mixerRef.current.update(isMoving ? dt * (isSprinting ? 1.5 : 1.0) : dt * 0.15);
+    }
+    if (!bodyRef.current) return;
+    if (isMoving) {
+      const freq = isSprinting ? 13.5 : 9.2;
+      stridePhase.current += dt * freq;
+      // Realistic human walking stride: vertical step bounce, natural hip sway & slight forward lean
+      bodyRef.current.position.y = Math.abs(Math.sin(stridePhase.current)) * (isSprinting ? 0.09 : 0.055);
+      bodyRef.current.rotation.z = Math.sin(stridePhase.current) * 0.045;
+      bodyRef.current.rotation.x = isSprinting ? 0.12 : 0.06;
+    } else {
+      stridePhase.current += dt * 2.2;
+      bodyRef.current.position.y = Math.sin(stridePhase.current) * 0.012;
+      bodyRef.current.rotation.z *= 0.85;
+      bodyRef.current.rotation.x *= 0.85;
+    }
+  });
+
+  return (
+    <group ref={bodyRef}>
+      <primitive object={cloned} />
+    </group>
+  );
+}
 
 function WalkingGlbNpc({
   file,
@@ -154,6 +207,10 @@ function EarthCityWorld({
   const isDragging = useRef(false);
   const lastMouse = useRef({ x: 0, y: 0 });
   const pinchDist = useRef<number | null>(null);
+  const isMovingRef = useRef(false);
+  const isSprintingRef = useRef(false);
+  const [animMoving, setAnimMoving] = React.useState(false);
+  const [animSprinting, setAnimSprinting] = React.useState(false);
   const pinchStartZoom = useRef(8.6);
 
   const palms = useMemo<[number, number][]>(
@@ -249,7 +306,16 @@ function EarthCityWorld({
     if (k["d"] || k["arrowright"]) mx += 1;
 
     const moving = Math.abs(mx) > 0.05 || Math.abs(mz) > 0.05;
-    const speed = k["shift"] ? 13.5 : 8.5;
+    const sprinting = Boolean(k["shift"]);
+    if (moving !== isMovingRef.current) {
+      isMovingRef.current = moving;
+      setAnimMoving(moving);
+    }
+    if (sprinting !== isSprintingRef.current) {
+      isSprintingRef.current = sprinting;
+      setAnimSprinting(sprinting);
+    }
+    const speed = sprinting ? 13.5 : 8.5;
     if (moving) {
       const v = new THREE.Vector3(mx, 0, mz).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw.current);
       posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -52, 52);
@@ -389,9 +455,11 @@ function EarthCityWorld({
         </group>
       ))}
 
-      {/* Playable Heroine LOSH (Real Sketchfab CC BY 4.0 3D Model!) */}
+      {/* Playable Heroine LOSH (Real Sketchfab / Meshy Human Model with Walking Stride!) */}
       <group ref={playerRef} position={[0, 0, 6]}>
-        <Suspense fallback={null}><GlbModel file="ec_losh_girl.glb" scale={1} /></Suspense>
+        <Suspense fallback={null}>
+          <LoshHumanModel isMoving={animMoving} isSprinting={animSprinting} />
+        </Suspense>
       </group>
 
       {/* Partner Kaelen Vance + Walking City Girls & Citizens */}
@@ -438,6 +506,62 @@ function EarthCityWorld({
       <group position={[-15, 0, -44]}>
         <Suspense fallback={null}><GlbModel file="ec2_helipad.glb" scale={1} /></Suspense>
       </group>
+
+      {/* Batch 7 (28 Verified CC BY 4.0 GLBs): Realtime Grass, HD Roads, Houses, Shops, Vehicles, NPCs & Pets */}
+      {/* Realtime Grass Patches across Earth Park */}
+      {[[-16, -8], [16, -8], [-20, 12], [20, 12], [-28, -32], [28, -32]].map(([x, z], i) => (
+        <group key={`gr_${i}`} position={[x, 0, z]}>
+          <Suspense fallback={null}><GlbModel file="ec3_grass.glb" scale={1} /></Suspense>
+        </group>
+      ))}
+      {/* HD Road & American Road Strips */}
+      {[[-2, 0, -6], [-2, 0, -28], [-2, 0, 16]].map(([x, y, z], i) => (
+        <group key={`rd_${i}`} position={[x, y + 0.04, z]}>
+          <Suspense fallback={null}><GlbModel file="ec3_road_hd.glb" scale={1} /></Suspense>
+        </group>
+      ))}
+      <group position={[22, 0.04, -18]} rotation={[0, 1.57, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec3_american_road.glb" scale={1} /></Suspense>
+      </group>
+      <group position={[-22, 0.04, -18]} rotation={[0, 1.57, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec3_american_road.glb" scale={1} /></Suspense>
+      </group>
+
+      {/* Earth City Buildings, Hospital, Apartments & Autumn Villa */}
+      <group position={[-26, 0, -36]}><Suspense fallback={null}><GlbModel file="ec3_autumn_house.glb" scale={1} /></Suspense></group>
+      <group position={[42, 0, -6]}><Suspense fallback={null}><GlbModel file="ec3_city_bldgs.glb" scale={1} /></Suspense></group>
+      <group position={[-42, 0, -4]}><Suspense fallback={null}><GlbModel file="ec3_hospital.glb" scale={1} /></Suspense></group>
+      <group position={[28, 0, 30]}><Suspense fallback={null}><GlbModel file="ec3_apartments.glb" scale={1} /></Suspense></group>
+
+      {/* Park Nature, Playground, Flower Beds & Plaza Statue */}
+      <group position={[18, 0, -36]}><Suspense fallback={null}><GlbModel file="ec3_tree.glb" scale={1} /></Suspense></group>
+      <group position={[-18, 0, 28]}><Suspense fallback={null}><GlbModel file="ec3_playground.glb" scale={1} /></Suspense></group>
+      <group position={[4, 0, -14]}><Suspense fallback={null}><GlbModel file="ec3_flower_bed.glb" scale={1} /></Suspense></group>
+      <group position={[-4, 0, -14]}><Suspense fallback={null}><GlbModel file="ec3_flower_bed.glb" scale={1} /></Suspense></group>
+      <group position={[-12, 0, -18]}><Suspense fallback={null}><GlbModel file="ec3_statue.glb" scale={1} /></Suspense></group>
+
+      {/* Street Vehicles, Bicycle, Helicopter & Airplane */}
+      <group position={[4.5, 0, -10]}><Suspense fallback={null}><GlbModel file="ec3_car_neg.glb" scale={1} /></Suspense></group>
+      <group position={[-4.5, 0, -32]}><Suspense fallback={null}><GlbModel file="ec3_car_sw.glb" scale={1} /></Suspense></group>
+      <group position={[12, 0, -20]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="ec3_taxi.glb" scale={1} /></Suspense></group>
+      <group position={[-15, 0, -20]} rotation={[0, -1.57, 0]}><Suspense fallback={null}><GlbModel file="ec3_cop_car.glb" scale={1} /></Suspense></group>
+      <group position={[7.5, 0, 2]}><Suspense fallback={null}><GlbModel file="ec3_bicycle.glb" scale={1} /></Suspense></group>
+      <group position={[-15, 0.3, -44]}><Suspense fallback={null}><GlbModel file="ec3_helicopter.glb" scale={1} /></Suspense></group>
+      <group position={[16, 18, -32]} rotation={[0, -0.6, 0.1]}><Suspense fallback={null}><GlbModel file="ec3_plane.glb" scale={1} /></Suspense></group>
+
+      {/* Restaurants, Ice Cream, Hot Dog, Billboards & Street Props */}
+      <group position={[-22, 0, 18]}><Suspense fallback={null}><GlbModel file="ec3_fast_food.glb" scale={1} /></Suspense></group>
+      <group position={[10, 0, 12]}><Suspense fallback={null}><GlbModel file="ec3_ice_cream.glb" scale={1} /></Suspense></group>
+      <group position={[-10, 0, 12]}><Suspense fallback={null}><GlbModel file="ec3_hot_dog.glb" scale={1} /></Suspense></group>
+      <group position={[14, 0, -2]}><Suspense fallback={null}><GlbModel file="ec3_billboard.glb" scale={1} /></Suspense></group>
+      <group position={[-14, 0, -2]}><Suspense fallback={null}><GlbModel file="ec3_street_props.glb" scale={1} /></Suspense></group>
+
+      {/* Walking Citizens & Pets */}
+      <WalkingGlbNpc file="ec3_couple_walk.glb" startPos={[8, 0, -24]} patrolRadius={3.5} speed={0.8} />
+      <WalkingGlbNpc file="ec3_chibi_walk.glb" startPos={[-10, 0, 4]} patrolRadius={4.0} speed={1.0} />
+      <WalkingGlbNpc file="ec3_lp_man.glb" startPos={[12, 0, 22]} patrolRadius={3.2} speed={0.9} />
+      <WalkingGlbNpc file="ec3_kiwi_run.glb" startPos={[-8, 0, -26]} patrolRadius={3.0} speed={1.4} />
+      <WalkingGlbNpc file="ec3_doggy.glb" startPos={[6, 0, 10]} patrolRadius={3.8} speed={1.3} />
 
       {/* Active Golden Story Objective Beacon */}
       {objective && (

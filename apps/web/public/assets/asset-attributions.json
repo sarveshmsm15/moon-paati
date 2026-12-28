@@ -576,6 +576,202 @@
       "author": "muhammad.rihca",
       "license": "CC BY 4.0",
       "url": "https://sketchfab.com/3d-models/helicopter-land-helipad-heliport-a5e243b943dc46a6b841a9460d7d5880"
+    },
+    {
+      "file": "ec3_grass.glb",
+      "title": "Realtime Grass",
+      "author": "mfhscoobydoo",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/realtime-grass-07d38555cae844f7abdeace9d19c4777"
+    },
+    {
+      "file": "ec3_road_hd.glb",
+      "title": "Road HD",
+      "author": "Raph3D (@anndaniau)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/road-hd-61298979049d414082e004c20945bca8"
+    },
+    {
+      "file": "ec3_american_road.glb",
+      "title": "American Road",
+      "author": "jimbogies",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/american-road-179a1e6a0a154031a60f300fc73d9dd8"
+    },
+    {
+      "file": "ec3_autumn_house.glb",
+      "title": "Autumn House",
+      "author": "Zhenya (@zhenyarech)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/autumn-house-52772448c62348e0a4951b51758d5587"
+    },
+    {
+      "file": "ec3_city_bldgs.glb",
+      "title": "Low-poly City Buildings",
+      "author": "smooth998",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/low-poly-city-buildings-e0209ac5bb684d2d85e5ade96c92d2ff"
+    },
+    {
+      "file": "ec3_hospital.glb",
+      "title": "Hospital",
+      "author": "VertexForge (@prankscare99)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/hospital-06ef9c5578aa4fd4814986b31d2165f1"
+    },
+    {
+      "file": "ec3_apartments.glb",
+      "title": "Contemporary Apartments 2 B",
+      "author": "Lost Gecko (@Lost_Gecko)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/contemporary-apartments-2-b-0d928b4f665e4803adec4e80cec70ac1"
+    },
+    {
+      "file": "ec3_tree.glb",
+      "title": "Tree",
+      "author": "DJMaesen (@bumstrum)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/tree-a2a6237a270840e198cc7db1c47f1ef7"
+    },
+    {
+      "file": "ec3_playground.glb",
+      "title": "Low Poly Kids Playground",
+      "author": "99.Miles",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/low-poly-kids-playground-61c6f6f70db14bbb89ecdfa04b99bbc6"
+    },
+    {
+      "file": "ec3_flower_bed.glb",
+      "title": "Low Poly Flower Bed",
+      "author": "rosiejarvis",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/low-poly-flower-bed-d400a85b208d40caa572cd5329ab8fbb"
+    },
+    {
+      "file": "ec3_statue.glb",
+      "title": "Statue",
+      "author": "DJMaesen (@bumstrum)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/statue-ecd586875a8845cebb74aa9ea11756ed"
+    },
+    {
+      "file": "ec3_car_neg.glb",
+      "title": "Negotiator '80",
+      "author": "Daniel Zhabotinsky",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/negotiator-80-low-poly-model-892b2684fb37442299bfad9222cf331c"
+    },
+    {
+      "file": "ec3_car_sw.glb",
+      "title": "Fairheaven SW '84",
+      "author": "Daniel Zhabotinsky",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/fairheaven-sw-84-low-poly-model-aa0becb6e854422596cac6b21bf79787"
+    },
+    {
+      "file": "ec3_taxi.glb",
+      "title": "Canyon '75 Taxi",
+      "author": "Daniel Zhabotinsky",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/canyon-75-taxi-low-poly-model-9e8f92a215784f3d8aaaaeab1bef54c4"
+    },
+    {
+      "file": "ec3_cop_car.glb",
+      "title": "Fairheaven LT '80 Cop Cruiser",
+      "author": "Daniel Zhabotinsky",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/fairheaven-lt-80-cop-cruiser-low-poly-model-61766c1e6e1e4b2b803c174f33433a74"
+    },
+    {
+      "file": "ec3_bicycle.glb",
+      "title": "Low poly bicycle",
+      "author": "takeawalk",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/low-poly-bicycle-0f35b95712d44704a5521829a5ebdb42"
+    },
+    {
+      "file": "ec3_helicopter.glb",
+      "title": "Little Bird MH-6",
+      "author": "A.I.R (@air3ddd)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/little-bird-mh-6-low-poly-ef76ba2bdb3d428a8dfb1bc0adc5aee8"
+    },
+    {
+      "file": "ec3_plane.glb",
+      "title": "Cartoon Plane",
+      "author": "antonmoek",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/cartoon-plane-f312ec9f87794bdd83630a3bc694d8ea"
+    },
+    {
+      "file": "ec3_fast_food.glb",
+      "title": "Evos Fast Food Service",
+      "author": "erkinxudjaevn",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/evos-fast-food-service-68752437ac684ab19f82bfb7631f8472"
+    },
+    {
+      "file": "ec3_ice_cream.glb",
+      "title": "Ice Cream Cart",
+      "author": "tylerlherring",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/ice-cream-cart-4db2e349882a49e0b73e259d73257165"
+    },
+    {
+      "file": "ec3_billboard.glb",
+      "title": "Low-poly Billboard Pack",
+      "author": "staticcc",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/low-poly-billboard-pack-f5da73b8050a4e7d9fce53b6171ccbc7"
+    },
+    {
+      "file": "ec3_street_props.glb",
+      "title": "Urban Street Props Pack",
+      "author": "S1lMoon (@s1lmoon)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/low-poly-urban-street-props-pack-ps1-style-381b65d98a5b4e3886ac2acace7e5c74"
+    },
+    {
+      "file": "ec3_hot_dog.glb",
+      "title": "New York Hot Dog Cart",
+      "author": "Outlier Spa (@outlier_spa)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/new-york-hot-dog-cart-d363905ab6db442789acf06e031e2b21"
+    },
+    {
+      "file": "ec3_couple_walk.glb",
+      "title": "Man Woman Walk",
+      "author": "Iko Nia (@iko.gazette)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/man-woman-walk-bbaa566445074509a32ef5059a9d0bc2"
+    },
+    {
+      "file": "ec3_chibi_walk.glb",
+      "title": "Chibi Bald Business man walk",
+      "author": "sameka",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/chibi-bald-business-man-walk-09b57673f1764047bbf67a143932c45f"
+    },
+    {
+      "file": "ec3_lp_man.glb",
+      "title": "Low-poly Man",
+      "author": "Razvan Savescu (@razvansavescu)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/low-poly-man-7b93db2d46d847f191cf5e841b322856"
+    },
+    {
+      "file": "ec3_kiwi_run.glb",
+      "title": "Low Poly Kiwi Run",
+      "author": "naomimoore",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/low-poly-kiwi-run-c76188eb5b954ef3b88293ab21b9093d"
+    },
+    {
+      "file": "ec3_doggy.glb",
+      "title": "Low poly doggy",
+      "author": "Joe McDowall (@joboto)",
+      "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/low-poly-doggy-1c8c763518ab4751bfcddf0b6a34011a"
     }
   ]
 }
