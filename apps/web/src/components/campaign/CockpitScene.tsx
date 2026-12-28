@@ -81,7 +81,7 @@ function ExteriorMissionProp({ missionId }: { missionId?: string }) {
     return (
       <group ref={ref} position={[0, 1.65, -7.2]}>
         <Suspense fallback={null}>
-          <GlbModel file="se_space_station.glb" scale={1.35} />
+          <GlbModel file="se_space_station.glb" scale={1} />
         </Suspense>
         <mesh>
           <torusGeometry args={[1.35, 0.05, 8, 24]} />
@@ -94,7 +94,7 @@ function ExteriorMissionProp({ missionId }: { missionId?: string }) {
     return (
       <group ref={ref} position={[1.2, 1.65, -6.5]}>
         <Suspense fallback={null}>
-          <GlbModel file="se_satellite.glb" scale={1.2} />
+          <GlbModel file="se_satellite.glb" scale={1} />
         </Suspense>
       </group>
     );
@@ -102,11 +102,11 @@ function ExteriorMissionProp({ missionId }: { missionId?: string }) {
   return (
     <group ref={ref} position={[3.2, 2.2, -9.5]} rotation={[0.1, -0.5, 0.1]}>
       <Suspense fallback={null}>
-        <GlbModel file="se_space_shuttle.glb" scale={1.1} />
+        <GlbModel file="se_space_shuttle.glb" scale={1} />
       </Suspense>
       <group position={[-7.5, -0.8, -5.0]}>
         <Suspense fallback={null}>
-          <GlbModel file="se_asteroid_01.glb" scale={1.3} />
+          <GlbModel file="se_asteroid_01.glb" scale={1} />
         </Suspense>
       </group>
     </group>

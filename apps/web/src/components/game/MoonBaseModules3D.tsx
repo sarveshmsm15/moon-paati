@@ -115,10 +115,10 @@ function OrbitingSkyFleet() {
   return (
     <group>
       <group ref={ref}>
-        <Suspense fallback={null}><GlbModel file="se_spaceship.glb" scale={1.55} /></Suspense>
+        <Suspense fallback={null}><GlbModel file="se_spaceship.glb" scale={1} /></Suspense>
       </group>
       <group ref={satRef}>
-        <Suspense fallback={null}><GlbModel file="se_satellite.glb" scale={1.3} /></Suspense>
+        <Suspense fallback={null}><GlbModel file="se_satellite.glb" scale={1} /></Suspense>
       </group>
     </group>
   );
@@ -151,89 +151,89 @@ function MoonBaseModules3DInner({
       {/* Newly downloaded & Blender-optimized CC BY 4.0 Sketchfab Space Expansion Showcase */}
       <DistanceCull center={[-14, 0, 22]} maxDist={140}>
         <group position={[-14, 0, 22]} rotation={[0, 0.7, 0]}>
-          <Suspense fallback={null}><GlbModel file="se_lunar_rover.glb" scale={1.15} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se_lunar_rover.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[16, 0, -20]} maxDist={140}>
         <group position={[16, 0, -20]} rotation={[0, -0.5, 0]}>
-          <Suspense fallback={null}><GlbModel file="se_solar_panel.glb" scale={1.4} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se_solar_panel.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[26, 0, 14]} maxDist={140}>
         <group position={[26, 0, 14]}>
-          <Suspense fallback={null}><GlbModel file="se_pyramid_relic.glb" scale={1.6} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se_pyramid_relic.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[-24, 0, 18]} maxDist={140}>
         <group position={[-24, 0, 18]} rotation={[0, 1.1, 0]}>
-          <Suspense fallback={null}><GlbModel file="se_sat_dish.glb" scale={1.2} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se_sat_dish.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[0, 14, -46]} maxDist={220}>
         <group position={[0, 14, -46]} rotation={[0, 0.4, 0.08]}>
-          <Suspense fallback={null}><GlbModel file="se_spaceship.glb" scale={1.6} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se_spaceship.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[-28, 22, -52]} maxDist={240}>
         <group position={[-28, 22, -52]}>
-          <Suspense fallback={null}><GlbModel file="se_asteroid_02.glb" scale={1.8} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se_asteroid_02.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[8, 0, -14]} maxDist={120}>
         <group position={[8, 0, -14]} rotation={[0, -0.35, 0]}>
-          <Suspense fallback={null}><GlbModel file="se_astronaut.glb" scale={1.0} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se_astronaut.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[52, 0, -34]} maxDist={180}>
         <group position={[52, 0, -34]} rotation={[0, -0.8, 0]}>
-          <Suspense fallback={null}><GlbModel file="se_space_wlp8.glb" scale={1.25} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se_space_wlp8.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
 
       {/* Batch 2 CC BY 4.0 Sketchfab Expansion: Portals, Crystals, Mushrooms, Bots & Crates */}
       <DistanceCull center={[0, 0, -48]} maxDist={180}>
         <group position={[0, 0, -48]}>
-          <Suspense fallback={null}><GlbModel file="se2_stargate.glb" scale={1.3} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se2_stargate.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[-52, 0, -8]} maxDist={170}>
         <group position={[-52, 0, -8]} rotation={[0, 1.2, 0]}>
-          <Suspense fallback={null}><GlbModel file="se2_scifi_portal.glb" scale={1.2} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se2_scifi_portal.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[-10, 0, -18]} maxDist={130}>
         <group position={[-10, 0, -18]} rotation={[0, 0.35, 0]}>
-          <Suspense fallback={null}><GlbModel file="se2_cute_robots.glb" scale={1.0} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se2_cute_robots.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[12, 0, -10]} maxDist={130}>
         <group position={[12, 0, -10]} rotation={[0, -0.4, 0]}>
-          <Suspense fallback={null}><GlbModel file="se2_robotic_arm.glb" scale={1.1} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se2_robotic_arm.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[22, 0, 26]} maxDist={140}>
         <group position={[22, 0, 26]}>
-          <Suspense fallback={null}><GlbModel file="se2_purple_crystal.glb" scale={1.5} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se2_purple_crystal.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[-22, 0, -28]} maxDist={140}>
         <group position={[-22, 0, -28]}>
-          <Suspense fallback={null}><GlbModel file="se2_stylized_crystal.glb" scale={1.35} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se2_stylized_crystal.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[-6, 0, 14]} maxDist={120}>
         <group position={[-6, 0, 14]}>
-          <Suspense fallback={null}><GlbModel file="se2_scifi_crate.glb" scale={1.15} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se2_scifi_crate.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[18, 0, -30]} maxDist={140}>
         <group position={[18, 0, -30]}>
-          <Suspense fallback={null}><GlbModel file="se2_glow_mushroom.glb" scale={1.2} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se2_glow_mushroom.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[28, 0, -38]} maxDist={150}>
         <group position={[28, 0, -38]}>
-          <Suspense fallback={null}><GlbModel file="se2_alien_mushroom.glb" scale={1.2} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se2_alien_mushroom.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
     </group>

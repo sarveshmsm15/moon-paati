@@ -46,70 +46,70 @@ function MoonExpansionBatch3Inner() {
     <group>
       {/* Floating / Orbiting Aerial Vehicles & Alien Sky Creatures */}
       <group ref={fighterRef}>
-        <Suspense fallback={null}><GlbModel file="se3_space_fighter.glb" scale={1.35} /></Suspense>
+        <Suspense fallback={null}><GlbModel file="se3_space_fighter.glb" scale={1} /></Suspense>
       </group>
       <group ref={jetRef}>
-        <Suspense fallback={null}><GlbModel file="se3_jet_fighter.glb" scale={1.3} /></Suspense>
+        <Suspense fallback={null}><GlbModel file="se3_jet_fighter.glb" scale={1} /></Suspense>
       </group>
       <group ref={jellyARef} position={[-28, 8.5, -42]}>
-        <Suspense fallback={null}><GlbModel file="se3_blue_jellyfish.glb" scale={1.3} /></Suspense>
+        <Suspense fallback={null}><GlbModel file="se3_blue_jellyfish.glb" scale={1} /></Suspense>
       </group>
       <group ref={jellyBRef} position={[38, 11.0, 22]}>
-        <Suspense fallback={null}><GlbModel file="se3_jellyfish.glb" scale={1.2} /></Suspense>
+        <Suspense fallback={null}><GlbModel file="se3_jellyfish.glb" scale={1} /></Suspense>
       </group>
       <group ref={islandRef} position={[-82, 26, -72]}>
-        <Suspense fallback={null}><GlbModel file="se3_floating_island.glb" scale={2.4} /></Suspense>
+        <Suspense fallback={null}><GlbModel file="se3_floating_island.glb" scale={1} /></Suspense>
       </group>
 
       {/* Surface Vehicles, Observatory, Ecosystem Bots & Outpost Props */}
       <DistanceCull center={[16, 0, 12]} maxDist={140}>
         <group position={[16, 0, 12]} rotation={[0, -0.7, 0]}>
-          <Suspense fallback={null}><GlbModel file="se3_hover_car.glb" scale={1.2} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se3_hover_car.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[-18, 0, 10]} maxDist={140}>
         <group position={[-18, 0, 10]} rotation={[0, 0.9, 0]}>
-          <Suspense fallback={null}><GlbModel file="se3_hover_car_pro.glb" scale={1.25} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se3_hover_car_pro.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[32, 0, -6]} maxDist={150}>
         <group position={[32, 0, -6]} rotation={[0, -1.2, 0]}>
-          <Suspense fallback={null}><GlbModel file="se3_hover_van.glb" scale={1.35} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se3_hover_van.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[-68, 0, 48]} maxDist={220}>
         <group position={[-68, 0, 48]} rotation={[0, 0.5, 0]}>
-          <Suspense fallback={null}><GlbModel file="se3_observatory.glb" scale={1.5} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se3_observatory.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[11, 0, -4]} maxDist={120}>
         <group position={[11, 0, -4]} rotation={[0, -0.5, 0]}>
-          <Suspense fallback={null}><GlbModel file="se3_vending_machine.glb" scale={1.05} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se3_vending_machine.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[-32, 0, -16]} maxDist={150}>
         <group position={[-32, 0, -16]}>
-          <Suspense fallback={null}><GlbModel file="se3_generator_a.glb" scale={1.2} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se3_generator_a.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[40, 0, 18]} maxDist={150}>
         <group position={[40, 0, 18]} rotation={[0, 0.8, 0]}>
-          <Suspense fallback={null}><GlbModel file="se3_generator_b.glb" scale={1.2} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se3_generator_b.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[-8, 0, 26]} maxDist={130}>
         <group position={[-8, 0, 26]} rotation={[0, 0.3, 0]}>
-          <Suspense fallback={null}><GlbModel file="se3_robot_pack.glb" scale={1.05} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se3_robot_pack.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[6, 0, 16]} maxDist={130}>
         <group position={[6, 0, 16]} rotation={[0, -0.8, 0]}>
-          <Suspense fallback={null}><GlbModel file="se3_spot_mini.glb" scale={1.05} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se3_spot_mini.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
       <DistanceCull center={[-12, 0, 18]} maxDist={120}>
         <group position={[-12, 0, 18]}>
-          <Suspense fallback={null}><GlbModel file="se2_lp_crate.glb" scale={1.15} /></Suspense>
+          <Suspense fallback={null}><GlbModel file="se2_lp_crate.glb" scale={1} /></Suspense>
         </group>
       </DistanceCull>
     </group>
