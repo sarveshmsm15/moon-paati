@@ -19,10 +19,10 @@ export const GAME_CHAPTERS_5: GameChapterDef[] = [
   {
     number: 1,
     id: "earth",
-    title: "EARTH — Become an Astronaut",
-    subtitle: "WILDARION SPACES",
-    route: "/campaign",
-    summary: "Recruitment, 24 qualification challenges, fault clearing, and launch authorisation.",
+    title: "EARTH — LOSH & Kaelen Vance",
+    subtitle: "Love Story & 1G City",
+    route: "/earth",
+    summary: "Playable sunlit Earth city with 1G gravity, Love Park, party pups, and Earth Flight Certificate.",
   },
   {
     number: 2,

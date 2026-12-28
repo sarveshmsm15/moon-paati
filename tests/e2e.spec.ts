@@ -70,4 +70,15 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await expect(page.getByText(/Candidate Aarav/i).first()).toBeVisible();
     expect(errors).toEqual([]);
   });
+
+  test("earth chapter shows LOSH & Kaelen Vance cinematic title card and loading bar", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.goto("/earth");
+    await expect(page.getByText(/LOSH/i).first()).toBeVisible();
+    await expect(page.getByText(/Kaelen Vance/i).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /Start Earth Story/i })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });

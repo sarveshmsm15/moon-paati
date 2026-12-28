@@ -395,30 +395,31 @@ const C100_TITLES = [
 ];
 
 /**
- * 100 Sequential Lunar Map Challenges (#1..#100) unlocked one-by-one.
- * Every challenge has an exact coordinate rendered directly on the Minimap,
- * Full-Screen Atlas, and live 3D Moon surface beacon.
+ * 365 Sequential Lunar Map Challenges (#1..#365 — a full year-long progression arc!)
+ * unlocked one-by-one. Every challenge has an exact coordinate rendered directly
+ * on the Satellite Atlas, Minimap, and live 3D Moon surface beacon.
  */
-export const LUNAR_100_CHALLENGES: SequentialChallengeDef[] = Array.from({ length: 100 }, (_, i) => {
+export const LUNAR_100_CHALLENGES: SequentialChallengeDef[] = Array.from({ length: 365 }, (_, i) => {
   const num = i + 1;
   const anchor = C100_ANCHORS[i % C100_ANCHORS.length];
   const ring = Math.floor(i / C100_ANCHORS.length);
   const angle = (i * 1.17) % (Math.PI * 2);
-  const offsetR = ring === 0 ? 0 : 12 + ring * 18;
+  const offsetR = ring === 0 ? 0 : 12 + (ring % 10) * 18;
   const x = Math.round(anchor[1] + Math.cos(angle) * offsetR);
   const z = Math.round(anchor[2] + Math.sin(angle) * offsetR);
   const types: SequentialChallengeDef["type"][] = ["visit", "combat", "collect", "explore"];
   const type = types[i % types.length];
-  const label = `${C100_TITLES[i % C100_TITLES.length]} — ${anchor[0]}`;
+  const tier = i < 60 ? "Rookie" : i < 150 ? "Veteran" : i < 260 ? "Elite" : "Legend";
+  const label = `${tier}: ${C100_TITLES[i % C100_TITLES.length]} — ${anchor[0]}`;
   const goal =
     type === "combat"
-      ? `Stun/defeat 1 alien near ${anchor[0]} or reach the beacon`
+      ? `Defeat alien forces near ${anchor[0]} & reach the golden beacon`
       : type === "collect"
-        ? `Gather ingredients & reach the beacon at ${anchor[0]}`
-        : `Travel to the golden beacon at ${anchor[0]}`;
+        ? `Harvest fresh vegetables & rare ingredients at ${anchor[0]}`
+        : `Travel manually to the golden beacon at ${anchor[0]}`;
 
   return {
-    id: `mc100_${String(num).padStart(3, "0")}`,
+    id: `mc365_${String(num).padStart(3, "0")}`,
     number: num,
     title: label,
     goal,

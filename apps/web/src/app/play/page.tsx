@@ -1630,14 +1630,14 @@ export default function PlayPage() {
         </div>
       </div>
 
-      {/* ACTIVE 100-CHALLENGE SEQUENTIAL HUD TRACKER (LIVE ON MOON MAP) */}
+      {/* COMPACT SEQUENTIAL CHALLENGE TRACKER (manual travel only — does not overlap mobile joystick!) */}
       {activeChallenge100 && (
-        <div className="pointer-events-auto fixed bottom-3 left-3 z-30 max-w-[235px] sm:max-w-[270px] rounded-xl bg-[#060B16]/90 border border-[#FACC15]/50 px-3 py-2 backdrop-blur-md shadow-xl">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#FACC15]">
-              Challenge {activeChallenge100.number}/100 • {activeChallenge100.type}
+        <div className="pointer-events-auto fixed top-[172px] left-2 sm:top-auto sm:bottom-3 sm:left-3 z-20 max-w-[168px] sm:max-w-[230px] rounded-xl bg-[#060B16]/88 border border-[#FACC15]/45 px-2 py-1.5 sm:px-2.5 sm:py-2 backdrop-blur-md shadow-lg">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider text-[#FACC15] truncate">
+              CH {activeChallenge100.number}/{LUNAR_100_CHALLENGES.length} • {activeChallenge100.type}
             </span>
-            <span className="text-[9px] font-mono text-white/70">
+            <span className="text-[8px] sm:text-[9px] font-mono text-white/75 shrink-0">
               {Math.round(
                 Math.hypot(
                   playerPos.x - activeChallenge100.pos[0],
@@ -1646,37 +1646,23 @@ export default function PlayPage() {
               )}m
             </span>
           </div>
-          <div className="text-[11px] font-bold text-white truncate mt-0.5">
+          <div className="text-[9px] sm:text-[11px] font-bold text-white truncate mt-0.5">
             {activeChallenge100.title}
           </div>
-          <div className="text-[9px] text-white/65 line-clamp-1 mt-0.5">
+          <div className="hidden sm:block text-[9px] text-white/65 line-clamp-1 mt-0.5">
             {activeChallenge100.goal}
           </div>
-          <div className="flex items-center gap-1.5 mt-1.5">
+          <div className="flex items-center gap-1 mt-1">
             <button
               type="button"
               onClick={() => {
                 setCustomWaypoint(activeChallenge100.pos);
                 setCustomWaypointLabel(`CH #${activeChallenge100.number}`);
-                setTeleportTarget((prev) => ({
-                  pos: [activeChallenge100.pos[0] + 10, 0.5, activeChallenge100.pos[2] + 10],
-                  seq: (prev?.seq ?? 0) + 1,
-                }));
-                showToast(`Heading to Challenge #${activeChallenge100.number}`);
+                showToast(`Pinned CH #${activeChallenge100.number} — travel manually to the gold beacon!`);
               }}
-              className="flex-1 py-1 rounded-full bg-[#FACC15] text-[#050811] text-[9px] font-extrabold uppercase tracking-wider cursor-pointer hover:brightness-110"
+              className="flex-1 py-0.5 sm:py-1 rounded-full bg-[#FACC15] text-[#050811] text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider cursor-pointer hover:brightness-110"
             >
-              Go to Beacon
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setCustomWaypoint(activeChallenge100.pos);
-                setCustomWaypointLabel(`CH #${activeChallenge100.number}`);
-              }}
-              className="px-2.5 py-1 rounded-full bg-white/10 text-white text-[9px] font-bold uppercase cursor-pointer hover:bg-white/20"
-            >
-              Pin
+              Pin on Map
             </button>
           </div>
         </div>
@@ -2289,21 +2275,21 @@ export default function PlayPage() {
           type="button"
           data-testid="unified-pantry-toggle"
           onClick={() => setPantryOpen((o) => !o)}
-          className="flex items-center gap-3 px-4 py-2.5 bg-[#070B14]/92 hover:bg-[#111726] border-2 border-[#FFD400]/80 rounded-2xl backdrop-blur-md shadow-xl transition-all active:scale-95"
+          className="flex items-center gap-1.5 sm:gap-2.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 bg-[#070B14]/92 hover:bg-[#111726] border border-[#FFD400]/80 rounded-full backdrop-blur-md shadow-xl transition-all active:scale-95"
         >
-          <span className="text-sm sm:text-base tracking-tight">🌾 🌿 🧅 🍅 🩹</span>
-          <div className="text-left">
-            <p className="font-display text-xs font-bold uppercase tracking-wider text-[#FFD400]">
+          <span className="text-[11px] sm:text-sm tracking-tight">🌾🌿🧅</span>
+          <div className="text-left leading-tight">
+            <p className="font-display text-[9px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FFD400]">
               Ingredients
             </p>
-            <p className="text-[10px] text-[#BDD6E6]">
-              {Object.values(invMap).reduce((sum, n) => sum + n, 0)} collected • Tap to view
+            <p className="text-[8px] sm:text-[9px] text-[#BDD6E6]">
+              {Object.values(invMap).reduce((sum, n) => sum + n, 0)} collected
             </p>
           </div>
           {pantryOpen ? (
-            <ChevronDown className="w-4 h-4 text-[#FFD400]" />
+            <ChevronDown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FFD400]" />
           ) : (
-            <ChevronUp className="w-4 h-4 text-[#FFD400]" />
+            <ChevronUp className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FFD400]" />
           )}
         </button>
       </div>

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { getAssetPath } from "@/lib/assetPath";
 import type { AlienEnemyState, Vector3Tuple } from "@moon-paati/shared-types";
 import {
   AMUSEMENT_PARK_POS,
@@ -552,8 +553,13 @@ function MinimapInner({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Full-screen Moon and Space Atlas"
-        className="fixed inset-0 z-[9999] bg-[#03060E] select-none touch-none overflow-hidden cursor-grab active:cursor-grabbing pointer-events-auto"
+        aria-label="Full-screen Moon and Space Satellite Atlas"
+        className="fixed inset-0 z-[9999] bg-[#070b12] select-none touch-none overflow-hidden cursor-grab active:cursor-grabbing pointer-events-auto"
+        style={{
+          backgroundImage: `radial-gradient(circle at center, rgba(15,23,42,0.35), rgba(3,6,14,0.92)), url(${getAssetPath("/images/user_moon_surface.jpg")})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
