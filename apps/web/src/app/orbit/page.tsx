@@ -34,6 +34,7 @@ export default function OrbitPage() {
   const [camMode, setCamMode] = useState<CockpitCamMode>("first_person");
   const [selectedMissionId, setSelectedMissionId] = useState(ORBITAL_MISSIONS_6[0].id);
   const [scenarioSeed, setScenarioSeed] = useState(101);
+  const [resolvedCondIds, setResolvedCondIds] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -272,17 +273,39 @@ export default function OrbitPage() {
                     <span className="text-[10px] font-bold uppercase text-purple-200">Dynamic Mission Director</span>
                     <button
                       type="button"
-                      onClick={() => setScenarioSeed((s) => s + 1)}
+                      onClick={() => {
+                        setScenarioSeed((s) => s + 1);
+                        setResolvedCondIds([]);
+                      }}
                       className="text-[9px] px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 cursor-pointer"
                     >
                       Reroll #{scenarioSeed}
                     </button>
                   </div>
-                  {dynamicScenario.conditions.map((c) => (
-                    <div key={c.id} className="text-[10px] text-white/80">
-                      • <strong>{c.title}</strong>: {c.recoveryAction}
-                    </div>
-                  ))}
+                  {dynamicScenario.conditions.map((c) => {
+                    const fixed = resolvedCondIds.includes(c.id);
+                    return (
+                      <div key={c.id} className="flex items-center justify-between gap-2 pt-1 text-[10px] text-white/85">
+                        <div className="min-w-0">
+                          <strong>{c.title}</strong>: <span className="text-white/65">{c.recoveryAction}</span>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={fixed}
+                          onClick={() => {
+                            playSfx("success");
+                            setResolvedCondIds((prev) => [...prev, c.id]);
+                            notify(`Resolved ${c.title}! +${c.rewardBonusCoins}🪙 bonus`);
+                          }}
+                          className={`px-2 py-0.5 rounded-full text-[9px] font-bold whitespace-nowrap cursor-pointer ${
+                            fixed ? "bg-emerald-500/30 text-emerald-200" : "bg-[#facc15] text-black hover:brightness-110"
+                          }`}
+                        >
+                          {fixed ? "Resolved" : "Resolve"}
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
 
                 <div className="grid grid-cols-1 gap-2">

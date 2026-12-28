@@ -1,8 +1,11 @@
 "use client";
 
-import React, { Suspense } from "react";
+import React, { Suspense, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import type { Group } from "three";
 import { DistanceCull } from "./DistanceCull";
 import { GlbModel } from "./GlbModel";
+import { MoonExpansionBatch3 } from "./MoonExpansionBatch3";
 
 interface ModuleSpot {
   id: string;
@@ -94,6 +97,32 @@ function BaseModuleMesh({ spot, level }: { spot: ModuleSpot; level: number }) {
   );
 }
 
+function OrbitingSkyFleet() {
+  const ref = useRef<Group>(null);
+  const satRef = useRef<Group>(null);
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    if (ref.current) {
+      ref.current.position.set(Math.cos(t * 0.14) * 78, 24 + Math.sin(t * 0.5) * 3.5, Math.sin(t * 0.14) * 78);
+      ref.current.rotation.y = -t * 0.14;
+    }
+    if (satRef.current) {
+      satRef.current.position.set(Math.cos(-t * 0.1 + 2.1) * 96, 36 + Math.cos(t * 0.4) * 4, Math.sin(-t * 0.1 + 2.1) * 96);
+      satRef.current.rotation.y = t * 0.3;
+    }
+  });
+  return (
+    <group>
+      <group ref={ref}>
+        <Suspense fallback={null}><GlbModel file="se_spaceship.glb" scale={1.55} /></Suspense>
+      </group>
+      <group ref={satRef}>
+        <Suspense fallback={null}><GlbModel file="se_satellite.glb" scale={1.3} /></Suspense>
+      </group>
+    </group>
+  );
+}
+
 /**
  * Physically renders constructed Lunar Base modules from `moonpaati_space_exp_v1`
  * right onto the live Moon surface around the core settlement ring.
@@ -105,6 +134,8 @@ function MoonBaseModules3DInner({
 }) {
   return (
     <group>
+      <OrbitingSkyFleet />
+      <MoonExpansionBatch3 />
       {MODULE_SPOTS.map((spot) => {
         const lvl = builtModules[spot.id] ?? 0;
         if (lvl <= 0) return null;
