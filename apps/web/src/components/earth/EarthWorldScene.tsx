@@ -294,9 +294,9 @@ function EarthCityWorld({
         </group>
       ))}
 
-      {/* Playable Heroine LOSH (Real Sketchfab CC BY 4.0 3D Model!) */}
+      {/* Playable Heroine LOSH (Custom model matching user's 4 turnaround photos!) */}
       <group ref={playerRef} position={[0, 0, 6]}>
-        <Suspense fallback={null}><GlbModel file="ec_losh_girl.glb" scale={1} /></Suspense>
+        <Suspense fallback={null}><GlbModel file="ec_losh_custom.glb" scale={1} /></Suspense>
       </group>
 
       {/* Partner Kaelen Vance + Walking City Girls & Citizens */}
