@@ -67,14 +67,60 @@ function EarthOutside() {
   );
 }
 
+function ExteriorMissionProp({ missionId }: { missionId?: string }) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const t = clock.getElapsedTime();
+    ref.current.rotation.z = Math.sin(t * 0.45) * 0.14;
+    ref.current.position.y = 1.65 + Math.sin(t * 0.9) * 0.18;
+  });
+
+  if (missionId === "orb_04") {
+    return (
+      <group ref={ref} position={[0, 1.65, -7.2]}>
+        <mesh>
+          <torusGeometry args={[1.65, 0.16, 14, 32]} />
+          <meshStandardMaterial color="#cbd5e1" metalness={0.85} roughness={0.25} />
+        </mesh>
+        <mesh>
+          <torusGeometry args={[1.25, 0.05, 8, 24]} />
+          <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={1.6} />
+        </mesh>
+      </group>
+    );
+  }
+  if (missionId === "orb_02" || missionId === "orb_03") {
+    return (
+      <group ref={ref} position={[1.4, 1.65, -6.8]}>
+        <mesh>
+          <boxGeometry args={[0.9, 0.9, 0.9]} />
+          <meshStandardMaterial color="#eab308" metalness={0.8} roughness={0.28} />
+        </mesh>
+        <mesh position={[-1.4, 0, 0]}>
+          <boxGeometry args={[1.8, 0.06, 0.72]} />
+          <meshStandardMaterial color="#1d4ed8" emissive="#1e40af" emissiveIntensity={0.45} metalness={0.75} />
+        </mesh>
+        <mesh position={[1.4, 0, 0]}>
+          <boxGeometry args={[1.8, 0.06, 0.72]} />
+          <meshStandardMaterial color="#1d4ed8" emissive="#1e40af" emissiveIntensity={0.45} metalness={0.75} />
+        </mesh>
+      </group>
+    );
+  }
+  return null;
+}
+
 function InteriorContent({
   activeSystems,
   camMode,
   alertActive,
+  missionId,
 }: {
   activeSystems: string[];
   camMode: CockpitCamMode;
   alertActive: boolean;
+  missionId?: string;
 }) {
   const pulseRef = useRef<THREE.PointLight>(null);
 
@@ -103,6 +149,7 @@ function InteriorContent({
       />
 
       <EarthOutside />
+      <ExteriorMissionProp missionId={missionId} />
 
       {/* Cabin floor */}
       <mesh position={[0, 0, 0]} receiveShadow>
@@ -178,16 +225,23 @@ export default function CockpitScene({
   activeSystems,
   camMode,
   alertActive,
+  missionId,
 }: {
   activeSystems: string[];
   camMode: CockpitCamMode;
   alertActive: boolean;
+  missionId?: string;
 }) {
   return (
     <div className="w-full h-full">
       <Canvas camera={{ position: [0, 1.45, 0.65], fov: 56, near: 0.1, far: 400 }} dpr={[1, 1.5]}>
         <color attach="background" args={["#020512"]} />
-        <InteriorContent activeSystems={activeSystems} camMode={camMode} alertActive={alertActive} />
+        <InteriorContent
+          activeSystems={activeSystems}
+          camMode={camMode}
+          alertActive={alertActive}
+          missionId={missionId}
+        />
       </Canvas>
     </div>
   );

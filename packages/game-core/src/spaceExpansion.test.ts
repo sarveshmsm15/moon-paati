@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   BASE_MODULES_10,
   COCKPIT_SYSTEMS_8,
+  COOP_ROLES_4,
   DYNAMIC_CONDITIONS_10,
   GAME_CHAPTERS_5,
   MYSTERY_CLUES_11,
   ORBITAL_MISSIONS_6,
   applyTrustDelta,
   selectDynamicScenario,
+  validateCoopRoleAction,
 } from "./spaceExpansion";
 
 describe("spaceExpansion core", () => {
@@ -32,5 +34,13 @@ describe("spaceExpansion core", () => {
     expect(applyTrustDelta(95, 20)).toBe(100);
     expect(applyTrustDelta(5, -20)).toBe(0);
     expect(applyTrustDelta(50, 12)).toBe(62);
+  });
+
+  it("enforces authoritative co-op role permissions", () => {
+    expect(COOP_ROLES_4).toHaveLength(4);
+    expect(validateCoopRoleAction("commander", "authorize_launch")).toBe(true);
+    expect(validateCoopRoleAction("pilot", "authorize_launch")).toBe(false);
+    expect(validateCoopRoleAction("engineer", "repair_fault")).toBe(true);
+    expect(validateCoopRoleAction("comms", "decode_signal")).toBe(true);
   });
 });

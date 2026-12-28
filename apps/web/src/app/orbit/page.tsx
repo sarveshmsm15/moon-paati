@@ -159,6 +159,7 @@ export default function OrbitPage() {
           activeSystems={state.activeCockpitSystems}
           camMode={camMode}
           alertActive={alertActive}
+          missionId={selectedMissionId}
         />
       </div>
 

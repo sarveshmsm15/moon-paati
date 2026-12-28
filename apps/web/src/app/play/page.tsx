@@ -174,6 +174,22 @@ export default function PlayPage() {
   const [discoveredSectors, setDiscoveredSectors] = useState<string[]>(["S55"]);
   const [teleportTarget, setTeleportTarget] = useState<{ pos: [number, number, number]; seq: number } | null>(null);
   const [challenge100Idx, setChallenge100Idx] = useState<number>(0);
+  const [builtBaseModules, setBuiltBaseModules] = useState<Record<string, number>>({
+    bm_habitat: 1,
+    bm_solar: 1,
+  });
+
+  useEffect(() => {
+    try {
+      const rawExp = localStorage.getItem("moonpaati_space_exp_v1");
+      if (rawExp) {
+        const parsed = JSON.parse(rawExp) as { builtBaseModules?: Record<string, number> };
+        if (parsed.builtBaseModules) setBuiltBaseModules(parsed.builtBaseModules);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -1542,6 +1558,7 @@ export default function PlayPage() {
         onCoinCollected={handleCoinCollected}
         teleportTarget={teleportTarget}
         activeChallengePos={activeChallenge100?.pos ?? null}
+        builtBaseModules={builtBaseModules}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}

@@ -326,3 +326,48 @@ export const INITIAL_SPACE_EXPANSION_STATE: SpaceExpansionSaveState = {
   difficulty: "standard",
   survivalMode: "standard",
 };
+
+export type CoopRoleId = "commander" | "pilot" | "engineer" | "comms";
+
+export interface CoopRoleDef {
+  id: CoopRoleId;
+  title: string;
+  responsibility: string;
+  allowedActions: string[];
+}
+
+export const COOP_ROLES_4: CoopRoleDef[] = [
+  {
+    id: "commander",
+    title: "Mission Commander",
+    responsibility: "Coordinates mission decisions, launch go/no-go, and crew abort calls.",
+    allowedActions: ["authorize_launch", "abort_mission", "assign_objective"],
+  },
+  {
+    id: "pilot",
+    title: "Pilot",
+    responsibility: "Controls spacecraft attitude, docking approach, and lunar transfer burn.",
+    allowedActions: ["fire_rcs", "execute_docking", "execute_tli_burn"],
+  },
+  {
+    id: "engineer",
+    title: "Systems Engineer",
+    responsibility: "Diagnoses faults, repairs electrical/thermal systems, and builds base modules.",
+    allowedActions: ["repair_fault", "toggle_power_bus", "build_base_module"],
+  },
+  {
+    id: "comms",
+    title: "Communications Officer",
+    responsibility: "Maintains Earth downlink, telemetry locks, and mystery signal decoding.",
+    allowedActions: ["switch_relay", "decode_signal", "send_status_callout"],
+  },
+];
+
+/**
+ * Authoritative role check for cooperative multiplayer missions.
+ * Returns true only if the player's assigned role is permitted to execute `action`.
+ */
+export function validateCoopRoleAction(role: CoopRoleId, action: string): boolean {
+  const def = COOP_ROLES_4.find((r) => r.id === role);
+  return Boolean(def && def.allowedActions.includes(action));
+}

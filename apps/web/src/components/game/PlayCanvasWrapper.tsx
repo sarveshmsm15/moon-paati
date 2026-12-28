@@ -72,6 +72,7 @@ interface PlayCanvasWrapperProps {
   onCoinCollected?: (coinId: string) => void;
   teleportTarget?: { pos: [number, number, number]; seq: number } | null;
   activeChallengePos?: [number, number, number] | null;
+  builtBaseModules?: Record<string, number>;
 }
 
 function AdaptiveQualityMonitor({

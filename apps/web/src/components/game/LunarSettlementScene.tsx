@@ -84,6 +84,7 @@ import { EcosystemAndBossArenas3D } from "./EcosystemAndBossArenas3D";
 import { RaceTrack3D } from "./RaceTrack3D";
 import { LocationNameBoards3D } from "./LocationNameBoards3D";
 import { FarSpacePlanets3D } from "./FarSpacePlanets3D";
+import { MoonBaseModules3D } from "./MoonBaseModules3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -300,6 +301,7 @@ interface LunarSettlementSceneProps {
   onCoinCollected?: (coinId: string) => void;
   teleportTarget?: { pos: [number, number, number]; seq: number } | null;
   activeChallengePos?: [number, number, number] | null;
+  builtBaseModules?: Record<string, number>;
 }
 
 const STAR_GATES: Array<{ id: number; pos: [number, number, number]; color: string }> = [
@@ -459,6 +461,7 @@ function LunarSettlementSceneInner({
   onCoinCollected,
   teleportTarget = null,
   activeChallengePos = null,
+  builtBaseModules = {},
 }: LunarSettlementSceneProps) {
   const { camera } = useThree();
   const keys = useRef<Record<string, boolean>>({});
@@ -1114,6 +1117,7 @@ function LunarSettlementSceneInner({
       <RaceTrack3D />
       <LocationNameBoards3D />
       <FarSpacePlanets3D isCompact={isCompact} />
+      <MoonBaseModules3D builtModules={builtBaseModules} />
       {expeditions.length > 0 && (
         <ExpeditionCaves3D sites={expeditions} openedIds={openedChestIds} />
       )}
