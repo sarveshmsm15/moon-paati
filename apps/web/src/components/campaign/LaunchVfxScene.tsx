@@ -386,6 +386,13 @@ function SceneCameraAndWorld({
         </Suspense>
       </group>
 
+      {/* Spacecraft Assembly Hangar (optimized from 43.7 MB → 6.3 MB in Blender 5.3) */}
+      <group position={[34, 0, -24]} rotation={[0, -0.65, 0]}>
+        <Suspense fallback={null}>
+          <GlbModel file="ws_space_hangar.glb" scale={1.45} />
+        </Suspense>
+      </group>
+
       {/* Soft Realistic Exhaust, Fire, Smoke & Sparks */}
       <SoftParticlePlume
         ignitionLevel={ignitionLevel}

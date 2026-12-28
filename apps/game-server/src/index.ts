@@ -9,6 +9,8 @@ import {
   DEFAULT_CUSTOMIZATION,
   generateRoomCode,
   isValidRoomCode,
+  validateCoopRoleAction,
+  type CoopRoleId,
 } from "@moon-paati/game-core";
 
 interface ConnectedClient {
@@ -304,6 +306,15 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
             }
           }, 1000);
         } else if (msg.action === "repair_oxygen") {
+          const maybeRole = (msg as { role?: CoopRoleId }).role;
+          if (maybeRole && !validateCoopRoleAction(maybeRole, "repair_fault")) {
+            send(ws, {
+              type: "error",
+              code: "ROLE_DENIED",
+              message: `Role '${maybeRole}' cannot execute repair_oxygen (requires Systems Engineer).`,
+            });
+            return;
+          }
           room.world.oxygenRepaired = true;
           room.world.greenhouseUnlocked = true;
           eventText = `${actorName} repaired the Oxygen Console! Greenhouse storage unlocked!`;

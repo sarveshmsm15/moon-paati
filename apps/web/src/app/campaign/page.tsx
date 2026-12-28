@@ -33,11 +33,12 @@ import {
   Radio,
   Rocket,
   Shield,
+  Trophy,
   UserCheck,
   Wrench,
 } from "lucide-react";
 
-type CampaignTab = "recruitment" | "training" | "engineering" | "control" | "launch" | "log";
+type CampaignTab = "recruitment" | "training" | "engineering" | "control" | "launch" | "log" | "trophies";
 
 const STORAGE_KEY = "moonpaati_wildarion_v1";
 
@@ -259,7 +260,7 @@ export default function WildarionCampaignPage() {
       {/* FULL-SCREEN 3D WILDARION SPACES CAMPUS (scene-by-scene camera + 360° hand orbit) */}
       <div className="absolute inset-0 z-0">
         <LaunchVfxScene
-          activeScene={tab}
+          activeScene={tab === "trophies" ? "recruitment" : tab}
           launchStep={tab === "launch" ? currentLaunchStage.step : fireDrillActive ? 11 : 1}
           hasEngineFault={career.activeFaultIds.includes("flt_engine_start")}
           hasElectricalFault={career.activeFaultIds.includes("flt_electrical")}
@@ -644,6 +645,64 @@ export default function WildarionCampaignPage() {
             ))}
           </div>
         )}
+
+        {/* TAB 7: PHYSICAL TROPHY ROOM */}
+        {tab === "trophies" && (
+          <div className="rounded-2xl border border-[#d4af37]/40 bg-[#0d1526] p-5 space-y-3">
+            <div className="text-[10px] font-bold uppercase tracking-widest text-[#d4af37]">
+              Wildarion HQ • Trophy Room &amp; Career Honours
+            </div>
+            <div className="grid grid-cols-1 gap-2.5">
+              {[
+                {
+                  id: "tr_recruit",
+                  title: "Astronaut Candidate Badge",
+                  detail: `Issued to ${career.astronautName} (${career.badge})`,
+                  unlocked: true,
+                },
+                {
+                  id: "tr_train",
+                  title: "Qualification Wing Medal",
+                  detail: `Passed ${career.passedChallengeIds.length}/24 simulations`,
+                  unlocked: career.passedChallengeIds.length >= 1,
+                },
+                {
+                  id: "tr_fault",
+                  title: "Chief Engineer Commendation",
+                  detail: `Resolved ${career.resolvedFaultIds.length} critical fault(s)`,
+                  unlocked: career.resolvedFaultIds.length >= 1,
+                },
+                {
+                  id: "tr_launch",
+                  title: "Falcon Launch Emblem",
+                  detail: `Completed ${career.launchCount} launch sequence(s)`,
+                  unlocked: career.launchCount >= 1,
+                },
+                {
+                  id: "tr_moon",
+                  title: "Lunar Surface Explorer Plaque",
+                  detail: career.lunarQualified ? "Cleared for Moon Operations" : "Qualify & launch to unlock",
+                  unlocked: career.lunarQualified || career.arrivedOnMoon,
+                },
+              ].map((tr) => (
+                <div
+                  key={tr.id}
+                  className={`p-3 rounded-xl border flex items-center gap-3 ${
+                    tr.unlocked
+                      ? "bg-[#d4af37]/12 border-[#d4af37]/50"
+                      : "bg-black/30 border-slate-800 opacity-50"
+                  }`}
+                >
+                  <Trophy className={`w-5 h-5 shrink-0 ${tr.unlocked ? "text-[#d4af37]" : "text-slate-600"}`} />
+                  <div>
+                    <div className="text-xs font-bold">{tr.title}</div>
+                    <div className="text-[10px] text-slate-400">{tr.detail}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* BOTTOM SCENE-BY-SCENE NAVIGATION BAR */}
@@ -656,6 +715,7 @@ export default function WildarionCampaignPage() {
             { id: "control", label: "4. Control", icon: Radio },
             { id: "launch", label: "5. Launch", icon: Rocket },
             { id: "log", label: "6. Log", icon: ClipboardList },
+            { id: "trophies", label: "7. Trophies", icon: Trophy },
           ] as const).map((t) => {
             const Icon = t.icon;
             return (
