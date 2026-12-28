@@ -400,10 +400,44 @@ function EarthCityWorld({
       <WalkingGlbNpc file="ec_city_girl_2.glb" startPos={[14, 0, 6]} patrolRadius={6} speed={0.95} />
       <WalkingGlbNpc file="ec_city_girl_2.glb" startPos={[18, 0, -24]} patrolRadius={4.5} speed={1.15} />
 
-      {/* Party Pups running around the plaza */}
+      {/* Party Pups & Cat running around the plaza */}
       <PartyPup pos={[4, 0, -12]} speed={1.4} />
       <PartyPup pos={[-6, 0, 12]} speed={1.25} />
       <PartyPup pos={[18, 0, 18]} speed={1.55} />
+      <WalkingGlbNpc file="ec2_city_girl_3.glb" startPos={[-14, 0, -20]} patrolRadius={4.2} speed={1.05} />
+      <WalkingGlbNpc file="ec2_craftsman.glb" startPos={[14, 0, -28]} patrolRadius={3.5} speed={0.85} />
+      <group position={[-3.5, 0, -14]} rotation={[0, 0.6, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec2_cat.glb" scale={1} /></Suspense>
+      </group>
+
+      {/* Batch 6 Earth City Shops, Training Gym, Vehicles & Spaceport Props */}
+      <group position={[26, 0, -10]} rotation={[0, -0.9, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec2_coffee_shop.glb" scale={1} /></Suspense>
+      </group>
+      <group position={[20, 0, 16]} rotation={[0, -0.5, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec2_food_cart.glb" scale={1} /></Suspense>
+      </group>
+      <group position={[-32, 0, 10]} rotation={[0, 0.7, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec2_treadmill.glb" scale={1} /></Suspense>
+      </group>
+      <group position={[-28, 0, 12]} rotation={[0, 0.7, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec2_scifi_console.glb" scale={1} /></Suspense>
+      </group>
+      <group position={[4.8, 0, 8]} rotation={[0, 0, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec2_sports_car.glb" scale={1} /></Suspense>
+      </group>
+      <group position={[-4.8, 0, 4]} rotation={[0, 0.35, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec2_motorcycle.glb" scale={1} /></Suspense>
+      </group>
+      <group position={[-5.2, 0, -24]} rotation={[0, 1.57, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec2_city_bus.glb" scale={1} /></Suspense>
+      </group>
+      <group position={[14, 0, -44]} rotation={[0, -0.6, 0]}>
+        <Suspense fallback={null}><GlbModel file="ec2_radar_dish.glb" scale={1} /></Suspense>
+      </group>
+      <group position={[-15, 0, -44]}>
+        <Suspense fallback={null}><GlbModel file="ec2_helipad.glb" scale={1} /></Suspense>
+      </group>
 
       {/* Active Golden Story Objective Beacon */}
       {objective && (
