@@ -76,32 +76,30 @@ export const EARTH_STORY_OBJECTIVES: EarthStoryObjective[] = [
 ];
 
 function LoshHumanModel({ isMoving, isSprinting }: { isMoving: boolean; isSprinting: boolean }) {
-  const url = getAssetPath("/models/ec4_losh_walk.glb");
-  const { scene, animations } = useGLTF(url);
-  const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+  const url = getAssetPath("/models/ec_losh_girl.glb");
+  const { scene } = useGLTF(url);
   const bodyRef = useRef<THREE.Group>(null);
+  const stridePhase = useRef(0);
 
-  const cloned = useMemo(() => cloneSkinned(scene) as THREE.Object3D, [scene]);
-
-  useEffect(() => {
-    if (!animations || animations.length === 0) return;
-    const mixer = new THREE.AnimationMixer(cloned);
-    mixerRef.current = mixer;
-    const walkClip =
-      animations.find((c) => /walk|run|mixamo|move/i.test(c.name)) ?? animations[0];
-    const action = mixer.clipAction(walkClip);
-    action.play();
-    return () => {
-      mixer.stopAllAction();
-      mixerRef.current = null;
-    };
-  }, [cloned, animations]);
+  const cloned = useMemo(() => scene.clone(true), [scene]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
-    if (mixerRef.current) {
-      // Full skeletal Mixamo walk cycle when moving; gentle idle breath rate when stopped
-      mixerRef.current.update(isMoving ? dt * (isSprinting ? 1.55 : 1.05) : 0);
+    if (!bodyRef.current) return;
+    if (isMoving) {
+      const freq = isSprinting ? 14.0 : 9.6;
+      stridePhase.current += dt * freq;
+      // Lively human walking stride on the user's Meshy AI LOSH model
+      bodyRef.current.position.y = Math.abs(Math.sin(stridePhase.current)) * (isSprinting ? 0.11 : 0.065);
+      bodyRef.current.rotation.z = Math.sin(stridePhase.current) * 0.055;
+      bodyRef.current.rotation.y = Math.sin(stridePhase.current * 0.5) * 0.06;
+      bodyRef.current.rotation.x = isSprinting ? 0.14 : 0.07;
+    } else {
+      stridePhase.current += dt * 2.1;
+      bodyRef.current.position.y = Math.sin(stridePhase.current) * 0.015;
+      bodyRef.current.rotation.z *= 0.85;
+      bodyRef.current.rotation.y *= 0.85;
+      bodyRef.current.rotation.x *= 0.85;
     }
   });
 
@@ -521,11 +519,32 @@ function EarthCityWorld({
         <group position={[12, 0, 8]} rotation={[0, -0.5, 0]}>
           <Suspense fallback={null}><GlbModel file="ws_space_capsule.glb" scale={1.1} /></Suspense>
         </group>
-        {/* Dr. Mitu & Lady Doctors Team inspecting the spacecraft */}
-        <WalkingGlbNpc file="ec4_dr_mitu.glb" startPos={[-4, 0, 16]} rotY={0.4} />
-        <WalkingGlbNpc file="ec4_dr_elena.glb" startPos={[5, 0, 18]} rotY={-0.4} />
-        <WalkingGlbNpc file="ec4_dr_mitu.glb" startPos={[-10, 0, 14]} rotY={0.8} />
+        {/* Dr. Mitu (distinct Female Scientist lead) & Lady Doctors Team inspecting the spacecraft */}
+        <WalkingGlbNpc file="ec5_dr_mitu_sci.glb" startPos={[-4, 0, 16]} rotY={0.4} />
+        <WalkingGlbNpc file="ec5_dr_scp.glb" startPos={[5, 0, 18]} rotY={-0.4} />
+        <WalkingGlbNpc file="ec4_dr_elena.glb" startPos={[-10, 0, 14]} rotY={0.8} />
+        <WalkingGlbNpc file="ec4_dr_mitu.glb" startPos={[9, 0, 13]} rotY={-0.7} />
       </group>
+
+      {/* Batch 9 (16 More CC BY 4.0 Earth City GLBs): Ferris Wheel, Waterfall, Clock Tower, Museum, Fire Station, School, Tram & Vehicles */}
+      <group position={[68, 0, 26]}><Suspense fallback={null}><GlbModel file="ec5_ferris_wheel.glb" scale={1} /></Suspense></group>
+      <group position={[-68, 0, -18]}><Suspense fallback={null}><GlbModel file="ec5_waterfall.glb" scale={1} /></Suspense></group>
+      <group position={[24, 0, -52]}><Suspense fallback={null}><GlbModel file="ec5_clock_tower.glb" scale={1} /></Suspense></group>
+      <group position={[-64, 0, -84]}><Suspense fallback={null}><GlbModel file="ec5_museum.glb" scale={1} /></Suspense></group>
+      <group position={[62, 0, -82]}><Suspense fallback={null}><GlbModel file="ec5_fire_station.glb" scale={1} /></Suspense></group>
+      <group position={[-62, 0, 56]}><Suspense fallback={null}><GlbModel file="ec5_school.glb" scale={1} /></Suspense></group>
+      <group position={[4, 0.04, -56]}><Suspense fallback={null}><GlbModel file="ec5_tram.glb" scale={1} /></Suspense></group>
+      <group position={[0, 0, -72]}><Suspense fallback={null}><GlbModel file="ec5_footbridge.glb" scale={1} /></Suspense></group>
+      <group position={[-5.2, 0, -14]}><Suspense fallback={null}><GlbModel file="ec5_convertible.glb" scale={1} /></Suspense></group>
+      <group position={[34, 0, 16]}><Suspense fallback={null}><GlbModel file="ec5_motorhome.glb" scale={1} /></Suspense></group>
+      <group position={[12, 0, 4]}><Suspense fallback={null}><GlbModel file="ec5_scooter.glb" scale={1} /></Suspense></group>
+      <group position={[-36, 0, -2]}><Suspense fallback={null}><GlbModel file="ec5_ambulance.glb" scale={1} /></Suspense></group>
+      {[[-16, -16], [16, -16], [-24, -64], [24, -64]].map(([x, z], i) => (
+        <group key={`ch_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec5_cherry_tree.glb" scale={1} /></Suspense></group>
+      ))}
+      {[[-34, 28], [34, -36]].map(([x, z], i) => (
+        <group key={`p2_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec5_palm_2.glb" scale={1} /></Suspense></group>
+      ))}
 
       {/* Party Pups & Cat running around the plaza */}
       <PartyPup pos={[4, 0, -12]} speed={1.4} />

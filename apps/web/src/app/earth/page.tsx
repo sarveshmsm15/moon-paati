@@ -18,7 +18,17 @@ export default function EarthStoryPage() {
   const [pos, setPos] = useState({ x: 0, z: 6 });
   const [touchMove, setTouchMove] = useState({ x: 0, z: 0 });
   const [touchJump, setTouchJump] = useState(false);
-  const [dialogue, setDialogue] = useState<string | null>(null);
+  const [dialogue, setDialogue] = useState<{
+    speaker: string;
+    title: string;
+    text: string;
+    stepNum: number;
+  } | null>({
+    speaker: "LOSH",
+    title: "Chapter 1 • Earth City",
+    text: "Welcome to Earth City! I'm LOSH. Meet Rex at Love Park ahead, explore the city, and find Dr. Mitu's Research Park!",
+    stepNum: 0,
+  });
 
   useEffect(() => {
     try {
@@ -46,7 +56,12 @@ export default function EarthStoryPage() {
   const handleReach = (reachedStep: number) => {
     if (reachedStep !== step) return;
     const obj = EARTH_STORY_OBJECTIVES[reachedStep - 1];
-    setDialogue(`${obj.speaker}: "${obj.dialogue}"`);
+    setDialogue({
+      speaker: obj.speaker,
+      title: obj.title,
+      text: obj.dialogue,
+      stepNum: reachedStep,
+    });
     const nextStep = Math.min(EARTH_STORY_OBJECTIVES.length, step + 1);
     const earned = reachedStep >= EARTH_STORY_OBJECTIVES.length;
     setStep(nextStep);
@@ -164,17 +179,27 @@ export default function EarthStoryPage() {
         </div>
       </div>
 
-      {/* Story Dialogue Banner */}
+      {/* Centered Cinematic Video-Game Story Pop-Up Card */}
       {dialogue && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 w-[90%] max-w-md rounded-2xl bg-[#070b14]/94 border border-pink-400/60 px-4 py-3 text-white shadow-2xl">
-          <p className="text-xs sm:text-sm font-medium">{dialogue}</p>
-          <button
-            type="button"
-            onClick={() => setDialogue(null)}
-            className="mt-1.5 text-[10px] font-bold uppercase text-pink-300 cursor-pointer"
-          >
-            Continue
-          </button>
+        <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-3xl border-2 border-pink-400/75 bg-[#070b14]/95 p-6 text-white shadow-[0_24px_80px_rgba(236,72,153,0.38)] space-y-3 text-center">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/20 border border-pink-400/50 text-[10px] font-extrabold uppercase tracking-widest text-pink-200">
+              {dialogue.speaker} {dialogue.stepNum > 0 ? `• Chapter ${dialogue.stepNum}/8` : "• Intro"}
+            </div>
+            <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight">
+              {dialogue.title}
+            </h2>
+            <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+              &ldquo;{dialogue.text}&rdquo;
+            </p>
+            <button
+              type="button"
+              onClick={() => setDialogue(null)}
+              className="mt-2 px-7 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-sky-500 text-white text-xs font-extrabold uppercase tracking-wider cursor-pointer hover:brightness-110 transition"
+            >
+              Continue Adventure →
+            </button>
+          </div>
         </div>
       )}
 
