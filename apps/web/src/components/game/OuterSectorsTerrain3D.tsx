@@ -192,13 +192,13 @@ function OuterSectorsTerrain3DInner({
               metalness={0.03}
             />
           </mesh>
-          <group position={[deepSectorProps.cx, 0, deepSectorProps.cz]}>
-            <GlbModel file={deepSectorProps.primaryGlb} scale={6.2} />
+          <group position={[deepSectorProps.cx + 38, 0, deepSectorProps.cz - 32]}>
+            <GlbModel file={deepSectorProps.primaryGlb} scale={5.6} />
             <group position={[18, 0, 8]}>
-              <GlbModel file={deepSectorProps.secondaryGlb} scale={5.2} />
+              <GlbModel file={deepSectorProps.secondaryGlb} scale={4.6} />
             </group>
             <group position={[-16, 0, -10]}>
-              <GlbModel file={deepSectorProps.accentGlb} scale={4.6} />
+              <GlbModel file={deepSectorProps.accentGlb} scale={4.2} />
             </group>
             <mesh position={[0, 0.25, 0]} rotation={[Math.PI / 2, 0, 0]}>
               <ringGeometry args={[20, 22, 32]} />

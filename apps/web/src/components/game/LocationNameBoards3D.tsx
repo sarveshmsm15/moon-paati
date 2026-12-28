@@ -14,9 +14,9 @@ interface BoardSpec {
 }
 
 const NAME_BOARDS: BoardSpec[] = [
-  { id: "nb_kitchen", label: "PAATI'S KITCHEN", pos: [-6, 0, -5], rotY: 0.25, color: "#facc15" },
-  { id: "nb_greenhouse", label: "LUNAR GREENHOUSE", pos: [14, 0, -2], rotY: -0.3, color: "#4ade80" },
-  { id: "nb_lab", label: "SCI-FI LAB", pos: [-14, 0, -2], rotY: 0.35, color: "#38bdf8" },
+  { id: "nb_kitchen", label: "PAATI'S KITCHEN", pos: [-8.2, 0, -2.5], rotY: 0.42, color: "#facc15" },
+  { id: "nb_greenhouse", label: "LUNAR GREENHOUSE", pos: [14.5, 0, -1.5], rotY: -0.35, color: "#4ade80" },
+  { id: "nb_lab", label: "SCI-FI LAB", pos: [-14.5, 0, -1.5], rotY: 0.35, color: "#38bdf8" },
   { id: "nb_mega_gh", label: "MEGA GREENHOUSE", pos: [28, 0, -20], rotY: -0.4, color: "#22c55e" },
   { id: "nb_crystal", label: "CRYSTAL CAVERNS", pos: [-80, 0, -48], rotY: 0.4, color: "#22d3ee" },
   { id: "nb_hive", label: "ALIEN HIVE", pos: [80, 0, 48], rotY: -0.5, color: "#d946ef" },
@@ -71,7 +71,7 @@ function LocationNameBoards3DInner() {
     <group>
       {NAME_BOARDS.map((b) => (
         <DistanceCull key={b.id} center={b.pos} maxDist={95}>
-          <group position={b.pos} rotation={[0, b.rotY ?? 0, 0]}>
+          <group position={b.pos} rotation={[0, b.rotY ?? 0, 0]} scale={0.72}>
             <GlbModel file="name_board_for_prinu.glb" />
             <NameBoardPlate label={b.label} color={b.color} />
           </group>

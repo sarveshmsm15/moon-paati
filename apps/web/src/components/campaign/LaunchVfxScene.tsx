@@ -311,8 +311,8 @@ function SceneCameraAndWorld({
         desiredPos = [52, 26 + ascentRef.current * 0.3, 52];
         lookTarget = [0, 10 + ascentRef.current * 0.5, 0];
       } else {
-        desiredPos = [28, 11, 32];
-        lookTarget = [0, 11 + ascentRef.current * 0.8, 0];
+        desiredPos = [40, 18, 46];
+        lookTarget = [0, 12 + ascentRef.current * 0.8, 0];
       }
 
       camera.position.lerp(new THREE.Vector3(...desiredPos), 1 - Math.exp(-3.0 * dt));
