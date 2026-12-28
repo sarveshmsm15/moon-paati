@@ -86,9 +86,18 @@ function RexHumanController({
 }) {
   const url = getAssetPath("/models/ec3_lp_man.glb");
   const { scene, animations } = useGLTF(url);
+  const wrapperRef = useRef<THREE.Group>(null);
+  const groundedRef = useRef(false);
+
   const cloned = useMemo(() => {
     const copy = cloneSkinned(scene) as THREE.Object3D;
     copy.traverse((obj) => {
+      if (obj.name === "Sketchfab_model") {
+        obj.position.y = 0;
+      }
+      if (obj.name === "ManArmature") {
+        obj.rotation.x = 0;
+      }
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;
         mesh.castShadow = true;
@@ -103,6 +112,7 @@ function RexHumanController({
   const currentClipRef = useRef<string>("");
 
   useEffect(() => {
+    groundedRef.current = false;
     if (!animations || animations.length === 0) return;
     const mixer = new THREE.AnimationMixer(cloned);
     mixerRef.current = mixer;
@@ -159,25 +169,134 @@ function RexHumanController({
     if (mixerRef.current) {
       mixerRef.current.update(Math.min(delta, 0.05));
     }
+    if (!groundedRef.current && wrapperRef.current) {
+      wrapperRef.current.updateWorldMatrix(true, true);
+      const box = new THREE.Box3().setFromObject(wrapperRef.current);
+      if (Number.isFinite(box.min.y)) {
+        wrapperRef.current.position.y -= box.min.y;
+        groundedRef.current = true;
+      }
+    }
   });
 
-  return <primitive object={cloned} />;
+  return (
+    <group ref={wrapperRef} scale={1.55}>
+      <primitive object={cloned} />
+    </group>
+  );
 }
 
-function LoshPartnerNpc({ startPos, rotY = 0 }: { startPos: [number, number, number]; rotY?: number }) {
+function LoshPartnerNpc({
+  rexPosRef,
+  rexRotYRef,
+}: {
+  rexPosRef: React.MutableRefObject<THREE.Vector3>;
+  rexRotYRef: React.MutableRefObject<number>;
+}) {
   const { scene } = useGLTF(getAssetPath("/models/ec_losh_girl.glb"));
   const cloned = useMemo(() => scene.clone(true), [scene]);
+  const rootRef = useRef<THREE.Group>(null);
   const bodyRef = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    if (!bodyRef.current) return;
-    const t = clock.getElapsedTime();
-    bodyRef.current.position.y = Math.sin(t * 2.0) * 0.015;
+  const posRef = useRef(new THREE.Vector3(0, 0, 8.0));
+  const rotYRef = useRef(Math.PI);
+  const stridePhase = useRef(0);
+
+  useFrame(({ clock }, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const rx = rexPosRef.current.x;
+    const rz = rexPosRef.current.z;
+    const rRot = rexRotYRef.current;
+
+    // Follow 1.85m behind Rex smoothly
+    const targetX = rx - Math.sin(rRot) * 1.85;
+    const targetZ = rz - Math.cos(rRot) * 1.85;
+    const dx = targetX - posRef.current.x;
+    const dz = targetZ - posRef.current.z;
+    const dist = Math.hypot(dx, dz);
+
+    const isFollowing = dist > 0.22;
+    if (isFollowing) {
+      const moveSpeed = Math.min(13.2, Math.max(3.5, dist * 5.2));
+      const step = Math.min(dist, moveSpeed * dt);
+      posRef.current.x += (dx / dist) * step;
+      posRef.current.z += (dz / dist) * step;
+
+      const targetYaw = Math.atan2(dx, dz);
+      let diff = targetYaw - rotYRef.current;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      rotYRef.current += diff * (1 - Math.exp(-10 * dt));
+    } else {
+      let diff = rRot - rotYRef.current;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      rotYRef.current += diff * (1 - Math.exp(-6 * dt));
+    }
+
+    if (rootRef.current) {
+      rootRef.current.position.set(posRef.current.x, 0, posRef.current.z);
+      rootRef.current.rotation.y = rotYRef.current;
+    }
+
+    if (bodyRef.current) {
+      if (isFollowing) {
+        const freq = dist > 3.0 ? 12.5 : 9.2;
+        stridePhase.current += dt * freq;
+        bodyRef.current.position.y = Math.abs(Math.sin(stridePhase.current)) * 0.06;
+        bodyRef.current.rotation.z = Math.sin(stridePhase.current) * 0.05;
+        bodyRef.current.rotation.x = 0.065;
+      } else {
+        const t = clock.getElapsedTime();
+        bodyRef.current.position.y = Math.sin(t * 2.0) * 0.015;
+        bodyRef.current.rotation.z *= 0.85;
+        bodyRef.current.rotation.x *= 0.85;
+      }
+    }
   });
+
   return (
-    <group position={startPos} rotation={[0, rotY, 0]}>
+    <group ref={rootRef} position={[0, 0, 8.0]} rotation={[0, Math.PI, 0]}>
       <group ref={bodyRef}>
         <primitive object={cloned} />
       </group>
+    </group>
+  );
+}
+
+function MovingTrafficCar({
+  file,
+  axis,
+  laneCoord,
+  range,
+  speed,
+  phase = 0,
+}: {
+  file: string;
+  axis: "x" | "z";
+  laneCoord: number;
+  range: number;
+  speed: number;
+  phase?: number;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const t = clock.getElapsedTime() * speed + phase;
+    const pos = Math.sin(t) * range;
+    const dir = Math.cos(t) >= 0 ? 1 : -1;
+    if (axis === "z") {
+      ref.current.position.set(laneCoord, 0, pos - 40);
+      ref.current.rotation.y = dir > 0 ? 0 : Math.PI;
+    } else {
+      ref.current.position.set(pos, 0, laneCoord);
+      ref.current.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+    }
+  });
+  return (
+    <group ref={ref}>
+      <Suspense fallback={null}>
+        <GlbModel file={file} scale={1} />
+      </Suspense>
     </group>
   );
 }
@@ -420,8 +539,8 @@ function EarthCityWorld({
     const speed = sprinting ? 13.5 : 8.5;
     if (moving) {
       const v = new THREE.Vector3(mx, 0, mz).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw.current);
-      posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -145, 145);
-      posRef.current.z = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -160, 75);
+      posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -205, 205);
+      posRef.current.z = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -220, 115);
       const targetRot = Math.atan2(v.x, v.z);
       let diff = targetRot - rotYRef.current;
       while (diff > Math.PI) diff -= Math.PI * 2;
@@ -483,18 +602,27 @@ function EarthCityWorld({
       <ambientLight intensity={0.78} color="#fef3c7" />
       <directionalLight position={[45, 65, 35]} intensity={2.0} color="#fff7ed" castShadow />
 
-      {/* Lush Textured PBR Grass Lawn (380m x 380m Earth City!) + Paved Boulevards */}
+      {/* Lush Textured PBR Grass Lawn (520m x 520m Expanded Earth City!) + Paved District Boulevards */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[380, 380]} />
+        <planeGeometry args={[520, 520]} />
         <meshStandardMaterial map={grassTex} roughness={0.95} />
       </mesh>
-      <mesh position={[0, 0.02, -45]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[14, 260]} />
+      <mesh position={[0, 0.02, -55]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[14, 340]} />
         <meshStandardMaterial color="#334155" roughness={0.85} />
       </mesh>
       <mesh position={[0, 0.02, -18]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[180, 12]} />
+        <planeGeometry args={[280, 12]} />
         <meshStandardMaterial color="#475569" roughness={0.85} />
+      </mesh>
+      {/* East Commercial & West Civic Outer Ring Roads */}
+      <mesh position={[68, 0.02, -24]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[10, 180]} />
+        <meshStandardMaterial color="#334155" roughness={0.85} />
+      </mesh>
+      <mesh position={[-68, 0.02, -24]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[10, 180]} />
+        <meshStandardMaterial color="#334155" roughness={0.85} />
       </mesh>
 
       {/* Real Sketchfab Stylized Love Park Fountain + Glowing Heart Arch */}
@@ -573,8 +701,11 @@ function EarthCityWorld({
         </Suspense>
       </group>
 
-      {/* Supporting Co-Lead Partner: LOSH at Love Park + Walking City Citizens */}
-      <LoshPartnerNpc startPos={[2.4, 0, -15]} rotY={-0.35} />
+      {/* Supporting Co-Lead Partner: LOSH smoothly following behind Rex + Walking City Citizens */}
+      <LoshPartnerNpc rexPosRef={posRef} rexRotYRef={rotYRef} />
+      <MovingTrafficCar file="ec3_taxi.glb" axis="z" laneCoord={4.2} range={55} speed={0.28} phase={0} />
+      <MovingTrafficCar file="ec4_tesla.glb" axis="x" laneCoord={-15.5} range={75} speed={0.22} phase={1.4} />
+      <MovingTrafficCar file="ec_scifi_car.glb" axis="z" laneCoord={-4.2} range={52} speed={0.24} phase={2.8} />
       <WalkingGlbNpc file="ec4_jane_walk.glb" startPos={[-12, 0, -8]} patrolRadius={5} speed={1.0} />
       <WalkingGlbNpc file="ec3_couple_walk.glb" startPos={[14, 0, 6]} patrolRadius={6} speed={0.95} />
       <WalkingGlbNpc file="ec3_chibi_walk.glb" startPos={[18, 0, -24]} patrolRadius={4.5} speed={1.15} />
@@ -618,7 +749,7 @@ function EarthCityWorld({
       <group position={[-62, 0, 56]}><Suspense fallback={null}><GlbModel file="ec5_school.glb" scale={1} /></Suspense></group>
       <group position={[4, 0.04, -56]}><Suspense fallback={null}><GlbModel file="ec5_tram.glb" scale={1} /></Suspense></group>
       <group position={[0, 0, -72]}><Suspense fallback={null}><GlbModel file="ec5_footbridge.glb" scale={1} /></Suspense></group>
-      <group position={[-5.2, 0, -14]}><Suspense fallback={null}><GlbModel file="ec5_convertible.glb" scale={1} /></Suspense></group>
+      <group position={[-5.2, 0, -28]}><Suspense fallback={null}><GlbModel file="ec5_convertible.glb" scale={1} /></Suspense></group>
       <group position={[34, 0, 16]}><Suspense fallback={null}><GlbModel file="ec5_motorhome.glb" scale={1} /></Suspense></group>
       <group position={[12, 0, 4]}><Suspense fallback={null}><GlbModel file="ec5_scooter.glb" scale={1} /></Suspense></group>
       <group position={[-36, 0, -2]}><Suspense fallback={null}><GlbModel file="ec5_ambulance.glb" scale={1} /></Suspense></group>
@@ -694,15 +825,15 @@ function EarthCityWorld({
       <group position={[-42, 0, -4]}><Suspense fallback={null}><GlbModel file="ec3_hospital.glb" scale={1} /></Suspense></group>
       <group position={[28, 0, 30]}><Suspense fallback={null}><GlbModel file="ec3_apartments.glb" scale={1} /></Suspense></group>
 
-      {/* Park Nature, Playground, Flower Beds & Plaza Statue */}
+      {/* Park Nature, Playground, Flower Beds & Plaza Statue (placed cleanly on park lawn) */}
       <group position={[18, 0, -36]}><Suspense fallback={null}><GlbModel file="ec3_tree.glb" scale={1} /></Suspense></group>
       <group position={[-18, 0, 28]}><Suspense fallback={null}><GlbModel file="ec3_playground.glb" scale={1} /></Suspense></group>
-      <group position={[4, 0, -14]}><Suspense fallback={null}><GlbModel file="ec3_flower_bed.glb" scale={1} /></Suspense></group>
-      <group position={[-4, 0, -14]}><Suspense fallback={null}><GlbModel file="ec3_flower_bed.glb" scale={1} /></Suspense></group>
+      <group position={[10.5, 0, -14]}><Suspense fallback={null}><GlbModel file="ec3_flower_bed.glb" scale={1} /></Suspense></group>
+      <group position={[-10.5, 0, -14]}><Suspense fallback={null}><GlbModel file="ec3_flower_bed.glb" scale={1} /></Suspense></group>
       <group position={[-12, 0, -18]}><Suspense fallback={null}><GlbModel file="ec3_statue.glb" scale={1} /></Suspense></group>
 
       {/* Street Vehicles, Bicycle, Helicopter & Airplane */}
-      <group position={[4.5, 0, -10]}><Suspense fallback={null}><GlbModel file="ec3_car_neg.glb" scale={1} /></Suspense></group>
+      <group position={[4.5, 0, -2]}><Suspense fallback={null}><GlbModel file="ec3_car_neg.glb" scale={1} /></Suspense></group>
       <group position={[-4.5, 0, -32]}><Suspense fallback={null}><GlbModel file="ec3_car_sw.glb" scale={1} /></Suspense></group>
       <group position={[12, 0, -20]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="ec3_taxi.glb" scale={1} /></Suspense></group>
       <group position={[-15, 0, -20]} rotation={[0, -1.57, 0]}><Suspense fallback={null}><GlbModel file="ec3_cop_car.glb" scale={1} /></Suspense></group>

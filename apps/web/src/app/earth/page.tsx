@@ -56,6 +56,16 @@ export default function EarthStoryPage() {
 
   const currentObj = EARTH_STORY_OBJECTIVES[Math.min(step - 1, EARTH_STORY_OBJECTIVES.length - 1)];
   const dist = Math.round(Math.hypot(pos.x - currentObj.pos[0], pos.z - currentObj.pos[2]));
+  const district =
+    pos.z < -125
+      ? "Spaceport Launch Pad"
+      : pos.z < -95
+        ? "Wildarion Research Park"
+        : pos.x > 25
+          ? "Commercial & Cafe District"
+          : pos.x < -25
+            ? "Civic & Medical District"
+            : "Love Park Plaza";
 
   const handleReach = (reachedStep: number) => {
     if (reachedStep !== step) return;
@@ -138,21 +148,23 @@ export default function EarthStoryPage() {
         <div className="flex items-start gap-2.5">
           {/* Live Earth City Radar Minimap */}
           <div className="pointer-events-auto relative w-[104px] h-[104px] sm:w-[126px] sm:h-[126px] rounded-2xl overflow-hidden border-2 border-pink-400/60 bg-[#0c2918]/90 shadow-xl backdrop-blur-md shrink-0">
-            <svg viewBox="-155 -165 310 250" className="w-full h-full block">
-              <rect x="-155" y="-165" width="310" height="250" fill="#1b4328" opacity="0.7" />
-              <rect x="-7" y="-165" width="14" height="250" fill="#334155" />
-              <rect x="-90" y="-24" width="180" height="12" fill="#475569" />
+            <svg viewBox="-215 -225 430 345" className="w-full h-full block">
+              <rect x="-215" y="-225" width="430" height="345" fill="#1b4328" opacity="0.7" />
+              <rect x="-7" y="-225" width="14" height="345" fill="#334155" />
+              <rect x="-140" y="-24" width="280" height="12" fill="#475569" />
+              <rect x="63" y="-114" width="10" height="180" fill="#334155" />
+              <rect x="-73" y="-114" width="10" height="180" fill="#334155" />
               <circle cx="0" cy="-18" r="7" fill="#f43f5e" />
               <circle cx="32" cy="-24" r="5.5" fill="#f59e0b" />
               <circle cx="-38" cy="20" r="5.5" fill="#38bdf8" />
               <circle cx="0" cy="-108" r="7" fill="#22d3ee" />
               <circle cx="0" cy="-145" r="8" fill="#cbd5e1" />
-              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="10" fill="none" stroke="#facc15" strokeWidth="3" />
-              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="4.5" fill="#facc15" />
-              <circle cx={pos.x} cy={pos.z} r="6.5" fill="#ec4899" stroke="#ffffff" strokeWidth="2.2" />
+              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="12" fill="none" stroke="#facc15" strokeWidth="3.5" />
+              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="5" fill="#facc15" />
+              <circle cx={pos.x} cy={pos.z} r="7.5" fill="#38bdf8" stroke="#ffffff" strokeWidth="2.5" />
             </svg>
-            <div className="absolute bottom-0 inset-x-0 bg-black/75 text-[8px] font-bold uppercase tracking-wider text-center text-pink-200 py-0.5">
-              Earth City • 1G
+            <div className="absolute bottom-0 inset-x-0 bg-black/75 text-[8px] font-bold uppercase tracking-wider text-center text-sky-200 py-0.5 truncate px-1">
+              {district} • 1G
             </div>
           </div>
 
