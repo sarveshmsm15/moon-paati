@@ -294,7 +294,7 @@ function EarthCityWorld({
         </group>
       ))}
 
-      {/* Playable Heroine LOSH (Custom model matching user's 4 turnaround photos!) */}
+      {/* Playable Heroine LOSH (Custom 4-View 3D Model built from user's uploaded front/back/left/right photos!) */}
       <group ref={playerRef} position={[0, 0, 6]}>
         <Suspense fallback={null}><GlbModel file="ec_losh_custom.glb" scale={1} /></Suspense>
       </group>
