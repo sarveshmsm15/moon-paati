@@ -15,6 +15,7 @@ import {
   CHENNAI_STATIC_COLLIDERS,
   CHENNAI_TRAFFIC_INTERSECTIONS,
   CITY_SCHOOL_ROOMS,
+  DEFAULT_EXTENDED_CAMERA_PREFS,
   MALL_FURNITURE_PROPS,
   MALL_FLOOR_HEIGHT,
   MALL_NPCS,
@@ -41,14 +42,17 @@ import {
   getScheduleDensityMultiplier,
   getSchoolFloorY,
   getSidewalkElevation,
+  getSmoothingRate,
   getTrafficSignalState,
   resolveAxisSeparatedCollision,
+  resolveCameraCollision,
   stepBusRoute,
   stepInteriorNpc,
   type BusRouteState,
   type DensityTier,
   type EarthColliderDef,
   type EffectQuality,
+  type ExtendedCameraPrefs,
   type InteriorNpcDef,
   type InteriorPropDef,
   type OutdoorPedestrianDef,
@@ -1464,6 +1468,8 @@ function EarthCityWorld({
   syncedBus = null,
   aboardBus = false,
   activeBeacon = null,
+  cameraPrefs = DEFAULT_EXTENDED_CAMERA_PREFS,
+  cameraResetTick = 0,
   initialPos,
   onPosUpdate,
   onNearBuilding,
@@ -1489,6 +1495,8 @@ function EarthCityWorld({
   syncedBus?: { z: number; dir: 1 | -1; speed: number; currentStopName?: string | null } | null;
   aboardBus?: boolean;
   activeBeacon?: { x: number; z: number; color: string } | null;
+  cameraPrefs?: ExtendedCameraPrefs;
+  cameraResetTick?: number;
   initialPos: [number, number];
   onPosUpdate: (x: number, z: number) => void;
   onNearBuilding: (b: EarthBuildingDef | null) => void;
@@ -1531,6 +1539,20 @@ function EarthCityWorld({
   const targetZoom = useRef(9.2);
   const currentZoom = useRef(9.2);
   const isDragging = useRef(false);
+  const camPrefsRef = useRef(cameraPrefs);
+  camPrefsRef.current = cameraPrefs;
+
+  useEffect(() => {
+    if (cameraResetTick > 0) {
+      camYaw.current = 0;
+      camPitch.current = 0.32;
+      targetZoom.current = camPrefsRef.current.distance;
+    }
+  }, [cameraResetTick]);
+
+  useEffect(() => {
+    targetZoom.current = cameraPrefs.distance;
+  }, [cameraPrefs.distance]);
   const lastMouse = useRef({ x: 0, y: 0 });
   const pinchDist = useRef<number | null>(null);
   const isMovingRef = useRef(false);
@@ -1738,15 +1760,37 @@ function EarthCityWorld({
       playerRef.current.rotation.y = rotYRef.current;
     }
 
-    currentZoom.current += (targetZoom.current - currentZoom.current) * (1 - Math.exp(-9 * dt));
-    const horiz = Math.cos(camPitch.current) * currentZoom.current;
-    const desired = new THREE.Vector3(
-      posRef.current.x + Math.sin(camYaw.current) * horiz,
-      posRef.current.y + Math.sin(camPitch.current) * currentZoom.current + 1.4,
-      posRef.current.z + Math.cos(camYaw.current) * horiz
-    );
-    camera.position.lerp(desired, 1 - Math.exp(-8 * dt));
-    camera.lookAt(posRef.current.x, posRef.current.y + 1.35, posRef.current.z);
+    if (!aboardBus) {
+      const cp = camPrefsRef.current;
+      currentZoom.current += (targetZoom.current - currentZoom.current) * (1 - Math.exp(-9 * dt));
+      const horiz = Math.cos(camPitch.current) * currentZoom.current;
+      const desiredX = posRef.current.x + Math.sin(camYaw.current) * horiz;
+      const desiredY = posRef.current.y + Math.sin(camPitch.current) * currentZoom.current + (cp.height - 2.6);
+      const desiredZ = posRef.current.z + Math.cos(camYaw.current) * horiz;
+
+      let finalX = desiredX;
+      let finalY = desiredY;
+      let finalZ = desiredZ;
+      let obstructed = false;
+      if (cp.collisionEnabled) {
+        const res = resolveCameraCollision({
+          originX: posRef.current.x,
+          originY: posRef.current.y + 1.55,
+          originZ: posRef.current.z,
+          desiredX,
+          desiredY,
+          desiredZ,
+          grid: gridRef.current,
+        });
+        finalX = res.x;
+        finalY = res.y;
+        finalZ = res.z;
+        obstructed = res.obstructed;
+      }
+      const dampRate = obstructed ? 15 : getSmoothingRate(cp.smoothing, cp.followMode);
+      camera.position.lerp(new THREE.Vector3(finalX, finalY, finalZ), 1 - Math.exp(-dampRate * dt));
+      camera.lookAt(posRef.current.x, posRef.current.y + 1.35, posRef.current.z);
+    }
 
     if (beaconRef.current) {
       beaconRef.current.rotation.y += dt * 1.9;
@@ -2329,6 +2373,8 @@ export default function EarthWorldScene(props: {
   syncedBus?: { z: number; dir: 1 | -1; speed: number; currentStopName?: string | null } | null;
   aboardBus?: boolean;
   activeBeacon?: { x: number; z: number; color: string } | null;
+  cameraPrefs?: ExtendedCameraPrefs;
+  cameraResetTick?: number;
   initialPos?: [number, number];
   insideBuilding?: EarthBuildingDef | null;
   onExitInterior?: () => void;
@@ -2390,6 +2436,8 @@ export default function EarthWorldScene(props: {
           syncedBus={props.syncedBus}
           aboardBus={props.aboardBus}
           activeBeacon={props.activeBeacon}
+          cameraPrefs={props.cameraPrefs}
+          cameraResetTick={props.cameraResetTick}
           initialPos={props.initialPos ?? [16, 108]}
           onPosUpdate={props.onPosUpdate}
           onNearBuilding={props.onNearBuilding ?? (() => { })}

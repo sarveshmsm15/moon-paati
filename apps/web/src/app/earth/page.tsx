@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { EARTH_STORY_OBJECTIVES, type EarthBuildingDef } from "@/components/earth/EarthWorldScene";
 import {
   ANNA_SALAI_BUS_STOPS,
+  CAMERA_PREFS_STORAGE_KEY,
   CHENNAI_ACHIEVEMENTS,
   CHENNAI_BUSINESSES,
   CHENNAI_CAMPAIGN_MISSIONS,
@@ -20,6 +21,7 @@ import {
   CITY_SIM_STORAGE_KEY,
   CITY_VENDORS,
   DEFAULT_AUDIO_PREFERENCES,
+  DEFAULT_EXTENDED_CAMERA_PREFS,
   DYNAMIC_CITY_MISSIONS,
   FOOD_COURT_SEATS,
   INDIA_BORDER_PROVENANCE,
@@ -55,6 +57,7 @@ import {
   getMissionStatus,
   getTrafficDensityMultiplier,
   isMultiplayerEnabled,
+  migrateExtendedCameraPrefs,
   migratePersistedCityActivities,
   migratePersistedCitySim,
   migratePersistedJournal,
@@ -67,7 +70,10 @@ import {
   stepWeatherState,
   stepWorldClock,
   type AudioPreferences,
+  type CameraFollowMode,
+  type CameraSmoothingPreset,
   type EffectQuality,
+  type ExtendedCameraPrefs,
   type FoodOrderRecord,
   type IndiaRegionDef,
   type IndiaZone,
@@ -85,7 +91,7 @@ import { cityAmbience } from "@/lib/cityAmbience";
 import { CityMultiplayerClient, type MpConnectionState } from "@/lib/cityMultiplayerClient";
 import type { CitySyncSnapshot } from "@moon-paati/game-core";
 import type { RemotePlayerState } from "@moon-paati/shared-types";
-import { Award, ArrowRight, BookOpen, Bus, Coffee, Globe2, Heart, MapPin, Rocket, Sparkles, Users, Volume2, VolumeX, Wifi, WifiOff, X } from "lucide-react";
+import { Award, ArrowRight, BookOpen, Bus, Camera, Coffee, Globe2, Heart, MapPin, Rocket, Sparkles, Users, Volume2, VolumeX, Wifi, WifiOff, X } from "lucide-react";
 
 const EarthWorldScene = dynamic(() => import("@/components/earth/EarthWorldScene"), {
   ssr: false,
@@ -153,6 +159,28 @@ export default function EarthStoryPage() {
   const [discoveryToast, setDiscoveryToast] = useState<string | null>(null);
   const [npcReplyId, setNpcReplyId] = useState<string | null>(null);
   const [celebrationToast, setCelebrationToast] = useState<{ title: string; detail: string; kind: "mission" | "achievement" } | null>(null);
+
+  // Phase 13L: Premium Camera Settings Drawer (persisted to moonpaati_camera_prefs_v1)
+  const [showCameraDrawer, setShowCameraDrawer] = useState(false);
+  const [cameraPrefs, setCameraPrefs] = useState<ExtendedCameraPrefs>(DEFAULT_EXTENDED_CAMERA_PREFS);
+  const [cameraResetTick, setCameraResetTick] = useState(0);
+
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CAMERA_PREFS_STORAGE_KEY) ?? "null");
+      setCameraPrefs(migrateExtendedCameraPrefs(raw));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CAMERA_PREFS_STORAGE_KEY, JSON.stringify(cameraPrefs));
+    } catch {
+      // ignore
+    }
+  }, [cameraPrefs]);
 
   const activeStoryMission = useMemo(
     () => getActiveStoryMission(journal.completedMissionIds),
@@ -690,6 +718,8 @@ export default function EarthStoryPage() {
         syncedBus={mpState === "in_room" ? soloBus : null}
         aboardBus={isLocalAboardBus}
         activeBeacon={!insideBuilding && activeRegionId === "tn" ? activeBeacon : null}
+        cameraPrefs={cameraPrefs}
+        cameraResetTick={cameraResetTick}
         initialPos={savedOutdoorPos}
         insideBuilding={insideBuilding}
         onExitInterior={() => setInsideBuilding(null)}
@@ -825,6 +855,14 @@ export default function EarthStoryPage() {
                 className="px-2 py-0.5 rounded-full bg-violet-500/25 hover:bg-violet-500/40 text-violet-200 border border-violet-400/35 flex items-center gap-1 cursor-pointer"
               >
                 <BookOpen className="w-3 h-3" /> Journal ({journal.discoveredIds.length}/{CHENNAI_DISCOVERIES.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowCameraDrawer((s) => !s)}
+                aria-label="Open Camera Settings"
+                className="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 flex items-center gap-1 cursor-pointer"
+              >
+                <Camera className="w-3 h-3" /> Cam
               </button>
               <button
                 type="button"
@@ -1899,6 +1937,60 @@ export default function EarthStoryPage() {
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {/* Phase 13L: Premium Camera Settings Drawer (live preview, persisted to moonpaati_camera_prefs_v1) */}
+      {showCameraDrawer && (
+        <div className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:right-4 sm:top-20 sm:bottom-auto z-50 w-full sm:w-[300px] rounded-t-3xl sm:rounded-3xl border border-sky-400/40 bg-[#071120]/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-white shadow-2xl backdrop-blur-md space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-extrabold text-sky-300 flex items-center gap-1.5">
+              <Camera className="w-4 h-4" /> Camera Settings
+            </h2>
+            <button type="button" onClick={() => setShowCameraDrawer(false)} className="p-1 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <label className="block space-y-1 text-[11px]">
+            <div className="flex justify-between"><span>Sensitivity</span><span className="font-mono">{cameraPrefs.sensitivity.toFixed(1)}×</span></div>
+            <input type="range" min={0.4} max={2.0} step={0.1} value={cameraPrefs.sensitivity} onChange={(e) => setCameraPrefs((p) => ({ ...p, sensitivity: Number(e.target.value) }))} className="w-full accent-sky-400" />
+          </label>
+          <label className="block space-y-1 text-[11px]">
+            <div className="flex justify-between"><span>Distance</span><span className="font-mono">{cameraPrefs.distance.toFixed(1)}m</span></div>
+            <input type="range" min={5.5} max={14.0} step={0.5} value={cameraPrefs.distance} onChange={(e) => setCameraPrefs((p) => ({ ...p, distance: Number(e.target.value) }))} className="w-full accent-sky-400" />
+          </label>
+          <label className="block space-y-1 text-[11px]">
+            <div className="flex justify-between"><span>Height</span><span className="font-mono">{cameraPrefs.height.toFixed(1)}m</span></div>
+            <input type="range" min={2.4} max={6.5} step={0.2} value={cameraPrefs.height} onChange={(e) => setCameraPrefs((p) => ({ ...p, height: Number(e.target.value) }))} className="w-full accent-sky-400" />
+          </label>
+          <div className="flex items-center justify-between text-[11px]">
+            <span>Smoothing</span>
+            <div className="flex gap-1">
+              {(["low", "normal", "high"] as CameraSmoothingPreset[]).map((s) => (
+                <button key={s} type="button" onClick={() => setCameraPrefs((p) => ({ ...p, smoothing: s }))} className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase cursor-pointer ${cameraPrefs.smoothing === s ? "bg-sky-400 text-black" : "bg-white/10"}`}>{s}</button>
+              ))}
+            </div>
+          </div>
+          <div className="flex items-center justify-between text-[11px]">
+            <span>Follow Mode</span>
+            <div className="flex gap-1">
+              {(["standard", "soft"] as CameraFollowMode[]).map((m) => (
+                <button key={m} type="button" onClick={() => setCameraPrefs((p) => ({ ...p, followMode: m }))} className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase cursor-pointer ${cameraPrefs.followMode === m ? "bg-sky-400 text-black" : "bg-white/10"}`}>{m}</button>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 text-[10px]">
+            <button type="button" onClick={() => setCameraPrefs((p) => ({ ...p, invertY: !p.invertY }))} className={`px-2.5 py-1 rounded-full font-bold cursor-pointer ${cameraPrefs.invertY ? "bg-amber-400 text-black" : "bg-white/10"}`}>Invert Y</button>
+            <button type="button" onClick={() => setCameraPrefs((p) => ({ ...p, invertX: !p.invertX }))} className={`px-2.5 py-1 rounded-full font-bold cursor-pointer ${cameraPrefs.invertX ? "bg-amber-400 text-black" : "bg-white/10"}`}>Invert X</button>
+            <button type="button" onClick={() => setCameraPrefs((p) => ({ ...p, collisionEnabled: !p.collisionEnabled }))} className={`px-2.5 py-1 rounded-full font-bold cursor-pointer ${cameraPrefs.collisionEnabled ? "bg-emerald-400 text-black" : "bg-white/10"}`}>Collision {cameraPrefs.collisionEnabled ? "ON" : "OFF"}</button>
+          </div>
+          <button
+            type="button"
+            onClick={() => { setCameraPrefs(DEFAULT_EXTENDED_CAMERA_PREFS); setCameraResetTick((t) => t + 1); }}
+            className="w-full py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold cursor-pointer"
+          >
+            Reset Camera Defaults
+          </button>
         </div>
       )}
 
