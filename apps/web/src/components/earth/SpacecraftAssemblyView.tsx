@@ -6,16 +6,80 @@ import * as THREE from "three";
 
 function ProgressiveSpacecraftModel({ completedStages }: { completedStages: number[] }) {
   const groupRef = useRef<THREE.Group>(null);
+  const armBaseRef = useRef<THREE.Group>(null);
+  const armUpperRef = useRef<THREE.Group>(null);
+  const weldGlowRef = useRef<THREE.Mesh>(null);
+  const weldLightRef = useRef<THREE.PointLight>(null);
   const has = (s: number) => completedStages.includes(s);
+  const isComplete = completedStages.length >= 7;
+  const activeWelding = completedStages.length > 0 && !isComplete;
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const t = state.clock.elapsedTime;
     if (groupRef.current) {
-      groupRef.current.rotation.y += Math.min(delta, 0.05) * 0.45;
+      groupRef.current.rotation.y += dt * 0.45;
+    }
+    if (armBaseRef.current) {
+      armBaseRef.current.rotation.y = Math.sin(t * 0.55) * 0.35 - 0.35;
+    }
+    if (armUpperRef.current) {
+      armUpperRef.current.rotation.z = activeWelding ? 0.52 + Math.sin(t * 1.4) * 0.14 : 0.9;
+    }
+    if (weldGlowRef.current && weldLightRef.current) {
+      const pulse = activeWelding ? (Math.sin(t * 16) > 0.35 ? 1 : 0.15) : 0;
+      weldGlowRef.current.visible = activeWelding;
+      weldGlowRef.current.scale.setScalar(0.7 + pulse * 0.65);
+      weldLightRef.current.intensity = pulse * 6.5;
     }
   });
 
   return (
-    <group ref={groupRef} position={[0, -0.4, 0]}>
+    <group position={[0, -0.4, 0]}>
+      {/* Animated Robotic Assembly Arm beside the pad */}
+      <group position={[-2.95, -1.5, 0.85]}>
+        <mesh position={[0, 0.15, 0]}>
+          <cylinderGeometry args={[0.38, 0.46, 0.3, 12]} />
+          <meshStandardMaterial color="#334155" metalness={0.75} roughness={0.35} />
+        </mesh>
+        <group ref={armBaseRef} position={[0, 0.3, 0]}>
+          <mesh position={[0, 1.05, 0]} rotation={[0, 0, -0.18]}>
+            <boxGeometry args={[0.2, 2.2, 0.2]} />
+            <meshStandardMaterial color="#eab308" metalness={0.65} roughness={0.35} />
+          </mesh>
+          <mesh position={[0.2, 2.05, 0]}>
+            <sphereGeometry args={[0.16, 10, 10]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.8} roughness={0.3} />
+          </mesh>
+          <group ref={armUpperRef} position={[0.2, 2.05, 0]}>
+            <mesh position={[0.9, 0.2, 0]} rotation={[0, 0, -1.35]}>
+              <boxGeometry args={[0.14, 1.85, 0.14]} />
+              <meshStandardMaterial color="#cbd5e1" metalness={0.75} roughness={0.28} />
+            </mesh>
+            <mesh ref={weldGlowRef} position={[1.75, 0.4, 0]} visible={false}>
+              <sphereGeometry args={[0.12, 8, 8]} />
+              <meshBasicMaterial color="#7dd3fc" />
+            </mesh>
+            <pointLight ref={weldLightRef} position={[1.75, 0.4, 0]} color="#38bdf8" intensity={0} distance={4.5} />
+          </group>
+        </group>
+      </group>
+
+      {/* Pad Status Beacon Pylons */}
+      {[[-2.5, -2.0], [2.5, -2.0], [2.5, 2.0]].map(([px, pz], idx) => (
+        <group key={`pylon_${idx}`} position={[px, -1.5, pz]}>
+          <mesh position={[0, 0.45, 0]}>
+            <cylinderGeometry args={[0.06, 0.08, 0.9, 8]} />
+            <meshStandardMaterial color="#475569" metalness={0.8} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0.95, 0]}>
+            <sphereGeometry args={[0.1, 8, 8]} />
+            <meshBasicMaterial color={isComplete ? "#22c55e" : "#f59e0b"} />
+          </mesh>
+        </group>
+      ))}
+
+      <group ref={groupRef}>
       {/* Assembly platform */}
       <mesh position={[0, -1.65, 0]} receiveShadow>
         <cylinderGeometry args={[3.2, 3.6, 0.3, 24]} />
@@ -131,6 +195,7 @@ function ProgressiveSpacecraftModel({ completedStages }: { completedStages: numb
             </group>
           );
         })}
+      </group>
     </group>
   );
 }
@@ -139,9 +204,11 @@ export default function SpacecraftAssemblyView({ completedStages }: { completedS
   return (
     <div className="w-full h-[220px] sm:h-[260px] rounded-2xl overflow-hidden border border-sky-500/35 bg-gradient-to-b from-[#071120] to-[#020617]">
       <Canvas camera={{ position: [0, 1.5, 6.2], fov: 46 }} dpr={[1, 1.5]}>
-        <ambientLight intensity={0.7} />
+        <ambientLight intensity={0.62} />
         <hemisphereLight args={["#bae6fd", "#0f172a", 0.55]} />
-        <directionalLight position={[6, 9, 6]} intensity={1.3} />
+        <directionalLight position={[6, 9, 6]} intensity={1.35} color="#f8fafc" />
+        <directionalLight position={[-5, 4, -4]} intensity={0.65} color="#38bdf8" />
+        <pointLight position={[0, 4.2, 1.5]} intensity={1.2} distance={10} color="#fef3c7" />
         <ProgressiveSpacecraftModel completedStages={completedStages} />
       </Canvas>
     </div>

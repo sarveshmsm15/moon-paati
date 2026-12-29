@@ -8,6 +8,7 @@ import { EARTH_STORY_OBJECTIVES, type EarthBuildingDef } from "@/components/eart
 import {
   ANNA_SALAI_BUS_STOPS,
   CAMERA_PREFS_STORAGE_KEY,
+  CHARACTER_CANON_13O,
   CHENNAI_ACHIEVEMENTS,
   CHENNAI_BUSINESSES,
   CHENNAI_CAMPAIGN_MISSIONS,
@@ -20,6 +21,7 @@ import {
   CITY_MENU_ITEMS,
   CITY_SIM_STORAGE_KEY,
   CITY_VENDORS,
+  COLLECTION_METHODS_12,
   DEFAULT_AUDIO_PREFERENCES,
   DEFAULT_EXTENDED_CAMERA_PREFS,
   DYNAMIC_CITY_MISSIONS,
@@ -28,6 +30,7 @@ import {
   INDIA_BORDER_PROVENANCE,
   INDIA_FESTIVALS,
   INDIA_NE10M_CENTROIDS,
+  INDIA_OPTIONAL_ACTIVITIES,
   INDIA_REGIONS_36,
   INDIA_STATE_BORDER_PATHS,
   INITIAL_CHENNAI_JOURNAL,
@@ -38,13 +41,16 @@ import {
   INITIAL_WORLD_CLOCK,
   JOURNAL_STORAGE_KEY,
   MISSION_TARGET_COORDS,
+  PHASE13O_STORY_CHAPTERS,
   REGIONAL_EXPEDITIONS_36,
   REX_LOSH_COMMANDS,
   SPACECRAFT_ASSEMBLY_STAGES,
   SPACECRAFT_COMPONENTS_12,
   TOTAL_REQUIRED_COMPONENTS,
+  WILDARION_HQ_ROOMS,
   advanceCityOrders,
   boardCityBus,
+  buildGauthamBriefing,
   canRunAssemblyStage,
   checkProximityDiscoveries,
   claimSeat,
@@ -182,12 +188,13 @@ export default function EarthStoryPage() {
   const [cameraPrefs, setCameraPrefs] = useState<ExtendedCameraPrefs>(DEFAULT_EXTENDED_CAMERA_PREFS);
   const [cameraResetTick, setCameraResetTick] = useState(0);
 
-  // Phase 13N: 36-Region Indian Expedition, 500-Component Manifest & 7-Stage Spacecraft Assembly
+  // Phase 13N/13O: 36-Region Indian Expedition, 500-Component Manifest, Gautham PA & 7-Stage Spacecraft Assembly
   const [showExpedition, setShowExpedition] = useState(false);
-  const [expTab, setExpTab] = useState<"manifest" | "regions" | "hq" | "hangar">("manifest");
+  const [expTab, setExpTab] = useState<"manifest" | "regions" | "hq" | "gautham" | "hangar">("manifest");
   const [expedition, setExpedition] = useState<PersistedExpeditionState>(INITIAL_EXPEDITION_STATE);
   const [expNotice, setExpNotice] = useState<string | null>(null);
   const totalCollected500 = useMemo(() => getTotalAccountedComponents(expedition), [expedition]);
+  const gauthamBriefing = useMemo(() => buildGauthamBriefing(expedition), [expedition]);
 
   useEffect(() => {
     try {
@@ -2005,7 +2012,7 @@ export default function EarthStoryPage() {
             </div>
 
             <div className="flex gap-1.5 overflow-x-auto pb-1">
-              {([["manifest", "500 Manifest"], ["regions", "36 Regions & Scanner"], ["hq", "Dr. Mitu HQ"], ["hangar", "3D Assembly Hangar"]] as const).map(([id, lbl]) => (
+              {([["manifest", "500 Manifest"], ["regions", "36 Regions & Scanner"], ["hq", "Dr. Mitu HQ"], ["gautham", "Gautham (PA)"], ["hangar", "3D Assembly Hangar"]] as const).map(([id, lbl]) => (
                 <button
                   key={id}
                   type="button"
@@ -2056,26 +2063,29 @@ export default function EarthStoryPage() {
                         {exp.sites.map((site) => {
                           const collected = expedition.collectedSiteIds.includes(site.id);
                           return (
-                            <div key={site.id} className="flex items-center justify-between gap-2 bg-black/30 rounded-xl px-2.5 py-1.5 text-[10px]">
-                              <span className="truncate">{site.name} ({site.quantity}× {site.componentId})</span>
-                              {collected ? (
-                                <span className="text-emerald-300 font-bold shrink-0">Scanned ✓</span>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const res = collectResourceSite(expedition, site.id);
-                                    if (res.ok && res.awarded) {
-                                      setExpedition(res.next);
-                                      playSfx("collect");
-                                      setExpNotice(`Recovered ${res.awarded.quantity}× ${res.awarded.componentId} from ${site.name}!`);
-                                    }
-                                  }}
-                                  className="px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-black font-extrabold shrink-0 cursor-pointer"
-                                >
-                                  Scan
-                                </button>
-                              )}
+                            <div key={site.id} className="bg-black/30 rounded-xl px-2.5 py-1.5 text-[10px] space-y-0.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="truncate font-semibold">{site.name} ({site.quantity}× {site.componentId})</span>
+                                {collected ? (
+                                  <span className="text-emerald-300 font-bold shrink-0">Scanned ✓</span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const res = collectResourceSite(expedition, site.id);
+                                      if (res.ok && res.awarded) {
+                                        setExpedition(res.next);
+                                        playSfx("collect");
+                                        setExpNotice(`Recovered ${res.awarded.quantity}× ${res.awarded.componentId} from ${site.name}!`);
+                                      }
+                                    }}
+                                    className="px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-black font-extrabold shrink-0 cursor-pointer"
+                                  >
+                                    Scan
+                                  </button>
+                                )}
+                              </div>
+                              <div className="text-[9px] text-white/55 truncate">{COLLECTION_METHODS_12[site.componentId]}</div>
                             </div>
                           );
                         })}
@@ -2089,9 +2099,12 @@ export default function EarthStoryPage() {
             {expTab === "hq" && (
               <div className="space-y-3">
                 <div className="rounded-2xl bg-white/5 border border-sky-400/25 p-4 space-y-2">
-                  <div className="text-xs font-extrabold text-sky-300">Dr. Mitu — Spacecraft Project Director (Wildarion Space HQ, fictional)</div>
+                  <div className="text-xs font-extrabold text-sky-300">Dr. Mitu — Rex&apos;s Sister &amp; Spacecraft Programme Director (Wildarion Space HQ, fictional)</div>
                   <p className="text-xs text-white/85 leading-relaxed">
-                    &ldquo;Rex, we need all 500 spacecraft components from across India&apos;s 36 States and Union Territories. Bring every shipment here so we can build the next Wildarion spacecraft inside the assembly hangar!&rdquo;
+                    &ldquo;{expedition.spacecraftCompleted ? CHARACTER_CANON_13O.drMitu.lines.handoverReady : CHARACTER_CANON_13O.drMitu.lines.intro}&rdquo;
+                  </p>
+                  <p className="text-[11px] text-sky-200/80 italic">
+                    &ldquo;{CHARACTER_CANON_13O.drMitu.lines.encouragement}&rdquo;
                   </p>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs">
@@ -2114,6 +2127,69 @@ export default function EarthStoryPage() {
                 >
                   Hand Over Carried Components to Dr. Mitu ({sumCounts(expedition.carried)})
                 </button>
+              </div>
+            )}
+
+            {expTab === "gautham" && (
+              <div className="space-y-3">
+                <div className="rounded-2xl bg-white/5 border border-amber-400/30 p-4 space-y-1.5">
+                  <div className="text-xs font-extrabold text-amber-300">
+                    {CHARACTER_CANON_13O.gautham.name} — {CHARACTER_CANON_13O.gautham.designation}
+                  </div>
+                  <p className="text-xs text-white/90">&ldquo;{gauthamBriefing.headline}&rdquo;</p>
+                  <p className="text-[11px] text-sky-200/85">{gauthamBriefing.drMituStatus}</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 font-mono text-[10px]">
+                    <div className="rounded-xl bg-black/35 p-2 text-center"><div className="text-amber-300 font-bold text-sm">{gauthamBriefing.remainingToCollect}</div><div>Remaining</div></div>
+                    <div className="rounded-xl bg-black/35 p-2 text-center"><div className="text-sky-300 font-bold text-sm">{gauthamBriefing.carriedCount}</div><div>Carried</div></div>
+                    <div className="rounded-xl bg-black/35 p-2 text-center"><div className="text-indigo-300 font-bold text-sm">{gauthamBriefing.depositedCount}</div><div>At HQ</div></div>
+                    <div className="rounded-xl bg-black/35 p-2 text-center"><div className="text-emerald-300 font-bold text-sm">{gauthamBriefing.consumedCount}</div><div>Assembled</div></div>
+                  </div>
+                  {(gauthamBriefing.nextRegionName || gauthamBriefing.nextAssemblyTitle) && (
+                    <div className="text-[10px] text-white/75 pt-1">
+                      {gauthamBriefing.nextRegionName && <span>Next Region: <strong className="text-amber-200">{gauthamBriefing.nextRegionName}</strong></span>}
+                      {gauthamBriefing.nextRegionName && gauthamBriefing.nextAssemblyTitle && <span> • </span>}
+                      {gauthamBriefing.nextAssemblyTitle && <span>Next Stage: <strong className="text-sky-200">{gauthamBriefing.nextAssemblyTitle}</strong></span>}
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-2xl bg-white/5 border border-white/10 p-3 space-y-2">
+                  <div className="text-[11px] font-extrabold text-sky-300 uppercase tracking-wider">7-Chapter Story Arc — Rex, Dr. Mitu &amp; Gautham</div>
+                  <div className="space-y-1.5 max-h-[200px] overflow-y-auto pr-1">
+                    {PHASE13O_STORY_CHAPTERS.map((ch) => (
+                      <div key={ch.id} className="rounded-xl bg-black/30 p-2.5 text-[10px] space-y-0.5">
+                        <div className="flex items-center justify-between font-bold text-amber-200">
+                          <span>Chapter {ch.number}: {ch.title}</span>
+                          <span className="text-[9px] text-sky-300">{ch.speaker}</span>
+                        </div>
+                        <div className="text-white/70">{ch.summary}</div>
+                        <div className="text-white/90 italic">&ldquo;{ch.dialogue}&rdquo;</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="rounded-2xl bg-white/5 border border-white/10 p-3 space-y-1.5">
+                    <div className="text-[10px] font-extrabold text-emerald-300 uppercase tracking-wider">Wildarion HQ Wings ({WILDARION_HQ_ROOMS.length})</div>
+                    <div className="flex flex-wrap gap-1">
+                      {WILDARION_HQ_ROOMS.map((room) => (
+                        <span key={room} className="px-2 py-0.5 rounded-full bg-white/10 text-[9px] text-white/80">{room}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl bg-white/5 border border-white/10 p-3 space-y-1.5">
+                    <div className="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider">Optional Field Activities ({INDIA_OPTIONAL_ACTIVITIES.length})</div>
+                    <div className="space-y-1">
+                      {INDIA_OPTIONAL_ACTIVITIES.map((act) => (
+                        <div key={act.id} className="text-[9px] text-white/80 flex justify-between gap-2">
+                          <span className="truncate">{act.title}</span>
+                          <span className="font-mono text-amber-300 shrink-0">+{act.rewardXp} XP</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
 

@@ -20,6 +20,7 @@ import {
   MALL_FLOOR_HEIGHT,
   MALL_NPCS,
   OUTDOOR_PEDESTRIANS,
+  REGIONAL_ENVIRONMENT_PROFILES_36,
   SCHOOL_EXIT_POS,
   SCHOOL_FURNITURE_PROPS,
   SCHOOL_LOSH_MEETING_POS,
@@ -2127,6 +2128,7 @@ function EarthCityWorld({
           <group position={[22, 0, -18]} rotation={[0, -0.6, 0]}><Suspense fallback={null}><GlbModel file="ec2_radar_dish.glb" scale={1} /></Suspense></group>
           <group position={[-22, 0, -18]}><Suspense fallback={null}><GlbModel file="ec2_scifi_console.glb" scale={1} /></Suspense></group>
           <WalkingGlbNpc file="ec5_dr_mitu_sci.glb" startPos={[-5, 0, -10]} rotY={0.35} />
+          <WalkingGlbNpc file="ec2_craftsman.glb" startPos={[0, 0, -8]} rotY={0.0} patrolRadius={3.2} speed={0.7} />
           <WalkingGlbNpc file="ec5_dr_scp.glb" startPos={[5, 0, -10]} rotY={-0.35} />
           <WalkingGlbNpc file="ec4_dr_elena.glb" startPos={[-12, 0, -16]} rotY={0.6} />
           <WalkingGlbNpc file="ec4_dr_mitu.glb" startPos={[12, 0, -16]} rotY={-0.6} />
@@ -2262,12 +2264,17 @@ function RegionalIndiaScene({
   const [animSprinting, setAnimSprinting] = React.useState(false);
   const [animJumping, setAnimJumping] = React.useState(false);
 
-  const isDesert = regionId === "rj" || regionId === "gj";
-  const isHimalaya = ["hp", "uk", "jk", "la", "sk", "ar"].includes(regionId);
-  const isBackwater = ["kl", "ga", "an", "ld", "py", "as", "ml", "mn", "mz", "nl", "tr"].includes(regionId);
+  const envProfile = REGIONAL_ENVIRONMENT_PROFILES_36[regionId];
+  const archetype = envProfile?.archetype ?? "plateau";
+  const isDesert = archetype === "desert";
+  const isHimalaya = archetype === "mountain" || archetype === "high_altitude";
+  const isBackwater = archetype === "backwater" || archetype === "coastal" || archetype === "island";
+  const isTeaHills = archetype === "tea_hills";
 
-  const groundColor = isDesert ? "#d9a05b" : isHimalaya ? "#dbeafe" : isBackwater ? "#166534" : "#2d5a27";
-  const skyColor = isDesert ? "#fbbf24" : isHimalaya ? "#bae6fd" : "#38bdf8";
+  const groundColor = envProfile?.groundColor ?? "#2d5a27";
+  const skyColor = envProfile?.skyColor ?? "#38bdf8";
+  const fogColor = envProfile?.fogColor ?? skyColor;
+  const accentColor = envProfile?.accentColor ?? "#0284c7";
 
   useEffect(() => {
     posRef.current.set(0, 0, 24);
@@ -2362,7 +2369,7 @@ function RegionalIndiaScene({
   return (
     <group>
       <color attach="background" args={[skyColor]} />
-      <fog attach="fog" args={[skyColor, 140, 360]} />
+      <fog attach="fog" args={[fogColor, 140, 360]} />
       <ambientLight intensity={0.85} color="#fffbeb" />
       <directionalLight position={[65, 95, 55]} intensity={2.0} color="#fff7ed" castShadow />
 
@@ -2381,8 +2388,26 @@ function RegionalIndiaScene({
       {isBackwater && (
         <mesh position={[120, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[70, 360]} />
-          <meshStandardMaterial color="#0284c7" roughness={0.22} metalness={0.2} />
+          <meshStandardMaterial color={accentColor} roughness={0.22} metalness={0.2} />
         </mesh>
+      )}
+      {isHimalaya && (
+        <>
+          <mesh position={[-85, 16, -90]}><coneGeometry args={[34, 36, 6]} /><meshStandardMaterial color={accentColor} roughness={0.9} /></mesh>
+          <mesh position={[92, 14, -95]}><coneGeometry args={[30, 30, 6]} /><meshStandardMaterial color={accentColor} roughness={0.9} /></mesh>
+        </>
+      )}
+      {isDesert && (
+        <>
+          <mesh position={[-82, 4, -85]} rotation={[0, 0.3, 0]}><boxGeometry args={[28, 8, 12]} /><meshStandardMaterial color={accentColor} roughness={0.95} /></mesh>
+          <mesh position={[82, 3.5, -75]} rotation={[0, -0.4, 0]}><boxGeometry args={[24, 7, 14]} /><meshStandardMaterial color={accentColor} roughness={0.95} /></mesh>
+        </>
+      )}
+      {isTeaHills && (
+        <>
+          <mesh position={[-75, 2.2, -70]}><cylinderGeometry args={[22, 26, 4.4, 16]} /><meshStandardMaterial color={accentColor} roughness={0.95} /></mesh>
+          <mesh position={[78, 2.6, -78]}><cylinderGeometry args={[20, 25, 5.2, 16]} /><meshStandardMaterial color={accentColor} roughness={0.95} /></mesh>
+        </>
       )}
 
       <group ref={playerRef} position={[0, 0, 24]}>
