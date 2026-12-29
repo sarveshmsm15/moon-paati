@@ -4,6 +4,7 @@
  */
 
 import { type EarthColliderDef } from "./earthCollision";
+import { INDIA_NE10M_BORDER_PATHS } from "./indiaBordersData";
 
 // ============================================================================
 // 1. INTELLIGENT INDIAN TRAFFIC SIGNAL STATE MACHINE
@@ -321,46 +322,9 @@ export function buildMallColliders(): EarthColliderDef[] {
 }
 
 // ============================================================================
-// 4. INDIA STATE & UT SIMPLIFIED CARTOGRAPHIC SVG PATHS (ALL 36 REGION IDS)
-// Note: Generalized visualization polygons aligned with INDIA_REGIONS_36 (0..100).
-// Not survey-grade legal boundaries; see docs/PHASE_13C_GEOGRAPHIC_ATTRIBUTION.md.
+// 4. INDIA STATE & UT VERIFIED NATURAL EARTH 10m ADMIN-1 SVG BORDER PATHS
+// Source: Natural Earth (CC0 Public Domain), generated via scripts/geo/convert_natural_earth_india.mjs.
+// Preserves all 36 INDIA_REGIONS_36 IDs. See docs/PHASE_13D_GEOGRAPHIC_ATTRIBUTION.md.
 // ============================================================================
 
-export const INDIA_STATE_BORDER_PATHS: Record<string, string> = {
-  jk: "M 28 7 L 37 6 L 39 14 L 35 18 L 29 15 Z",
-  la: "M 37 4 L 46 6 L 45 15 L 39 14 Z",
-  hp: "M 35 15 L 42 15 L 43 21 L 36 22 Z",
-  pb: "M 29 18 L 36 18 L 36 24 L 29 24 Z",
-  ch: "M 35 21 L 37 21 L 37 23 L 35 23 Z",
-  uk: "M 40 19 L 47 21 L 46 27 L 39 25 Z",
-  hr: "M 32 23 L 38 23 L 39 30 L 32 29 Z",
-  dl: "M 37 27 L 39 27 L 39 29 L 37 29 Z",
-  rj: "M 18 28 L 33 27 L 34 40 L 24 44 L 17 37 Z",
-  up: "M 38 27 L 55 31 L 57 40 L 42 40 L 39 32 Z",
-  br: "M 55 33 L 66 34 L 66 42 L 55 41 Z",
-  sk: "M 68 29 L 72 29 L 72 33 L 68 33 Z",
-  ar: "M 82 23 L 94 24 L 93 31 L 83 30 Z",
-  as: "M 75 32 L 87 30 L 87 37 L 75 37 Z",
-  nl: "M 86 33 L 91 33 L 91 38 L 86 38 Z",
-  mn: "M 85 38 L 90 38 L 90 43 L 85 43 Z",
-  mz: "M 82 43 L 87 43 L 86 50 L 82 49 Z",
-  tr: "M 78 42 L 82 42 L 82 47 L 78 47 Z",
-  ml: "M 75 36 L 82 36 L 82 40 L 75 40 Z",
-  wb: "M 64 38 L 71 35 L 71 50 L 64 49 Z",
-  jh: "M 57 40 L 65 40 L 64 48 L 56 47 Z",
-  od: "M 55 49 L 65 49 L 64 60 L 54 59 Z",
-  cg: "M 49 45 L 57 45 L 56 59 L 49 58 Z",
-  mp: "M 32 39 L 50 40 L 50 51 L 32 50 Z",
-  gj: "M 14 41 L 28 41 L 29 53 L 21 55 L 15 48 Z",
-  dn: "M 22 54 L 26 54 L 26 57 L 22 57 Z",
-  mh: "M 24 52 L 45 52 L 44 65 L 27 66 L 23 58 Z",
-  ga: "M 26 67 L 30 67 L 30 71 L 26 71 Z",
-  tg: "M 41 59 L 51 59 L 50 67 L 40 67 Z",
-  ap: "M 41 66 L 56 61 L 52 76 L 44 76 Z",
-  ka: "M 29 66 L 42 66 L 43 79 L 33 80 Z",
-  kl: "M 33 79 L 39 79 L 39 91 L 34 90 Z",
-  tn: "M 39 76 L 48 76 L 46 89 L 39 92 Z",
-  py: "M 45 81 L 47 81 L 47 83 L 45 83 Z",
-  ld: "M 22 83 L 26 83 L 26 87 L 22 87 Z",
-  an: "M 82 77 L 86 77 L 86 88 L 82 88 Z",
-};
+export const INDIA_STATE_BORDER_PATHS: Record<string, string> = INDIA_NE10M_BORDER_PATHS;

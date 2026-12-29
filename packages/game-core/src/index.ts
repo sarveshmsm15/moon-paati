@@ -551,3 +551,5 @@ export * from "./spaceExpansion";
 export * from "./indiaWorld";
 export * from "./earthCollision";
 export * from "./phase13c";
+export * from "./indiaBordersData";
+export * from "./phase13d";

@@ -1,0 +1,20 @@
+{
+  "source": "/Users/Sarvesh/Desktop/PATI GAME/apps/web/public/models/optimized/in_railway_station.glb",
+  "output": "/Users/Sarvesh/Desktop/PATI GAME/apps/web/public/models/optimized/in_railway_station_atlas.glb",
+  "before": {
+    "meshes": 1,
+    "material_slots": 98,
+    "unique_materials": 98,
+    "textures": 46,
+    "triangles": 11101,
+    "file_kb": 845.5
+  },
+  "after": {
+    "meshes": 1,
+    "material_slots": 47,
+    "unique_materials": 47,
+    "textures": 46,
+    "triangles": 11101,
+    "file_kb": 781.2
+  }
+}

@@ -7,7 +7,9 @@ import { useRouter } from "next/navigation";
 import { EARTH_STORY_OBJECTIVES, type EarthBuildingDef } from "@/components/earth/EarthWorldScene";
 import {
   CHENNAI_DISTRICTS_12,
+  INDIA_BORDER_PROVENANCE,
   INDIA_FESTIVALS,
+  INDIA_NE10M_CENTROIDS,
   INDIA_REGIONS_36,
   INDIA_STATE_BORDER_PATHS,
   INITIAL_SCHOOL_STORY_FLAGS,
@@ -575,15 +577,18 @@ export default function EarthStoryPage() {
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Geographic Proportionate India Map Pinboard with Authentic Outline Silhouette */}
             <div className="lg:col-span-6 relative min-h-[380px] rounded-3xl border border-sky-500/30 bg-gradient-to-b from-[#071326] to-[#040a16] overflow-hidden p-4">
-              <div className="text-[10px] uppercase font-bold tracking-widest text-sky-300 mb-2 relative z-10">
-                Click Any State or UT Pin ({filteredRegions.length} shown)
+              <div className="text-[10px] uppercase font-bold tracking-widest text-sky-300 mb-2 relative z-10 flex items-center justify-between gap-2">
+                <span>Click Any State or UT Pin ({filteredRegions.length} shown)</span>
+                <span className="text-[9px] text-white/55 font-normal normal-case">
+                  Borders: {INDIA_BORDER_PROVENANCE.dataset} ({INDIA_BORDER_PROVENANCE.license})
+                </span>
               </div>
               <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
                 className="absolute inset-0 w-full h-full pointer-events-none"
               >
-                {/* Generalized State & UT border paths aligned to INDIA_REGIONS_36 (0..100) */}
+                {/* Verified Natural Earth 10m Admin-1 State & UT border paths (36 regions) */}
                 {INDIA_REGIONS_36.map((reg) => {
                   const d = INDIA_STATE_BORDER_PATHS[reg.id];
                   if (!d) return null;
@@ -600,7 +605,7 @@ export default function EarthStoryPage() {
                             : "rgba(14,165,233,0.16)"
                       }
                       stroke={isSel ? "#facc15" : "#38bdf8"}
-                      strokeWidth={isSel ? "0.7" : "0.35"}
+                      strokeWidth={isSel ? "0.65" : "0.3"}
                     />
                   );
                 })}
@@ -611,12 +616,15 @@ export default function EarthStoryPage() {
               </svg>
               {filteredRegions.map((reg) => {
                 const isSelected = selectedRegion.id === reg.id;
+                const pt = INDIA_NE10M_CENTROIDS[reg.id];
+                const pinLeft = pt ? pt[0] : reg.mapX;
+                const pinTop = pt ? pt[1] : reg.mapY;
                 return (
                   <button
                     key={reg.id}
                     type="button"
                     onClick={() => setSelectedRegion(reg)}
-                    style={{ left: `${reg.mapX}%`, top: `${reg.mapY}%` }}
+                    style={{ left: `${pinLeft}%`, top: `${pinTop}%` }}
                     className={`absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-bold transition cursor-pointer ${reg.playableFlagship
                       ? "bg-emerald-400 text-black ring-4 ring-emerald-400/35 z-20"
                       : isSelected

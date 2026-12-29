@@ -12,22 +12,33 @@ import {
   CHENNAI_STATIC_COLLIDERS,
   CHENNAI_TRAFFIC_INTERSECTIONS,
   CITY_SCHOOL_ROOMS,
+  MALL_FURNITURE_PROPS,
   MALL_FLOOR_HEIGHT,
+  MALL_NPCS,
   SCHOOL_EXIT_POS,
+  SCHOOL_FURNITURE_PROPS,
   SCHOOL_LOSH_MEETING_POS,
+  SCHOOL_NPCS,
   SCHOOL_UPPER_FLOOR_Y,
   SpatialColliderGrid,
   TNAGAR_MALL_SHOPS,
+  buildInteriorPropColliders,
   buildMallColliders,
   buildSchoolColliders,
   computeStreamedDistricts,
   computeTrafficVehicleStep,
+  createNpcRuntime,
+  filterNpcsByDensity,
   getMallFloorY,
   getSchoolFloorY,
   getSidewalkElevation,
   getTrafficSignalState,
   resolveAxisSeparatedCollision,
+  stepInteriorNpc,
+  type DensityTier,
   type EarthColliderDef,
+  type InteriorNpcDef,
+  type InteriorPropDef,
   type TrafficIntersectionDef,
 } from "@moon-paati/game-core";
 
@@ -601,6 +612,64 @@ function ColliderDebugOverlay({ grid }: { grid: SpatialColliderGrid }) {
   );
 }
 
+function InteriorFurnitureProp({
+  prop,
+  floorHeight,
+}: {
+  prop: InteriorPropDef;
+  floorHeight: number;
+}) {
+  const gltf = useGLTF(getAssetPath(prop.modelPath));
+  const clone = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
+  return (
+    <primitive
+      object={clone}
+      position={[prop.x, prop.floor * floorHeight + (prop.yOffset ?? 0), prop.z]}
+      rotation={[0, prop.rotY ?? 0, 0]}
+      scale={prop.scale ?? 1}
+    />
+  );
+}
+
+function InteriorLivingNpc({
+  def,
+  floorHeight,
+}: {
+  def: InteriorNpcDef;
+  floorHeight: number;
+}) {
+  const gltf = useGLTF(getAssetPath(def.modelPath));
+  const clone = useMemo(() => {
+    const c = cloneSkinned(gltf.scene);
+    c.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        (obj as THREE.Mesh).castShadow = false;
+        (obj as THREE.Mesh).receiveShadow = true;
+      }
+    });
+    return c;
+  }, [gltf.scene]);
+  const groupRef = useRef<THREE.Group>(null);
+  const rtRef = useRef(createNpcRuntime(def, floorHeight));
+  const phaseRef = useRef(Math.random() * Math.PI * 2);
+
+  useFrame((_, delta) => {
+    const rt = stepInteriorNpc(def, rtRef.current, delta, floorHeight);
+    phaseRef.current += delta * (rt.state === "walk" ? 8.5 : 2.1);
+    const bob = rt.state === "walk" ? Math.abs(Math.sin(phaseRef.current)) * 0.04 : Math.sin(phaseRef.current) * 0.01;
+    if (groupRef.current) {
+      groupRef.current.position.set(rt.x, rt.y + bob, rt.z);
+      groupRef.current.rotation.y = rt.rotY;
+    }
+  });
+
+  return (
+    <group ref={groupRef} scale={def.scale}>
+      <primitive object={clone} />
+    </group>
+  );
+}
+
 function CitySchoolInteriorScene({
   touchMove,
   loshMet,
@@ -625,9 +694,16 @@ function CitySchoolInteriorScene({
   const loshGltf = useGLTF(getAssetPath("/models/ec_losh_girl.glb"));
   const loshClone = useMemo(() => loshGltf.scene.clone(true), [loshGltf.scene]);
 
+  const densityTier: DensityTier = useMemo(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) return "low";
+    return "high";
+  }, []);
+  const activeSchoolNpcs = useMemo(() => filterNpcsByDensity(SCHOOL_NPCS, densityTier), [densityTier]);
+
   const schoolGrid = useMemo(() => {
     const g = new SpatialColliderGrid(10);
     for (const c of buildSchoolColliders()) g.register(c);
+    for (const c of buildInteriorPropColliders(SCHOOL_FURNITURE_PROPS, "sch_int")) g.register(c);
     return g;
   }, []);
 
@@ -746,6 +822,18 @@ function CitySchoolInteriorScene({
         <primitive object={loshClone} />
       </group>
 
+      {/* Phase 13D: Licensed 3D Furniture & Living School NPCs */}
+      {SCHOOL_FURNITURE_PROPS.map((prop) => (
+        <Suspense key={prop.id} fallback={null}>
+          <InteriorFurnitureProp prop={prop} floorHeight={SCHOOL_UPPER_FLOOR_Y} />
+        </Suspense>
+      ))}
+      {activeSchoolNpcs.map((npc) => (
+        <Suspense key={npc.id} fallback={null}>
+          <InteriorLivingNpc def={npc} floorHeight={SCHOOL_UPPER_FLOOR_Y} />
+        </Suspense>
+      ))}
+
       <group ref={playerRef} position={[0, 0, 7.6]}>
         <Suspense fallback={null}>
           <RexHumanController isMoving={animMoving} isSprinting={false} isJumping={false} isCrawling={false} isRiding={false} />
@@ -772,9 +860,16 @@ function TNagarMallInteriorScene({
   const [animMoving, setAnimMoving] = React.useState(false);
   const isMovingRef = useRef(false);
 
+  const densityTier: DensityTier = useMemo(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) return "low";
+    return "high";
+  }, []);
+  const activeMallNpcs = useMemo(() => filterNpcsByDensity(MALL_NPCS, densityTier), [densityTier]);
+
   const mallGrid = useMemo(() => {
     const g = new SpatialColliderGrid(10);
     for (const c of buildMallColliders()) g.register(c);
+    for (const c of buildInteriorPropColliders(MALL_FURNITURE_PROPS, "ml_int")) g.register(c);
     return g;
   }, []);
 
@@ -876,6 +971,18 @@ function TNagarMallInteriorScene({
         <planeGeometry args={[2.8, 1.4]} />
         <meshBasicMaterial color="#22c55e" />
       </mesh>
+
+      {/* Phase 13D: Licensed 3D Furniture & Living Mall NPCs across GF/1F/2F */}
+      {MALL_FURNITURE_PROPS.map((prop) => (
+        <Suspense key={prop.id} fallback={null}>
+          <InteriorFurnitureProp prop={prop} floorHeight={MALL_FLOOR_HEIGHT} />
+        </Suspense>
+      ))}
+      {activeMallNpcs.map((npc) => (
+        <Suspense key={npc.id} fallback={null}>
+          <InteriorLivingNpc def={npc} floorHeight={MALL_FLOOR_HEIGHT} />
+        </Suspense>
+      ))}
 
       <group ref={playerRef} position={[0, 0, 7.8]}>
         <Suspense fallback={null}>
@@ -1816,14 +1923,14 @@ export default function EarthWorldScene(props: {
         <CitySchoolInteriorScene
           touchMove={props.touchMove}
           loshMet={Boolean(props.loshMet)}
-          onMeetLosh={props.onMeetLoshInSchool ?? (() => {})}
-          onExitInterior={props.onExitInterior ?? (() => {})}
+          onMeetLosh={props.onMeetLoshInSchool ?? (() => { })}
+          onExitInterior={props.onExitInterior ?? (() => { })}
           onRoomEvent={(title, text) => props.onTriggerInteriorActivity?.(`${title}: ${text}`)}
         />
       ) : props.insideBuilding?.id === "mall" ? (
         <TNagarMallInteriorScene
           touchMove={props.touchMove}
-          onExitInterior={props.onExitInterior ?? (() => {})}
+          onExitInterior={props.onExitInterior ?? (() => { })}
           onShopInteract={(shopName, desc) => props.onTriggerInteriorActivity?.(`${shopName} — ${desc}`)}
         />
       ) : props.insideBuilding ? (
