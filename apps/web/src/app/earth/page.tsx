@@ -533,11 +533,29 @@ export default function EarthStoryPage() {
           </div>
 
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Geographic Proportionate India Map Pinboard */}
+            {/* Geographic Proportionate India Map Pinboard with Authentic Outline Silhouette */}
             <div className="lg:col-span-6 relative min-h-[380px] rounded-3xl border border-sky-500/30 bg-gradient-to-b from-[#071326] to-[#040a16] overflow-hidden p-4">
-              <div className="text-[10px] uppercase font-bold tracking-widest text-sky-300 mb-2">
+              <div className="text-[10px] uppercase font-bold tracking-widest text-sky-300 mb-2 relative z-10">
                 Click Any State or UT Pin ({filteredRegions.length} shown)
               </div>
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                className="absolute inset-0 w-full h-full pointer-events-none opacity-35"
+              >
+                {/* Geographic India mainland & island silhouette aligned with mapX/mapY coordinates */}
+                <path
+                  d="M 33 6 L 42 7 L 45 14 L 40 20 L 45 24 L 54 31 L 66 35 L 72 30 L 76 34 L 84 31 L 92 25 L 90 36 L 86 47 L 80 46 L 74 42 L 70 46 L 63 56 L 54 64 L 47 74 L 45 86 L 39 92 L 34 86 L 30 74 L 27 62 L 22 52 L 16 46 L 23 36 L 29 24 L 31 14 Z"
+                  fill="#0ea5e9"
+                  fillOpacity="0.22"
+                  stroke="#38bdf8"
+                  strokeWidth="0.7"
+                />
+                {/* Major National Highway & Rail Spine Lines */}
+                <line x1="38" y1="28" x2="44" y2="84" stroke="#facc15" strokeWidth="0.35" strokeDasharray="1.2 1.2" />
+                <line x1="20" y1="47" x2="68" y2="45" stroke="#94a3b8" strokeWidth="0.35" strokeDasharray="1.2 1.2" />
+                <line x1="32" y1="59" x2="49" y2="68" stroke="#94a3b8" strokeWidth="0.35" strokeDasharray="1.2 1.2" />
+              </svg>
               {filteredRegions.map((reg) => {
                 const isSelected = selectedRegion.id === reg.id;
                 return (

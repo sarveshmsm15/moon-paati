@@ -743,16 +743,31 @@ function EarthCityWorld({
         <meshStandardMaterial map={grassTex} roughness={0.95} />
       </mesh>
 
-      {/* INDIAN METRO / GOOGLE MAPS STYLE ARTERIAL ROAD GRID (Zero Overlap!) */}
-      {/* MG Road (Main N-S 4-Lane Highway, X=0, Z=-480..180) */}
+      {/* INDIAN METRO ARTERIAL ROAD GRID (Left-Side Traffic, Lane Lines, Zebra Crossings & Footpaths!) */}
+      {/* Anna Salai / MG Road (Main N-S 4-Lane Highway, X=0, Z=-480..180) */}
+      <mesh position={[0, 0.015, -150]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[21, 660]} />
+        <meshStandardMaterial color="#94a3b8" roughness={0.92} />
+      </mesh>
       <mesh position={[0, 0.02, -150]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[16, 660]} />
         <meshStandardMaterial color="#334155" roughness={0.85} />
       </mesh>
-      <mesh position={[0, 0.025, -150]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 0.026, -150]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[0.45, 650]} />
         <meshBasicMaterial color="#facc15" />
       </mesh>
+      {/* Dashed white lane markings & Zebra Crossings at major junctions */}
+      {[-320, -180, -60, 75].map((jz) => (
+        <group key={`zx_${jz}`} position={[0, 0.028, jz]}>
+          {[-6, -3.5, -1, 1.5, 4, 6.5].map((zx) => (
+            <mesh key={zx} position={[zx, 0, 9.5]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[1.1, 3.2]} />
+              <meshBasicMaterial color="#f8fafc" />
+            </mesh>
+          ))}
+        </group>
+      ))}
       {/* South Ring Road (Z=75) */}
       <mesh position={[0, 0.02, 75]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[520, 14]} />
