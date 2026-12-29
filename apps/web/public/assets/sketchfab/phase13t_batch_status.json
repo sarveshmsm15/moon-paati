@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-29T17:41:11.696Z",
+  "generatedAt": "2026-12-29T18:02:32.257Z",
   "totalCurated": 1500,
-  "totalDownloaded": 836,
-  "totalValid": 836,
+  "totalDownloaded": 1036,
+  "totalValid": 1036,
   "totalInvalid": 0,
-  "totalRateLimited": 222,
+  "totalRateLimited": 251,
   "totalOtherFailed": 0,
-  "totalPending": 442,
-  "totalMB": 12921.28,
+  "totalPending": 213,
+  "totalMB": 16063.65,
   "dupHashes": 0,
   "batches": [
     {
@@ -93,26 +93,26 @@
     {
       "batch": 11,
       "target": 100,
-      "downloaded": 6,
-      "rateLimited": 59,
+      "downloaded": 36,
+      "rateLimited": 64,
       "otherFailed": 0,
-      "pending": 35
+      "pending": 0
     },
     {
       "batch": 12,
       "target": 100,
-      "downloaded": 0,
-      "rateLimited": 0,
+      "downloaded": 94,
+      "rateLimited": 6,
       "otherFailed": 0,
-      "pending": 100
+      "pending": 0
     },
     {
       "batch": 13,
       "target": 100,
-      "downloaded": 0,
-      "rateLimited": 0,
+      "downloaded": 76,
+      "rateLimited": 18,
       "otherFailed": 0,
-      "pending": 100
+      "pending": 6
     },
     {
       "batch": 14,

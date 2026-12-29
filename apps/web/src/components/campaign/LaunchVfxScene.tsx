@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
+import PromotedSketchfabCluster from "@/components/game/PromotedSketchfabCluster";
 
 export type LaunchCamMode = "pad" | "tower" | "wide" | "follow" | "free";
 export type CampaignSceneId = "recruitment" | "training" | "engineering" | "control" | "launch" | "log";
@@ -417,6 +418,7 @@ function SceneCameraAndWorld({
       <ambientLight intensity={0.55} color="#dbeafe" />
       <directionalLight position={[42, 68, 32]} intensity={2.2} color="#fff7ed" />
       <directionalLight position={[-35, 22, -45]} intensity={0.8} color="#38bdf8" />
+      <PromotedSketchfabCluster zone="launch" position={[0, 0, 0]} scale={0.95} />
     </group>
   );
 }

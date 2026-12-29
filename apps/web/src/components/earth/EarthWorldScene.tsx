@@ -6,6 +6,7 @@ import { useGLTF } from "@react-three/drei";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
+import PromotedSketchfabCluster from "@/components/game/PromotedSketchfabCluster";
 import ProceduralRegionalProps from "@/components/earth/ProceduralRegionalProps";
 import { getAssetPath } from "@/lib/assetPath";
 import type { RemotePlayerState } from "@moon-paati/shared-types";
@@ -2144,6 +2145,7 @@ function EarthCityWorld({
           <group position={[14, 0, -6]}><Suspense fallback={null}><GlbModel file="ws_floodlight.glb" scale={0.9} /></Suspense></group>
           <group position={[-14, 0, -6]}><Suspense fallback={null}><GlbModel file="ws_floodlight.glb" scale={0.9} /></Suspense></group>
           {/* Dr. Mitu (Rex's sister), Gautham (PA to Dr. Mitu) & Research Team */}
+          <PromotedSketchfabCluster zone="launch" scale={0.9} />
           <WalkingGlbNpc file="ec5_dr_mitu_sci.glb" startPos={[-5, 0, -10]} rotY={0.35} />
           <WalkingGlbNpc file="ec2_craftsman.glb" startPos={[0, 0, -8]} rotY={0.0} patrolRadius={3.2} speed={0.7} />
           <WalkingGlbNpc file="ec5_dr_scp.glb" startPos={[5, 0, -10]} rotY={-0.35} />
@@ -2593,6 +2595,7 @@ function RegionalIndiaScene({
       <WalkingGlbNpc file={npcFile} startPos={worldCfg?.npcProfile.position ?? [-14, 0, -14]} patrolRadius={3.4} speed={0.75} />
       <RegionalWildlifeGroup archetype={archetype} playerPosRef={posRef} />
       <ProceduralRegionalProps archetype={archetype} accentColor={accentColor} />
+      <PromotedSketchfabCluster zone="earth" scale={1.0} />
 
       {/* Region-specific unique architecture, landmark, props & vegetation */}
       <group position={[-34, 0, -24]}><Suspense fallback={null}><GlbModel file={worldCfg?.secondaryBuildingFile ?? "ec4_villa.glb"} scale={1} /></Suspense></group>

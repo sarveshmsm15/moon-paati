@@ -1,14 +1,26 @@
 {
-  "generatedAt": "2026-12-29T17:41:11.688Z",
-  "totalFiles": 836,
-  "valid": 836,
+  "generatedAt": "2026-12-29T18:02:32.255Z",
+  "totalFiles": 1036,
+  "valid": 1036,
   "invalid": 0,
   "dupHashes": 0,
-  "over5MB": 546,
-  "totalMB": 12921.28,
-  "totalAnims": 76,
+  "over5MB": 634,
+  "totalMB": 16063.65,
+  "totalAnims": 120,
   "bad": [],
   "top10": [
+    {
+      "file": "sf_t_space_statio_0743.glb",
+      "mb": 442.38,
+      "meshes": 182,
+      "anims": 0
+    },
+    {
+      "file": "sf_t_space_statio_0739.glb",
+      "mb": 386.54,
+      "meshes": 515,
+      "anims": 1
+    },
     {
       "file": "sf_t_environmenta_0376.glb",
       "mb": 265.29,
@@ -28,6 +40,18 @@
       "anims": 0
     },
     {
+      "file": "sf_t_labs_scienti_0816.glb",
+      "mb": 190.25,
+      "meshes": 67,
+      "anims": 0
+    },
+    {
+      "file": "sf_t_labs_scienti_0815.glb",
+      "mb": 189.89,
+      "meshes": 67,
+      "anims": 0
+    },
+    {
       "file": "sf_industrial_mining_003.glb",
       "mb": 178.96,
       "meshes": 122,
@@ -43,30 +67,6 @@
       "file": "sf_t_spacecraft_r_0486.glb",
       "mb": 145.28,
       "meshes": 94,
-      "anims": 0
-    },
-    {
-      "file": "sf_t_food_fruit_v_0155.glb",
-      "mb": 139.47,
-      "meshes": 54,
-      "anims": 0
-    },
-    {
-      "file": "sf_rare_resources_crystals_009.glb",
-      "mb": 128.75,
-      "meshes": 26,
-      "anims": 0
-    },
-    {
-      "file": "sf_t_trees_plants_0433.glb",
-      "mb": 126.26,
-      "meshes": 25,
-      "anims": 0
-    },
-    {
-      "file": "sf_t_trees_plants_0435.glb",
-      "mb": 123.81,
-      "meshes": 71,
       "anims": 0
     }
   ]
