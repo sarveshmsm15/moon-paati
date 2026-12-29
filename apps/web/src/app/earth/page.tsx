@@ -33,18 +33,23 @@ import {
   INITIAL_WEATHER_STATE,
   INITIAL_WORLD_CLOCK,
   JOURNAL_STORAGE_KEY,
+  MISSION_TARGET_COORDS,
   REX_LOSH_COMMANDS,
   advanceCityOrders,
   boardCityBus,
   checkProximityDiscoveries,
   claimSeat,
   collectCityFoodOrder,
+  computeCompassBearing,
   createCityFoodOrder,
   createInitialSyncedBus,
   evaluateMissionEligibility,
   evaluateUnlockedAchievements,
   exitCityBus,
+  formatDistanceLabel,
   formatWorldTime,
+  getAchievementProgress,
+  getActiveStoryMission,
   getBusinessState,
   getMissionStatus,
   getTrafficDensityMultiplier,
@@ -52,6 +57,7 @@ import {
   migratePersistedCityActivities,
   migratePersistedCitySim,
   migratePersistedJournal,
+  processMissionEvent,
   releasePlayerSeats,
   resolveAmbienceZone,
   setCityBusDestination,
@@ -64,6 +70,7 @@ import {
   type FoodOrderRecord,
   type IndiaRegionDef,
   type IndiaZone,
+  type MissionEvent,
   type PersistedChennaiJournal,
   type PersistedCityActivities,
   type SchoolStoryFlags,
@@ -72,6 +79,7 @@ import {
   type WeatherType,
   type WorldClockState,
 } from "@moon-paati/game-core";
+import { playSfx } from "@/lib/audio";
 import { cityAmbience } from "@/lib/cityAmbience";
 import { CityMultiplayerClient, type MpConnectionState } from "@/lib/cityMultiplayerClient";
 import type { CitySyncSnapshot } from "@moon-paati/game-core";
@@ -143,6 +151,50 @@ export default function EarthStoryPage() {
   const [journal, setJournal] = useState<PersistedChennaiJournal>(INITIAL_CHENNAI_JOURNAL);
   const [discoveryToast, setDiscoveryToast] = useState<string | null>(null);
   const [npcReplyId, setNpcReplyId] = useState<string | null>(null);
+  const [celebrationToast, setCelebrationToast] = useState<{ title: string; detail: string; kind: "mission" | "achievement" } | null>(null);
+
+  const activeStoryMission = useMemo(
+    () => getActiveStoryMission(journal.completedMissionIds),
+    [journal.completedMissionIds]
+  );
+  const activeBeacon = useMemo(
+    () => (activeStoryMission ? MISSION_TARGET_COORDS[activeStoryMission.id] ?? null : null),
+    [activeStoryMission]
+  );
+  const compassInfo = useMemo(
+    () => (activeBeacon ? computeCompassBearing(pos.x, pos.z, activeBeacon.x, activeBeacon.z) : null),
+    [activeBeacon, pos.x, pos.z]
+  );
+
+  const dispatchMissionEvent = React.useCallback(
+    (event: MissionEvent, overrides?: { completedOrdersCount?: number; busTripsCompleted?: number; loshMet?: boolean }) => {
+      setJournal((prev) => {
+        const res = processMissionEvent(event, {
+          journal: prev,
+          completedOrdersCount: overrides?.completedOrdersCount ?? cityActivities.completedOrderIds.length,
+          busTripsCompleted: overrides?.busTripsCompleted ?? cityActivities.busTripsCompleted,
+          loshMet: overrides?.loshMet ?? schoolFlags.loshFirstMeetingCompleted,
+        });
+        if (res.newlyCompletedMissionIds.length > 0) {
+          const m = CHENNAI_CAMPAIGN_MISSIONS.find((x) => x.id === res.newlyCompletedMissionIds[0]);
+          if (m) {
+            if (!audioPrefs.muted) playSfx("success");
+            setCelebrationToast({ title: `Mission Complete: ${m.title}`, detail: `+${m.rewardXp} XP${m.rewardBadge ? ` • Badge: ${m.rewardBadge}` : ""}`, kind: "mission" });
+            setTimeout(() => setCelebrationToast(null), 4500);
+          }
+        } else if (res.newlyUnlockedAchievementIds.length > 0) {
+          const a = CHENNAI_ACHIEVEMENTS.find((x) => x.id === res.newlyUnlockedAchievementIds[0]);
+          if (a) {
+            if (!audioPrefs.muted) playSfx("success");
+            setCelebrationToast({ title: `Achievement Unlocked: ${a.title}`, detail: a.description, kind: "achievement" });
+            setTimeout(() => setCelebrationToast(null), 4500);
+          }
+        }
+        return res.nextJournal;
+      });
+    },
+    [audioPrefs.muted, cityActivities.completedOrderIds.length, cityActivities.busTripsCompleted, schoolFlags.loshFirstMeetingCompleted]
+  );
 
   const openBusinessesCount = useMemo(
     () => CHENNAI_BUSINESSES.filter((b) => getBusinessState(b, simClock.hour).isOpen).length,
@@ -392,9 +444,16 @@ export default function EarthStoryPage() {
       if (hit) {
         setDiscoveryToast(`Discovered: ${hit.name} (+${hit.rewardXp} XP)`);
         setTimeout(() => setDiscoveryToast(null), 4000);
+        dispatchMissionEvent({ type: "PLAYER_DISCOVERED_LOCATION", targetId: hit.id });
+      }
+      if (inRain && !journal.exploredInRain) {
+        dispatchMissionEvent({ type: "WEATHER_EXPLORED_RAIN" });
+      }
+      if (atNight && !journal.exploredAtNight) {
+        dispatchMissionEvent({ type: "TIME_EXPLORED_NIGHT" });
       }
     }
-  }, [pos.x, pos.z, activeRegionId, insideBuilding, simWeather.rainIntensity, simClock.hour, journal.discoveredIds, journal.exploredInRain, journal.exploredAtNight, cityActivities.completedOrderIds.length, cityActivities.busTripsCompleted, schoolFlags.loshFirstMeetingCompleted]);
+  }, [pos.x, pos.z, activeRegionId, insideBuilding, simWeather.rainIntensity, simClock.hour, journal.discoveredIds, journal.exploredInRain, journal.exploredAtNight, cityActivities.completedOrderIds.length, cityActivities.busTripsCompleted, schoolFlags.loshFirstMeetingCompleted, dispatchMissionEvent]);
 
   const [dialogue, setDialogue] = useState<{
     speaker: string;
@@ -623,6 +682,7 @@ export default function EarthStoryPage() {
         remotePlayers={mpPlayers}
         syncedBus={mpState === "in_room" ? soloBus : null}
         aboardBus={isLocalAboardBus}
+        activeBeacon={!insideBuilding && activeRegionId === "tn" ? activeBeacon : null}
         initialPos={savedOutdoorPos}
         insideBuilding={insideBuilding}
         onExitInterior={() => setInsideBuilding(null)}
@@ -637,6 +697,7 @@ export default function EarthStoryPage() {
           const nextStep = Math.max(step, 3);
           setStep(nextStep);
           persistProgress(nextStep, certEarned, relationship, nextFlags);
+          dispatchMissionEvent({ type: "PLAYER_MET_LOSH_SCHOOL" }, { loshMet: true });
           setDialogue({
             speaker: "LOSH",
             title: "First Meeting — City School Library",
@@ -770,6 +831,16 @@ export default function EarthStoryPage() {
             {discoveryToast && (
               <div className="mt-1.5 px-2.5 py-1 rounded-full bg-violet-500/90 text-white text-[9px] font-bold shadow-lg">
                 {discoveryToast}
+              </div>
+            )}
+            {activeStoryMission && compassInfo && activeRegionId === "tn" && (
+              <div className="mt-1.5 rounded-xl bg-black/45 border border-sky-400/25 px-2.5 py-1 flex items-center justify-between gap-2 text-[9px]">
+                <span className="font-bold text-sky-200 truncate">
+                  {activeStoryMission.title}
+                </span>
+                <span className="font-mono text-amber-300 shrink-0">
+                  {compassInfo.cardinal} • {formatDistanceLabel(compassInfo.distanceM)}
+                </span>
               </div>
             )}
             {eligibleMissions.length > 0 && activeRegionId === "tn" && (
@@ -1402,11 +1473,15 @@ export default function EarthStoryPage() {
                                 const res = collectCityFoodOrder(copy, o.orderId, SOLO_PLAYER_ID);
                                 if (res.ok && res.order) {
                                   setCityOrders(copy);
-                                  setCityActivities((a) => ({
-                                    ...a,
-                                    consumables: { ...a.consumables, [res.order!.itemId]: (a.consumables[res.order!.itemId] ?? 0) + res.order!.quantity },
-                                    completedOrderIds: [...a.completedOrderIds, res.order!.orderId],
-                                  }));
+                                  setCityActivities((a) => {
+                                    const nextOrdersCount = a.completedOrderIds.length + 1;
+                                    dispatchMissionEvent({ type: "PLAYER_COLLECTED_FOOD_ORDER", targetId: res.order!.vendorId }, { completedOrdersCount: nextOrdersCount });
+                                    return {
+                                      ...a,
+                                      consumables: { ...a.consumables, [res.order!.itemId]: (a.consumables[res.order!.itemId] ?? 0) + res.order!.quantity },
+                                      completedOrderIds: [...a.completedOrderIds, res.order!.orderId],
+                                    };
+                                  });
                                   setFoodNotice(`Collected ${res.order.quantity}× ${res.order.itemName}!`);
                                 }
                               }}
@@ -1523,7 +1598,11 @@ export default function EarthStoryPage() {
                     const res = exitCityBus(copy, SOLO_PLAYER_ID);
                     setSoloBus(copy);
                     setPos({ x: res.exitPos[0], z: res.exitPos[1] });
-                    setCityActivities((a) => ({ ...a, busTripsCompleted: a.busTripsCompleted + 1 }));
+                    setCityActivities((a) => {
+                      const nextTrips = a.busTripsCompleted + 1;
+                      dispatchMissionEvent({ type: "PLAYER_COMPLETED_BUS_JOURNEY" }, { busTripsCompleted: nextTrips });
+                      return { ...a, busTripsCompleted: nextTrips };
+                    });
                     setBusNotice(`Safely exited at ${res.stopName}.`);
                   }}
                   className="px-4 py-1.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold cursor-pointer"
@@ -1785,21 +1864,50 @@ export default function EarthStoryPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {CHENNAI_ACHIEVEMENTS.map((a) => {
                   const unlocked = journal.unlockedAchievementIds.includes(a.id);
+                  const prog = getAchievementProgress(a.id, {
+                    discoveredIds: journal.discoveredIds,
+                    visitedDistricts: journal.visitedDistricts,
+                    completedOrdersCount: cityActivities.completedOrderIds.length,
+                    busTripsCompleted: cityActivities.busTripsCompleted,
+                    exploredInRain: journal.exploredInRain,
+                    exploredAtNight: journal.exploredAtNight,
+                    loshMet: schoolFlags.loshFirstMeetingCompleted,
+                  });
+                  const pct = Math.min(100, Math.round((prog.current / Math.max(1, prog.target)) * 100));
                   return (
-                    <div key={a.id} className={`rounded-2xl border p-3 ${unlocked ? "border-amber-400/50 bg-amber-500/15" : "border-white/10 bg-white/5 opacity-65"}`}>
+                    <div key={a.id} className={`rounded-2xl border p-3 space-y-1.5 ${unlocked ? "border-amber-400/50 bg-amber-500/15" : "border-white/10 bg-white/5 opacity-75"}`}>
                       <div className="flex items-center justify-between text-xs font-bold">
                         <span>{a.title}</span>
                         <span className={`text-[9px] px-1.5 py-0.5 rounded uppercase ${unlocked ? "bg-amber-400 text-black" : "bg-white/10 text-white/60"}`}>
-                          {unlocked ? "Unlocked" : "Locked"}
+                          {unlocked ? "Unlocked" : `${prog.current}/${prog.target}`}
                         </span>
                       </div>
-                      <div className="text-[10px] text-white/70 mt-1">{a.description}</div>
+                      <div className="text-[10px] text-white/70">{a.description}</div>
+                      <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                        <div className={`h-full transition-all ${unlocked ? "bg-amber-400" : "bg-sky-400/70"}`} style={{ width: `${pct}%` }} />
+                      </div>
                     </div>
                   );
                 })}
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {/* Phase 13J: Restrained Mission & Achievement Celebration Toast */}
+      {celebrationToast && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[min(92vw,380px)] rounded-2xl border border-amber-400/60 bg-[#0b1022]/95 px-4 py-3 text-white shadow-2xl backdrop-blur-md flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Award className={`w-6 h-6 shrink-0 ${celebrationToast.kind === "achievement" ? "text-amber-400" : "text-emerald-400"}`} />
+            <div>
+              <div className="text-xs font-extrabold text-amber-200">{celebrationToast.title}</div>
+              <div className="text-[10px] text-white/75">{celebrationToast.detail}</div>
+            </div>
+          </div>
+          <button type="button" onClick={() => setCelebrationToast(null)} className="p-1 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer">
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
     </div>

@@ -1199,6 +1199,41 @@ function NightStarfield({ opacity }: { opacity: number }) {
   );
 }
 
+function ActiveObjectiveBeacon3D({
+  target,
+}: {
+  target?: { x: number; z: number; color: string } | null;
+}) {
+  const diamondRef = useRef<THREE.Mesh>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    if (diamondRef.current) {
+      diamondRef.current.position.y = 4.6 + Math.sin(t * 2.4) * 0.45;
+      diamondRef.current.rotation.y = t * 1.4;
+    }
+    if (ringRef.current) {
+      const s = 1.0 + Math.sin(t * 2.8) * 0.16;
+      ringRef.current.scale.set(s, s, 1);
+    }
+  });
+
+  if (!target) return null;
+  return (
+    <group position={[target.x, 0, target.z]}>
+      <mesh ref={diamondRef} position={[0, 4.6, 0]}>
+        <octahedronGeometry args={[0.75, 0]} />
+        <meshStandardMaterial color={target.color} emissive={target.color} emissiveIntensity={1.2} />
+      </mesh>
+      <mesh ref={ringRef} position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[1.6, 2.15, 24]} />
+        <meshBasicMaterial color={target.color} transparent opacity={0.75} side={THREE.DoubleSide} />
+      </mesh>
+    </group>
+  );
+}
+
 function RemotePlayerAvatar({ player }: { player: RemotePlayerState }) {
   const gltf = useGLTF(getAssetPath("/models/ec3_lp_man.glb"));
   const clone = useMemo(() => {
@@ -1420,6 +1455,7 @@ function EarthCityWorld({
   remotePlayers = [],
   syncedBus = null,
   aboardBus = false,
+  activeBeacon = null,
   initialPos,
   onPosUpdate,
   onNearBuilding,
@@ -1444,6 +1480,7 @@ function EarthCityWorld({
   remotePlayers?: RemotePlayerState[];
   syncedBus?: { z: number; dir: 1 | -1; speed: number; currentStopName?: string | null } | null;
   aboardBus?: boolean;
+  activeBeacon?: { x: number; z: number; color: string } | null;
   initialPos: [number, number];
   onPosUpdate: (x: number, z: number) => void;
   onNearBuilding: (b: EarthBuildingDef | null) => void;
@@ -2041,6 +2078,7 @@ function EarthCityWorld({
       {/* Active Phase 13E/13G Anna Salai City Bus Route + Shared Passenger Camera */}
       <CityBusRunner gridRef={gridRef} syncedBus={syncedBus} aboardLocal={aboardBus} />
       <RemotePlayersGroup players={remotePlayers} />
+      <ActiveObjectiveBeacon3D target={activeBeacon} />
 
       {/* District-streamed Outdoor Living Pedestrians with safe signal crossing */}
       {OUTDOOR_PEDESTRIANS.filter(
@@ -2282,6 +2320,7 @@ export default function EarthWorldScene(props: {
   remotePlayers?: RemotePlayerState[];
   syncedBus?: { z: number; dir: 1 | -1; speed: number; currentStopName?: string | null } | null;
   aboardBus?: boolean;
+  activeBeacon?: { x: number; z: number; color: string } | null;
   initialPos?: [number, number];
   insideBuilding?: EarthBuildingDef | null;
   onExitInterior?: () => void;
@@ -2337,6 +2376,7 @@ export default function EarthWorldScene(props: {
           remotePlayers={props.remotePlayers}
           syncedBus={props.syncedBus}
           aboardBus={props.aboardBus}
+          activeBeacon={props.activeBeacon}
           initialPos={props.initialPos ?? [16, 108]}
           onPosUpdate={props.onPosUpdate}
           onNearBuilding={props.onNearBuilding ?? (() => { })}
