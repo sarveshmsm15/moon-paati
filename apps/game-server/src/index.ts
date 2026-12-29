@@ -283,6 +283,15 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
         let eventText = "";
 
         if (msg.action === "start_duo_mission") {
+          const maybeRole = (msg as { role?: CoopRoleId }).role;
+          if (maybeRole && !validateCoopRoleAction(maybeRole, "authorize_launch")) {
+            send(ws, {
+              type: "error",
+              code: "ROLE_DENIED",
+              message: `Role '${maybeRole}' cannot start duo mission (requires Mission Commander).`,
+            });
+            return;
+          }
           room.world = {
             ...createInitialWorld(),
             duoMissionActive: true,

@@ -192,7 +192,7 @@ export default function HomePage() {
         {/* Centered mixed-fill headline over the glowing crystal scene */}
         <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-6xl mx-auto text-center my-auto pt-12 sm:pt-20">
           <p className="relative z-20 text-lg sm:text-2xl md:text-3xl font-medium text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.95)] tracking-wide mb-2">
-            Cook lunar dosas &amp; explore 30+ 3D cities
+            Play as Rex — Earth City to Wildarion Spaces &amp; Paati&apos;s Moon
           </p>
 
           <h1 className="relative z-20 dxm-h1 text-[3.1rem] sm:text-7xl md:text-[6.2rem] lg:text-[7.8rem] tracking-tight leading-[1.02] mb-7 dxm-hero-in drop-shadow-[0_8px_32px_rgba(0,0,0,0.75)]">
