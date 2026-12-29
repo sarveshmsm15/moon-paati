@@ -69,8 +69,23 @@ export default function WildarionCampaignPage() {
   const [launchCamMode, setLaunchCamMode] = useState<LaunchCamMode>("pad");
   const [fireDrillActive, setFireDrillActive] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
+  const [earthCertVerified, setEarthCertVerified] = useState(false);
 
-  // Load persisted career state safely
+  // Interactive Training Drill state
+  const [activeDrillId, setActiveDrillId] = useState<string | null>(null);
+  const [drillCursor, setDrillCursor] = useState(15);
+  const [drillDir, setDrillDir] = useState<1 | -1>(1);
+  const [drillHits, setDrillHits] = useState<number[]>([]);
+  const [drillTargetCenter, setDrillTargetCenter] = useState(52);
+
+  // Interactive Fault Diagnostic state
+  const [inspectingFaultId, setInspectingFaultId] = useState<string | null>(null);
+  const [faultErrorMsg, setFaultErrorMsg] = useState<string | null>(null);
+
+  // Auto-Launch sequence toggle
+  const [autoLaunch, setAutoLaunch] = useState(false);
+
+  // Load persisted career state safely + check Rex's Earth Flight Certificate
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -78,10 +93,38 @@ export default function WildarionCampaignPage() {
         const parsed = JSON.parse(raw) as Partial<WildarionCareerState>;
         setCareer((prev) => ({ ...prev, ...parsed }));
       }
+      const earthSaved = JSON.parse(
+        localStorage.getItem("moonpaati_earth_rex_v1") ??
+          localStorage.getItem("moonpaati_earth_losh_v1") ??
+          "null"
+      );
+      if (earthSaved?.certEarned) {
+        setEarthCertVerified(true);
+      }
     } catch {
       // ignore storage errors
     }
   }, []);
+
+  // Animate Training Drill cursor smoothly when a drill is active
+  useEffect(() => {
+    if (!activeDrillId) return;
+    const id = setInterval(() => {
+      setDrillCursor((prev) => {
+        const next = prev + drillDir * 3.4;
+        if (next >= 96) {
+          setDrillDir(-1);
+          return 96;
+        }
+        if (next <= 4) {
+          setDrillDir(1);
+          return 4;
+        }
+        return next;
+      });
+    }, 30);
+    return () => clearInterval(id);
+  }, [activeDrillId, drillDir]);
 
   const persistCareer = (updater: (prev: WildarionCareerState) => WildarionCareerState) => {
     setCareer((prev) => {
@@ -101,6 +144,22 @@ export default function WildarionCampaignPage() {
   );
 
   const launchGate = useMemo(() => canAuthorizeLaunch(career), [career]);
+
+  // Auto-advance launch sequence when autoLaunch is enabled
+  useEffect(() => {
+    if (!autoLaunch || tab !== "launch" || !launchGate.ready) return;
+    if (launchStepIdx >= LAUNCH_STAGES_20.length - 1) {
+      setAutoLaunch(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      const nextIdx = launchStepIdx + 1;
+      setLaunchStepIdx(nextIdx);
+      if (nextIdx >= 11) setLaunchCamMode("follow");
+      else if (nextIdx >= 9) setLaunchCamMode("tower");
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [autoLaunch, tab, launchStepIdx, launchGate.ready]);
 
   const filteredChallenges = useMemo(
     () =>
@@ -279,11 +338,18 @@ export default function WildarionCampaignPage() {
           <div className="text-sm sm:text-base font-extrabold uppercase tracking-tight">
             {career.astronautName} <span className="text-slate-400 text-xs font-semibold">({rank.title})</span>
           </div>
-          <div className="text-[10px] text-slate-300">
-            Passed {career.passedChallengeIds.length}/24 • Readiness{" "}
-            <span className={launchGate.ready ? "text-emerald-400 font-bold" : "text-amber-400 font-bold"}>
-              {launchGate.readinessPct}%
+          <div className="text-[10px] text-slate-300 flex flex-wrap items-center gap-2">
+            <span>
+              Passed {career.passedChallengeIds.length}/24 • Readiness{" "}
+              <span className={launchGate.ready ? "text-emerald-400 font-bold" : "text-amber-400 font-bold"}>
+                {launchGate.readinessPct}%
+              </span>
             </span>
+            {earthCertVerified && (
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[9px] font-bold uppercase">
+                Earth Cert ✓
+              </span>
+            )}
           </div>
         </div>
 
@@ -433,6 +499,7 @@ export default function WildarionCampaignPage() {
               {filteredChallenges.map((c) => {
                 const passed = career.passedChallengeIds.includes(c.id);
                 const best = career.challengeScores[c.id];
+                const isDrilling = activeDrillId === c.id;
                 return (
                   <div key={c.id} className="rounded-xl border border-slate-700/60 bg-[#0d1526] p-4 flex flex-col justify-between gap-3">
                     <div>
@@ -445,22 +512,74 @@ export default function WildarionCampaignPage() {
                       <h3 className="text-sm font-bold mt-1">{c.title}</h3>
                       <p className="text-[11px] text-slate-400 mt-1">{c.objective}</p>
                     </div>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => runChallengeAttempt(c.id, Math.max(c.minScore + 4, 88))}
-                        className="flex-1 py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer"
-                      >
-                        Run Sim (Pass)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => runChallengeAttempt(c.id, Math.max(40, c.minScore - 18))}
-                        className="px-3 py-1.5 rounded-lg bg-rose-600/30 border border-rose-500/50 text-rose-200 text-[11px] font-semibold cursor-pointer"
-                      >
-                        Fail Sim
-                      </button>
-                    </div>
+
+                    {isDrilling ? (
+                      <div className="rounded-xl bg-black/50 border border-[#d4af37]/50 p-3 space-y-2.5">
+                        <div className="flex justify-between text-[10px] font-bold uppercase text-[#d4af37]">
+                          <span>Telemetry Lock ({drillHits.length}/3)</span>
+                          <span>Target {c.minScore}%+</span>
+                        </div>
+                        <div className="relative h-5 rounded-full bg-slate-800 overflow-hidden border border-slate-600">
+                          <div
+                            className="absolute top-0 bottom-0 bg-emerald-500/35 border-x border-emerald-400"
+                            style={{ left: `${drillTargetCenter - 12}%`, width: "24%" }}
+                          />
+                          <div
+                            className="absolute top-0 bottom-0 w-1.5 bg-[#facc15] shadow-[0_0_8px_#facc15]"
+                            style={{ left: `${drillCursor}%` }}
+                          />
+                        </div>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const distFromCenter = Math.abs(drillCursor - drillTargetCenter);
+                              const roundScore = Math.max(35, Math.round(100 - distFromCenter * 1.4));
+                              const nextHits = [...drillHits, roundScore];
+                              playSfx(roundScore >= c.minScore ? "success" : "click");
+                              if (nextHits.length >= 3) {
+                                const avg = Math.round(nextHits.reduce((a, b) => a + b, 0) / nextHits.length);
+                                runChallengeAttempt(c.id, avg);
+                                setActiveDrillId(null);
+                                setDrillHits([]);
+                              } else {
+                                setDrillHits(nextHits);
+                                setDrillTargetCenter(26 + ((c.number * 17 + nextHits.length * 23) % 48));
+                              }
+                            }}
+                            className="flex-1 py-1.5 rounded-lg bg-[#d4af37] hover:bg-[#eab308] text-black text-[11px] font-extrabold uppercase cursor-pointer"
+                          >
+                            Lock Telemetry ({drillHits.length + 1}/3)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveDrillId(null);
+                              setDrillHits([]);
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-white/10 text-slate-300 text-[11px] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playSfx("click");
+                            setActiveDrillId(c.id);
+                            setDrillHits([]);
+                            setDrillCursor(15);
+                            setDrillTargetCenter(50);
+                          }}
+                          className="flex-1 py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white text-[11px] font-bold cursor-pointer"
+                        >
+                          Start Interactive Drill
+                        </button>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -471,8 +590,17 @@ export default function WildarionCampaignPage() {
         {/* TAB 3: 15 FAULT SCENARIOS */}
         {tab === "engineering" && (
           <div className="space-y-3">
-            {FAULT_SCENARIOS_15.map((f) => {
+            {faultErrorMsg && (
+              <div className="p-2.5 rounded-xl bg-rose-500/20 border border-rose-400/60 text-rose-200 text-[11px] font-semibold">
+                {faultErrorMsg}
+              </div>
+            )}
+            {FAULT_SCENARIOS_15.map((f, idx) => {
               const active = career.activeFaultIds.includes(f.id);
+              const isInspecting = inspectingFaultId === f.id;
+              const decoyA = FAULT_SCENARIOS_15[(idx + 3) % FAULT_SCENARIOS_15.length].correctiveAction;
+              const decoyB = FAULT_SCENARIOS_15[(idx + 7) % FAULT_SCENARIOS_15.length].correctiveAction;
+              const options = [f.correctiveAction, decoyA, decoyB].sort((a, b) => a.localeCompare(b));
               return (
                 <div
                   key={f.id}
@@ -494,13 +622,44 @@ export default function WildarionCampaignPage() {
                   <div className="text-[11px] text-slate-300">{f.symptom}</div>
                   <div className="text-[10px] text-slate-400">Cause: {f.likelyCause}</div>
                   {active ? (
-                    <button
-                      type="button"
-                      onClick={() => resolveFault(f.id)}
-                      className="w-full py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-[11px] font-bold cursor-pointer"
-                    >
-                      Repair: {f.correctiveAction}
-                    </button>
+                    isInspecting ? (
+                      <div className="space-y-2 pt-1">
+                        <div className="p-2 rounded-lg bg-black/40 border border-amber-400/40 text-[10px] text-amber-200">
+                          Diagnostic Hint: {f.diagnosticHint}
+                        </div>
+                        {options.map((opt) => (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => {
+                              if (opt === f.correctiveAction) {
+                                setFaultErrorMsg(null);
+                                setInspectingFaultId(null);
+                                resolveFault(f.id);
+                              } else {
+                                playSfx("error");
+                                setFaultErrorMsg(`Incorrect procedure for ${f.code}: "${opt}" did not clear the ${f.subsystem} fault.`);
+                              }
+                            }}
+                            className="w-full text-left px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-emerald-500/25 border border-slate-600 hover:border-emerald-400 text-[11px] font-semibold cursor-pointer"
+                          >
+                            Execute: {opt}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playSfx("click");
+                          setFaultErrorMsg(null);
+                          setInspectingFaultId(f.id);
+                        }}
+                        className="w-full py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-[11px] font-bold cursor-pointer"
+                      >
+                        Diagnose &amp; Repair {f.code}
+                      </button>
+                    )
                   ) : (
                     <button
                       type="button"
@@ -614,16 +773,34 @@ export default function WildarionCampaignPage() {
                 Launch locked: pass at least {launchGate.requiredMinPassed} training sims and resolve {launchGate.blockingFaults.length} critical fault(s) in Engineering/Mission Control.
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setLaunchActive(true);
-                  advanceLaunchStage();
-                }}
-                className="px-8 py-3.5 rounded-full bg-gradient-to-r from-[#d4af37] to-emerald-400 text-black font-extrabold uppercase tracking-wider text-xs sm:text-sm cursor-pointer hover:brightness-110"
-              >
-                {launchActive || launchStepIdx > 0 ? currentLaunchStage.interactivePrompt : "Authorise Launch Sequence 🚀"}
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLaunchActive(true);
+                    advanceLaunchStage();
+                  }}
+                  className="px-7 py-3 rounded-full bg-gradient-to-r from-[#d4af37] to-emerald-400 text-black font-extrabold uppercase tracking-wider text-xs sm:text-sm cursor-pointer hover:brightness-110"
+                >
+                  {launchActive || launchStepIdx > 0 ? currentLaunchStage.interactivePrompt : "Authorise Launch Sequence 🚀"}
+                </button>
+                {launchStepIdx < LAUNCH_STAGES_20.length - 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLaunchActive(true);
+                      setAutoLaunch((a) => !a);
+                    }}
+                    className={`px-4 py-3 rounded-full border text-xs font-bold uppercase tracking-wider cursor-pointer ${
+                      autoLaunch
+                        ? "bg-amber-400/25 border-amber-400 text-amber-200"
+                        : "bg-white/10 border-white/25 text-white hover:bg-white/20"
+                    }`}
+                  >
+                    {autoLaunch ? "Pause Auto-Count" : "Auto-Advance"}
+                  </button>
+                )}
+              </div>
             )}
           </div>
         )}
