@@ -61,7 +61,7 @@ export default function AssetGalleryPage() {
             <div className="text-[10px] text-white/65">Procedural Three.js Defs</div>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-            <div className="text-lg font-extrabold text-amber-300">0 / 400</div>
+            <div className="text-lg font-extrabold text-amber-300">137 / 400</div>
             <div className="text-[10px] text-white/65">New Sketchfab Downloaded</div>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
@@ -81,7 +81,7 @@ export default function AssetGalleryPage() {
         <div className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-3.5 text-xs text-amber-100 flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" />
           <div>
-            <strong>Disk Ready (44 GiB Free) • Token Required:</strong> Set <code>SKETCHFAB_API_TOKEN</code> and run <code>node scripts/sketchfab-batch-downloader.mjs --batch=1</code> (batches 1–4, 5 GB safety floor) to download the 400 curated CC0/CC-BY Sketchfab UIDs.
+            <strong>137 / 400 Downloaded (100% Valid GLB 2.0 • 2.08 GB):</strong> 63 hit Sketchfab&apos;s HTTP <code>429</code> rate limit and 200 remain pending (Batches 3–4). Resume after rate-limit reset with <code>node scripts/sketchfab-batch-downloader.mjs --retry-failed --concurrency=2</code>.
           </div>
         </div>
 

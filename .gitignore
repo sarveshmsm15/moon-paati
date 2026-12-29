@@ -13,6 +13,8 @@ coverage/
 tests/visual/actual/
 tests/visual/diffs/
 apps/game-server/.data/
+# Raw unoptimized Sketchfab batch downloads (keep locally for Blender optimization; exceeds GitHub 100 MB/file limit)
+apps/web/public/models/sketchfab/*.glb
 
 # Raw unoptimized Sketchfab source GLBs
 blender/sketchfab_imports/

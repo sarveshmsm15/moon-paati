@@ -24,6 +24,7 @@ const MIN_FREE_BYTES = 5 * 1024 * 1024 * 1024; // 5 GB safety floor (Phase 13R)
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
+const retryFailed = args.includes("--retry-failed");
 const concurrencyArg = args.find((a) => a.startsWith("--concurrency="));
 const limitArg = args.find((a) => a.startsWith("--limit="));
 const batchArg = args.find((a) => a.startsWith("--batch="));
@@ -118,7 +119,7 @@ async function main() {
   const pending = entries.filter(
     (e) =>
       e.sketchfabUid &&
-      e.downloadStatus === "pending" &&
+      (e.downloadStatus === "pending" || (retryFailed && e.downloadStatus === "failed")) &&
       (batchNum === null || e.batchNumber === batchNum)
   ).slice(0, limit);
 

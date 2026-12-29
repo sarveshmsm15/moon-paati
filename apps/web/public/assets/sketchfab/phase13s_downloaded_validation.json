@@ -1,0 +1,72 @@
+{
+  "generatedAt": "2026-12-29T15:49:47.907Z",
+  "totalFiles": 137,
+  "valid": 137,
+  "invalid": 0,
+  "over5MB": 88,
+  "totalMB": 2083.24,
+  "totalAnims": 2,
+  "bad": [],
+  "top10": [
+    {
+      "file": "sf_industrial_mining_017.glb",
+      "mb": 223.03,
+      "meshes": 31,
+      "anims": 0
+    },
+    {
+      "file": "sf_industrial_mining_003.glb",
+      "mb": 178.96,
+      "meshes": 122,
+      "anims": 0
+    },
+    {
+      "file": "sf_industrial_mining_004.glb",
+      "mb": 106.07,
+      "meshes": 38,
+      "anims": 0
+    },
+    {
+      "file": "sf_research_labs_011.glb",
+      "mb": 87.43,
+      "meshes": 25,
+      "anims": 0
+    },
+    {
+      "file": "sf_geological_rocks_004.glb",
+      "mb": 74.76,
+      "meshes": 33,
+      "anims": 1
+    },
+    {
+      "file": "sf_indian_regional_buildings_007.glb",
+      "mb": 57.31,
+      "meshes": 24,
+      "anims": 0
+    },
+    {
+      "file": "sf_houses_shops_village_007.glb",
+      "mb": 55.37,
+      "meshes": 40,
+      "anims": 0
+    },
+    {
+      "file": "sf_indian_regional_buildings_045.glb",
+      "mb": 46.62,
+      "meshes": 15,
+      "anims": 0
+    },
+    {
+      "file": "sf_indian_regional_buildings_022.glb",
+      "mb": 44.56,
+      "meshes": 14,
+      "anims": 0
+    },
+    {
+      "file": "sf_indian_regional_buildings_015.glb",
+      "mb": 43.64,
+      "meshes": 17,
+      "anims": 0
+    }
+  ]
+}
