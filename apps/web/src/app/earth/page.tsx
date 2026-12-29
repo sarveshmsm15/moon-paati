@@ -23,6 +23,7 @@ import {
   DEFAULT_AUDIO_PREFERENCES,
   DEFAULT_EXTENDED_CAMERA_PREFS,
   DYNAMIC_CITY_MISSIONS,
+  EXPEDITION_STORAGE_KEY,
   FOOD_COURT_SEATS,
   INDIA_BORDER_PROVENANCE,
   INDIA_FESTIVALS,
@@ -31,20 +32,29 @@ import {
   INDIA_STATE_BORDER_PATHS,
   INITIAL_CHENNAI_JOURNAL,
   INITIAL_CITY_ACTIVITIES,
+  INITIAL_EXPEDITION_STATE,
   INITIAL_SCHOOL_STORY_FLAGS,
   INITIAL_WEATHER_STATE,
   INITIAL_WORLD_CLOCK,
   JOURNAL_STORAGE_KEY,
   MISSION_TARGET_COORDS,
+  REGIONAL_EXPEDITIONS_36,
   REX_LOSH_COMMANDS,
+  SPACECRAFT_ASSEMBLY_STAGES,
+  SPACECRAFT_COMPONENTS_12,
+  TOTAL_REQUIRED_COMPONENTS,
   advanceCityOrders,
   boardCityBus,
+  canRunAssemblyStage,
   checkProximityDiscoveries,
   claimSeat,
   collectCityFoodOrder,
+  collectResourceSite,
+  completeAssemblyStage,
   computeCompassBearing,
   createCityFoodOrder,
   createInitialSyncedBus,
+  depositCarriedAtHQ,
   detectQualityProfile,
   evaluateMissionEligibility,
   evaluateUnlockedAchievements,
@@ -55,11 +65,13 @@ import {
   getActiveStoryMission,
   getBusinessState,
   getMissionStatus,
+  getTotalAccountedComponents,
   getTrafficDensityMultiplier,
   isMultiplayerEnabled,
   migrateExtendedCameraPrefs,
   migratePersistedCityActivities,
   migratePersistedCitySim,
+  migratePersistedExpedition,
   migratePersistedJournal,
   processMissionEvent,
   releasePlayerSeats,
@@ -69,6 +81,7 @@ import {
   stepBusRoute,
   stepWeatherState,
   stepWorldClock,
+  sumCounts,
   type AudioPreferences,
   type CameraFollowMode,
   type CameraSmoothingPreset,
@@ -80,6 +93,7 @@ import {
   type MissionEvent,
   type PersistedChennaiJournal,
   type PersistedCityActivities,
+  type PersistedExpeditionState,
   type SchoolStoryFlags,
   type SyncedBusState,
   type WeatherState,
@@ -94,6 +108,9 @@ import type { RemotePlayerState } from "@moon-paati/shared-types";
 import { Award, ArrowRight, BookOpen, Bus, Camera, Coffee, Globe2, Heart, MapPin, Rocket, Sparkles, Users, Volume2, VolumeX, Wifi, WifiOff, X } from "lucide-react";
 
 const EarthWorldScene = dynamic(() => import("@/components/earth/EarthWorldScene"), {
+  ssr: false,
+});
+const SpacecraftAssemblyView = dynamic(() => import("@/components/earth/SpacecraftAssemblyView"), {
   ssr: false,
 });
 
@@ -164,6 +181,30 @@ export default function EarthStoryPage() {
   const [showCameraDrawer, setShowCameraDrawer] = useState(false);
   const [cameraPrefs, setCameraPrefs] = useState<ExtendedCameraPrefs>(DEFAULT_EXTENDED_CAMERA_PREFS);
   const [cameraResetTick, setCameraResetTick] = useState(0);
+
+  // Phase 13N: 36-Region Indian Expedition, 500-Component Manifest & 7-Stage Spacecraft Assembly
+  const [showExpedition, setShowExpedition] = useState(false);
+  const [expTab, setExpTab] = useState<"manifest" | "regions" | "hq" | "hangar">("manifest");
+  const [expedition, setExpedition] = useState<PersistedExpeditionState>(INITIAL_EXPEDITION_STATE);
+  const [expNotice, setExpNotice] = useState<string | null>(null);
+  const totalCollected500 = useMemo(() => getTotalAccountedComponents(expedition), [expedition]);
+
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(EXPEDITION_STORAGE_KEY) ?? "null");
+      setExpedition(migratePersistedExpedition(raw));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(EXPEDITION_STORAGE_KEY, JSON.stringify(expedition));
+    } catch {
+      // ignore
+    }
+  }, [expedition]);
 
   useEffect(() => {
     try {
@@ -848,6 +889,13 @@ export default function EarthStoryPage() {
                 className="px-2 py-0.5 rounded-full bg-cyan-500/25 hover:bg-cyan-500/40 text-cyan-200 border border-cyan-400/35 flex items-center gap-1 cursor-pointer"
               >
                 <Bus className="w-3 h-3" /> City Bus
+              </button>
+              <button
+                type="button"
+                onClick={() => { setShowExpedition(true); setExpNotice(null); }}
+                className="px-2 py-0.5 rounded-full bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/40 flex items-center gap-1 cursor-pointer"
+              >
+                <Rocket className="w-3 h-3" /> 500 Parts ({totalCollected500}/{TOTAL_REQUIRED_COMPONENTS})
               </button>
               <button
                 type="button"
@@ -1934,6 +1982,185 @@ export default function EarthStoryPage() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Phase 13N: 36-Region Indian Expedition, 500-Component Manifest, Dr. Mitu HQ & 3D Assembly Hangar */}
+      {showExpedition && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/78 backdrop-blur-sm p-3">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl border border-amber-400/45 bg-[#070e1d] p-4 sm:p-5 text-white shadow-2xl space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-extrabold text-amber-300">Wildarion Spacecraft Project — 500 Components</h2>
+                <p className="text-[11px] text-white/70 font-mono">
+                  COLLECTED: {totalCollected500} / {TOTAL_REQUIRED_COMPONENTS} • REGIONS: {expedition.completedRegionIds.length} / 36 • ASSEMBLY: {expedition.completedAssemblyStages.length} / 7
+                </p>
+              </div>
+              <button type="button" onClick={() => setShowExpedition(false)} className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex gap-1.5 overflow-x-auto pb-1">
+              {([["manifest", "500 Manifest"], ["regions", "36 Regions & Scanner"], ["hq", "Dr. Mitu HQ"], ["hangar", "3D Assembly Hangar"]] as const).map(([id, lbl]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => { setExpTab(id); setExpNotice(null); }}
+                  className={`px-3 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap cursor-pointer ${expTab === id ? "bg-amber-400 text-black" : "bg-white/10 text-white/80 hover:bg-white/20"}`}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+
+            {expNotice && (
+              <div className="rounded-xl bg-sky-500/20 border border-sky-400/35 px-3 py-2 text-xs text-sky-100">{expNotice}</div>
+            )}
+
+            {expTab === "manifest" && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {SPACECRAFT_COMPONENTS_12.map((cat) => {
+                  const have = (expedition.carried[cat.id] ?? 0) + (expedition.deposited[cat.id] ?? 0) + (expedition.consumed[cat.id] ?? 0);
+                  const pct = Math.min(100, Math.round((have / cat.requiredQty) * 100));
+                  return (
+                    <div key={cat.id} className="rounded-2xl border border-white/10 bg-white/5 p-3 space-y-1.5">
+                      <div className="flex items-center justify-between text-xs font-bold">
+                        <span>{cat.name}</span>
+                        <span className="font-mono text-amber-300">{have}/{cat.requiredQty}</span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                        <div className="h-full transition-all" style={{ width: `${pct}%`, backgroundColor: cat.color }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {expTab === "regions" && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[55vh] overflow-y-auto pr-1">
+                {REGIONAL_EXPEDITIONS_36.map((exp) => {
+                  const done = expedition.completedRegionIds.includes(exp.regionId);
+                  return (
+                    <div key={exp.missionId} className={`rounded-2xl border p-3 space-y-2 ${done ? "border-emerald-400/45 bg-emerald-500/10" : "border-white/10 bg-white/5"}`}>
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                        <span className="truncate">{exp.title}</span>
+                        <span className="font-mono text-[10px] text-amber-300 shrink-0">{exp.totalQuota} u</span>
+                      </div>
+                      <div className="text-[10px] text-white/65">{exp.npcName} • {exp.biomeLabel}</div>
+                      <div className="space-y-1">
+                        {exp.sites.map((site) => {
+                          const collected = expedition.collectedSiteIds.includes(site.id);
+                          return (
+                            <div key={site.id} className="flex items-center justify-between gap-2 bg-black/30 rounded-xl px-2.5 py-1.5 text-[10px]">
+                              <span className="truncate">{site.name} ({site.quantity}× {site.componentId})</span>
+                              {collected ? (
+                                <span className="text-emerald-300 font-bold shrink-0">Scanned ✓</span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const res = collectResourceSite(expedition, site.id);
+                                    if (res.ok && res.awarded) {
+                                      setExpedition(res.next);
+                                      playSfx("collect");
+                                      setExpNotice(`Recovered ${res.awarded.quantity}× ${res.awarded.componentId} from ${site.name}!`);
+                                    }
+                                  }}
+                                  className="px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-black font-extrabold shrink-0 cursor-pointer"
+                                >
+                                  Scan
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {expTab === "hq" && (
+              <div className="space-y-3">
+                <div className="rounded-2xl bg-white/5 border border-sky-400/25 p-4 space-y-2">
+                  <div className="text-xs font-extrabold text-sky-300">Dr. Mitu — Spacecraft Project Director (Wildarion Space HQ, fictional)</div>
+                  <p className="text-xs text-white/85 leading-relaxed">
+                    &ldquo;Rex, we need all 500 spacecraft components from across India&apos;s 36 States and Union Territories. Bring every shipment here so we can build the next Wildarion spacecraft inside the assembly hangar!&rdquo;
+                  </p>
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs">
+                  <div className="rounded-2xl bg-white/5 p-3"><div className="text-amber-300 text-lg font-extrabold">{sumCounts(expedition.carried)}</div><div className="text-[10px] text-white/65">Carried by Rex</div></div>
+                  <div className="rounded-2xl bg-white/5 p-3"><div className="text-sky-300 text-lg font-extrabold">{sumCounts(expedition.deposited)}</div><div className="text-[10px] text-white/65">At HQ Storage</div></div>
+                  <div className="rounded-2xl bg-white/5 p-3"><div className="text-emerald-300 text-lg font-extrabold">{sumCounts(expedition.consumed)}</div><div className="text-[10px] text-white/65">Assembled</div></div>
+                </div>
+                <button
+                  type="button"
+                  disabled={sumCounts(expedition.carried) === 0}
+                  onClick={() => {
+                    const res = depositCarriedAtHQ(expedition);
+                    if (res.depositedCount > 0) {
+                      setExpedition(res.next);
+                      playSfx("success");
+                      setExpNotice(`Deposited ${res.depositedCount} components to Dr. Mitu at Wildarion HQ!`);
+                    }
+                  }}
+                  className="w-full py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 disabled:opacity-40 text-black text-xs font-extrabold cursor-pointer"
+                >
+                  Hand Over Carried Components to Dr. Mitu ({sumCounts(expedition.carried)})
+                </button>
+              </div>
+            )}
+
+            {expTab === "hangar" && (
+              <div className="space-y-3">
+                <SpacecraftAssemblyView completedStages={expedition.completedAssemblyStages} />
+                <div className="space-y-1.5">
+                  {SPACECRAFT_ASSEMBLY_STAGES.map((st) => {
+                    const done = expedition.completedAssemblyStages.includes(st.stage);
+                    const check = canRunAssemblyStage(expedition, st.stage);
+                    return (
+                      <div key={st.id} className={`rounded-2xl border p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${done ? "border-emerald-400/45 bg-emerald-500/10" : "border-white/10 bg-white/5"}`}>
+                        <div>
+                          <div className="font-bold">Stage {st.stage}: {st.title}</div>
+                          <div className="text-[10px] text-white/70">{done ? st.drMituLine : st.description}</div>
+                        </div>
+                        {done ? (
+                          <span className="px-2.5 py-1 rounded-full bg-emerald-400/25 text-emerald-300 text-[10px] font-extrabold shrink-0">Built ✓</span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={!check.ok}
+                            title={check.error}
+                            onClick={() => {
+                              const res = completeAssemblyStage(expedition, st.stage);
+                              if (res.ok) {
+                                setExpedition(res.next);
+                                playSfx("success");
+                                setExpNotice(`Stage ${st.stage} Complete: ${st.drMituLine}`);
+                              } else {
+                                setExpNotice(res.error ?? "Requirements missing.");
+                              }
+                            }}
+                            className="px-3 py-1 rounded-full bg-amber-400 hover:bg-amber-300 disabled:opacity-40 text-black text-[10px] font-extrabold shrink-0 cursor-pointer"
+                          >
+                            {st.miniTaskLabel}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                {expedition.spacecraftCompleted && (
+                  <Link href="/campaign" className="block w-full text-center py-2.5 rounded-full bg-sky-400 hover:bg-sky-300 text-black text-xs font-extrabold">
+                    Spacecraft Complete! Proceed to Wildarion Launch (/campaign) →
+                  </Link>
+                )}
               </div>
             )}
           </div>

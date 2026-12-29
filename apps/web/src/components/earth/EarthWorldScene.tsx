@@ -225,9 +225,22 @@ function RexHumanController({
   const mixerRef = useRef<THREE.AnimationMixer | null>(null);
   const actionsRef = useRef<Record<string, THREE.AnimationAction>>({});
   const currentClipRef = useRef<string>("");
+  const footOffsetRef = useRef<number>(0);
+  const parentWpRef = useRef(new THREE.Vector3());
+  const footWpRef = useRef(new THREE.Vector3());
+  const footBonesRef = useRef<THREE.Object3D[]>([]);
+
+  useEffect(() => {
+    const bones: THREE.Object3D[] = [];
+    cloned.traverse((obj) => {
+      if (/foot|toe/i.test(obj.name)) bones.push(obj);
+    });
+    footBonesRef.current = bones;
+  }, [cloned]);
 
   useEffect(() => {
     groundedRef.current = false;
+    footOffsetRef.current = 0;
     if (!animations || animations.length === 0) return;
     const mixer = new THREE.AnimationMixer(cloned);
     mixerRef.current = mixer;
@@ -276,35 +289,65 @@ function RexHumanController({
     }
   }, [isMoving, isSprinting, isJumping]);
 
+  // Phase 13N: Continuous, parent-relative animated foot-ground contact solver.
+  // Fixes the root cause where JSX `position={[0, ..., 0]}` reset the one-shot Y offset on re-render
+  // and where world-space minFootY subtracted raised-sidewalk height permanently.
   useFrame((_, delta) => {
+    const safeDt = Math.min(delta, 0.05);
     if (mixerRef.current) {
-      mixerRef.current.update(Math.min(delta, 0.05));
+      mixerRef.current.update(safeDt);
     }
-    if (!groundedRef.current && wrapperRef.current) {
-      wrapperRef.current.updateWorldMatrix(true, true);
-      let minFootY = Infinity;
-      const wp = new THREE.Vector3();
-      cloned.traverse((obj) => {
-        if (/foot|toe/i.test(obj.name)) {
-          obj.getWorldPosition(wp);
-          if (Number.isFinite(wp.y) && wp.y < minFootY) {
-            minFootY = wp.y;
-          }
-        }
-      });
-      if (Number.isFinite(minFootY)) {
-        wrapperRef.current.position.y += 0.04 - minFootY;
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+
+    if (isRiding) {
+      footOffsetRef.current += (0.45 - footOffsetRef.current) * (1 - Math.exp(-16 * safeDt));
+      wrapper.position.y = footOffsetRef.current;
+      return;
+    }
+
+    if (isJumping) {
+      // Preserve last grounded offset while airborne (no ground snapping mid-jump)
+      wrapper.position.y = footOffsetRef.current;
+      return;
+    }
+
+    const parent = wrapper.parent;
+    if (!parent) return;
+    parent.updateWorldMatrix(true, true);
+    parent.getWorldPosition(parentWpRef.current);
+
+    let minFootLocalY = Infinity;
+    for (const bone of footBonesRef.current) {
+      bone.getWorldPosition(footWpRef.current);
+      const localY = footWpRef.current.y - parentWpRef.current.y;
+      if (Number.isFinite(localY) && localY < minFootLocalY) {
+        minFootLocalY = localY;
       }
-      groundedRef.current = true;
+    }
+
+    if (Number.isFinite(minFootLocalY)) {
+      const targetOffset = THREE.MathUtils.clamp(
+        wrapper.position.y + (0.03 - minFootLocalY),
+        -1.5,
+        2.5
+      );
+      if (!groundedRef.current) {
+        footOffsetRef.current = targetOffset;
+        groundedRef.current = true;
+      } else {
+        footOffsetRef.current += (targetOffset - footOffsetRef.current) * (1 - Math.exp(-18 * safeDt));
+      }
+      wrapper.position.y = footOffsetRef.current;
     }
   });
 
   return (
     <group>
+      {/* Visual wrapper intentionally omits JSX `position` prop so R3F never resets the live foot-ground offset */}
       <group
         ref={wrapperRef}
         scale={isCrawling ? [1.55, 0.85, 1.55] : 1.55}
-        position={[0, isRiding ? 0.45 : 0, 0]}
       >
         <primitive object={cloned} />
       </group>
