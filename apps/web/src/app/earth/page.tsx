@@ -15,7 +15,7 @@ export default function EarthStoryPage() {
   const [ready, setReady] = useState(false);
   const [step, setStep] = useState(1);
   const [certEarned, setCertEarned] = useState(false);
-  const [pos, setPos] = useState({ x: 0, z: 6 });
+  const [pos, setPos] = useState({ x: 16, z: 108 });
   const [touchMove, setTouchMove] = useState({ x: 0, z: 0 });
   const [touchJump, setTouchJump] = useState(false);
   const [dialogue, setDialogue] = useState<{
@@ -26,7 +26,7 @@ export default function EarthStoryPage() {
   } | null>({
     speaker: "REX",
     title: "Chapter 1 • Earth City",
-    text: "I'm Rex — astronaut candidate for Wildarion Spaces. Meet LOSH at Love Park ahead, explore Earth City, and report to Dr. Mitu at Research Park!",
+    text: "I'm Rex. Step onto South Ring Road, head to City School to meet LOSH, and explore the city together!",
     stepNum: 0,
   });
 
@@ -34,8 +34,8 @@ export default function EarthStoryPage() {
     try {
       const saved = JSON.parse(
         localStorage.getItem("moonpaati_earth_rex_v1") ??
-          localStorage.getItem("moonpaati_earth_losh_v1") ??
-          "null"
+        localStorage.getItem("moonpaati_earth_losh_v1") ??
+        "null"
       );
       if (saved?.step) setStep(saved.step);
       if (saved?.certEarned) setCertEarned(true);
@@ -57,15 +57,21 @@ export default function EarthStoryPage() {
   const currentObj = EARTH_STORY_OBJECTIVES[Math.min(step - 1, EARTH_STORY_OBJECTIVES.length - 1)];
   const dist = Math.round(Math.hypot(pos.x - currentObj.pos[0], pos.z - currentObj.pos[2]));
   const district =
-    pos.z < -125
-      ? "Spaceport Launch Pad"
-      : pos.z < -95
+    pos.z < -380
+      ? "Wildarion Spaceport"
+      : pos.z < -280
         ? "Wildarion Research Park"
-        : pos.x > 25
-          ? "Commercial & Cafe District"
-          : pos.x < -25
-            ? "Civic & Medical District"
-            : "Love Park Plaza";
+        : pos.z > 40
+          ? "South Residential"
+          : pos.x < -70 && pos.z > -110
+            ? "City School Campus"
+            : pos.x > 70 && pos.z > -110
+              ? "Commercial Market"
+              : pos.x < -70
+                ? "Hospital & Civic"
+                : pos.x > 70
+                  ? "Metro & Ferris Park"
+                  : "MG Road • Love Fountain";
 
   const handleReach = (reachedStep: number) => {
     if (reachedStep !== step) return;
@@ -146,24 +152,40 @@ export default function EarthStoryPage() {
       {/* Top Story HUD + Earth City Minimap */}
       <div className="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
         <div className="flex items-start gap-2.5">
-          {/* Live Earth City Radar Minimap */}
-          <div className="pointer-events-auto relative w-[104px] h-[104px] sm:w-[126px] sm:h-[126px] rounded-2xl overflow-hidden border-2 border-pink-400/60 bg-[#0c2918]/90 shadow-xl backdrop-blur-md shrink-0">
-            <svg viewBox="-215 -225 430 345" className="w-full h-full block">
-              <rect x="-215" y="-225" width="430" height="345" fill="#1b4328" opacity="0.7" />
-              <rect x="-7" y="-225" width="14" height="345" fill="#334155" />
-              <rect x="-140" y="-24" width="280" height="12" fill="#475569" />
-              <rect x="63" y="-114" width="10" height="180" fill="#334155" />
-              <rect x="-73" y="-114" width="10" height="180" fill="#334155" />
-              <circle cx="0" cy="-18" r="7" fill="#f43f5e" />
-              <circle cx="32" cy="-24" r="5.5" fill="#f59e0b" />
-              <circle cx="-38" cy="20" r="5.5" fill="#38bdf8" />
-              <circle cx="0" cy="-108" r="7" fill="#22d3ee" />
-              <circle cx="0" cy="-145" r="8" fill="#cbd5e1" />
-              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="12" fill="none" stroke="#facc15" strokeWidth="3.5" />
-              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="5" fill="#facc15" />
-              <circle cx={pos.x} cy={pos.z} r="7.5" fill="#38bdf8" stroke="#ffffff" strokeWidth="2.5" />
+          {/* Google Maps-style Earth City Radar Minimap */}
+          <div className="pointer-events-auto relative w-[124px] h-[124px] sm:w-[152px] sm:h-[152px] rounded-2xl overflow-hidden border-2 border-sky-400/70 bg-[#e6efe3] shadow-xl shrink-0">
+            <svg viewBox="-260 -470 520 620" className="w-full h-full block">
+              {/* Green Park & Urban Blocks */}
+              <rect x="-260" y="-470" width="520" height="620" fill="#dbe6d5" />
+              <rect x="-150" y="-95" width="75" height="60" rx="8" fill="#b7dfb0" />
+              <rect x="95" y="-225" width="90" height="90" rx="8" fill="#b7dfb0" />
+              <rect x="-35" y="-145" width="70" height="50" rx="8" fill="#b7dfb0" />
+              {/* Named Arterial Roads (Google Maps style) */}
+              <rect x="-8" y="-460" width="16" height="600" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
+              <rect x="-250" y="68" width="500" height="14" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
+              <rect x="-250" y="-67" width="500" height="14" fill="#fef08a" stroke="#eab308" strokeWidth="1.5" />
+              <rect x="-250" y="-187" width="500" height="14" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
+              <rect x="-180" y="-327" width="360" height="14" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.5" />
+              <rect x="124" y="-250" width="12" height="340" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.2" />
+              <rect x="-136" y="-250" width="12" height="340" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.2" />
+              {/* Road Labels */}
+              <text x="12" y="20" fontSize="16" fontWeight="800" fill="#334155">MG RD</text>
+              <text x="-175" y="-40" fontSize="14" fontWeight="700" fill="#1e293b">SCHOOL</text>
+              <text x="100" y="-40" fontSize="14" fontWeight="700" fill="#1e293b">MALL</text>
+              <text x="-175" y="-160" fontSize="14" fontWeight="700" fill="#1e293b">HOSPITAL</text>
+              <text x="98" y="-160" fontSize="14" fontWeight="700" fill="#1e293b">PARK</text>
+              {/* Landmark Pins */}
+              <circle cx="0" cy="-120" r="10" fill="#f43f5e" />
+              <circle cx="-112" cy="-54" r="10" fill={step >= 3 ? "#94a3b8" : "#ec4899"} />
+              <circle cx="0" cy="-320" r="11" fill="#0ea5e9" />
+              <circle cx="0" cy="-430" r="12" fill="#475569" />
+              {/* Active Objective Beacon */}
+              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="16" fill="none" stroke="#eab308" strokeWidth="4" />
+              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="6" fill="#eab308" />
+              {/* Rex Live Marker */}
+              <circle cx={pos.x} cy={pos.z} r="11" fill="#2563eb" stroke="#ffffff" strokeWidth="3" />
             </svg>
-            <div className="absolute bottom-0 inset-x-0 bg-black/75 text-[8px] font-bold uppercase tracking-wider text-center text-sky-200 py-0.5 truncate px-1">
+            <div className="absolute bottom-0 inset-x-0 bg-slate-900/90 text-[8px] font-bold uppercase tracking-wider text-center text-sky-200 py-0.5 truncate px-1">
               {district} • 1G
             </div>
           </div>

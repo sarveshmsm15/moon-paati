@@ -19,59 +19,59 @@ export interface EarthStoryObjective {
 export const EARTH_STORY_OBJECTIVES: EarthStoryObjective[] = [
   {
     step: 1,
-    title: "Meet LOSH at Love Park",
-    speaker: "LOSH",
-    dialogue: "Rex! The fountain plaza looks amazing today — ready to explore Earth City together?",
-    pos: [0, 0, -18],
+    title: "Morning on South Ring Road",
+    speaker: "Rex",
+    dialogue: "Another bright morning in the city! Let's head out to MG Road and walk to City School.",
+    pos: [0, 0, 75],
   },
   {
     step: 2,
-    title: "Boardwalk Coffee & Promise",
-    speaker: "Rex",
-    dialogue: "Wherever the stars take us, Losh, we stay together. Let's head up the avenue!",
-    pos: [32, 0, -24],
+    title: "Meet LOSH at City School",
+    speaker: "LOSH",
+    dialogue: "Hey Rex! You made it to City School! Want to walk together toward Love Fountain & the Market?",
+    pos: [-110, 0, -52],
   },
   {
     step: 3,
-    title: "Gravity Sprint Boulevard",
-    speaker: "Rex",
-    dialogue: "1G running down the palm avenue feels unreal — full speed toward the training gym!",
-    pos: [-42, 0, -48],
+    title: "Love Fountain Plaza Together",
+    speaker: "LOSH",
+    dialogue: "Being with you turns every ordinary street into an adventure, Rex. Look at the fountain!",
+    pos: [0, 0, -120],
   },
   {
     step: 4,
-    title: "Party Plaza with Friends & Pups",
-    speaker: "LOSH",
-    dialogue: "Everyone came out to cheer you on, Rex! Now let's check the northern Research Park!",
-    pos: [26, 0, 28],
+    title: "Bazaar & Chai Corner",
+    speaker: "Rex",
+    dialogue: "First filter coffee & snacks at the Commercial Market, then we explore the West Civic District!",
+    pos: [130, 0, -60],
   },
   {
     step: 5,
-    title: "High-G Centrifuge Bay",
-    speaker: "Rex",
-    dialogue: "Passed 4.5G conditioning! Mission control cleared me to report to Dr. Mitu at Research Park.",
-    pos: [-38, 0, 20],
+    title: "Civic Hospital & Fire Station",
+    speaker: "LOSH",
+    dialogue: "Every district here is so wide and alive! Hey, notice the Wildarion signs pointing north?",
+    pos: [-130, 0, -180],
   },
   {
     step: 6,
-    title: "Arrive at Wildarion Research Park",
-    speaker: "Dr. Mitu",
-    dialogue: "Welcome, Rex & LOSH! Our medical & engineering team has prepared the spacecraft ahead!",
-    pos: [0, 0, -108],
+    title: "Ferris Wheel & Metro Park",
+    speaker: "Rex",
+    dialogue: "From the Ferris Wheel you can spot a secret aerospace complex beyond Research Expressway!",
+    pos: [130, 0, -180],
   },
   {
     step: 7,
-    title: "Lady Doctors Bio-Check & Suit Seal",
+    title: "Wildarion Research Park & Dr. Mitu",
     speaker: "Dr. Mitu",
-    dialogue: "Dr. Priya, Dr. Elena & I verified your vitals and oxygen seals, Rex — you're cleared for the pad!",
-    pos: [-14, 0, -128],
+    dialogue: "Welcome, Rex & LOSH! Our medical & robotics team has cleared you to inspect our lunar spacecraft!",
+    pos: [0, 0, -320],
   },
   {
     step: 8,
-    title: "Inspect Spacecraft & Earn Certificate",
+    title: "Spaceport Pad & Flight Certificate",
     speaker: "WILDARION COMMAND",
     dialogue: "Earth Flight Certificate earned by Rex! Board Wildarion Crew Launch to begin your Moon mission!",
-    pos: [0, 0, -144],
+    pos: [0, 0, -430],
   },
 ];
 
@@ -136,26 +136,22 @@ function RexHumanController({
     };
   }, [cloned, animations]);
 
+  // Note: ec3_lp_man.glb's "Run" clip rotates lowerBody_01 by +96 deg X (upside-down),
+  // so we intentionally use upright "Walk" with scaled playback speed for both walking and sprinting.
   useEffect(() => {
     const map = actionsRef.current;
     if (!Object.keys(map).length) return;
-    const desired = isJumping
-      ? map["run"]
-        ? "run"
-        : "walk"
-      : isMoving
-        ? isSprinting && map["run"]
-          ? "run"
-          : map["walk"]
-            ? "walk"
-            : "idle"
-        : map["idle"]
-          ? "idle"
-          : Object.keys(map)[0];
+    const desired = isMoving || isJumping
+      ? map["walk"]
+        ? "walk"
+        : Object.keys(map)[0]
+      : map["idle"]
+        ? "idle"
+        : Object.keys(map)[0];
 
     const nextAction = map[desired];
     if (!nextAction) return;
-    nextAction.timeScale = isJumping ? 0.55 : isSprinting ? 1.18 : isMoving ? 1.05 : 1.0;
+    nextAction.timeScale = isJumping ? 0.6 : isSprinting ? 1.65 : isMoving ? 1.15 : 1.0;
 
     if (currentClipRef.current !== desired) {
       const prevAction = map[currentClipRef.current];
@@ -186,10 +182,14 @@ function RexHumanController({
   );
 }
 
+const SCHOOL_LOSH_POS: [number, number, number] = [-112, 0, -54];
+
 function LoshPartnerNpc({
+  hasJoinedRex,
   rexPosRef,
   rexRotYRef,
 }: {
+  hasJoinedRex: boolean;
   rexPosRef: React.MutableRefObject<THREE.Vector3>;
   rexRotYRef: React.MutableRefObject<number>;
 }) {
@@ -197,26 +197,47 @@ function LoshPartnerNpc({
   const cloned = useMemo(() => scene.clone(true), [scene]);
   const rootRef = useRef<THREE.Group>(null);
   const bodyRef = useRef<THREE.Group>(null);
-  const posRef = useRef(new THREE.Vector3(0, 0, 8.0));
-  const rotYRef = useRef(Math.PI);
+  const posRef = useRef(new THREE.Vector3(...SCHOOL_LOSH_POS));
+  const rotYRef = useRef(0.35);
   const stridePhase = useRef(0);
 
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
+
+    if (!hasJoinedRex) {
+      // Wait at City School until Rex arrives and talks to her!
+      posRef.current.set(...SCHOOL_LOSH_POS);
+      const dxToRex = rexPosRef.current.x - posRef.current.x;
+      const dzToRex = rexPosRef.current.z - posRef.current.z;
+      if (Math.hypot(dxToRex, dzToRex) < 28) {
+        rotYRef.current = Math.atan2(dxToRex, dzToRex);
+      }
+      if (rootRef.current) {
+        rootRef.current.position.copy(posRef.current);
+        rootRef.current.rotation.y = rotYRef.current;
+      }
+      if (bodyRef.current) {
+        bodyRef.current.position.y = Math.sin(clock.getElapsedTime() * 2.0) * 0.015;
+        bodyRef.current.rotation.z *= 0.85;
+        bodyRef.current.rotation.x *= 0.85;
+      }
+      return;
+    }
+
     const rx = rexPosRef.current.x;
     const rz = rexPosRef.current.z;
     const rRot = rexRotYRef.current;
 
-    // Follow 1.85m behind Rex smoothly
-    const targetX = rx - Math.sin(rRot) * 1.85;
-    const targetZ = rz - Math.cos(rRot) * 1.85;
+    // Follow 2.1m behind Rex smoothly once they meet at School
+    const targetX = rx - Math.sin(rRot) * 2.1;
+    const targetZ = rz - Math.cos(rRot) * 2.1;
     const dx = targetX - posRef.current.x;
     const dz = targetZ - posRef.current.z;
     const dist = Math.hypot(dx, dz);
 
-    const isFollowing = dist > 0.22;
+    const isFollowing = dist > 0.25;
     if (isFollowing) {
-      const moveSpeed = Math.min(13.2, Math.max(3.5, dist * 5.2));
+      const moveSpeed = Math.min(18.0, Math.max(4.0, dist * 5.2));
       const step = Math.min(dist, moveSpeed * dt);
       posRef.current.x += (dx / dist) * step;
       posRef.current.z += (dz / dist) * step;
@@ -240,7 +261,7 @@ function LoshPartnerNpc({
 
     if (bodyRef.current) {
       if (isFollowing) {
-        const freq = dist > 3.0 ? 12.5 : 9.2;
+        const freq = dist > 3.5 ? 12.5 : 9.4;
         stridePhase.current += dt * freq;
         bodyRef.current.position.y = Math.abs(Math.sin(stridePhase.current)) * 0.06;
         bodyRef.current.rotation.z = Math.sin(stridePhase.current) * 0.05;
@@ -255,48 +276,10 @@ function LoshPartnerNpc({
   });
 
   return (
-    <group ref={rootRef} position={[0, 0, 8.0]} rotation={[0, Math.PI, 0]}>
+    <group ref={rootRef} position={SCHOOL_LOSH_POS} rotation={[0, 0.35, 0]}>
       <group ref={bodyRef}>
         <primitive object={cloned} />
       </group>
-    </group>
-  );
-}
-
-function MovingTrafficCar({
-  file,
-  axis,
-  laneCoord,
-  range,
-  speed,
-  phase = 0,
-}: {
-  file: string;
-  axis: "x" | "z";
-  laneCoord: number;
-  range: number;
-  speed: number;
-  phase?: number;
-}) {
-  const ref = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    if (!ref.current) return;
-    const t = clock.getElapsedTime() * speed + phase;
-    const pos = Math.sin(t) * range;
-    const dir = Math.cos(t) >= 0 ? 1 : -1;
-    if (axis === "z") {
-      ref.current.position.set(laneCoord, 0, pos - 40);
-      ref.current.rotation.y = dir > 0 ? 0 : Math.PI;
-    } else {
-      ref.current.position.set(pos, 0, laneCoord);
-      ref.current.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
-    }
-  });
-  return (
-    <group ref={ref}>
-      <Suspense fallback={null}>
-        <GlbModel file={file} scale={1} />
-      </Suspense>
     </group>
   );
 }
@@ -353,6 +336,46 @@ function WalkingGlbNpc({
   );
 }
 
+function MovingTrafficCar({
+  file,
+  axis,
+  laneCoord,
+  centerOffset = 0,
+  range,
+  speed,
+  phase = 0,
+}: {
+  file: string;
+  axis: "x" | "z";
+  laneCoord: number;
+  centerOffset?: number;
+  range: number;
+  speed: number;
+  phase?: number;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const t = clock.getElapsedTime() * speed + phase;
+    const pos = centerOffset + Math.sin(t) * range;
+    const dir = Math.cos(t) >= 0 ? 1 : -1;
+    if (axis === "z") {
+      ref.current.position.set(laneCoord, 0, pos);
+      ref.current.rotation.y = dir > 0 ? 0 : Math.PI;
+    } else {
+      ref.current.position.set(pos, 0, laneCoord);
+      ref.current.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+    }
+  });
+  return (
+    <group ref={ref}>
+      <Suspense fallback={null}>
+        <GlbModel file={file} scale={1} />
+      </Suspense>
+    </group>
+  );
+}
+
 function PartyPup({ pos, speed }: { pos: [number, number, number]; speed: number }) {
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
@@ -390,15 +413,15 @@ function EarthCityWorld({
   const { camera } = useThree();
   const keys = useRef<Record<string, boolean>>({});
   const playerRef = useRef<THREE.Group>(null);
-  const posRef = useRef(new THREE.Vector3(0, 0, 6));
+  const posRef = useRef(new THREE.Vector3(16, 0, 108));
   const velYRef = useRef(0);
   const rotYRef = useRef(Math.PI);
   const syncRef = useRef(0);
   const beaconRef = useRef<THREE.Mesh>(null);
   const camYaw = useRef(0);
   const camPitch = useRef(0.32);
-  const targetZoom = useRef(8.6);
-  const currentZoom = useRef(8.6);
+  const targetZoom = useRef(9.2);
+  const currentZoom = useRef(9.2);
   const isDragging = useRef(false);
   const lastMouse = useRef({ x: 0, y: 0 });
   const pinchDist = useRef<number | null>(null);
@@ -408,7 +431,7 @@ function EarthCityWorld({
   const [animMoving, setAnimMoving] = React.useState(false);
   const [animSprinting, setAnimSprinting] = React.useState(false);
   const [animJumping, setAnimJumping] = React.useState(false);
-  const pinchStartZoom = useRef(8.6);
+  const pinchStartZoom = useRef(9.2);
 
   const grassTex = useMemo(() => {
     const c = document.createElement("canvas");
@@ -429,16 +452,17 @@ function EarthCityWorld({
     const t = new THREE.CanvasTexture(c);
     t.wrapS = THREE.RepeatWrapping;
     t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(44, 44);
+    t.repeat.set(120, 120);
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }, []);
 
   const palms = useMemo<[number, number][]>(
     () => [
-      [-10, -10], [10, -10], [-10, 8], [10, 8],
-      [-20, -28], [20, -28], [-22, 22], [22, 24],
-      [-14, -38], [14, -38],
+      [-14, 62], [14, 62], [-14, 15], [14, 15],
+      [-14, -44], [14, -44], [-14, -104], [14, -104],
+      [-14, -165], [14, -165], [-92, -45], [-92, -75],
+      [112, -45], [112, -75], [-112, -165], [112, -165],
     ],
     []
   );
@@ -464,7 +488,7 @@ function EarthCityWorld({
     const onWheel = (e: WheelEvent) => {
       if ((e.target as HTMLElement)?.tagName !== "CANVAS") return;
       e.preventDefault();
-      targetZoom.current = THREE.MathUtils.clamp(targetZoom.current + e.deltaY * 0.012, 4.2, 20.0);
+      targetZoom.current = THREE.MathUtils.clamp(targetZoom.current + e.deltaY * 0.012, 4.2, 24.0);
     };
     const onTouchStart = (e: TouchEvent) => {
       if ((e.target as HTMLElement)?.tagName !== "CANVAS") return;
@@ -481,7 +505,7 @@ function EarthCityWorld({
       if (e.touches.length === 2 && pinchDist.current) {
         e.preventDefault();
         const cur = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-        if (cur > 8) targetZoom.current = THREE.MathUtils.clamp(pinchStartZoom.current * (pinchDist.current / cur), 4.2, 20.0);
+        if (cur > 8) targetZoom.current = THREE.MathUtils.clamp(pinchStartZoom.current * (pinchDist.current / cur), 4.2, 24.0);
       } else if (e.touches.length === 1 && isDragging.current) {
         const dx = e.touches[0].clientX - lastMouse.current.x;
         const dy = e.touches[0].clientY - lastMouse.current.y;
@@ -536,11 +560,11 @@ function EarthCityWorld({
       isSprintingRef.current = sprinting;
       setAnimSprinting(sprinting);
     }
-    const speed = sprinting ? 13.5 : 8.5;
+    const speed = sprinting ? 18.0 : 10.5;
     if (moving) {
       const v = new THREE.Vector3(mx, 0, mz).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw.current);
-      posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -205, 205);
-      posRef.current.z = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -220, 115);
+      posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -340, 340);
+      posRef.current.z = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -480, 200);
       const targetRot = Math.atan2(v.x, v.z);
       let diff = targetRot - rotYRef.current;
       while (diff > Math.PI) diff -= Math.PI * 2;
@@ -580,10 +604,10 @@ function EarthCityWorld({
 
     if (beaconRef.current) {
       beaconRef.current.rotation.y += dt * 1.9;
-      beaconRef.current.position.y = 3.2 + Math.sin(performance.now() * 0.004) * 0.35;
+      beaconRef.current.position.y = 3.6 + Math.sin(performance.now() * 0.004) * 0.4;
     }
 
-    if (objective && Math.hypot(posRef.current.x - objective.pos[0], posRef.current.z - objective.pos[2]) < 4.5) {
+    if (objective && Math.hypot(posRef.current.x - objective.pos[0], posRef.current.z - objective.pos[2]) < 7.5) {
       onReachObjective(objective.step);
     }
 
@@ -596,274 +620,177 @@ function EarthCityWorld({
 
   return (
     <group>
-      {/* Bright Daylight Golden-Hour Earth Sky */}
+      {/* Bright Daylight Earth Sky */}
       <color attach="background" args={["#38bdf8"]} />
-      <fog attach="fog" args={["#bae6fd", 95, 240]} />
-      <ambientLight intensity={0.78} color="#fef3c7" />
-      <directionalLight position={[45, 65, 35]} intensity={2.0} color="#fff7ed" castShadow />
+      <fog attach="fog" args={["#bae6fd", 180, 480]} />
+      <ambientLight intensity={0.82} color="#fef3c7" />
+      <directionalLight position={[85, 110, 65]} intensity={2.0} color="#fff7ed" castShadow />
 
-      {/* Lush Textured PBR Grass Lawn (520m x 520m Expanded Earth City!) + Paved District Boulevards */}
+      {/* 1200m x 1200m Spacious PBR Grass Terrain */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[520, 520]} />
+        <planeGeometry args={[1200, 1200]} />
         <meshStandardMaterial map={grassTex} roughness={0.95} />
       </mesh>
-      <mesh position={[0, 0.02, -55]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[14, 340]} />
+
+      {/* INDIAN METRO / GOOGLE MAPS STYLE ARTERIAL ROAD GRID (Zero Overlap!) */}
+      {/* MG Road (Main N-S 4-Lane Highway, X=0, Z=-480..180) */}
+      <mesh position={[0, 0.02, -150]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[16, 660]} />
         <meshStandardMaterial color="#334155" roughness={0.85} />
       </mesh>
-      <mesh position={[0, 0.02, -18]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[280, 12]} />
+      <mesh position={[0, 0.025, -150]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.45, 650]} />
+        <meshBasicMaterial color="#facc15" />
+      </mesh>
+      {/* South Ring Road (Z=75) */}
+      <mesh position={[0, 0.02, 75]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[520, 14]} />
         <meshStandardMaterial color="#475569" roughness={0.85} />
       </mesh>
-      {/* East Commercial & West Civic Outer Ring Roads */}
-      <mesh position={[68, 0.02, -24]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[10, 180]} />
+      {/* School & Market Road (Z=-60) */}
+      <mesh position={[0, 0.02, -60]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[520, 14]} />
+        <meshStandardMaterial color="#475569" roughness={0.85} />
+      </mesh>
+      {/* Hospital & Metro Avenue (Z=-180) */}
+      <mesh position={[0, 0.02, -180]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[520, 14]} />
+        <meshStandardMaterial color="#475569" roughness={0.85} />
+      </mesh>
+      {/* Wildarion Research Expressway (Z=-320) */}
+      <mesh position={[0, 0.02, -320]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[360, 14]} />
         <meshStandardMaterial color="#334155" roughness={0.85} />
       </mesh>
-      <mesh position={[-68, 0.02, -24]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[10, 180]} />
+      {/* East & West Ring Avenues (X=±130) */}
+      <mesh position={[130, 0.02, -80]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[12, 340]} />
+        <meshStandardMaterial color="#334155" roughness={0.85} />
+      </mesh>
+      <mesh position={[-130, 0.02, -80]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[12, 340]} />
         <meshStandardMaterial color="#334155" roughness={0.85} />
       </mesh>
 
-      {/* Real Sketchfab Stylized Love Park Fountain + Glowing Heart Arch */}
-      <group position={[0, 0, -18]}>
-        <Suspense fallback={null}><GlbModel file="ec_fountain.glb" scale={1} /></Suspense>
-        <mesh position={[0, 3.6, 0]}>
-          <torusGeometry args={[1.05, 0.14, 12, 24]} />
-          <meshStandardMaterial color="#f43f5e" emissive="#f43f5e" emissiveIntensity={1.2} />
-        </mesh>
-      </group>
-
-      {/* Real Sketchfab Futuristic City Skylines */}
-      <group position={[-36, 0, -14]} rotation={[0, 0.6, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec_city_pack.glb" scale={1} /></Suspense>
-      </group>
-      <group position={[36, 0, -24]} rotation={[0, -0.5, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec_metropolis.glb" scale={1} /></Suspense>
-      </group>
-      <group position={[36, 0, 16]}>
-        <Suspense fallback={null}><GlbModel file="ec_shiny_bldg.glb" scale={1} /></Suspense>
-      </group>
-      <group position={[-36, 0, 18]} rotation={[0, Math.PI, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec_shiny_bldg.glb" scale={1} /></Suspense>
-      </group>
-
-      {/* Wildarion Research Park Entry Gate (far north at z=-108) */}
-      <group position={[0, 0, -108]}>
-        <mesh position={[-5, 4, 0]}>
-          <boxGeometry args={[1.2, 8, 1.2]} />
-          <meshStandardMaterial color="#cbd5e1" metalness={0.7} />
-        </mesh>
-        <mesh position={[5, 4, 0]}>
-          <boxGeometry args={[1.2, 8, 1.2]} />
-          <meshStandardMaterial color="#cbd5e1" metalness={0.7} />
-        </mesh>
-        <mesh position={[0, 8, 0]}>
-          <boxGeometry args={[12, 1.2, 1.4]} />
-          <meshStandardMaterial color="#facc15" emissive="#f59e0b" emissiveIntensity={0.5} />
-        </mesh>
-      </group>
-
-      {/* Coconut Palms & Bamboo Bushes */}
-      {palms.map(([x, z], i) => (
-        <group key={i} position={[x, 0, z]} rotation={[0, i * 0.9, 0]}>
-          <Suspense fallback={null}><GlbModel file="ec_palm_tree.glb" scale={1} /></Suspense>
-        </group>
-      ))}
-      {[[-14, -22], [14, -22], [-18, 4], [18, 4]].map(([x, z], i) => (
-        <group key={`bm_${i}`} position={[x, 0, z]}>
-          <Suspense fallback={null}><GlbModel file="ec_bamboo.glb" scale={1} /></Suspense>
-        </group>
-      ))}
-
-      {/* Futuristic Sci-Fi Cars, Park Benches & Solar LED Street Lights */}
-      <group position={[-8.5, 0, -6]} rotation={[0, 0.25, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec_scifi_car.glb" scale={1} /></Suspense>
-      </group>
-      <group position={[9.5, 0, -24]} rotation={[0, -1.5, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec_scifi_car.glb" scale={1} /></Suspense>
-      </group>
-      {[[-7, -14], [7, -14]].map(([x, z], i) => (
-        <group key={`b_${i}`} position={[x, 0, z]} rotation={[0, i === 0 ? 1.57 : -1.57, 0]}>
-          <Suspense fallback={null}><GlbModel file="ec_bench.glb" scale={1} /></Suspense>
-        </group>
-      ))}
-      {[[-6.5, -2], [6.5, -2], [-6.5, -30], [6.5, -30]].map(([x, z], i) => (
-        <group key={`l_${i}`} position={[x, 0, z]} rotation={[0, i % 2 === 0 ? 0 : Math.PI, 0]}>
-          <Suspense fallback={null}><GlbModel file="ec_street_light.glb" scale={1} /></Suspense>
-        </group>
-      ))}
-
-      {/* Main Playable Protagonist: REX (Rigged Skeletal Idle/Walk/Run Humanoid) */}
-      <group ref={playerRef} position={[0, 0, 6]}>
+      {/* Main Playable Protagonist: REX (Starts alone at Residential Villa) */}
+      <group ref={playerRef} position={[16, 0, 108]}>
         <Suspense fallback={null}>
           <RexHumanController isMoving={animMoving} isSprinting={animSprinting} isJumping={animJumping} />
         </Suspense>
       </group>
 
-      {/* Supporting Co-Lead Partner: LOSH smoothly following behind Rex + Walking City Citizens */}
-      <LoshPartnerNpc rexPosRef={posRef} rexRotYRef={rotYRef} />
-      <MovingTrafficCar file="ec3_taxi.glb" axis="z" laneCoord={4.2} range={55} speed={0.28} phase={0} />
-      <MovingTrafficCar file="ec4_tesla.glb" axis="x" laneCoord={-15.5} range={75} speed={0.22} phase={1.4} />
-      <MovingTrafficCar file="ec_scifi_car.glb" axis="z" laneCoord={-4.2} range={52} speed={0.24} phase={2.8} />
-      <WalkingGlbNpc file="ec4_jane_walk.glb" startPos={[-12, 0, -8]} patrolRadius={5} speed={1.0} />
-      <WalkingGlbNpc file="ec3_couple_walk.glb" startPos={[14, 0, 6]} patrolRadius={6} speed={0.95} />
-      <WalkingGlbNpc file="ec3_chibi_walk.glb" startPos={[18, 0, -24]} patrolRadius={4.5} speed={1.15} />
+      {/* LOSH waits at City School until Rex meets & talks to her (Step >= 3), then follows behind Rex! */}
+      <LoshPartnerNpc hasJoinedRex={activeStep >= 3} rexPosRef={posRef} rexRotYRef={rotYRef} />
 
-      {/* Batch 8 Earth City Expansion: Villa, Shopping Center, Gas Station, Tesla, Cafe Tables, Maple Trees & Flower Bushes */}
-      <group position={[-48, 0, -64]}><Suspense fallback={null}><GlbModel file="ec4_villa.glb" scale={1} /></Suspense></group>
-      <group position={[54, 0, -56]}><Suspense fallback={null}><GlbModel file="ec4_shopping_center.glb" scale={1} /></Suspense></group>
-      <group position={[-52, 0, 38]}><Suspense fallback={null}><GlbModel file="ec4_gas_station.glb" scale={1} /></Suspense></group>
-      <group position={[6.5, 0, -6]}><Suspense fallback={null}><GlbModel file="ec4_tesla.glb" scale={1} /></Suspense></group>
-      <group position={[22, 0, -8]}><Suspense fallback={null}><GlbModel file="ec4_cafe_table.glb" scale={1} /></Suspense></group>
-      <group position={[24, 0, -8]}><Suspense fallback={null}><GlbModel file="ec4_cafe_table.glb" scale={1} /></Suspense></group>
-      {[[-16, -42], [16, -42], [-28, 12], [28, 12]].map(([x, z], i) => (
-        <group key={`mp_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec4_maple_tree.glb" scale={1} /></Suspense></group>
+      {/* DISTRICT 1: SOUTH RESIDENTIAL NEIGHBORHOOD (Rex's Home, Chai Corner, Park) */}
+      <group position={[26, 0, 110]}><Suspense fallback={null}><GlbModel file="ec4_villa.glb" scale={1} /></Suspense></group>
+      <group position={[-32, 0, 108]}><Suspense fallback={null}><GlbModel file="ec3_autumn_house.glb" scale={1} /></Suspense></group>
+      <group position={[-28, 0, 40]}><Suspense fallback={null}><GlbModel file="ec2_coffee_shop.glb" scale={1} /></Suspense></group>
+      <group position={[-22, 0, 44]}><Suspense fallback={null}><GlbModel file="ec4_cafe_table.glb" scale={1} /></Suspense></group>
+      <group position={[28, 0, 42]}><Suspense fallback={null}><GlbModel file="ec3_apartments.glb" scale={1} /></Suspense></group>
+      <group position={[18, 0, 96]}><Suspense fallback={null}><GlbModel file="ec4_tesla.glb" scale={1} /></Suspense></group>
+
+      {/* DISTRICT 2: CITY SCHOOL & CAMPUS (Z=-60, X=-110 — Where Rex Meets LOSH!) */}
+      <group position={[-118, 0, -34]}><Suspense fallback={null}><GlbModel file="ec5_school.glb" scale={1} /></Suspense></group>
+      <group position={[-86, 0, -36]}><Suspense fallback={null}><GlbModel file="ec3_playground.glb" scale={1} /></Suspense></group>
+      <group position={[-104, 0, -82]}><Suspense fallback={null}><GlbModel file="ec2_treadmill.glb" scale={1} /></Suspense></group>
+      <WalkingGlbNpc file="ec4_jane_walk.glb" startPos={[-104, 0, -48]} patrolRadius={5} speed={0.95} />
+      <WalkingGlbNpc file="ec3_chibi_walk.glb" startPos={[-96, 0, -68]} patrolRadius={4.5} speed={1.1} />
+
+      {/* DISTRICT 3: CENTRAL LOVE FOUNTAIN PLAZA (Z=-120, X=0 — Clean Open Roundabout) */}
+      <group position={[0, 0, -120]}>
+        <Suspense fallback={null}><GlbModel file="ec_fountain.glb" scale={1} /></Suspense>
+        <mesh position={[0, 3.8, 0]}>
+          <torusGeometry args={[1.05, 0.14, 12, 24]} />
+          <meshStandardMaterial color="#f43f5e" emissive="#f43f5e" emissiveIntensity={1.2} />
+        </mesh>
+      </group>
+      {[[-16, -112], [16, -112], [-16, -128], [16, -128]].map(([x, z], i) => (
+        <group key={`fb_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec3_flower_bed.glb" scale={1} /></Suspense></group>
       ))}
-      {[[-8, -18], [8, -18], [-8, -26], [8, -26]].map(([x, z], i) => (
-        <group key={`fb_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec4_flower_bushes.glb" scale={1} /></Suspense></group>
-      ))}
-      {[[-9, -62], [9, -62], [-9, -86], [9, -86]].map(([x, z], i) => (
-        <group key={`vl_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec4_victorian_lamp.glb" scale={1} /></Suspense></group>
+      {[[-13, -120], [13, -120]].map(([x, z], i) => (
+        <group key={`bn_${i}`} position={[x, 0, z]} rotation={[0, i === 0 ? 1.57 : -1.57, 0]}>
+          <Suspense fallback={null}><GlbModel file="ec_bench.glb" scale={1} /></Suspense>
+        </group>
       ))}
 
-      {/* Wildarion Research Park & Hidden Spacecraft Launch Complex (far north at z=-145 — revealed on travel!) */}
-      <group position={[0, 0, -145]}>
-        <Suspense fallback={null}><GlbModel file="ws_falcon9_pad.glb" scale={0.9} /></Suspense>
-        <group position={[12, 0, 8]} rotation={[0, -0.5, 0]}>
+      {/* DISTRICT 4: EAST COMMERCIAL MARKET & MALL (X=+130, Z=-60) */}
+      <group position={[156, 0, -32]}><Suspense fallback={null}><GlbModel file="ec4_shopping_center.glb" scale={1} /></Suspense></group>
+      <group position={[156, 0, -88]}><Suspense fallback={null}><GlbModel file="ec3_fast_food.glb" scale={1} /></Suspense></group>
+      <group position={[104, 0, -40]}><Suspense fallback={null}><GlbModel file="ec2_food_cart.glb" scale={1} /></Suspense></group>
+      <group position={[104, 0, -80]}><Suspense fallback={null}><GlbModel file="ec3_ice_cream.glb" scale={1} /></Suspense></group>
+      <group position={[164, 0, 24]}><Suspense fallback={null}><GlbModel file="ec4_gas_station.glb" scale={1} /></Suspense></group>
+      <group position={[110, 0, -28]}><Suspense fallback={null}><GlbModel file="ec3_city_bldgs.glb" scale={1} /></Suspense></group>
+
+      {/* DISTRICT 5: WEST CIVIC, HOSPITAL & FIRE STATION (X=-130, Z=-180) */}
+      <group position={[-158, 0, -150]}><Suspense fallback={null}><GlbModel file="ec3_hospital.glb" scale={1} /></Suspense></group>
+      <group position={[-158, 0, -212]}><Suspense fallback={null}><GlbModel file="ec5_fire_station.glb" scale={1} /></Suspense></group>
+      <group position={[-100, 0, -210]}><Suspense fallback={null}><GlbModel file="ec5_museum.glb" scale={1} /></Suspense></group>
+      <group position={[-104, 0, -150]}><Suspense fallback={null}><GlbModel file="ec5_clock_tower.glb" scale={1} /></Suspense></group>
+      <group position={[-142, 0, -168]}><Suspense fallback={null}><GlbModel file="ec5_ambulance.glb" scale={1} /></Suspense></group>
+
+      {/* DISTRICT 6: EAST METRO & FERRIS WHEEL PARK (X=+130, Z=-180) */}
+      <group position={[162, 0, -154]}><Suspense fallback={null}><GlbModel file="ec5_ferris_wheel.glb" scale={1} /></Suspense></group>
+      <group position={[162, 0, -214]}><Suspense fallback={null}><GlbModel file="ec5_waterfall.glb" scale={1} /></Suspense></group>
+      <group position={[104, 0.04, -162]}><Suspense fallback={null}><GlbModel file="ec5_tram.glb" scale={1} /></Suspense></group>
+      <group position={[104, 0, -206]}><Suspense fallback={null}><GlbModel file="ec2_city_bus.glb" scale={1} /></Suspense></group>
+
+      {/* DISTRICT 7: WILDARION RESEARCH PARK (Z=-320, X=0 — Dr. Mitu & Lady Doctors!) */}
+      <group position={[0, 0, -320]}>
+        <mesh position={[-6, 4.5, 0]}><boxGeometry args={[1.4, 9, 1.4]} /><meshStandardMaterial color="#cbd5e1" metalness={0.7} /></mesh>
+        <mesh position={[6, 4.5, 0]}><boxGeometry args={[1.4, 9, 1.4]} /><meshStandardMaterial color="#cbd5e1" metalness={0.7} /></mesh>
+        <mesh position={[0, 9, 0]}><boxGeometry args={[14, 1.4, 1.6]} /><meshStandardMaterial color="#facc15" emissive="#f59e0b" emissiveIntensity={0.5} /></mesh>
+        <group position={[22, 0, -18]} rotation={[0, -0.6, 0]}><Suspense fallback={null}><GlbModel file="ec2_radar_dish.glb" scale={1} /></Suspense></group>
+        <group position={[-22, 0, -18]}><Suspense fallback={null}><GlbModel file="ec2_scifi_console.glb" scale={1} /></Suspense></group>
+        <WalkingGlbNpc file="ec5_dr_mitu_sci.glb" startPos={[-5, 0, -10]} rotY={0.35} />
+        <WalkingGlbNpc file="ec5_dr_scp.glb" startPos={[5, 0, -10]} rotY={-0.35} />
+        <WalkingGlbNpc file="ec4_dr_elena.glb" startPos={[-12, 0, -16]} rotY={0.6} />
+        <WalkingGlbNpc file="ec4_dr_mitu.glb" startPos={[12, 0, -16]} rotY={-0.6} />
+      </group>
+
+      {/* DISTRICT 8: WILDARION SPACEPORT LAUNCH COMPLEX (Z=-430, X=0 — Far North!) */}
+      <group position={[0, 0, -430]}>
+        <Suspense fallback={null}><GlbModel file="ws_falcon9_pad.glb" scale={0.95} /></Suspense>
+        <group position={[16, 0, 12]} rotation={[0, -0.5, 0]}>
           <Suspense fallback={null}><GlbModel file="ws_space_capsule.glb" scale={1.1} /></Suspense>
         </group>
-        {/* Dr. Mitu (distinct Female Scientist lead) & Lady Doctors Team inspecting the spacecraft */}
-        <WalkingGlbNpc file="ec5_dr_mitu_sci.glb" startPos={[-4, 0, 16]} rotY={0.4} />
-        <WalkingGlbNpc file="ec5_dr_scp.glb" startPos={[5, 0, 18]} rotY={-0.4} />
-        <WalkingGlbNpc file="ec4_dr_elena.glb" startPos={[-10, 0, 14]} rotY={0.8} />
-        <WalkingGlbNpc file="ec4_dr_mitu.glb" startPos={[9, 0, 13]} rotY={-0.7} />
+        <group position={[-28, 0, 8]}><Suspense fallback={null}><GlbModel file="ec2_helipad.glb" scale={1} /></Suspense></group>
+        <group position={[-28, 0.3, 8]}><Suspense fallback={null}><GlbModel file="ec3_helicopter.glb" scale={1} /></Suspense></group>
       </group>
 
-      {/* Batch 9 (16 More CC BY 4.0 Earth City GLBs): Ferris Wheel, Waterfall, Clock Tower, Museum, Fire Station, School, Tram & Vehicles */}
-      <group position={[68, 0, 26]}><Suspense fallback={null}><GlbModel file="ec5_ferris_wheel.glb" scale={1} /></Suspense></group>
-      <group position={[-68, 0, -18]}><Suspense fallback={null}><GlbModel file="ec5_waterfall.glb" scale={1} /></Suspense></group>
-      <group position={[24, 0, -52]}><Suspense fallback={null}><GlbModel file="ec5_clock_tower.glb" scale={1} /></Suspense></group>
-      <group position={[-64, 0, -84]}><Suspense fallback={null}><GlbModel file="ec5_museum.glb" scale={1} /></Suspense></group>
-      <group position={[62, 0, -82]}><Suspense fallback={null}><GlbModel file="ec5_fire_station.glb" scale={1} /></Suspense></group>
-      <group position={[-62, 0, 56]}><Suspense fallback={null}><GlbModel file="ec5_school.glb" scale={1} /></Suspense></group>
-      <group position={[4, 0.04, -56]}><Suspense fallback={null}><GlbModel file="ec5_tram.glb" scale={1} /></Suspense></group>
-      <group position={[0, 0, -72]}><Suspense fallback={null}><GlbModel file="ec5_footbridge.glb" scale={1} /></Suspense></group>
-      <group position={[-5.2, 0, -28]}><Suspense fallback={null}><GlbModel file="ec5_convertible.glb" scale={1} /></Suspense></group>
-      <group position={[34, 0, 16]}><Suspense fallback={null}><GlbModel file="ec5_motorhome.glb" scale={1} /></Suspense></group>
-      <group position={[12, 0, 4]}><Suspense fallback={null}><GlbModel file="ec5_scooter.glb" scale={1} /></Suspense></group>
-      <group position={[-36, 0, -2]}><Suspense fallback={null}><GlbModel file="ec5_ambulance.glb" scale={1} /></Suspense></group>
-      {[[-16, -16], [16, -16], [-24, -64], [24, -64]].map(([x, z], i) => (
-        <group key={`ch_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec5_cherry_tree.glb" scale={1} /></Suspense></group>
-      ))}
-      {[[-34, 28], [34, -36]].map(([x, z], i) => (
-        <group key={`p2_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec5_palm_2.glb" scale={1} /></Suspense></group>
-      ))}
-
-      {/* Party Pups & Cat running around the plaza */}
-      <PartyPup pos={[4, 0, -12]} speed={1.4} />
-      <PartyPup pos={[-6, 0, 12]} speed={1.25} />
-      <PartyPup pos={[18, 0, 18]} speed={1.55} />
-      <WalkingGlbNpc file="ec2_city_girl_3.glb" startPos={[-14, 0, -20]} patrolRadius={4.2} speed={1.05} />
-      <WalkingGlbNpc file="ec2_craftsman.glb" startPos={[14, 0, -28]} patrolRadius={3.5} speed={0.85} />
-      <group position={[-3.5, 0, -14]} rotation={[0, 0.6, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec2_cat.glb" scale={1} /></Suspense>
-      </group>
-
-      {/* Batch 6 Earth City Shops, Training Gym, Vehicles & Spaceport Props */}
-      <group position={[26, 0, -10]} rotation={[0, -0.9, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec2_coffee_shop.glb" scale={1} /></Suspense>
-      </group>
-      <group position={[20, 0, 16]} rotation={[0, -0.5, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec2_food_cart.glb" scale={1} /></Suspense>
-      </group>
-      <group position={[-32, 0, 10]} rotation={[0, 0.7, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec2_treadmill.glb" scale={1} /></Suspense>
-      </group>
-      <group position={[-28, 0, 12]} rotation={[0, 0.7, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec2_scifi_console.glb" scale={1} /></Suspense>
-      </group>
-      <group position={[4.8, 0, 8]} rotation={[0, 0, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec2_sports_car.glb" scale={1} /></Suspense>
-      </group>
-      <group position={[-4.8, 0, 4]} rotation={[0, 0.35, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec2_motorcycle.glb" scale={1} /></Suspense>
-      </group>
-      <group position={[-5.2, 0, -24]} rotation={[0, 1.57, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec2_city_bus.glb" scale={1} /></Suspense>
-      </group>
-      <group position={[14, 0, -44]} rotation={[0, -0.6, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec2_radar_dish.glb" scale={1} /></Suspense>
-      </group>
-      <group position={[-15, 0, -44]}>
-        <Suspense fallback={null}><GlbModel file="ec2_helipad.glb" scale={1} /></Suspense>
-      </group>
-
-      {/* Batch 7 (28 Verified CC BY 4.0 GLBs): Realtime Grass, HD Roads, Houses, Shops, Vehicles, NPCs & Pets */}
-      {/* Realtime Grass Patches across Earth Park */}
-      {[[-16, -8], [16, -8], [-20, 12], [20, 12], [-28, -32], [28, -32]].map(([x, z], i) => (
-        <group key={`gr_${i}`} position={[x, 0, z]}>
-          <Suspense fallback={null}><GlbModel file="ec3_grass.glb" scale={1} /></Suspense>
+      {/* Palm Boulevards & Street Lights */}
+      {palms.map(([x, z], i) => (
+        <group key={`p_${i}`} position={[x, 0, z]} rotation={[0, i * 0.9, 0]}>
+          <Suspense fallback={null}><GlbModel file="ec_palm_tree.glb" scale={1} /></Suspense>
         </group>
       ))}
-      {/* HD Road & American Road Strips */}
-      {[[-2, 0, -6], [-2, 0, -28], [-2, 0, 16]].map(([x, y, z], i) => (
-        <group key={`rd_${i}`} position={[x, y + 0.04, z]}>
-          <Suspense fallback={null}><GlbModel file="ec3_road_hd.glb" scale={1} /></Suspense>
+      {[[-11, 30], [11, 30], [-11, -30], [11, -30], [-11, -90], [11, -90], [-11, -150], [11, -150], [-11, -240], [11, -240]].map(([x, z], i) => (
+        <group key={`l_${i}`} position={[x, 0, z]} rotation={[0, i % 2 === 0 ? 0 : Math.PI, 0]}>
+          <Suspense fallback={null}><GlbModel file="ec_street_light.glb" scale={1} /></Suspense>
         </group>
       ))}
-      <group position={[22, 0.04, -18]} rotation={[0, 1.57, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec3_american_road.glb" scale={1} /></Suspense>
-      </group>
-      <group position={[-22, 0.04, -18]} rotation={[0, 1.57, 0]}>
-        <Suspense fallback={null}><GlbModel file="ec3_american_road.glb" scale={1} /></Suspense>
-      </group>
 
-      {/* Earth City Buildings, Hospital, Apartments & Autumn Villa */}
-      <group position={[-26, 0, -36]}><Suspense fallback={null}><GlbModel file="ec3_autumn_house.glb" scale={1} /></Suspense></group>
-      <group position={[42, 0, -6]}><Suspense fallback={null}><GlbModel file="ec3_city_bldgs.glb" scale={1} /></Suspense></group>
-      <group position={[-42, 0, -4]}><Suspense fallback={null}><GlbModel file="ec3_hospital.glb" scale={1} /></Suspense></group>
-      <group position={[28, 0, 30]}><Suspense fallback={null}><GlbModel file="ec3_apartments.glb" scale={1} /></Suspense></group>
+      {/* Moving City Traffic along MG Road & Cross Avenues */}
+      <MovingTrafficCar file="ec3_taxi.glb" axis="z" laneCoord={4.2} centerOffset={-80} range={140} speed={0.22} phase={0} />
+      <MovingTrafficCar file="ec_scifi_car.glb" axis="z" laneCoord={-4.2} centerOffset={-80} range={140} speed={0.24} phase={2.2} />
+      <MovingTrafficCar file="ec4_tesla.glb" axis="x" laneCoord={-56.5} centerOffset={0} range={180} speed={0.18} phase={1.1} />
+      <MovingTrafficCar file="ec5_convertible.glb" axis="x" laneCoord={-176.5} centerOffset={0} range={160} speed={0.2} phase={3.0} />
 
-      {/* Park Nature, Playground, Flower Beds & Plaza Statue (placed cleanly on park lawn) */}
-      <group position={[18, 0, -36]}><Suspense fallback={null}><GlbModel file="ec3_tree.glb" scale={1} /></Suspense></group>
-      <group position={[-18, 0, 28]}><Suspense fallback={null}><GlbModel file="ec3_playground.glb" scale={1} /></Suspense></group>
-      <group position={[10.5, 0, -14]}><Suspense fallback={null}><GlbModel file="ec3_flower_bed.glb" scale={1} /></Suspense></group>
-      <group position={[-10.5, 0, -14]}><Suspense fallback={null}><GlbModel file="ec3_flower_bed.glb" scale={1} /></Suspense></group>
-      <group position={[-12, 0, -18]}><Suspense fallback={null}><GlbModel file="ec3_statue.glb" scale={1} /></Suspense></group>
-
-      {/* Street Vehicles, Bicycle, Helicopter & Airplane */}
-      <group position={[4.5, 0, -2]}><Suspense fallback={null}><GlbModel file="ec3_car_neg.glb" scale={1} /></Suspense></group>
-      <group position={[-4.5, 0, -32]}><Suspense fallback={null}><GlbModel file="ec3_car_sw.glb" scale={1} /></Suspense></group>
-      <group position={[12, 0, -20]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="ec3_taxi.glb" scale={1} /></Suspense></group>
-      <group position={[-15, 0, -20]} rotation={[0, -1.57, 0]}><Suspense fallback={null}><GlbModel file="ec3_cop_car.glb" scale={1} /></Suspense></group>
-      <group position={[7.5, 0, 2]}><Suspense fallback={null}><GlbModel file="ec3_bicycle.glb" scale={1} /></Suspense></group>
-      <group position={[-15, 0.3, -44]}><Suspense fallback={null}><GlbModel file="ec3_helicopter.glb" scale={1} /></Suspense></group>
-      <group position={[16, 18, -32]} rotation={[0, -0.6, 0.1]}><Suspense fallback={null}><GlbModel file="ec3_plane.glb" scale={1} /></Suspense></group>
-
-      {/* Restaurants, Ice Cream, Hot Dog, Billboards & Street Props */}
-      <group position={[-22, 0, 18]}><Suspense fallback={null}><GlbModel file="ec3_fast_food.glb" scale={1} /></Suspense></group>
-      <group position={[10, 0, 12]}><Suspense fallback={null}><GlbModel file="ec3_ice_cream.glb" scale={1} /></Suspense></group>
-      <group position={[-10, 0, 12]}><Suspense fallback={null}><GlbModel file="ec3_hot_dog.glb" scale={1} /></Suspense></group>
-      <group position={[14, 0, -2]}><Suspense fallback={null}><GlbModel file="ec3_billboard.glb" scale={1} /></Suspense></group>
-      <group position={[-14, 0, -2]}><Suspense fallback={null}><GlbModel file="ec3_street_props.glb" scale={1} /></Suspense></group>
-
-      {/* Walking Citizens & Pets */}
-      <WalkingGlbNpc file="ec3_couple_walk.glb" startPos={[8, 0, -24]} patrolRadius={3.5} speed={0.8} />
-      <WalkingGlbNpc file="ec3_chibi_walk.glb" startPos={[-10, 0, 4]} patrolRadius={4.0} speed={1.0} />
-      <WalkingGlbNpc file="ec4_jane_walk.glb" startPos={[12, 0, 22]} patrolRadius={3.2} speed={0.9} />
-      <WalkingGlbNpc file="ec3_kiwi_run.glb" startPos={[-8, 0, -26]} patrolRadius={3.0} speed={1.4} />
-      <WalkingGlbNpc file="ec3_doggy.glb" startPos={[6, 0, 10]} patrolRadius={3.8} speed={1.3} />
+      {/* Friendly Citizens & Pups */}
+      <WalkingGlbNpc file="ec3_couple_walk.glb" startPos={[18, 0, -110]} patrolRadius={4.5} speed={0.85} />
+      <WalkingGlbNpc file="ec2_city_girl_3.glb" startPos={[-18, 0, -110]} patrolRadius={4.2} speed={0.95} />
+      <PartyPup pos={[12, 0, 96]} speed={1.3} />
+      <PartyPup pos={[-98, 0, -48]} speed={1.2} />
 
       {/* Active Golden Story Objective Beacon */}
       {objective && (
         <group position={objective.pos}>
-          <mesh ref={beaconRef} position={[0, 3.2, 0]}>
-            <octahedronGeometry args={[0.75, 0]} />
+          <mesh ref={beaconRef} position={[0, 3.6, 0]}>
+            <octahedronGeometry args={[0.9, 0]} />
             <meshStandardMaterial color="#facc15" emissive="#facc15" emissiveIntensity={1.6} />
           </mesh>
           <mesh position={[0, 0.12, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[2.2, 2.7, 28]} />
+            <ringGeometry args={[2.8, 3.4, 28]} />
             <meshBasicMaterial color="#facc15" side={THREE.DoubleSide} />
           </mesh>
         </group>
@@ -880,7 +807,7 @@ export default function EarthWorldScene(props: {
   onReachObjective: (step: number) => void;
 }) {
   return (
-    <Canvas shadows camera={{ position: [0, 4.2, 14.6], fov: 54, near: 0.2, far: 300 }} dpr={[1, 1.5]}>
+    <Canvas shadows camera={{ position: [16, 4.6, 117.2], fov: 54, near: 0.2, far: 650 }} dpr={[1, 1.5]}>
       <EarthCityWorld {...props} />
     </Canvas>
   );
