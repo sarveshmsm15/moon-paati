@@ -1,14 +1,26 @@
 {
-  "generatedAt": "2026-12-29T17:07:23.642Z",
-  "totalFiles": 600,
-  "valid": 600,
+  "generatedAt": "2026-12-29T17:41:11.688Z",
+  "totalFiles": 836,
+  "valid": 836,
   "invalid": 0,
   "dupHashes": 0,
-  "over5MB": 411,
-  "totalMB": 8538.61,
-  "totalAnims": 24,
+  "over5MB": 546,
+  "totalMB": 12921.28,
+  "totalAnims": 76,
   "bad": [],
   "top10": [
+    {
+      "file": "sf_t_environmenta_0376.glb",
+      "mb": 265.29,
+      "meshes": 122,
+      "anims": 0
+    },
+    {
+      "file": "sf_t_environmenta_0377.glb",
+      "mb": 265.18,
+      "meshes": 122,
+      "anims": 0
+    },
     {
       "file": "sf_industrial_mining_017.glb",
       "mb": 223.03,
@@ -19,6 +31,18 @@
       "file": "sf_industrial_mining_003.glb",
       "mb": 178.96,
       "meshes": 122,
+      "anims": 0
+    },
+    {
+      "file": "sf_t_trees_plants_0434.glb",
+      "mb": 168.76,
+      "meshes": 67,
+      "anims": 0
+    },
+    {
+      "file": "sf_t_spacecraft_r_0486.glb",
+      "mb": 145.28,
+      "meshes": 94,
       "anims": 0
     },
     {
@@ -34,39 +58,15 @@
       "anims": 0
     },
     {
-      "file": "sf_spacecraft_astronaut_006.glb",
-      "mb": 118.8,
-      "meshes": 50,
+      "file": "sf_t_trees_plants_0433.glb",
+      "mb": 126.26,
+      "meshes": 25,
       "anims": 0
     },
     {
-      "file": "sf_vehicles_020.glb",
-      "mb": 116.96,
-      "meshes": 62,
-      "anims": 0
-    },
-    {
-      "file": "sf_bridges_roads_infra_014.glb",
-      "mb": 113.92,
-      "meshes": 23,
-      "anims": 0
-    },
-    {
-      "file": "sf_t_food_fruit_v_0300.glb",
-      "mb": 111.42,
-      "meshes": 41,
-      "anims": 0
-    },
-    {
-      "file": "sf_industrial_mining_004.glb",
-      "mb": 106.07,
-      "meshes": 38,
-      "anims": 0
-    },
-    {
-      "file": "sf_furniture_interiors_006.glb",
-      "mb": 89.3,
-      "meshes": 29,
+      "file": "sf_t_trees_plants_0435.glb",
+      "mb": 123.81,
+      "meshes": 71,
       "anims": 0
     }
   ]
