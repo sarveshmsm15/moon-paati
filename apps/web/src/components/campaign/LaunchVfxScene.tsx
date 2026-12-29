@@ -418,7 +418,8 @@ function SceneCameraAndWorld({
       <ambientLight intensity={0.55} color="#dbeafe" />
       <directionalLight position={[42, 68, 32]} intensity={2.2} color="#fff7ed" />
       <directionalLight position={[-35, 22, -45]} intensity={0.8} color="#38bdf8" />
-      <PromotedSketchfabCluster zone="launch" position={[0, 0, 0]} scale={0.95} />
+      <PromotedSketchfabCluster zone="launch" position={[0, 0, 0]} offset={0} limit={6} scale={0.95} />
+      <PromotedSketchfabCluster zone="launch" position={[0, 0, -28]} offset={6} limit={4} scale={0.95} />
     </group>
   );
 }

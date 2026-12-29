@@ -1053,7 +1053,9 @@ function LunarSettlementSceneInner({
 
       {/* Autonomous Flying Taxi Traffic & Elevated Glowing Lunar Metro Express */}
       <CityTrafficAndMetro3D isCompact={isCompact} />
-      <PromotedSketchfabCluster zone="moon" position={[0, 0, 0]} scale={1.0} />
+      <PromotedSketchfabCluster zone="moon" position={[0, 0, 0]} offset={0} limit={8} scale={1.0} />
+      <PromotedSketchfabCluster zone="moon" position={[48, 0, -32]} offset={8} limit={8} scale={1.05} />
+      <PromotedSketchfabCluster zone="moon" position={[-48, 0, -36]} offset={16} limit={7} scale={0.95} />
 
       {/* Floating 3D Earth suspended alone far out in deep space (from earth_8k.glb -> 1.47 MB user_earth.glb) */}
       <FloatingEarth3D offset={[175, 118, -320]} scale={26} />

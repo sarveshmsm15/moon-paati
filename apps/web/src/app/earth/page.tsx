@@ -41,6 +41,7 @@ import {
   INITIAL_WEATHER_STATE,
   INITIAL_WORLD_CLOCK,
   JOURNAL_STORAGE_KEY,
+  LOSH_STAGE_LABELS,
   MISSION_TARGET_COORDS,
   PHASE13O_STORY_CHAPTERS,
   REGIONAL_EXPEDITIONS_36,
@@ -52,9 +53,11 @@ import {
   TOTAL_REQUIRED_COMPONENTS,
   WILDARION_HQ_ROOMS,
   advanceCityOrders,
+  assertExpeditionInvariant,
   boardCityBus,
   buildGauthamBriefing,
   canRunAssemblyStage,
+  canStartLaunch,
   checkProximityDiscoveries,
   claimSeat,
   collectCityFoodOrder,
@@ -73,8 +76,10 @@ import {
   getAchievementProgress,
   getActiveStoryMission,
   getBusinessState,
+  getCampaignStageStatus,
   getFieldOfficerDialogue,
   getGauthamScheduleEntry,
+  getLoshRelationshipStage,
   getMissionStatus,
   getTotalAccountedComponents,
   getTrafficDensityMultiplier,
@@ -207,6 +212,12 @@ export default function EarthStoryPage() {
   const totalCollected500 = useMemo(() => getTotalAccountedComponents(expedition), [expedition]);
   const gauthamBriefing = useMemo(() => buildGauthamBriefing(expedition), [expedition]);
   const gauthamSchedule = useMemo(() => getGauthamScheduleEntry(simClock.hour), [simClock.hour]);
+  const expeditionInvariant = useMemo(() => assertExpeditionInvariant(expedition), [expedition]);
+  const launchGate = useMemo(() => canStartLaunch(expedition), [expedition]);
+  const campaignStage = useMemo(
+    () => getCampaignStageStatus(expedition, schoolFlags.loshFirstMeetingCompleted, certEarned),
+    [expedition, schoolFlags.loshFirstMeetingCompleted, certEarned]
+  );
   const activeMituGauthamDialogue = useMemo(() => {
     if (expedition.spacecraftCompleted) return DR_MITU_GAUTHAM_DIALOGUES[2];
     if (gauthamBriefing.remainingToCollect === 0) return DR_MITU_GAUTHAM_DIALOGUES[1];
@@ -485,6 +496,10 @@ export default function EarthStoryPage() {
   // Rex–LOSH Relationship & Companion State
   const [loshFollowing, setLoshFollowing] = useState(true);
   const [relationship, setRelationship] = useState({ trust: 15, friendship: 20, memories: 1 });
+  const loshStage = useMemo(
+    () => getLoshRelationshipStage(relationship.trust, schoolFlags.loshFirstMeetingCompleted),
+    [relationship.trust, schoolFlags.loshFirstMeetingCompleted]
+  );
   const [showLoshMenu, setShowLoshMenu] = useState(false);
 
   // Full-Screen India World Map Modal & Playable Region State
@@ -639,16 +654,22 @@ export default function EarthStoryPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // In-scene Wildarion Launcher auto-redirect directly to /campaign after completing all Earth tasks
+  // In-scene Wildarion Launcher auto-redirect directly to /campaign ONLY after full 500 + 7-stage completion
   useEffect(() => {
     if (launcherCountdown === null) return;
+    if (!launchGate.ok) {
+      setLauncherCountdown(null);
+      setExpNotice(launchGate.reason ?? "Complete the 500-component expedition & 7-stage assembly first.");
+      setShowExpedition(true);
+      return;
+    }
     if (launcherCountdown <= 0) {
       router.push("/campaign");
       return;
     }
     const t = setTimeout(() => setLauncherCountdown((c) => (c !== null ? c - 1 : null)), 1000);
     return () => clearTimeout(t);
-  }, [launcherCountdown, router]);
+  }, [launcherCountdown, launchGate.ok, launchGate.reason, router]);
 
   const currentObj = EARTH_STORY_OBJECTIVES[Math.min(step - 1, EARTH_STORY_OBJECTIVES.length - 1)];
   const dist = Math.round(Math.hypot(pos.x - currentObj.pos[0], pos.z - currentObj.pos[2]));
@@ -999,7 +1020,7 @@ export default function EarthStoryPage() {
           >
             <Globe2 className="w-3.5 h-3.5" /> India Map (36)
           </button>
-          {step >= 3 && (
+          {schoolFlags.loshFirstMeetingCompleted && (
             <button
               type="button"
               onClick={() => setShowLoshMenu((s) => !s)}
@@ -1008,13 +1029,23 @@ export default function EarthStoryPage() {
               <Users className="w-3.5 h-3.5" /> LOSH ({relationship.trust}♥)
             </button>
           )}
-          {certEarned && (
+          {launchGate.ok ? (
             <Link
               href="/campaign"
               className="px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 text-black text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 shadow-xl"
             >
               <Award className="w-3.5 h-3.5" /> Wildarion Launch <ArrowRight className="w-3 h-3" />
             </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowExpedition(true)}
+              title={launchGate.reason}
+              className="px-3 py-2 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 text-[10px] font-bold font-mono flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>{campaignStage.label}</span>
+              <span className="hidden sm:inline text-white/60">• {expeditionInvariant.carried}c/{expeditionInvariant.deposited}d/{expeditionInvariant.consumed}a</span>
+            </button>
           )}
           <Link
             href="/play?mode=solo"
@@ -1025,13 +1056,13 @@ export default function EarthStoryPage() {
         </div>
       </div>
 
-      {/* Rex–LOSH Contextual Companion Interaction Drawer (Unlocks at City School!) */}
-      {showLoshMenu && step >= 3 && (
+      {/* Rex–LOSH Contextual Companion Interaction Drawer (Strictly Locked Until City School First Meeting!) */}
+      {showLoshMenu && schoolFlags.loshFirstMeetingCompleted && (
         <div className="fixed top-20 right-3 z-30 w-80 max-h-[70vh] overflow-y-auto rounded-2xl bg-[#070b14]/92 backdrop-blur-xl border border-pink-400/50 p-4 text-white space-y-3 shadow-2xl">
           <div className="flex items-center justify-between">
             <div>
               <div className="text-[10px] font-extrabold uppercase tracking-widest text-pink-300">
-                LOSH • Companion &amp; Relationship
+                LOSH • {LOSH_STAGE_LABELS[loshStage]}
               </div>
               <div className="text-[11px] text-white/75">
                 Trust {relationship.trust} • Friendship {relationship.friendship} • Memories {relationship.memories}

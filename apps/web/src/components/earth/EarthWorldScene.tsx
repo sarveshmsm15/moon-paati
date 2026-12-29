@@ -2155,8 +2155,10 @@ function EarthCityWorld({
           <group position={[14, 0, -6]}><Suspense fallback={null}><GlbModel file="ws_floodlight.glb" scale={0.9} /></Suspense></group>
           <group position={[-14, 0, -6]}><Suspense fallback={null}><GlbModel file="ws_floodlight.glb" scale={0.9} /></Suspense></group>
           {/* Dr. Mitu (Rex's sister), Gautham (PA to Dr. Mitu) & Research Team */}
-          <PromotedSketchfabCluster zone="hq" limit={8} scale={0.9} />
-          <PromotedSketchfabCluster zone="interiors" position={[-22, 0, -18]} limit={4} scale={0.8} />
+          <PromotedSketchfabCluster zone="hq" offset={0} limit={6} scale={0.9} />
+          <PromotedSketchfabCluster zone="hq" position={[0, 0, -28]} offset={6} limit={6} scale={0.85} />
+          <PromotedSketchfabCluster zone="interiors" position={[-22, 0, -18]} offset={0} limit={6} scale={0.8} />
+          <PromotedSketchfabCluster zone="interiors" position={[22, 0, -18]} offset={6} limit={8} scale={0.8} />
           <WalkingGlbNpc file="ec5_dr_mitu_sci.glb" startPos={[-5, 0, -10]} rotY={0.35} />
           <WalkingGlbNpc file="ec2_craftsman.glb" startPos={[0, 0, -8]} rotY={0.0} patrolRadius={3.2} speed={0.7} />
           <WalkingGlbNpc file="ec5_dr_scp.glb" startPos={[5, 0, -10]} rotY={-0.35} />
@@ -2615,7 +2617,8 @@ function RegionalIndiaScene({
       <WalkingGlbNpc file={npcFile} startPos={worldCfg?.npcProfile.position ?? [-14, 0, -14]} patrolRadius={3.4} speed={0.75} />
       <RegionalWildlifeGroup archetype={archetype} playerPosRef={posRef} />
       <ProceduralRegionalProps archetype={archetype} accentColor={accentColor} />
-      <PromotedSketchfabCluster zone="earth" scale={1.0} />
+      <PromotedSketchfabCluster zone="earth" seed={regionId} limit={8} scale={1.0} />
+      <PromotedSketchfabCluster zone="earth" position={[0, 0, -56]} offset={16} seed={`${regionId}_north`} limit={6} scale={0.95} />
 
       {/* Region-specific unique architecture, landmark, props & vegetation */}
       <group position={[-34, 0, -24]}><Suspense fallback={null}><GlbModel file={worldCfg?.secondaryBuildingFile ?? "ec4_villa.glb"} scale={1} /></Suspense></group>

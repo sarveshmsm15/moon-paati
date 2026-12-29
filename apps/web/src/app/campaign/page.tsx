@@ -11,13 +11,16 @@ const LaunchVfxScene = dynamic(
   { ssr: false }
 );
 import {
+  EXPEDITION_STORAGE_KEY,
   FAULT_SCENARIOS_15,
   INITIAL_WILDARION_CAREER,
   LAUNCH_STAGES_20,
   QUALIFICATION_CHALLENGES_24,
   WILDARION_NPCS,
   canAuthorizeLaunch,
+  canStartLaunch,
   getAstronautRank,
+  migratePersistedExpedition,
   type CampaignLogEntry,
   type WildarionCareerState,
   type WildarionStageId,
@@ -70,6 +73,10 @@ export default function WildarionCampaignPage() {
   const [fireDrillActive, setFireDrillActive] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
   const [earthCertVerified, setEarthCertVerified] = useState(false);
+  const [spacecraftGate, setSpacecraftGate] = useState<{ ok: boolean; reason?: string }>({
+    ok: false,
+    reason: "Complete the 500-component expedition & 7-stage assembly at Wildarion HQ (/earth).",
+  });
 
   // Interactive Training Drill state
   const [activeDrillId, setActiveDrillId] = useState<string | null>(null);
@@ -101,6 +108,8 @@ export default function WildarionCampaignPage() {
       if (earthSaved?.certEarned) {
         setEarthCertVerified(true);
       }
+      const rawExp = JSON.parse(localStorage.getItem(EXPEDITION_STORAGE_KEY) ?? "null");
+      setSpacecraftGate(canStartLaunch(migratePersistedExpedition(rawExp)));
     } catch {
       // ignore storage errors
     }
@@ -349,6 +358,19 @@ export default function WildarionCampaignPage() {
               <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[9px] font-bold uppercase">
                 Earth Cert ✓
               </span>
+            )}
+            {spacecraftGate.ok ? (
+              <span className="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[9px] font-bold uppercase">
+                Spacecraft 500/500 • 7/7 ✓
+              </span>
+            ) : (
+              <Link
+                href="/earth"
+                title={spacecraftGate.reason}
+                className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[9px] font-bold hover:bg-amber-500/35"
+              >
+                Assembly Incomplete → HQ
+              </Link>
             )}
           </div>
         </div>

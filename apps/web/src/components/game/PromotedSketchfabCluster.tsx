@@ -38,25 +38,44 @@ const ZONE_SPOTS: Record<PromotedZone, [number, number, number][]> = {
   ],
 };
 
+function hashSeed(str: string): number {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return h;
+}
+
 /**
- * Lightweight zone-scoped cluster streaming from all 96 promoted CC0/CC-BY Sketchfab GLBs
- * (93 compact raw + 3 Blender 5.3 decimated/512px-texture GLBs = 38.88 MB total on GitHub Pages).
+ * Zone-scoped cluster streaming across all 96 promoted CC0/CC-BY Sketchfab GLBs.
+ * Supports `offset` and deterministic `seed` so every region/district rotates through
+ * the full promoted pool without duplicating models or blowing GPU memory.
  */
 export default function PromotedSketchfabCluster({
   zone,
   position = [0, 0, 0],
   scale = 1.0,
   limit = 8,
+  offset = 0,
+  seed,
 }: {
   zone: PromotedZone;
   position?: [number, number, number];
   scale?: number;
   limit?: number;
+  offset?: number;
+  seed?: string;
 }) {
   const items = useMemo(() => {
-    const all = (promotedData as { promoted: PromotedAssetItem[] }).promoted ?? [];
-    return all.filter((a) => a.zone === zone).slice(0, limit);
-  }, [zone, limit]);
+    const all = ((promotedData as { promoted: PromotedAssetItem[] }).promoted ?? []).filter(
+      (a) => a.zone === zone
+    );
+    if (all.length === 0) return [];
+    const start = seed ? hashSeed(seed) % all.length : offset % all.length;
+    const picked: PromotedAssetItem[] = [];
+    for (let i = 0; i < Math.min(limit, all.length); i++) {
+      picked.push(all[(start + i) % all.length]);
+    }
+    return picked;
+  }, [zone, limit, offset, seed]);
 
   const spots = ZONE_SPOTS[zone];
 
@@ -66,7 +85,7 @@ export default function PromotedSketchfabCluster({
         const file = item.glbPath.replace(/^\/models\//, "");
         const [x, y, z] = spots[idx % spots.length];
         return (
-          <group key={item.assetId} position={[x, y, z]} rotation={[0, idx * 1.1, 0]}>
+          <group key={`${item.assetId}_${idx}`} position={[x, y, z]} rotation={[0, idx * 1.1, 0]}>
             <Suspense fallback={null}>
               <GlbModel file={file} scale={scale} />
             </Suspense>
