@@ -231,11 +231,20 @@ function RexHumanController({
     }
     if (!groundedRef.current && wrapperRef.current) {
       wrapperRef.current.updateWorldMatrix(true, true);
-      const box = new THREE.Box3().setFromObject(wrapperRef.current);
-      if (Number.isFinite(box.min.y)) {
-        wrapperRef.current.position.y -= box.min.y;
-        groundedRef.current = true;
+      let minFootY = Infinity;
+      const wp = new THREE.Vector3();
+      cloned.traverse((obj) => {
+        if (/foot|toe/i.test(obj.name)) {
+          obj.getWorldPosition(wp);
+          if (Number.isFinite(wp.y) && wp.y < minFootY) {
+            minFootY = wp.y;
+          }
+        }
+      });
+      if (Number.isFinite(minFootY)) {
+        wrapperRef.current.position.y += 0.04 - minFootY;
       }
+      groundedRef.current = true;
     }
   });
 
@@ -528,20 +537,23 @@ function EarthCityWorld({
     c.height = 256;
     const ctx = c.getContext("2d");
     if (ctx) {
-      ctx.fillStyle = "#2d5a27";
+      ctx.fillStyle = "#355e3b";
       ctx.fillRect(0, 0, 256, 256);
-      const shades = ["#387030", "#22471d", "#45823b", "#4e8f42", "#1e3d19"];
-      for (let i = 0; i < 2400; i++) {
+      const shades = ["#3d6a43", "#2d5233", "#46754b", "#507d52", "#29482d"];
+      let seed = 1337;
+      for (let i = 0; i < 3200; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const x = seed % 256;
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const y = seed % 256;
         ctx.fillStyle = shades[i % shades.length];
-        const x = (i * 73) % 256;
-        const y = (i * 137) % 256;
-        ctx.fillRect(x, y, 2, 5);
+        ctx.fillRect(x, y, 2, 3);
       }
     }
     const t = new THREE.CanvasTexture(c);
     t.wrapS = THREE.RepeatWrapping;
     t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(120, 120);
+    t.repeat.set(140, 140);
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }, []);
@@ -737,11 +749,27 @@ function EarthCityWorld({
       <ambientLight intensity={0.82} color="#fef3c7" />
       <directionalLight position={[85, 110, 65]} intensity={2.0} color="#fff7ed" castShadow />
 
-      {/* 1200m x 1200m Spacious PBR Grass Terrain */}
+      {/* 1200m x 1200m Realistic Indian Urban Ground & Paved City-Block Compounds */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[1200, 1200]} />
         <meshStandardMaterial map={grassTex} roughness={0.95} />
       </mesh>
+      {/* Paved Concrete Compounds under Chennai Districts so buildings sit on real streets */}
+      {[
+        [24, 108, 42, 34],     // Adyar Home Compound
+        [-25, 48, 36, 36],     // Adyar Chai & Cafe Plaza
+        [-104, -52, 68, 64],   // City School Campus
+        [0, -120, 74, 48],     // Mylapore Temple & Fountain Square
+        [136, -58, 72, 76],    // T. Nagar Bazaar & Mall
+        [-132, -180, 76, 84],  // Egmore Hospital & Civic Block
+        [140, -180, 82, 92],   // Chennai Central Station & Metro
+        [0, -335, 68, 52],     // Wildarion Research Park
+      ].map(([cx, cz, w, d], i) => (
+        <mesh key={`blk_${i}`} position={[cx, 0.012, cz]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[w, d]} />
+          <meshStandardMaterial color="#64748b" roughness={0.92} />
+        </mesh>
+      ))}
 
       {/* INDIAN METRO ARTERIAL ROAD GRID (Left-Side Traffic, Lane Lines, Zebra Crossings & Footpaths!) */}
       {/* Anna Salai / MG Road (Main N-S 4-Lane Highway, X=0, Z=-480..180) */}
