@@ -565,3 +565,4 @@ export * from "./phase13p";
 export * from "./phase13q";
 export * from "./sketchfabAssetRegistry";
 export * from "./proceduralThreeAssets";
+export * from "./gameAssetRegistry";

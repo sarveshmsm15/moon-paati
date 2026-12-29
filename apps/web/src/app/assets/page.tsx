@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  PHASE13V_LEDGER_SUMMARY,
   PROCEDURAL_ASSET_LIBRARY,
   SKETCHFAB_ASSET_REGISTRY,
   SKETCHFAB_CATEGORY_TARGETS,
@@ -67,6 +68,24 @@ export default function AssetGalleryPage() {
           <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
             <div className="text-lg font-extrabold text-indigo-300">{totalUniqueUsable}</div>
             <div className="text-[10px] text-white/65">Total Unique Usable</div>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-white/10 bg-white/5 p-3 space-y-2 text-[10px]">
+          <div className="font-bold text-amber-300 uppercase tracking-wider">Phase 13V Complete Accounting (1,036 / 1,036 Downloaded GLBs)</div>
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(PHASE13V_LEDGER_SUMMARY.classifications).map(([k, cnt]) => (
+              <span key={k} className="px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/25 text-indigo-200 font-mono">
+                {k.replace(/_/g, " ")}: {cnt}
+              </span>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2 pt-1">
+            {Object.entries(PHASE13V_LEDGER_SUMMARY.byEnvironment).map(([env, cnt]) => (
+              <span key={env} className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-200 font-mono">
+                {env}: {cnt}
+              </span>
+            ))}
           </div>
         </section>
 
