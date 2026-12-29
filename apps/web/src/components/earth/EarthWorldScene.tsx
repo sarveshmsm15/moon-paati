@@ -764,9 +764,20 @@ function CitySchoolInteriorScene({
       playerRef.current.position.copy(posRef.current);
       playerRef.current.rotation.y = rotYRef.current;
     }
+    const schoolCam = resolveCameraCollision({
+      originX: posRef.current.x,
+      originY: posRef.current.y + 1.55,
+      originZ: posRef.current.z,
+      desiredX: posRef.current.x,
+      desiredY: posRef.current.y + 4.8,
+      desiredZ: posRef.current.z + 7.5,
+      grid: schoolGrid,
+      safetyMargin: 0.35,
+      minDistance: 2.0,
+    });
     camera.position.lerp(
-      new THREE.Vector3(posRef.current.x, posRef.current.y + 4.8, posRef.current.z + 7.5),
-      1 - Math.exp(-8 * dt)
+      new THREE.Vector3(schoolCam.x, schoolCam.y, schoolCam.z),
+      1 - Math.exp(-(schoolCam.obstructed ? 14 : 8) * dt)
     );
     camera.lookAt(posRef.current.x, posRef.current.y + 1.2, posRef.current.z);
 
@@ -935,9 +946,20 @@ function TNagarMallInteriorScene({
       playerRef.current.position.copy(posRef.current);
       playerRef.current.rotation.y = rotYRef.current;
     }
+    const mallCam = resolveCameraCollision({
+      originX: posRef.current.x,
+      originY: posRef.current.y + 1.55,
+      originZ: posRef.current.z,
+      desiredX: posRef.current.x,
+      desiredY: posRef.current.y + 4.8,
+      desiredZ: posRef.current.z + 7.6,
+      grid: mallGrid,
+      safetyMargin: 0.35,
+      minDistance: 2.0,
+    });
     camera.position.lerp(
-      new THREE.Vector3(posRef.current.x, posRef.current.y + 4.8, posRef.current.z + 7.6),
-      1 - Math.exp(-8 * dt)
+      new THREE.Vector3(mallCam.x, mallCam.y, mallCam.z),
+      1 - Math.exp(-(mallCam.obstructed ? 14 : 8) * dt)
     );
     camera.lookAt(posRef.current.x, posRef.current.y + 1.2, posRef.current.z);
 

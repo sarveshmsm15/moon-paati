@@ -67,6 +67,36 @@ describe("Phase 13L — Third-Person Camera Collision (AABB Slab Solver)", () =>
     expect(res.obstructed).toBe(false);
     expect(res.z).toBe(10);
   });
+
+  it("clamps safely inside narrow corridors without forcing minDistance through a close wall", () => {
+    const grid = new SpatialColliderGrid(10);
+    grid.register({
+      id: "narrow_wall",
+      districtId: "sch_int",
+      category: "solid",
+      shape: "aabb",
+      minX: -4,
+      maxX: 4,
+      minZ: 1.6,
+      maxZ: 2.2,
+      height: 5,
+    });
+    const res = resolveCameraCollision({
+      originX: 0,
+      originY: 1.55,
+      originZ: 0,
+      desiredX: 0,
+      desiredY: 3.2,
+      desiredZ: 6.5,
+      grid,
+      safetyMargin: 0.35,
+      minDistance: 2.2,
+    });
+    expect(res.obstructed).toBe(true);
+    expect(res.closeFollowFallback).toBe(true);
+    // Must stay strictly in front of the wall at z=1.6 (never pushed through it!)
+    expect(res.z).toBeLessThan(1.6);
+  });
 });
 
 describe("Phase 13L — Extended Camera Preferences Migration", () => {

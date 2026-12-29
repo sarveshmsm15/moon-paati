@@ -131,11 +131,13 @@ export interface CameraCollisionResult {
   z: number;
   obstructed: boolean;
   hitDistance: number;
+  closeFollowFallback: boolean;
 }
 
 /**
  * Resolves safe third-person camera coordinates against nearby SpatialColliderGrid solids.
- * Applies safety margin and minimum close-follow distance so the camera never enters Rex's body.
+ * Never forces minDistance through a wall in narrow corridors/rooms (clamps to physical
+ * wall clearance with a controlled close-follow fallback).
  */
 export function resolveCameraCollision(params: {
   originX: number;
@@ -147,6 +149,7 @@ export function resolveCameraCollision(params: {
   grid: SpatialColliderGrid;
   safetyMargin?: number;
   minDistance?: number;
+  absoluteMinDistance?: number;
 }): CameraCollisionResult {
   const {
     originX,
@@ -158,6 +161,7 @@ export function resolveCameraCollision(params: {
     grid,
     safetyMargin = 0.45,
     minDistance = 2.2,
+    absoluteMinDistance = 0.65,
   } = params;
 
   const dx = desiredX - originX;
@@ -165,7 +169,7 @@ export function resolveCameraCollision(params: {
   const dz = desiredZ - originZ;
   const fullDist = Math.hypot(dx, dy, dz);
   if (fullDist < 0.1) {
-    return { x: desiredX, y: desiredY, z: desiredZ, obstructed: false, hitDistance: fullDist };
+    return { x: desiredX, y: desiredY, z: desiredZ, obstructed: false, hitDistance: fullDist, closeFollowFallback: false };
   }
 
   const queryRadius = Math.max(Math.abs(dx), Math.abs(dz)) + 2.0;
@@ -185,16 +189,24 @@ export function resolveCameraCollision(params: {
   }
 
   if (bestT >= 1.0) {
-    return { x: desiredX, y: desiredY, z: desiredZ, obstructed: false, hitDistance: fullDist };
+    return { x: desiredX, y: desiredY, z: desiredZ, obstructed: false, hitDistance: fullDist, closeFollowFallback: false };
   }
 
-  const safeDist = Math.max(minDistance, bestT * fullDist - safetyMargin);
+  const physicalClearance = Math.max(0, bestT * fullDist - safetyMargin);
+  const closeFollowFallback = physicalClearance < minDistance;
+  // Never push the camera past physical wall clearance in narrow hallways/rooms
+  const safeDist = Math.max(
+    Math.min(absoluteMinDistance, bestT * fullDist * 0.85),
+    physicalClearance
+  );
   const scale = safeDist / fullDist;
+  const liftY = closeFollowFallback ? (1 - safeDist / minDistance) * 0.45 : 0;
   return {
     x: originX + dx * scale,
-    y: Math.max(1.2, originY + dy * scale),
+    y: Math.max(1.2, originY + dy * scale + liftY),
     z: originZ + dz * scale,
     obstructed: true,
     hitDistance: safeDist,
+    closeFollowFallback,
   };
 }

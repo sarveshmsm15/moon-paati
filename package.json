@@ -22,6 +22,8 @@
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
+    "visual:baseline": "node tests/visual/scripts/visual-diff.mjs baseline",
+    "visual:compare": "node tests/visual/scripts/visual-diff.mjs compare",
     "db:push": "npm run db:push --workspace=apps/web",
     "db:seed": "npm run db:seed --workspace=apps/web"
   },

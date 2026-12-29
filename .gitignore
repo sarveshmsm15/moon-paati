@@ -10,6 +10,9 @@ build/
 playwright-report/
 test-results/
 coverage/
+tests/visual/actual/
+tests/visual/diffs/
+apps/game-server/.data/
 
 # Raw unoptimized Sketchfab source GLBs
 blender/sketchfab_imports/

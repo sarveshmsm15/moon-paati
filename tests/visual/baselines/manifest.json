@@ -1,0 +1,93 @@
+{
+  "version": "13m",
+  "baseUrl": "http://localhost:3099",
+  "channelThreshold": 20,
+  "maxDiffPct": 2.5,
+  "approvedAt": "2026-12-29T13:47:48.340Z",
+  "screenshots": [
+    {
+      "id": "home@mobile-portrait",
+      "route": "/",
+      "viewport": "390x844",
+      "fileName": "home__mobile-portrait.png",
+      "capturedAt": "2026-12-29T13:47:35.465Z"
+    },
+    {
+      "id": "earth-loading@mobile-portrait",
+      "route": "/earth",
+      "viewport": "390x844",
+      "fileName": "earth-loading__mobile-portrait.png",
+      "capturedAt": "2026-12-29T13:47:36.846Z"
+    },
+    {
+      "id": "arcade@mobile-portrait",
+      "route": "/arcade",
+      "viewport": "390x844",
+      "fileName": "arcade__mobile-portrait.png",
+      "capturedAt": "2026-12-29T13:47:37.277Z"
+    },
+    {
+      "id": "home@mobile-landscape",
+      "route": "/",
+      "viewport": "844x390",
+      "fileName": "home__mobile-landscape.png",
+      "capturedAt": "2026-12-29T13:47:38.466Z"
+    },
+    {
+      "id": "earth-loading@mobile-landscape",
+      "route": "/earth",
+      "viewport": "844x390",
+      "fileName": "earth-loading__mobile-landscape.png",
+      "capturedAt": "2026-12-29T13:47:39.728Z"
+    },
+    {
+      "id": "arcade@mobile-landscape",
+      "route": "/arcade",
+      "viewport": "844x390",
+      "fileName": "arcade__mobile-landscape.png",
+      "capturedAt": "2026-12-29T13:47:40.140Z"
+    },
+    {
+      "id": "home@tablet",
+      "route": "/",
+      "viewport": "768x1024",
+      "fileName": "home__tablet.png",
+      "capturedAt": "2026-12-29T13:47:41.489Z"
+    },
+    {
+      "id": "earth-loading@tablet",
+      "route": "/earth",
+      "viewport": "768x1024",
+      "fileName": "earth-loading__tablet.png",
+      "capturedAt": "2026-12-29T13:47:42.834Z"
+    },
+    {
+      "id": "arcade@tablet",
+      "route": "/arcade",
+      "viewport": "768x1024",
+      "fileName": "arcade__tablet.png",
+      "capturedAt": "2026-12-29T13:47:43.281Z"
+    },
+    {
+      "id": "home@desktop",
+      "route": "/",
+      "viewport": "1440x900",
+      "fileName": "home__desktop.png",
+      "capturedAt": "2026-12-29T13:47:46.318Z"
+    },
+    {
+      "id": "earth-loading@desktop",
+      "route": "/earth",
+      "viewport": "1440x900",
+      "fileName": "earth-loading__desktop.png",
+      "capturedAt": "2026-12-29T13:47:47.749Z"
+    },
+    {
+      "id": "arcade@desktop",
+      "route": "/arcade",
+      "viewport": "1440x900",
+      "fileName": "arcade__desktop.png",
+      "capturedAt": "2026-12-29T13:47:48.192Z"
+    }
+  ]
+}
