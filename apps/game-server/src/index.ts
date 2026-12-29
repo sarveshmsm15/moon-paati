@@ -7,9 +7,22 @@ import type {
 } from "@moon-paati/shared-types";
 import {
   DEFAULT_CUSTOMIZATION,
+  DYNAMIC_CITY_MISSIONS,
+  FOOD_COURT_SEATS,
+  boardCityBus,
+  claimSeat,
+  collectCityFoodOrder,
+  createCityFoodOrder,
+  createInitialCitySyncRuntime,
+  exitCityBus,
   generateRoomCode,
   isValidRoomCode,
+  releasePlayerSeats,
+  setCityBusDestination,
+  stepCitySyncRuntime,
+  toCitySyncSnapshot,
   validateCoopRoleAction,
+  type CitySyncRuntime,
   type CoopRoleId,
 } from "@moon-paati/game-core";
 
@@ -37,7 +50,9 @@ interface Room {
   players: Map<string, RemotePlayerState>;
   clients: Map<string, ConnectedClient>;
   world: SharedWorldState;
+  city: CitySyncRuntime;
   timerInterval?: ReturnType<typeof setInterval>;
+  cityInterval?: ReturnType<typeof setInterval>;
 }
 
 function createInitialWorld(): SharedWorldState {
@@ -79,10 +94,14 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
 
     room.players.delete(client.playerId);
     room.clients.delete(client.playerId);
+    // Clean up Phase 13F shared seats & bus passenger attachment safely
+    releasePlayerSeats(room.city.foodCourtSeats, client.playerId);
+    exitCityBus(room.city.bus, client.playerId);
     client.roomCode = null;
 
     if (room.players.size === 0) {
       if (room.timerInterval) clearInterval(room.timerInterval);
+      if (room.cityInterval) clearInterval(room.cityInterval);
       rooms.delete(room.code);
       return;
     }
@@ -159,7 +178,13 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
           players: new Map([[msg.playerId, playerState]]),
           clients: new Map([[msg.playerId, client]]),
           world: createInitialWorld(),
+          city: createInitialCitySyncRuntime(),
         };
+        room.cityInterval = setInterval(() => {
+          if (room.clients.size === 0) return;
+          stepCitySyncRuntime(room.city, 1.0);
+          broadcast(room, { type: "city_state", city: toCitySyncSnapshot(room.city) });
+        }, 1000);
         rooms.set(code, room);
 
         send(ws, {
@@ -168,6 +193,7 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
           hostId: room.hostId,
           players: Array.from(room.players.values()),
           world: room.world,
+          city: toCitySyncSnapshot(room.city),
         });
         return;
       }
@@ -219,6 +245,7 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
           hostId: room.hostId,
           players: Array.from(room.players.values()),
           world: room.world,
+          city: toCitySyncSnapshot(room.city),
         });
 
         broadcast(room, { type: "player_joined", player: playerState }, msg.playerId);
@@ -393,6 +420,113 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
         return;
       }
 
+      if (msg.type === "city_order_create") {
+        const now = Date.now();
+        if (now - client.interactWindowStart > 1000) {
+          client.interactWindowStart = now;
+          client.interactCount = 0;
+        }
+        if (++client.interactCount > 10) {
+          send(ws, { type: "city_action_result", ok: false, action: "city_order_create", code: "RATE_LIMIT", message: "Too many requests." });
+          return;
+        }
+        const actor = room.players.get(client.playerId);
+        const res = createCityFoodOrder({
+          existingOrders: room.city.orders,
+          processedRequestIds: room.city.processedRequestIds,
+          requestId: String(msg.requestId || ""),
+          vendorId: String(msg.vendorId || ""),
+          playerId: client.playerId,
+          playerName: actor?.displayName ?? "Rex",
+          itemId: String(msg.itemId || ""),
+          quantity: Number(msg.quantity),
+          worldHour: room.city.clock.hour,
+          nowMs: now,
+        });
+        if (!res.ok) {
+          send(ws, { type: "city_action_result", ok: false, action: "city_order_create", code: res.errorCode, message: res.error });
+          return;
+        }
+        send(ws, { type: "city_action_result", ok: true, action: "city_order_create", orderId: res.order?.orderId, message: `Order placed for ${res.order?.itemName} (₹${res.order?.totalPriceInr}).` });
+        broadcast(room, { type: "city_state", city: toCitySyncSnapshot(room.city), actorName: actor?.displayName, eventText: `${actor?.displayName ?? "Player"} ordered ${res.order?.itemName}` });
+        return;
+      }
+
+      if (msg.type === "city_order_collect") {
+        const res = collectCityFoodOrder(room.city.orders, String(msg.orderId || ""), client.playerId);
+        if (!res.ok) {
+          send(ws, { type: "city_action_result", ok: false, action: "city_order_collect", code: res.errorCode, message: res.error });
+          return;
+        }
+        send(ws, { type: "city_action_result", ok: true, action: "city_order_collect", orderId: res.order?.orderId, message: `Collected ${res.order?.itemName}!` });
+        broadcast(room, { type: "city_state", city: toCitySyncSnapshot(room.city) });
+        return;
+      }
+
+      if (msg.type === "city_seat_claim") {
+        const res = claimSeat(room.city.foodCourtSeats, FOOD_COURT_SEATS, String(msg.seatId || ""), client.playerId);
+        if (!res.ok) {
+          send(ws, { type: "city_action_result", ok: false, action: "city_seat_claim", code: "SEAT_CONFLICT", message: res.error });
+          return;
+        }
+        send(ws, { type: "city_action_result", ok: true, action: "city_seat_claim", message: `Seated at ${res.seatId}.` });
+        broadcast(room, { type: "city_state", city: toCitySyncSnapshot(room.city) });
+        return;
+      }
+
+      if (msg.type === "city_seat_release") {
+        releasePlayerSeats(room.city.foodCourtSeats, client.playerId);
+        broadcast(room, { type: "city_state", city: toCitySyncSnapshot(room.city) });
+        return;
+      }
+
+      if (msg.type === "city_bus_board") {
+        const actor = room.players.get(client.playerId);
+        const res = boardCityBus(room.city.bus, client.playerId, actor?.displayName ?? "Rex", msg.destinationStopName);
+        if (!res.ok) {
+          send(ws, { type: "city_action_result", ok: false, action: "city_bus_board", code: res.errorCode, message: res.error });
+          return;
+        }
+        send(ws, { type: "city_action_result", ok: true, action: "city_bus_board", message: `Boarded bus — seat ${res.passenger?.seatId}.` });
+        broadcast(room, { type: "city_state", city: toCitySyncSnapshot(room.city) });
+        return;
+      }
+
+      if (msg.type === "city_bus_destination") {
+        const res = setCityBusDestination(room.city.bus, client.playerId, String(msg.destinationStopName || ""));
+        if (!res.ok) {
+          send(ws, { type: "city_action_result", ok: false, action: "city_bus_destination", code: res.errorCode, message: res.error });
+          return;
+        }
+        broadcast(room, { type: "city_state", city: toCitySyncSnapshot(room.city) });
+        return;
+      }
+
+      if (msg.type === "city_bus_exit") {
+        const res = exitCityBus(room.city.bus, client.playerId);
+        send(ws, { type: "city_action_result", ok: true, action: "city_bus_exit", message: `Exited at ${res.stopName}.` });
+        broadcast(room, { type: "city_state", city: toCitySyncSnapshot(room.city) });
+        return;
+      }
+
+      if (msg.type === "city_activity_claim") {
+        const activityId = String(msg.activityId || "");
+        const mission = DYNAMIC_CITY_MISSIONS.find((m) => m.id === activityId);
+        if (!mission) {
+          send(ws, { type: "city_action_result", ok: false, action: "city_activity_claim", code: "UNKNOWN_ACTIVITY", message: "Unknown activity." });
+          return;
+        }
+        const claimKey = `${activityId}:${client.playerId}`;
+        if (room.city.claimedActivityRewards.has(claimKey)) {
+          send(ws, { type: "city_action_result", ok: false, action: "city_activity_claim", code: "ALREADY_CLAIMED", message: "Reward already claimed." });
+          return;
+        }
+        room.city.claimedActivityRewards.add(claimKey);
+        send(ws, { type: "city_action_result", ok: true, action: "city_activity_claim", rewardXp: mission.rewardXp, message: `Awarded ${mission.rewardXp} XP for ${mission.title}!` });
+        broadcast(room, { type: "city_state", city: toCitySyncSnapshot(room.city) });
+        return;
+      }
+
       if (msg.type === "leave_room") {
         cleanupClient(client);
       }
@@ -411,6 +545,7 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
       new Promise<void>((resolve) => {
         for (const room of rooms.values()) {
           if (room.timerInterval) clearInterval(room.timerInterval);
+          if (room.cityInterval) clearInterval(room.cityInterval);
         }
         wss.close(() => resolve());
       }),

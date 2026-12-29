@@ -554,3 +554,4 @@ export * from "./phase13c";
 export * from "./indiaBordersData";
 export * from "./phase13d";
 export * from "./phase13e";
+export * from "./phase13f";

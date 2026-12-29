@@ -6,41 +6,61 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { EARTH_STORY_OBJECTIVES, type EarthBuildingDef } from "@/components/earth/EarthWorldScene";
 import {
+  ANNA_SALAI_BUS_STOPS,
   CHENNAI_BUSINESSES,
   CHENNAI_DISTRICTS_12,
   CHENNAI_WEATHER_PRESETS,
+  CITY_ACTIVITY_STORAGE_KEY,
+  CITY_MENU_ITEMS,
   CITY_SIM_STORAGE_KEY,
+  CITY_VENDORS,
   DEFAULT_AUDIO_PREFERENCES,
   DYNAMIC_CITY_MISSIONS,
+  FOOD_COURT_SEATS,
   INDIA_BORDER_PROVENANCE,
   INDIA_FESTIVALS,
   INDIA_NE10M_CENTROIDS,
   INDIA_REGIONS_36,
   INDIA_STATE_BORDER_PATHS,
+  INITIAL_CITY_ACTIVITIES,
   INITIAL_SCHOOL_STORY_FLAGS,
   INITIAL_WEATHER_STATE,
   INITIAL_WORLD_CLOCK,
   REX_LOSH_COMMANDS,
+  advanceCityOrders,
+  boardCityBus,
+  claimSeat,
+  collectCityFoodOrder,
+  createCityFoodOrder,
+  createInitialSyncedBus,
   evaluateMissionEligibility,
+  exitCityBus,
   formatWorldTime,
   getBusinessState,
   getTrafficDensityMultiplier,
+  migratePersistedCityActivities,
   migratePersistedCitySim,
+  releasePlayerSeats,
   resolveAmbienceZone,
+  setCityBusDestination,
   setWeatherTarget,
+  stepBusRoute,
   stepWeatherState,
   stepWorldClock,
   type AudioPreferences,
   type EffectQuality,
+  type FoodOrderRecord,
   type IndiaRegionDef,
   type IndiaZone,
+  type PersistedCityActivities,
   type SchoolStoryFlags,
+  type SyncedBusState,
   type WeatherState,
   type WeatherType,
   type WorldClockState,
 } from "@moon-paati/game-core";
 import { cityAmbience } from "@/lib/cityAmbience";
-import { Award, ArrowRight, Globe2, Heart, MapPin, Rocket, Sparkles, Users, Volume2, VolumeX, X } from "lucide-react";
+import { Award, ArrowRight, Bus, Coffee, Globe2, Heart, MapPin, Rocket, Sparkles, Users, Volume2, VolumeX, X } from "lucide-react";
 
 const EarthWorldScene = dynamic(() => import("@/components/earth/EarthWorldScene"), {
   ssr: false,
@@ -73,6 +93,20 @@ export default function EarthStoryPage() {
   const [completedDynMissions, setCompletedDynMissions] = useState<string[]>([]);
   const [showSimDebug, setShowSimDebug] = useState(false);
 
+  // Phase 13F: Interactive Tea Stall / Food Court Ordering, Seating & Playable City Bus
+  const [showFoodModal, setShowFoodModal] = useState(false);
+  const [activeVendorId, setActiveVendorId] = useState(CITY_VENDORS[0].id);
+  const [orderQty, setOrderQty] = useState<Record<string, number>>({});
+  const [cityOrders, setCityOrders] = useState<FoodOrderRecord[]>([]);
+  const [foodSeats, setFoodSeats] = useState<Record<string, string>>({});
+  const [foodNotice, setFoodNotice] = useState<string | null>(null);
+  const [showBusModal, setShowBusModal] = useState(false);
+  const [soloBus, setSoloBus] = useState<SyncedBusState>(() => createInitialSyncedBus());
+  const [busNotice, setBusNotice] = useState<string | null>(null);
+  const [cityActivities, setCityActivities] = useState<PersistedCityActivities>(INITIAL_CITY_ACTIVITIES);
+  const processedReqRef = React.useRef<Set<string>>(new Set());
+  const SOLO_PLAYER_ID = "solo_rex";
+
   const openBusinessesCount = useMemo(
     () => CHENNAI_BUSINESSES.filter((b) => getBusinessState(b, simClock.hour).isOpen).length,
     [simClock.hour]
@@ -87,7 +121,7 @@ export default function EarthStoryPage() {
     [completedDynMissions, simClock.hour, simWeather.rainIntensity]
   );
 
-  // Phase 13E: 1 Hz simulation tick (zero per-frame React re-renders)
+  // Phase 13E & 13F: 1 Hz simulation tick (zero per-frame React re-renders)
   useEffect(() => {
     const id = window.setInterval(() => {
       setSimClock((c) => stepWorldClock(c, 1.0, c.realTimeMode ? new Date() : undefined));
@@ -98,9 +132,36 @@ export default function EarthStoryPage() {
         }
         return next;
       });
+      setSoloBus((b) => {
+        const nextRoute = stepBusRoute(b, 0.05, 9.2);
+        return { ...b, ...nextRoute, doorsOpen: nextRoute.dwellTimer > 0 && nextRoute.speed === 0 };
+      });
+      setCityOrders((prev) => {
+        if (prev.length === 0) return prev;
+        const copy = prev.map((o) => ({ ...o }));
+        advanceCityOrders(copy, 1.0);
+        return copy;
+      });
     }, 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CITY_ACTIVITY_STORAGE_KEY) ?? "null");
+      setCityActivities(migratePersistedCityActivities(raw));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CITY_ACTIVITY_STORAGE_KEY, JSON.stringify(cityActivities));
+    } catch {
+      // ignore
+    }
+  }, [cityActivities]);
 
   // Update procedural WebAudio ambience & persist simulation snapshot cleanly
   useEffect(() => {
@@ -498,6 +559,20 @@ export default function EarthStoryPage() {
                 className="p-1 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
               >
                 {audioPrefs.muted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => { setShowFoodModal(true); setFoodNotice(null); }}
+                className="px-2 py-0.5 rounded-full bg-orange-500/25 hover:bg-orange-500/40 text-orange-200 border border-orange-400/35 flex items-center gap-1 cursor-pointer"
+              >
+                <Coffee className="w-3 h-3" /> Chai & Food
+              </button>
+              <button
+                type="button"
+                onClick={() => { setShowBusModal(true); setBusNotice(null); }}
+                className="px-2 py-0.5 rounded-full bg-cyan-500/25 hover:bg-cyan-500/40 text-cyan-200 border border-cyan-400/35 flex items-center gap-1 cursor-pointer"
+              >
+                <Bus className="w-3 h-3" /> City Bus
               </button>
             </div>
             {eligibleMissions.length > 0 && activeRegionId === "tn" && (
@@ -1013,6 +1088,253 @@ export default function EarthStoryPage() {
                 {q}
               </button>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Phase 13F: Centered Interactive Tea Stall & T. Nagar Mall Food Court Modal */}
+      {showFoodModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3">
+          <div className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl border border-orange-400/40 bg-[#0b1020] p-4 sm:p-5 text-white shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-extrabold text-orange-300">Chennai Tea Stalls & Food Court</h2>
+                <p className="text-[11px] text-white/70">Select a fictional vendor, place an order, wait for prep, and collect.</p>
+              </div>
+              <button type="button" onClick={() => setShowFoodModal(false)} className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex gap-1.5 overflow-x-auto pb-1">
+              {CITY_VENDORS.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => { setActiveVendorId(v.id); setFoodNotice(null); }}
+                  className={`px-3 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap cursor-pointer ${activeVendorId === v.id ? "bg-orange-400 text-black" : "bg-white/10 text-white/80 hover:bg-white/20"}`}
+                >
+                  {v.name}
+                </button>
+              ))}
+            </div>
+
+            {(() => {
+              const vendor = CITY_VENDORS.find((v) => v.id === activeVendorId) ?? CITY_VENDORS[0];
+              const biz = CHENNAI_BUSINESSES.find((b) => b.id === vendor.businessId);
+              const bizState = biz ? getBusinessState(biz, simClock.hour) : null;
+              const items = CITY_MENU_ITEMS.filter((i) => i.vendorId === vendor.id);
+              return (
+                <div className="space-y-3">
+                  <div className="rounded-2xl bg-white/5 p-3 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                      <div className="font-bold text-amber-200">{vendor.vendorNpcName}</div>
+                      <div className="text-white/75">{vendor.greeting}</div>
+                    </div>
+                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold ${bizState?.isOpen ? "bg-emerald-500/25 text-emerald-300" : "bg-rose-500/25 text-rose-300"}`}>
+                      {bizState?.statusLabel ?? "OPEN"}
+                    </span>
+                  </div>
+
+                  {foodNotice && (
+                    <div className="rounded-xl bg-sky-500/20 border border-sky-400/35 px-3 py-2 text-xs text-sky-100">{foodNotice}</div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {items.map((item) => {
+                      const q = orderQty[item.id] ?? 1;
+                      return (
+                        <div key={item.id} className="rounded-2xl border border-white/10 bg-white/5 p-3 flex flex-col justify-between gap-2">
+                          <div>
+                            <div className="flex items-center justify-between text-xs font-bold">
+                              <span>{item.name}</span>
+                              <span className="text-amber-300">₹{item.priceInr}</span>
+                            </div>
+                            <div className="text-[10px] text-white/65">{item.description}</div>
+                          </div>
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1">
+                              <button type="button" onClick={() => setOrderQty((p) => ({ ...p, [item.id]: Math.max(1, q - 1) }))} className="w-6 h-6 rounded bg-white/10 cursor-pointer">-</button>
+                              <span className="text-xs font-mono w-5 text-center">{q}</span>
+                              <button type="button" onClick={() => setOrderQty((p) => ({ ...p, [item.id]: Math.min(item.maxQty, q + 1) }))} className="w-6 h-6 rounded bg-white/10 cursor-pointer">+</button>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const nextOrders = cityOrders.map((o) => ({ ...o }));
+                                const res = createCityFoodOrder({
+                                  existingOrders: nextOrders,
+                                  processedRequestIds: processedReqRef.current,
+                                  requestId: `req_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                                  vendorId: vendor.id,
+                                  playerId: SOLO_PLAYER_ID,
+                                  playerName: "Rex",
+                                  itemId: item.id,
+                                  quantity: q,
+                                  worldHour: simClock.hour,
+                                });
+                                if (!res.ok) {
+                                  setFoodNotice(res.error ?? "Unable to place order.");
+                                  return;
+                                }
+                                setCityOrders(nextOrders);
+                                setFoodNotice(`Order placed: ${q}× ${item.name} (₹${res.order?.totalPriceInr}). Preparing...`);
+                              }}
+                              className="px-3 py-1 rounded-full bg-orange-400 hover:bg-orange-300 text-black text-[10px] font-extrabold cursor-pointer"
+                            >
+                              Order ₹{item.priceInr * q}
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Active Order Queue & Collection */}
+                  {cityOrders.length > 0 && (
+                    <div className="rounded-2xl border border-white/10 bg-black/30 p-3 space-y-1.5">
+                      <div className="text-[10px] uppercase font-bold tracking-wider text-white/60">Your Orders ({cityOrders.length})</div>
+                      {cityOrders.slice(-4).map((o) => (
+                        <div key={o.orderId} className="flex items-center justify-between text-xs bg-white/5 rounded-xl px-2.5 py-1.5">
+                          <span>{o.quantity}× {o.itemName} • ₹{o.totalPriceInr}</span>
+                          {o.status === "ready" ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const copy = cityOrders.map((x) => ({ ...x }));
+                                const res = collectCityFoodOrder(copy, o.orderId, SOLO_PLAYER_ID);
+                                if (res.ok && res.order) {
+                                  setCityOrders(copy);
+                                  setCityActivities((a) => ({
+                                    ...a,
+                                    consumables: { ...a.consumables, [res.order!.itemId]: (a.consumables[res.order!.itemId] ?? 0) + res.order!.quantity },
+                                    completedOrderIds: [...a.completedOrderIds, res.order!.orderId],
+                                  }));
+                                  setFoodNotice(`Collected ${res.order.quantity}× ${res.order.itemName}!`);
+                                }
+                              }}
+                              className="px-2.5 py-0.5 rounded-full bg-emerald-400 text-black text-[10px] font-extrabold cursor-pointer"
+                            >
+                              Collect
+                            </button>
+                          ) : (
+                            <span className="text-[10px] font-mono text-amber-200 uppercase">
+                              {o.status === "preparing" ? `Prep ${Math.ceil(o.remainingPrepSec)}s` : o.status}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Food Court Seating */}
+                  <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
+                    <div className="text-[10px] uppercase font-bold text-white/60 mb-1.5">Food Court Seating</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {FOOD_COURT_SEATS.map((seat) => {
+                        const mine = foodSeats[seat.id] === SOLO_PLAYER_ID;
+                        return (
+                          <button
+                            key={seat.id}
+                            type="button"
+                            onClick={() => {
+                              const next = { ...foodSeats };
+                              if (mine) {
+                                releasePlayerSeats(next, SOLO_PLAYER_ID);
+                                setFoodNotice(`Stood up from ${seat.label}.`);
+                              } else {
+                                const res = claimSeat(next, FOOD_COURT_SEATS, seat.id, SOLO_PLAYER_ID);
+                                if (res.ok) setFoodNotice(`Seated at ${seat.label}.`);
+                              }
+                              setFoodSeats(next);
+                            }}
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer ${mine ? "bg-emerald-400 text-black" : "bg-white/10 text-white/80"}`}
+                          >
+                            {seat.label} {mine ? "✓" : ""}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+
+      {/* Phase 13F: Centered Playable Anna Salai City Bus Boarding Modal */}
+      {showBusModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3">
+          <div className="w-full max-w-lg rounded-3xl border border-cyan-400/40 bg-[#071324] p-5 text-white shadow-2xl space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-extrabold text-cyan-300">Anna Salai City Bus</h2>
+                <p className="text-[11px] text-white/70">Wait until doors open at a stop, board a seat, choose your stop, and ride live.</p>
+              </div>
+              <button type="button" onClick={() => setShowBusModal(false)} className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="rounded-2xl bg-white/5 p-3 grid grid-cols-2 gap-2 text-xs font-mono">
+              <span>Pos Z: {soloBus.z.toFixed(0)}m</span>
+              <span>Speed: {soloBus.speed.toFixed(1)} m/s</span>
+              <span>Doors: {soloBus.doorsOpen ? "OPEN" : "CLOSED"}</span>
+              <span>Seats: {soloBus.passengers.length}/{soloBus.capacity}</span>
+            </div>
+            {busNotice && (
+              <div className="rounded-xl bg-cyan-500/20 border border-cyan-400/35 px-3 py-2 text-xs text-cyan-100">{busNotice}</div>
+            )}
+            <div className="space-y-1.5">
+              <div className="text-[10px] uppercase font-bold text-white/60">Route Stops</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                {ANNA_SALAI_BUS_STOPS.map((stop) => {
+                  const aboard = soloBus.passengers.find((p) => p.playerId === SOLO_PLAYER_ID);
+                  const isDest = aboard?.destinationStopName === stop.name;
+                  return (
+                    <button
+                      key={stop.name}
+                      type="button"
+                      onClick={() => {
+                        const copy: SyncedBusState = { ...soloBus, passengers: soloBus.passengers.map((p) => ({ ...p })) };
+                        if (!aboard) {
+                          const res = boardCityBus(copy, SOLO_PLAYER_ID, "Rex", stop.name);
+                          setBusNotice(res.ok ? `Boarded seat ${res.passenger?.seatId} toward ${stop.name}.` : res.error ?? "Wait for bus stop.");
+                          if (res.ok) setSoloBus(copy);
+                        } else {
+                          const res = setCityBusDestination(copy, SOLO_PLAYER_ID, stop.name);
+                          setBusNotice(res.ok ? `Destination updated to ${stop.name}.` : res.error ?? "Invalid stop.");
+                          if (res.ok) setSoloBus(copy);
+                        }
+                      }}
+                      className={`px-3 py-2 rounded-xl text-left text-xs font-bold cursor-pointer ${isDest ? "bg-cyan-400 text-black" : "bg-white/10 hover:bg-white/20"}`}
+                    >
+                      <div>{stop.name}</div>
+                      <div className="text-[10px] opacity-70 font-mono">z={stop.z}m</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="flex items-center justify-between pt-1">
+              <span className="text-[10px] text-white/60">Completed Bus Trips: {cityActivities.busTripsCompleted}</span>
+              {soloBus.passengers.some((p) => p.playerId === SOLO_PLAYER_ID) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const copy: SyncedBusState = { ...soloBus, passengers: soloBus.passengers.map((p) => ({ ...p })) };
+                    const res = exitCityBus(copy, SOLO_PLAYER_ID);
+                    setSoloBus(copy);
+                    setPos({ x: res.exitPos[0], z: res.exitPos[1] });
+                    setCityActivities((a) => ({ ...a, busTripsCompleted: a.busTripsCompleted + 1 }));
+                    setBusNotice(`Safely exited at ${res.stopName}.`);
+                  }}
+                  className="px-4 py-1.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold cursor-pointer"
+                >
+                  Exit Bus Safely
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}

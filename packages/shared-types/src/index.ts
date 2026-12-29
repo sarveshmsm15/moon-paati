@@ -130,14 +130,24 @@ export type ClientToServerMessage =
   | { type: "player_update"; position: Vector3Tuple; rotationY: number; animation: AnimationState; carryingItem?: string | null }
   | { type: "world_interact"; action: "repair_oxygen" | "collect_node" | "prep_kitchen" | "cook_kitchen" | "start_duo_mission"; targetId?: string }
   | { type: "chat_message"; text: string; emote?: string }
+  | { type: "city_order_create"; requestId: string; vendorId: string; itemId: string; quantity: number }
+  | { type: "city_order_collect"; orderId: string }
+  | { type: "city_seat_claim"; seatId: string }
+  | { type: "city_seat_release" }
+  | { type: "city_bus_board"; destinationStopName?: string | null }
+  | { type: "city_bus_destination"; destinationStopName: string }
+  | { type: "city_bus_exit" }
+  | { type: "city_activity_claim"; activityId: string }
   | { type: "leave_room" };
 
 export type ServerToClientMessage =
-  | { type: "room_joined"; roomCode: string; hostId: string; players: RemotePlayerState[]; world: SharedWorldState }
+  | { type: "room_joined"; roomCode: string; hostId: string; players: RemotePlayerState[]; world: SharedWorldState; city?: unknown }
   | { type: "player_joined"; player: RemotePlayerState }
   | { type: "player_left"; playerId: string; newHostId?: string }
   | { type: "player_state"; player: RemotePlayerState }
   | { type: "world_state"; world: SharedWorldState; actorName?: string; eventText?: string }
+  | { type: "city_state"; city: unknown; actorName?: string; eventText?: string }
+  | { type: "city_action_result"; ok: boolean; action: string; code?: string; message?: string; rewardXp?: number; orderId?: string }
   | { type: "chat_broadcast"; id: string; senderId: string; senderName: string; text: string; emote?: string; timestamp: number }
   | { type: "duo_mission_result"; success: boolean; rewardXp: number; rewardCoins: number; message: string }
   | { type: "error"; code: string; message: string };
