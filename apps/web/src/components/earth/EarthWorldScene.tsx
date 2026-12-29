@@ -8,6 +8,8 @@ import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
 import { getAssetPath } from "@/lib/assetPath";
 import {
+  ANNA_SALAI_BUS_STOPS,
+  CHENNAI_RAIN_PUDDLES,
   CHENNAI_SIDEWALK_ZONES,
   CHENNAI_STATIC_COLLIDERS,
   CHENNAI_TRAFFIC_INTERSECTIONS,
@@ -15,6 +17,7 @@ import {
   MALL_FURNITURE_PROPS,
   MALL_FLOOR_HEIGHT,
   MALL_NPCS,
+  OUTDOOR_PEDESTRIANS,
   SCHOOL_EXIT_POS,
   SCHOOL_FURNITURE_PROPS,
   SCHOOL_LOSH_MEETING_POS,
@@ -25,20 +28,29 @@ import {
   buildInteriorPropColliders,
   buildMallColliders,
   buildSchoolColliders,
+  canPedestrianCrossSafely,
+  computeDayNightLighting,
+  computeRoadMaterialParams,
   computeStreamedDistricts,
   computeTrafficVehicleStep,
   createNpcRuntime,
   filterNpcsByDensity,
   getMallFloorY,
+  getRainParticleCount,
+  getScheduleDensityMultiplier,
   getSchoolFloorY,
   getSidewalkElevation,
   getTrafficSignalState,
   resolveAxisSeparatedCollision,
+  stepBusRoute,
   stepInteriorNpc,
+  type BusRouteState,
   type DensityTier,
   type EarthColliderDef,
+  type EffectQuality,
   type InteriorNpcDef,
   type InteriorPropDef,
+  type OutdoorPedestrianDef,
   type TrafficIntersectionDef,
 } from "@moon-paati/game-core";
 
@@ -1105,6 +1117,202 @@ function WalkableInteriorScene({
   );
 }
 
+function DynamicRainSystem({
+  playerPosRef,
+  rainIntensity,
+  quality,
+}: {
+  playerPosRef: React.MutableRefObject<THREE.Vector3>;
+  rainIntensity: number;
+  quality: EffectQuality;
+}) {
+  const count = getRainParticleCount(quality);
+  const pointsRef = useRef<THREE.Points>(null);
+  const positions = useMemo(() => {
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      arr[i * 3] = (Math.random() - 0.5) * 90;
+      arr[i * 3 + 1] = Math.random() * 34;
+      arr[i * 3 + 2] = (Math.random() - 0.5) * 90;
+    }
+    return arr;
+  }, [count]);
+
+  useFrame((_, delta) => {
+    if (!pointsRef.current || rainIntensity < 0.04) return;
+    const dt = Math.min(delta, 0.05);
+    const geom = pointsRef.current.geometry;
+    const attr = geom.attributes.position as THREE.BufferAttribute;
+    const fallSpeed = 24 + rainIntensity * 22;
+    const px = playerPosRef.current.x;
+    const pz = playerPosRef.current.z;
+    for (let i = 0; i < count; i++) {
+      let y = attr.array[i * 3 + 1] - fallSpeed * dt;
+      if (y < 0.1) y = 32 + Math.random() * 4;
+      attr.array[i * 3 + 1] = y;
+    }
+    attr.needsUpdate = true;
+    pointsRef.current.position.set(px, 0, pz);
+  });
+
+  if (rainIntensity < 0.04) return null;
+  return (
+    <points ref={pointsRef} frustumCulled={false}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial
+        color="#cbd5e1"
+        size={0.18 + rainIntensity * 0.14}
+        transparent
+        opacity={Math.min(0.75, 0.25 + rainIntensity * 0.5)}
+        depthWrite={false}
+      />
+    </points>
+  );
+}
+
+function NightStarfield({ opacity }: { opacity: number }) {
+  const starPositions = useMemo(() => {
+    const count = 420;
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.random() * Math.PI * 0.44;
+      const r = 420;
+      arr[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      arr[i * 3 + 1] = r * Math.cos(phi) + 40;
+      arr[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta) - 80;
+    }
+    return arr;
+  }, []);
+
+  if (opacity < 0.05) return null;
+  return (
+    <points frustumCulled={false}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[starPositions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial color="#e2e8f0" size={1.6} transparent opacity={opacity} depthWrite={false} />
+    </points>
+  );
+}
+
+function CityBusRunner({
+  gridRef,
+}: {
+  gridRef: React.MutableRefObject<SpatialColliderGrid>;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  const stateRef = useRef<BusRouteState>({
+    z: ANNA_SALAI_BUS_STOPS[0].z,
+    speed: 9.0,
+    dir: -1,
+    dwellTimer: 0,
+    currentStopName: null,
+  });
+
+  useFrame((_, delta) => {
+    const next = stepBusRoute(stateRef.current, delta, 9.2);
+    stateRef.current = next;
+    const laneX = next.dir === -1 ? -5.8 : 5.8;
+    if (ref.current) {
+      ref.current.position.set(laneX, 0, next.z);
+      ref.current.rotation.y = next.dir === -1 ? Math.PI : 0;
+    }
+    gridRef.current.updateDynamic({
+      id: "dyn_city_bus",
+      districtId: "_dynamic",
+      category: "dynamic",
+      shape: "circle",
+      minX: laneX - 2.0,
+      maxX: laneX + 2.0,
+      minZ: next.z - 4.0,
+      maxZ: next.z + 4.0,
+      centerX: laneX,
+      centerZ: next.z,
+      radius: 2.0,
+      height: 3.1,
+      label: next.currentStopName ? `City Bus (${next.currentStopName})` : "City Bus",
+    });
+  });
+
+  return (
+    <group ref={ref}>
+      <Suspense fallback={null}>
+        <GlbModel file="ec2_city_bus.glb" scale={1} />
+      </Suspense>
+    </group>
+  );
+}
+
+function OutdoorPedestrianRunner({
+  def,
+  hour,
+  rainIntensity,
+}: {
+  def: OutdoorPedestrianDef;
+  hour: number;
+  rainIntensity: number;
+}) {
+  const gltf = useGLTF(getAssetPath(def.modelPath));
+  const clone = useMemo(() => {
+    const c = cloneSkinned(gltf.scene);
+    c.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        (obj as THREE.Mesh).castShadow = false;
+      }
+    });
+    return c;
+  }, [gltf.scene]);
+  const groupRef = useRef<THREE.Group>(null);
+  const wpRef = useRef(0);
+  const posRef = useRef(new THREE.Vector3(def.waypoints[0].x, 0, def.waypoints[0].z));
+  const phaseRef = useRef(Math.random() * 6);
+
+  const visible = useMemo(() => {
+    const density = getScheduleDensityMultiplier(def.locationType, hour, rainIntensity);
+    return density > 0.2;
+  }, [def.locationType, hour, rainIntensity]);
+
+  useFrame(({ clock }, delta) => {
+    if (!visible || !groupRef.current || def.waypoints.length < 2) return;
+    const dt = Math.min(delta, 0.05);
+
+    // Signal-safe crossing check before entering Anna Salai zebra crossing
+    if (def.crossingIntersectionId && def.crossingAxis) {
+      const intr = CHENNAI_TRAFFIC_INTERSECTIONS.find((i) => i.id === def.crossingIntersectionId);
+      const nearCenter = Math.abs(posRef.current.x) > 7.5 && Math.abs(posRef.current.x) < 10.5;
+      if (intr && nearCenter && !canPedestrianCrossSafely(intr, def.crossingAxis, clock.getElapsedTime())) {
+        return; // safely wait on sidewalk curb!
+      }
+    }
+
+    const target = def.waypoints[wpRef.current];
+    const dx = target.x - posRef.current.x;
+    const dz = target.z - posRef.current.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist < 0.25) {
+      wpRef.current = (wpRef.current + 1) % def.waypoints.length;
+    } else {
+      const step = Math.min(dist, def.speed * dt);
+      posRef.current.x += (dx / dist) * step;
+      posRef.current.z += (dz / dist) * step;
+      groupRef.current.rotation.y = Math.atan2(dx, dz);
+    }
+    phaseRef.current += dt * 7.8;
+    const bob = Math.abs(Math.sin(phaseRef.current)) * 0.035;
+    groupRef.current.position.set(posRef.current.x, 0.15 + bob, posRef.current.z);
+  });
+
+  if (!visible) return null;
+  return (
+    <group ref={groupRef} position={[def.waypoints[0].x, 0.15, def.waypoints[0].z]}>
+      <primitive object={clone} />
+    </group>
+  );
+}
+
 function EarthCityWorld({
   touchMove,
   touchJump,
@@ -1114,6 +1322,13 @@ function EarthCityWorld({
   rideActive,
   climbTrigger,
   debugColliders,
+  simHour = 8.5,
+  rainIntensity = 0,
+  cloudCover = 0.08,
+  roadWetness = 0,
+  puddleAlpha = 0,
+  lightningFlash = 0,
+  weatherQuality = "high",
   initialPos,
   onPosUpdate,
   onNearBuilding,
@@ -1128,12 +1343,25 @@ function EarthCityWorld({
   rideActive: boolean;
   climbTrigger: number;
   debugColliders: boolean;
+  simHour?: number;
+  rainIntensity?: number;
+  cloudCover?: number;
+  roadWetness?: number;
+  puddleAlpha?: number;
+  lightningFlash?: number;
+  weatherQuality?: EffectQuality;
   initialPos: [number, number];
   onPosUpdate: (x: number, z: number) => void;
   onNearBuilding: (b: EarthBuildingDef | null) => void;
   onStreamUpdate: (districts: string[]) => void;
   onReachObjective: (step: number) => void;
 }) {
+  const lighting = useMemo(
+    () => computeDayNightLighting(simHour, rainIntensity, cloudCover, lightningFlash),
+    [simHour, rainIntensity, cloudCover, lightningFlash]
+  );
+  const roadMat = useMemo(() => computeRoadMaterialParams(roadWetness), [roadWetness]);
+  const qualityRank: Record<EffectQuality, number> = { low: 0, medium: 1, high: 2 };
   const { camera } = useThree();
   const keys = useRef<Record<string, boolean>>({});
   const playerRef = useRef<THREE.Group>(null);
@@ -1411,11 +1639,19 @@ function EarthCityWorld({
 
   return (
     <group>
-      {/* Bright Daylight Earth Sky */}
-      <color attach="background" args={["#38bdf8"]} />
-      <fog attach="fog" args={["#bae6fd", 180, 480]} />
-      <ambientLight intensity={0.82} color="#fef3c7" />
-      <directionalLight position={[85, 110, 65]} intensity={2.0} color="#fff7ed" castShadow />
+      {/* Dynamic Phase 13E Day/Night Sky, Fog, Sun/Moon Lighting & Night Stars */}
+      <color attach="background" args={[lighting.skyColor]} />
+      <fog attach="fog" args={[lighting.fogColor, lighting.fogNear, lighting.fogFar]} />
+      <ambientLight intensity={lighting.ambientIntensity} color={lighting.sunColor} />
+      <hemisphereLight args={[lighting.hemiSkyColor, lighting.hemiGroundColor, 0.45]} />
+      <directionalLight
+        position={lighting.sunElevation >= 0 ? lighting.sunPos : lighting.moonPos}
+        intensity={lighting.sunIntensity}
+        color={lighting.sunColor}
+        castShadow
+      />
+      <NightStarfield opacity={lighting.starOpacity} />
+      <DynamicRainSystem playerPosRef={posRef} rainIntensity={rainIntensity} quality={weatherQuality} />
 
       {/* 1200m x 1200m Realistic Indian Urban Ground & Paved City-Block Compounds */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -1447,8 +1683,22 @@ function EarthCityWorld({
       </mesh>
       <mesh position={[0, 0.02, -150]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[16, 660]} />
-        <meshStandardMaterial color="#334155" roughness={0.85} />
+        <meshStandardMaterial color={roadMat.colorHex} roughness={roadMat.roughness} metalness={roadMat.metalness} />
       </mesh>
+      {/* Outdoor Rain Puddles (strictly on roads & plazas, never inside buildings) */}
+      {puddleAlpha > 0.04 &&
+        CHENNAI_RAIN_PUDDLES.map((pd) => (
+          <mesh key={pd.id} position={[pd.x, 0.027, pd.z]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[pd.radiusX, 18]} />
+            <meshStandardMaterial
+              color="#64748b"
+              roughness={0.18}
+              metalness={0.55}
+              transparent
+              opacity={puddleAlpha}
+            />
+          </mesh>
+        ))}
       <mesh position={[0, 0.026, -150]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[0.45, 650]} />
         <meshBasicMaterial color="#facc15" />
@@ -1656,8 +1906,18 @@ function EarthCityWorld({
       {[[-11, 30], [11, 30], [-11, -30], [11, -30], [-11, -90], [11, -90], [-11, -150], [11, -150], [-11, -240], [11, -240]].map(([x, z], i) => (
         <group key={`l_${i}`} position={[x, 0, z]} rotation={[0, i % 2 === 0 ? 0 : Math.PI, 0]}>
           <Suspense fallback={null}><GlbModel file="ec_street_light.glb" scale={1} /></Suspense>
+          {lighting.streetlightsOn && (
+            <mesh position={[0, 5.2, 0.9]}>
+              <sphereGeometry args={[0.28, 8, 8]} />
+              <meshBasicMaterial color="#fef08a" />
+            </mesh>
+          )}
         </group>
       ))}
+      {/* Single warm fill light near player when streetlights are active at night */}
+      {lighting.streetlightsOn && (
+        <pointLight position={[posRef.current.x, 7, posRef.current.z]} intensity={8} distance={28} color="#fde68a" />
+      )}
 
       {/* MARINA BEACH SHORELINE & ECR PROMENADE (East Coast, X >= 200) */}
       <mesh position={[235, 0.03, -80]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -1684,6 +1944,17 @@ function EarthCityWorld({
       <MovingTrafficCar id="dyn_scifi" file="ec_scifi_car.glb" axis="z" laneCoord={4.2} startPos={-140} dir={1} minBound={-360} maxBound={160} maxSpeed={13.0} gridRef={gridRef} />
       <MovingTrafficCar id="dyn_tesla" file="ec4_tesla.glb" axis="x" laneCoord={-63.5} startPos={-140} dir={1} minBound={-240} maxBound={200} maxSpeed={11.5} gridRef={gridRef} />
       <MovingTrafficCar id="dyn_conv" file="ec5_convertible.glb" axis="x" laneCoord={-176.5} startPos={120} dir={-1} minBound={-240} maxBound={200} maxSpeed={11.0} gridRef={gridRef} />
+      {/* Active Phase 13E Anna Salai City Bus Route (stops at 4 bus stops) */}
+      <CityBusRunner gridRef={gridRef} />
+
+      {/* District-streamed Outdoor Living Pedestrians with safe signal crossing */}
+      {OUTDOOR_PEDESTRIANS.filter(
+        (p) => streamedSet.has(p.districtId) && qualityRank[p.minQuality] <= qualityRank[weatherQuality]
+      ).map((ped) => (
+        <Suspense key={ped.id} fallback={null}>
+          <OutdoorPedestrianRunner def={ped} hour={simHour} rainIntensity={rainIntensity} />
+        </Suspense>
+      ))}
 
       {debugColliders && <ColliderDebugOverlay grid={gridRef.current} />}
 
@@ -1906,6 +2177,13 @@ export default function EarthWorldScene(props: {
   rideActive?: boolean;
   climbTrigger?: number;
   debugColliders?: boolean;
+  simHour?: number;
+  rainIntensity?: number;
+  cloudCover?: number;
+  roadWetness?: number;
+  puddleAlpha?: number;
+  lightningFlash?: number;
+  weatherQuality?: EffectQuality;
   initialPos?: [number, number];
   insideBuilding?: EarthBuildingDef | null;
   onExitInterior?: () => void;
@@ -1951,6 +2229,13 @@ export default function EarthWorldScene(props: {
           rideActive={Boolean(props.rideActive)}
           climbTrigger={props.climbTrigger ?? 0}
           debugColliders={Boolean(props.debugColliders)}
+          simHour={props.simHour}
+          rainIntensity={props.rainIntensity}
+          cloudCover={props.cloudCover}
+          roadWetness={props.roadWetness}
+          puddleAlpha={props.puddleAlpha}
+          lightningFlash={props.lightningFlash}
+          weatherQuality={props.weatherQuality}
           initialPos={props.initialPos ?? [16, 108]}
           onPosUpdate={props.onPosUpdate}
           onNearBuilding={props.onNearBuilding ?? (() => { })}

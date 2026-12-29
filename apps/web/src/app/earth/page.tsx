@@ -6,19 +6,41 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { EARTH_STORY_OBJECTIVES, type EarthBuildingDef } from "@/components/earth/EarthWorldScene";
 import {
+  CHENNAI_BUSINESSES,
   CHENNAI_DISTRICTS_12,
+  CHENNAI_WEATHER_PRESETS,
+  CITY_SIM_STORAGE_KEY,
+  DEFAULT_AUDIO_PREFERENCES,
+  DYNAMIC_CITY_MISSIONS,
   INDIA_BORDER_PROVENANCE,
   INDIA_FESTIVALS,
   INDIA_NE10M_CENTROIDS,
   INDIA_REGIONS_36,
   INDIA_STATE_BORDER_PATHS,
   INITIAL_SCHOOL_STORY_FLAGS,
+  INITIAL_WEATHER_STATE,
+  INITIAL_WORLD_CLOCK,
   REX_LOSH_COMMANDS,
+  evaluateMissionEligibility,
+  formatWorldTime,
+  getBusinessState,
+  getTrafficDensityMultiplier,
+  migratePersistedCitySim,
+  resolveAmbienceZone,
+  setWeatherTarget,
+  stepWeatherState,
+  stepWorldClock,
+  type AudioPreferences,
+  type EffectQuality,
   type IndiaRegionDef,
   type IndiaZone,
   type SchoolStoryFlags,
+  type WeatherState,
+  type WeatherType,
+  type WorldClockState,
 } from "@moon-paati/game-core";
-import { Award, ArrowRight, Globe2, Heart, MapPin, Rocket, Sparkles, Users, X } from "lucide-react";
+import { cityAmbience } from "@/lib/cityAmbience";
+import { Award, ArrowRight, Globe2, Heart, MapPin, Rocket, Sparkles, Users, Volume2, VolumeX, X } from "lucide-react";
 
 const EarthWorldScene = dynamic(() => import("@/components/earth/EarthWorldScene"), {
   ssr: false,
@@ -43,6 +65,78 @@ export default function EarthStoryPage() {
   const [streamedCount, setStreamedCount] = useState(2);
   const [schoolFlags, setSchoolFlags] = useState<SchoolStoryFlags>(INITIAL_SCHOOL_STORY_FLAGS);
   const [launcherCountdown, setLauncherCountdown] = useState<number | null>(null);
+
+  // Phase 13E: Dynamic Living City Simulation State (offline, persisted to moonpaati_city_sim_v1)
+  const [simClock, setSimClock] = useState<WorldClockState>(INITIAL_WORLD_CLOCK);
+  const [simWeather, setSimWeather] = useState<WeatherState>(INITIAL_WEATHER_STATE);
+  const [audioPrefs, setAudioPrefs] = useState<AudioPreferences>(DEFAULT_AUDIO_PREFERENCES);
+  const [completedDynMissions, setCompletedDynMissions] = useState<string[]>([]);
+  const [showSimDebug, setShowSimDebug] = useState(false);
+
+  const openBusinessesCount = useMemo(
+    () => CHENNAI_BUSINESSES.filter((b) => getBusinessState(b, simClock.hour).isOpen).length,
+    [simClock.hour]
+  );
+  const eligibleMissions = useMemo(
+    () =>
+      DYNAMIC_CITY_MISSIONS.filter(
+        (m) =>
+          !completedDynMissions.includes(m.id) &&
+          evaluateMissionEligibility(m, { hour: simClock.hour, rainIntensity: simWeather.rainIntensity })
+      ),
+    [completedDynMissions, simClock.hour, simWeather.rainIntensity]
+  );
+
+  // Phase 13E: 1 Hz simulation tick (zero per-frame React re-renders)
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setSimClock((c) => stepWorldClock(c, 1.0, c.realTimeMode ? new Date() : undefined));
+      setSimWeather((w) => {
+        const next = stepWeatherState(w, 1.0);
+        if (next.lightningFlash > 0.85 && w.lightningFlash < 0.5) {
+          cityAmbience.playThunder();
+        }
+        return next;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Update procedural WebAudio ambience & persist simulation snapshot cleanly
+  useEffect(() => {
+    const zone = resolveAmbienceZone({
+      x: pos.x,
+      z: pos.z,
+      insideBuildingId: insideBuilding?.id ?? null,
+    });
+    cityAmbience.update({
+      zone,
+      rainIntensity: simWeather.rainIntensity,
+      trafficDensity: getTrafficDensityMultiplier(simClock.hour),
+      indoors: Boolean(insideBuilding),
+    });
+  }, [pos.x, pos.z, insideBuilding, simWeather.rainIntensity, simClock.hour]);
+
+  useEffect(() => {
+    const saveTimer = window.setTimeout(() => {
+      try {
+        localStorage.setItem(
+          CITY_SIM_STORAGE_KEY,
+          JSON.stringify({
+            hour: simClock.hour,
+            day: simClock.day,
+            weather: simWeather.target,
+            roadWetness: simWeather.roadWetness,
+            completedMissionIds: completedDynMissions,
+            audio: audioPrefs,
+          })
+        );
+      } catch {
+        // ignore quota errors
+      }
+    }, 800);
+    return () => window.clearTimeout(saveTimer);
+  }, [simClock.hour, simClock.day, simWeather.target, simWeather.roadWetness, completedDynMissions, audioPrefs]);
 
   // Morning Routine at Rex's Adyar Home
   const [morningDone, setMorningDone] = useState<{ phone: boolean; breakfast: boolean }>({
@@ -93,6 +187,40 @@ export default function EarthStoryPage() {
     } catch {
       // ignore
     }
+    try {
+      const simRaw = JSON.parse(localStorage.getItem(CITY_SIM_STORAGE_KEY) ?? "null");
+      const migrated = migratePersistedCitySim(simRaw);
+      setSimClock((c) => ({ ...c, hour: migrated.hour, day: migrated.day }));
+      setSimWeather((w) => setWeatherTarget({ ...w, roadWetness: migrated.roadWetness }, migrated.weather, true));
+      setAudioPrefs(migrated.audio);
+      setCompletedDynMissions(migrated.completedMissionIds);
+      cityAmbience.setPreferences(migrated.audio);
+    } catch {
+      // ignore
+    }
+    // Set sensible mobile quality default automatically
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      setSimWeather((w) => ({ ...w, quality: "low" }));
+    }
+    // Enable dev-only simulation debug panel only on explicit ?debug=1 or dev mode F9
+    if (typeof window !== "undefined" && window.location.search.includes("debug=1")) {
+      setShowSimDebug(true);
+    }
+    const onGesture = () => cityAmbience.unlock();
+    const onDebugKey = (e: KeyboardEvent) => {
+      if (e.key === "F9" && process.env.NODE_ENV !== "production") {
+        setShowSimDebug((s) => !s);
+      }
+    };
+    window.addEventListener("pointerdown", onGesture, { once: true });
+    window.addEventListener("keydown", onGesture, { once: true });
+    window.addEventListener("keydown", onDebugKey);
+    return () => {
+      window.removeEventListener("pointerdown", onGesture);
+      window.removeEventListener("keydown", onGesture);
+      window.removeEventListener("keydown", onDebugKey);
+      cityAmbience.dispose();
+    };
     const timer = setInterval(() => {
       setLoadingPct((p) => {
         if (p >= 100) {
@@ -250,6 +378,13 @@ export default function EarthStoryPage() {
         rideActive={rideActive}
         climbTrigger={climbTrigger}
         debugColliders={debugColliders}
+        simHour={simClock.hour}
+        rainIntensity={simWeather.rainIntensity}
+        cloudCover={simWeather.cloudCover}
+        roadWetness={simWeather.roadWetness}
+        puddleAlpha={simWeather.puddleAlpha}
+        lightningFlash={simWeather.lightningFlash}
+        weatherQuality={simWeather.quality}
         initialPos={savedOutdoorPos}
         insideBuilding={insideBuilding}
         onExitInterior={() => setInsideBuilding(null)}
@@ -340,6 +475,36 @@ export default function EarthStoryPage() {
             <div className="text-[10px] text-white/75 font-mono">
               {dist}m ahead • {streamedCount}/8 Districts • Drag 360° • WASD
             </div>
+            {/* Phase 13E Live Clock, Weather, Open Shops & Mute Control */}
+            <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[9px] font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">
+                D{simClock.day} • {formatWorldTime(simClock.hour)}
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30">
+                {CHENNAI_WEATHER_PRESETS[simWeather.target].label}
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                {openBusinessesCount}/{CHENNAI_BUSINESSES.length} Shops
+              </span>
+              <button
+                type="button"
+                aria-label="Toggle Ambience Audio"
+                onClick={() => {
+                  const next = { ...audioPrefs, muted: !audioPrefs.muted };
+                  setAudioPrefs(next);
+                  cityAmbience.unlock();
+                  cityAmbience.setPreferences(next);
+                }}
+                className="p-1 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                {audioPrefs.muted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
+              </button>
+            </div>
+            {eligibleMissions.length > 0 && activeRegionId === "tn" && (
+              <div className="mt-1 text-[9px] text-amber-200/90 truncate">
+                Optional: {eligibleMissions[0].title}
+              </div>
+            )}
             {/* Morning Routine Checklist at Home */}
             {step === 1 && (!morningDone.phone || !morningDone.breakfast) && (
               <div className="flex flex-wrap gap-1.5 mt-2">
@@ -786,6 +951,71 @@ export default function EarthStoryPage() {
           Jump
         </button>
       </div>
+
+      {/* Developer-Only Simulation Debug Panel (?debug=1 or dev F9) */}
+      {showSimDebug && (
+        <div className="fixed bottom-16 left-3 z-40 w-[260px] rounded-2xl border border-amber-400/50 bg-[#070b14]/92 p-3 text-[10px] text-white backdrop-blur-md shadow-2xl space-y-2">
+          <div className="flex items-center justify-between font-bold text-amber-300 uppercase tracking-wider">
+            <span>Sim Debug (Dev)</span>
+            <button type="button" onClick={() => setShowSimDebug(false)} className="text-white/60 hover:text-white cursor-pointer">
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-1 font-mono text-[9px] text-white/85">
+            <span>Time: {formatWorldTime(simClock.hour)}</span>
+            <span>Day: {simClock.day}</span>
+            <span>Weather: {simWeather.target}</span>
+            <span>Rain: {(simWeather.rainIntensity * 100).toFixed(0)}%</span>
+            <span>Wetness: {(simWeather.roadWetness * 100).toFixed(0)}%</span>
+            <span>Shops: {openBusinessesCount}/{CHENNAI_BUSINESSES.length}</span>
+            <span>Quality: {simWeather.quality}</span>
+            <span>Stream: {streamedCount}/8</span>
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {([["Morning", 7.5], ["Noon", 12.5], ["Evening", 17.5], ["Night", 21.5]] as const).map(([lbl, h]) => (
+              <button
+                key={lbl}
+                type="button"
+                onClick={() => setSimClock((c) => ({ ...c, hour: h }))}
+                className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 cursor-pointer"
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-1">
+            {([["Clear", "clear"], ["Rain", "light_rain"], ["Heavy", "heavy_rain"], ["Storm", "thunderstorm"]] as const).map(([lbl, wt]) => (
+              <button
+                key={wt}
+                type="button"
+                onClick={() => setSimWeather((w) => setWeatherTarget(w, wt as WeatherType, false))}
+                className="px-2 py-0.5 rounded bg-sky-500/25 hover:bg-sky-500/40 cursor-pointer"
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-1">
+            <button
+              type="button"
+              onClick={() => setSimClock((c) => ({ ...c, paused: !c.paused }))}
+              className="px-2 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 cursor-pointer"
+            >
+              {simClock.paused ? "Resume" : "Pause"}
+            </button>
+            {(["low", "medium", "high"] as EffectQuality[]).map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => setSimWeather((w) => ({ ...w, quality: q }))}
+                className={`px-2 py-0.5 rounded cursor-pointer ${simWeather.quality === q ? "bg-emerald-500 text-black font-bold" : "bg-white/10"}`}
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
