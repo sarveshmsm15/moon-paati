@@ -22,6 +22,7 @@ import {
   OUTDOOR_PEDESTRIANS,
   REGIONAL_ENVIRONMENT_PROFILES_36,
   REGIONAL_EXPEDITIONS_36,
+  REGIONAL_WILDLIFE_BY_ARCHETYPE,
   REGIONAL_WORLD_CATALOG_36,
   SCHOOL_EXIT_POS,
   SCHOOL_FURNITURE_PROPS,
@@ -32,6 +33,7 @@ import {
   TNAGAR_MALL_SHOPS,
   buildInteriorPropColliders,
   buildMallColliders,
+  buildRegionalColliders,
   buildSchoolColliders,
   canPedestrianCrossSafely,
   computeDayNightLighting,
@@ -2247,6 +2249,70 @@ function EarthCityWorld({
   );
 }
 
+function RegionalWildlifeGroup({
+  archetype,
+  playerPosRef,
+}: {
+  archetype: keyof typeof REGIONAL_WILDLIFE_BY_ARCHETYPE;
+  playerPosRef: React.MutableRefObject<THREE.Vector3>;
+}) {
+  const species = REGIONAL_WILDLIFE_BY_ARCHETYPE[archetype];
+  const groupRef = useRef<THREE.Group>(null);
+  const seeds = useMemo(
+    () =>
+      Array.from({ length: species.count }, (_, i) => ({
+        angle: (i / species.count) * Math.PI * 2,
+        radius: species.kind === "bird" ? 26 + i * 7 : species.kind === "butterfly" ? 8 + i * 2.5 : 16 + i * 6,
+        phase: i * 1.7,
+      })),
+    [species.count, species.kind]
+  );
+
+  useFrame((state) => {
+    const g = groupRef.current;
+    if (!g) return;
+    const t = state.clock.elapsedTime;
+    const px = playerPosRef.current.x;
+    const pz = playerPosRef.current.z;
+    g.children.forEach((child, idx) => {
+      const s = seeds[idx];
+      if (!s) return;
+      const a = s.angle + t * (species.speed / Math.max(s.radius, 6));
+      let x = Math.cos(a) * s.radius;
+      let z = Math.sin(a) * s.radius - 14;
+      const dx = x - px;
+      const dz = z - pz;
+      const dSq = dx * dx + dz * dz;
+      // Gently flee when Rex approaches ground fauna or butterflies
+      if (species.kind !== "bird" && dSq < 49 && dSq > 0.01) {
+        const inv = (7 - Math.sqrt(dSq)) / Math.sqrt(dSq);
+        x += dx * inv * 0.85;
+        z += dz * inv * 0.85;
+      }
+      const bob = species.kind === "bird" ? Math.sin(t * 2.2 + s.phase) * 0.9 : species.kind === "butterfly" ? Math.sin(t * 5.2 + s.phase) * 0.45 : Math.abs(Math.sin(t * 3.1 + s.phase)) * 0.14;
+      child.position.set(x, species.altitude + bob, z);
+      child.rotation.y = -a;
+    });
+  });
+
+  return (
+    <group ref={groupRef}>
+      {seeds.map((_, i) => (
+        <mesh key={i}>
+          {species.kind === "bird" ? (
+            <coneGeometry args={[0.35, 1.0, 4]} />
+          ) : species.kind === "butterfly" ? (
+            <octahedronGeometry args={[0.24, 0]} />
+          ) : (
+            <boxGeometry args={[0.55, 0.55, 0.95]} />
+          )}
+          <meshStandardMaterial color={species.color} roughness={0.65} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function RegionalIndiaScene({
   regionId,
   touchMove,
@@ -2297,6 +2363,11 @@ function RegionalIndiaScene({
   const accentColor = worldCfg?.accentColor ?? envProfile?.accentColor ?? "#0284c7";
   const roadWidth = worldCfg?.roadStyle === "highway_grid" ? 16 : worldCfg?.roadStyle === "village_lane" ? 10 : 12.5;
   const npcFile = worldCfg ? worldCfg.npcProfile.modelPath.replace(/^\/models\//, "") : "ec5_dr_scp.glb";
+  const regionalGrid = useMemo(() => {
+    const g = new SpatialColliderGrid(24);
+    for (const c of buildRegionalColliders(regionId)) g.register(c);
+    return g;
+  }, [regionId]);
 
   useEffect(() => {
     posRef.current.set(0, 0, 24);
@@ -2353,8 +2424,11 @@ function RegionalIndiaScene({
     const speed = sprinting ? 18.0 : 10.5;
     if (moving) {
       const v = new THREE.Vector3(mx, 0, mz).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw.current);
-      posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -180, 180);
-      posRef.current.z = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -180, 180);
+      const nx = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -180, 180);
+      const nz = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -180, 180);
+      const resolved = resolveAxisSeparatedCollision(posRef.current.x, posRef.current.z, nx, nz, 0.55, regionalGrid);
+      posRef.current.x = resolved.x;
+      posRef.current.z = resolved.z;
       const targetRot = Math.atan2(v.x, v.z);
       let diff = targetRot - rotYRef.current;
       while (diff > Math.PI) diff -= Math.PI * 2;
@@ -2514,8 +2588,9 @@ function RegionalIndiaScene({
         </Suspense>
       </group>
 
-      {/* Region-specific NPC Field Officer */}
+      {/* Region-specific NPC Field Officer & Lightweight Ambient Wildlife */}
       <WalkingGlbNpc file={npcFile} startPos={worldCfg?.npcProfile.position ?? [-14, 0, -14]} patrolRadius={3.4} speed={0.75} />
+      <RegionalWildlifeGroup archetype={archetype} playerPosRef={posRef} />
 
       {/* Region-specific unique architecture, landmark, props & vegetation */}
       <group position={[-34, 0, -24]}><Suspense fallback={null}><GlbModel file={worldCfg?.secondaryBuildingFile ?? "ec4_villa.glb"} scale={1} /></Suspense></group>

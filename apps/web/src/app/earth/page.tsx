@@ -44,6 +44,7 @@ import {
   MISSION_TARGET_COORDS,
   PHASE13O_STORY_CHAPTERS,
   REGIONAL_EXPEDITIONS_36,
+  REGIONAL_FACILITIES_36,
   REGIONAL_WORLD_CATALOG_36,
   REX_LOSH_COMMANDS,
   SPACECRAFT_ASSEMBLY_STAGES,
@@ -57,8 +58,8 @@ import {
   checkProximityDiscoveries,
   claimSeat,
   collectCityFoodOrder,
-  collectResourceSite,
   completeAssemblyStage,
+  completeResourceExtraction,
   computeCompassBearing,
   createCityFoodOrder,
   createInitialSyncedBus,
@@ -72,6 +73,7 @@ import {
   getAchievementProgress,
   getActiveStoryMission,
   getBusinessState,
+  getFieldOfficerDialogue,
   getGauthamScheduleEntry,
   getMissionStatus,
   getTotalAccountedComponents,
@@ -103,6 +105,7 @@ import {
   type PersistedChennaiJournal,
   type PersistedCityActivities,
   type PersistedExpeditionState,
+  type ResourceSiteDef,
   type SchoolStoryFlags,
   type SyncedBusState,
   type WeatherState,
@@ -120,6 +123,9 @@ const EarthWorldScene = dynamic(() => import("@/components/earth/EarthWorldScene
   ssr: false,
 });
 const SpacecraftAssemblyView = dynamic(() => import("@/components/earth/SpacecraftAssemblyView"), {
+  ssr: false,
+});
+const ExtractionMinigameModal = dynamic(() => import("@/components/earth/ExtractionMinigameModal"), {
   ssr: false,
 });
 
@@ -196,6 +202,8 @@ export default function EarthStoryPage() {
   const [expTab, setExpTab] = useState<"manifest" | "regions" | "hq" | "gautham" | "hangar">("manifest");
   const [expedition, setExpedition] = useState<PersistedExpeditionState>(INITIAL_EXPEDITION_STATE);
   const [expNotice, setExpNotice] = useState<string | null>(null);
+  const [activeExtractSite, setActiveExtractSite] = useState<ResourceSiteDef | null>(null);
+  const [expandedRegionInfo, setExpandedRegionInfo] = useState<string | null>(null);
   const totalCollected500 = useMemo(() => getTotalAccountedComponents(expedition), [expedition]);
   const gauthamBriefing = useMemo(() => buildGauthamBriefing(expedition), [expedition]);
   const gauthamSchedule = useMemo(() => getGauthamScheduleEntry(simClock.hour), [simClock.hour]);
@@ -2073,9 +2081,30 @@ export default function EarthStoryPage() {
                       </div>
                       {worldCfg && (
                         <div className="text-[9px] text-sky-200/80 bg-sky-500/10 border border-sky-400/20 rounded-lg px-2 py-1 space-y-0.5">
-                          <div><strong>Landmark:</strong> {worldCfg.landmarkTitle} • <span className="capitalize">{worldCfg.roadStyle.replace("_", " ")}</span></div>
-                          <div className="text-white/70 truncate">&ldquo;{worldCfg.npcProfile.greeting}&rdquo;</div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="truncate"><strong>Landmark:</strong> {worldCfg.landmarkTitle} • <span className="capitalize">{worldCfg.roadStyle.replace("_", " ")}</span></span>
+                            <button
+                              type="button"
+                              onClick={() => setExpandedRegionInfo(expandedRegionInfo === exp.regionId ? null : exp.regionId)}
+                              className="text-[9px] font-bold text-amber-300 underline shrink-0 cursor-pointer"
+                            >
+                              {expandedRegionInfo === exp.regionId ? "Hide" : "Facility"}
+                            </button>
+                          </div>
+                          <div className="text-white/70 truncate">&ldquo;{getFieldOfficerDialogue(exp.regionId, expedition).line}&rdquo;</div>
                           <div className="text-white/60 truncate">Destinations: {worldCfg.destinations.map((d) => d.name).join(" • ")}</div>
+                          {expandedRegionInfo === exp.regionId && (() => {
+                            const fac = REGIONAL_FACILITIES_36[exp.regionId];
+                            const dlg = getFieldOfficerDialogue(exp.regionId, expedition);
+                            return fac ? (
+                              <div className="mt-1 pt-1 border-t border-sky-400/20 space-y-0.5 text-white/80">
+                                <div className="font-bold text-emerald-300">{fac.name} ({fac.tier === "flagship_detailed" ? "Flagship" : "Configured"})</div>
+                                <div>{fac.researchReport}</div>
+                                <div className="text-amber-200/90">⚠ {fac.environmentalWarning}</div>
+                                <div className="text-sky-200/90 italic">{dlg.guidance}</div>
+                              </div>
+                            ) : null;
+                          })()}
                         </div>
                       )}
                       <div className="space-y-1">
@@ -2090,17 +2119,10 @@ export default function EarthStoryPage() {
                                 ) : (
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      const res = collectResourceSite(expedition, site.id);
-                                      if (res.ok && res.awarded) {
-                                        setExpedition(res.next);
-                                        playSfx("collect");
-                                        setExpNotice(`Recovered ${res.awarded.quantity}× ${res.awarded.componentId} from ${site.name}!`);
-                                      }
-                                    }}
-                                    className="px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-black font-extrabold shrink-0 cursor-pointer"
+                                    onClick={() => setActiveExtractSite(site)}
+                                    className="px-2.5 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-black font-extrabold shrink-0 cursor-pointer"
                                   >
-                                    Scan
+                                    Extract
                                   </button>
                                 )}
                               </div>
@@ -2271,6 +2293,24 @@ export default function EarthStoryPage() {
             )}
           </div>
         </div>
+      )}
+
+      {/* Phase 13Q: Interactive Resource Extraction Minigame Modal */}
+      {activeExtractSite && (
+        <ExtractionMinigameModal
+          site={activeExtractSite}
+          onComplete={(passed) => {
+            const res = completeResourceExtraction(expedition, activeExtractSite.id, passed);
+            if (res.ok && res.awarded) {
+              setExpedition(res.next);
+              playSfx("collect");
+              setExpNotice(`Extracted ${res.awarded.quantity}× ${res.awarded.componentId} from ${activeExtractSite.name}!`);
+            } else if (!passed) {
+              setExpNotice(res.error ?? "Extraction failed — zero components awarded.");
+            }
+          }}
+          onClose={() => setActiveExtractSite(null)}
+        />
       )}
 
       {/* Phase 13L: Premium Camera Settings Drawer (live preview, persisted to moonpaati_camera_prefs_v1) */}
