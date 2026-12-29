@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { AstronautAvatar } from "./AstronautAvatar";
+import { stepVerticalPhysics } from "@moon-paati/game-core";
 import { PaatiNpc } from "./PaatiNpc";
 import { SettlementCrewNpcs } from "./SettlementCrewNpcs";
 import { AlienEnemies } from "./AlienEnemies";
@@ -831,24 +832,44 @@ function LunarSettlementSceneInner({
       setIsPlayerFloating(true);
     }
 
+    // UNIFIED PHASE 13W LUNAR LOW-G (1.62 m/s² ratio) & CONTROLLED ANTI-GRAVITY DRONE
     if (activeVehicle === "drone") {
-      // Smooth aerial drone flight with Space climb & gentle hover floor
       const flightFloor = floorY + 2.4;
-      const climbVel = k[" "] || touchJump ? 10.5 : isSprinting ? -5.0 : 0;
-      velYRef.current += (climbVel - velYRef.current) * (1 - Math.exp(-6 * dt));
-      posRef.current.y = THREE.MathUtils.clamp(
-        posRef.current.y + velYRef.current * dt,
-        flightFloor,
-        28.0
-      );
-    } else if ((k[" "] || touchJump) && posRef.current.y <= floorY + 0.14) {
-      velYRef.current = 5.6;
-    }
-    if (activeVehicle !== "drone" && (velYRef.current > 0 || posRef.current.y > floorY + 0.32)) {
-      velYRef.current -= 8.0 * dt;
-      posRef.current.y = Math.max(floorY, posRef.current.y + velYRef.current * dt);
-      if (posRef.current.y <= floorY && velYRef.current < 0) velYRef.current = 0;
-    } else if (activeVehicle !== "drone") {
+      const thrust = k[" "] || touchJump ? 1.0 : isSprinting ? -0.9 : 0;
+      const dronePhys = stepVerticalPhysics({
+        state: {
+          y: posRef.current.y,
+          vy: velYRef.current,
+          grounded: false,
+          airTime: 0,
+          energy: 100,
+        },
+        env: "moon",
+        floorY: flightFloor,
+        ceilingY: 28.0,
+        dt,
+        thrustInput: thrust,
+        antiGravityActive: true,
+      });
+      posRef.current.y = dronePhys.next.y;
+      velYRef.current = dronePhys.next.vy;
+    } else if ((k[" "] || touchJump) || velYRef.current > 0 || posRef.current.y > floorY + 0.32) {
+      const lunarPhys = stepVerticalPhysics({
+        state: {
+          y: posRef.current.y,
+          vy: velYRef.current,
+          grounded: posRef.current.y <= floorY + 0.14 && velYRef.current <= 0,
+          airTime: 0,
+          energy: 100,
+        },
+        env: "moon",
+        floorY,
+        dt,
+        jumpPressed: Boolean(k[" "] || touchJump),
+      });
+      posRef.current.y = lunarPhys.next.y;
+      velYRef.current = lunarPhys.next.vy;
+    } else {
       // Smoothly glide to terrain + requested floatAltitude without snapping or sinking
       velYRef.current = 0;
       const climbLerp = floatAltitude > 0.2 ? 6.5 : 12;

@@ -100,7 +100,7 @@ export default function AssetGalleryPage() {
         <div className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-3.5 text-xs text-amber-100 flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" />
           <div>
-            <strong>1,036 / 1,500 Downloaded (100% Valid GLB 2.0 • 15.69 GB raw):</strong> 42 compact CC0/CC-BY GLBs (6.68 MB total) are promoted live into <strong>Earth</strong>, <strong>Moon</strong>, and <strong>Launch</strong>! 251 hit HTTP <code>429</code> and 213 remain pending (Batches 13–15).
+            <strong>Phase 13W Live Deployment (96 Promoted GLBs • 38.88 MB):</strong> 93 compact raw + 3 Blender 5.3.0 optimized CC0/CC-BY GLBs are live on GitHub Pages across <strong>Earth</strong> (37), <strong>Moon</strong> (23), <strong>Interiors</strong> (14), <strong>HQ</strong> (12), and <strong>Launch</strong> (10). All 1,036 / 1,036 downloaded GLBs are mapped in <code>phase13w_full_1036_runtime_map.json</code>.
           </div>
         </div>
 

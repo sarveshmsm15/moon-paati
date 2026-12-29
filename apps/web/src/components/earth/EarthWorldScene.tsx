@@ -55,6 +55,7 @@ import {
   resolveCameraCollision,
   stepBusRoute,
   stepInteriorNpc,
+  stepVerticalPhysics,
   type BusRouteState,
   type DensityTier,
   type EarthColliderDef,
@@ -1808,17 +1809,26 @@ function EarthCityWorld({
       roofFloorY.current = 0;
     }
 
-    // TRUE EARTH 1G GRAVITY + 0.15m RAISED SIDEWALK STEP-UP
+    // UNIFIED PHASE 13W EARTH 1G GRAVITY + 0.15m RAISED SIDEWALK STEP-UP
     const sidewalkY = getSidewalkElevation(posRef.current.x, posRef.current.z);
     const floorY = Math.max(roofFloorY.current, sidewalkY);
-    if ((k[" "] || touchJump) && posRef.current.y <= floorY + 0.05) {
-      velYRef.current = 5.8;
-    }
-    if (posRef.current.y > floorY || velYRef.current > 0) {
-      velYRef.current -= 16.5 * dt;
-      posRef.current.y = Math.max(floorY, posRef.current.y + velYRef.current * dt);
-      if (posRef.current.y === floorY && velYRef.current < 0) velYRef.current = 0;
-    } else if (posRef.current.y < floorY) {
+    if (posRef.current.y >= floorY - 0.05) {
+      const phys = stepVerticalPhysics({
+        state: {
+          y: posRef.current.y,
+          vy: velYRef.current,
+          grounded: posRef.current.y <= floorY + 0.05 && velYRef.current <= 0,
+          airTime: 0,
+          energy: 100,
+        },
+        env: "earth",
+        floorY,
+        dt,
+        jumpPressed: Boolean(k[" "] || touchJump),
+      });
+      posRef.current.y = phys.next.y;
+      velYRef.current = phys.next.vy;
+    } else {
       posRef.current.y = THREE.MathUtils.lerp(posRef.current.y, floorY, 1 - Math.exp(-10 * dt));
     }
     const jumpingNow = posRef.current.y > 0.06;
@@ -2145,7 +2155,8 @@ function EarthCityWorld({
           <group position={[14, 0, -6]}><Suspense fallback={null}><GlbModel file="ws_floodlight.glb" scale={0.9} /></Suspense></group>
           <group position={[-14, 0, -6]}><Suspense fallback={null}><GlbModel file="ws_floodlight.glb" scale={0.9} /></Suspense></group>
           {/* Dr. Mitu (Rex's sister), Gautham (PA to Dr. Mitu) & Research Team */}
-          <PromotedSketchfabCluster zone="launch" scale={0.9} />
+          <PromotedSketchfabCluster zone="hq" limit={8} scale={0.9} />
+          <PromotedSketchfabCluster zone="interiors" position={[-22, 0, -18]} limit={4} scale={0.8} />
           <WalkingGlbNpc file="ec5_dr_mitu_sci.glb" startPos={[-5, 0, -10]} rotY={0.35} />
           <WalkingGlbNpc file="ec2_craftsman.glb" startPos={[0, 0, -8]} rotY={0.0} patrolRadius={3.2} speed={0.7} />
           <WalkingGlbNpc file="ec5_dr_scp.glb" startPos={[5, 0, -10]} rotY={-0.35} />
@@ -2438,12 +2449,21 @@ function RegionalIndiaScene({
       while (diff < -Math.PI) diff += Math.PI * 2;
       rotYRef.current += diff * (1 - Math.exp(-14 * dt));
     }
-    if ((k[" "] || touchJump) && posRef.current.y <= 0.02) velYRef.current = 5.6;
-    if (posRef.current.y > 0 || velYRef.current > 0) {
-      velYRef.current -= 16.5 * dt;
-      posRef.current.y = Math.max(0, posRef.current.y + velYRef.current * dt);
-      if (posRef.current.y === 0 && velYRef.current < 0) velYRef.current = 0;
-    }
+    const regPhys = stepVerticalPhysics({
+      state: {
+        y: posRef.current.y,
+        vy: velYRef.current,
+        grounded: posRef.current.y <= 0.04 && velYRef.current <= 0,
+        airTime: 0,
+        energy: 100,
+      },
+      env: "earth",
+      floorY: 0,
+      dt,
+      jumpPressed: Boolean(k[" "] || touchJump),
+    });
+    posRef.current.y = regPhys.next.y;
+    velYRef.current = regPhys.next.vy;
     const jumpingNow = posRef.current.y > 0.06;
     if (jumpingNow !== isJumpingRef.current) { isJumpingRef.current = jumpingNow; setAnimJumping(jumpingNow); }
     if (playerRef.current) {

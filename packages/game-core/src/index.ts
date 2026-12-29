@@ -566,3 +566,5 @@ export * from "./phase13q";
 export * from "./sketchfabAssetRegistry";
 export * from "./proceduralThreeAssets";
 export * from "./gameAssetRegistry";
+export * from "./phase13wPhysics";
+export * from "./phase13wNavigation";
