@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import WebSocket from "ws";
 import { createGameServer } from "./index";
@@ -24,14 +27,17 @@ function waitForMessage(
 
 describe("Phase 13F two-client authoritative city synchronization", () => {
   const PORT = 4107;
+  let tmpDir: string;
   let server: ReturnType<typeof createGameServer>;
 
   beforeAll(() => {
-    server = createGameServer(PORT);
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "mp-city-sync-"));
+    server = createGameServer(PORT, { storePath: path.join(tmpDir, "city.json") });
   });
 
   afterAll(async () => {
     await server.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
   it("syncs initial city snapshot, enforces order/seat/reward authority, and cleans up on disconnect", async () => {

@@ -28,10 +28,18 @@
    - Window 1: click **Multiplayer** → **Connect & Create Room** → copy the `MP-XXXXXX` code.
    - Window 2: click **Multiplayer** → enter the code → click **Join**.
 
-## 3. Production Deployment
+## 3. Production Deployment (Railway Ready)
 - **Static frontend (`sarveshmsm15.github.io/moon-paati`)** cannot host a WebSocket server directly.
-- Deploy `apps/game-server` to a persistent Node.js host with TLS/WSS support (e.g., Railway, Fly.io, Render, or a VPS) and mount a persistent volume at `CITY_STORE_PATH`.
-- Set `NEXT_PUBLIC_GAME_SERVER_URL=wss://<deployed-host>` in your web build environment (e.g., GitHub Actions repository variables) and rebuild.
+- This repository includes `apps/game-server/Dockerfile` and `railway.json` configured with a `/health` readiness check and persistent store path (`/data/city_activities.json`).
+- Steps:
+  1. Sign into **Railway** and deploy from this GitHub repository (it will automatically detect `railway.json` + `apps/game-server/Dockerfile`).
+  2. Attach a persistent volume mounted at `/data` (so `CITY_STORE_PATH=/data/city_activities.json` survives restarts & redeploys).
+  3. Set Railway environment variables:
+     - `ALLOWED_ORIGIN=https://sarveshmsm15.github.io`
+     - `CITY_STORE_PATH=/data/city_activities.json`
+  4. Generate a public Railway domain and verify `https://<domain>/health` returns `{"ok":true,"status":"ready","protocolVersion":"13h"}`.
+  5. Add GitHub Actions repository variable `NEXT_PUBLIC_GAME_SERVER_URL=wss://<domain>` (no trailing slash).
+  6. Push or re-run `.github/workflows/deploy-pages.yml` so GitHub Pages builds with the live `wss://` endpoint.
 
 ## 4. Troubleshooting
 - **Status shows `offline`:** `NEXT_PUBLIC_GAME_SERVER_URL` is unset or invalid (must start with `ws://` or `wss://`). Solo mode remains fully playable.

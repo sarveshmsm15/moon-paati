@@ -34,11 +34,13 @@ jobs:
       - name: Run unit tests
         run: |
           npm run test --workspace=packages/game-core
+          npm run test --workspace=apps/game-server
           npm run test --workspace=apps/web
 
       - name: Build static export for GitHub Pages
         env:
           GITHUB_PAGES: "true"
+          NEXT_PUBLIC_GAME_SERVER_URL: ${{ vars.NEXT_PUBLIC_GAME_SERVER_URL }}
         run: |
           mv apps/web/src/app/api /tmp/moon-paati-api-backup
           npm run build --workspace=apps/web

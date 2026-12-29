@@ -1499,9 +1499,23 @@ export default function EarthStoryPage() {
               </div>
             ) : (
               <div className="space-y-3">
-                <div className="rounded-2xl bg-white/5 p-3 text-xs flex items-center justify-between">
+                <div className="rounded-2xl bg-white/5 p-3 text-xs flex items-center justify-between gap-2">
                   <span>Room Code</span>
-                  <span className="font-mono font-extrabold text-emerald-300">{mpRoomCode}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-extrabold text-emerald-300">{mpRoomCode}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (mpRoomCode && typeof navigator !== "undefined" && navigator.clipboard) {
+                          navigator.clipboard.writeText(mpRoomCode).catch(() => {});
+                          setMpNotice(`Copied room code ${mpRoomCode}!`);
+                        }
+                      }}
+                      className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold cursor-pointer"
+                    >
+                      Copy
+                    </button>
+                  </div>
                 </div>
                 <div className="space-y-1">
                   <div className="text-[10px] uppercase font-bold text-white/60">Players in City ({mpPlayers.length + 1})</div>

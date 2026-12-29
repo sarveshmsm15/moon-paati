@@ -1,3 +1,4 @@
+import http from "node:http";
 import { WebSocketServer, WebSocket } from "ws";
 import type {
   ClientToServerMessage,
@@ -69,14 +70,71 @@ function createInitialWorld(): SharedWorldState {
   };
 }
 
+function parseAllowedOrigins(raw?: string): Set<string> {
+  const defaults = [
+    "https://sarveshmsm15.github.io",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+  ];
+  const set = new Set<string>(defaults);
+  if (raw) {
+    for (const part of raw.split(",")) {
+      const clean = part.trim().replace(/\/$/, "");
+      if (clean && clean !== "*") set.add(clean);
+    }
+  }
+  return set;
+}
+
 export function createGameServer(
-  port = Number(process.env.GAME_SERVER_PORT || 4001),
-  options?: { storePath?: string }
+  port = Number(process.env.PORT || process.env.GAME_SERVER_PORT || 4001),
+  options?: { storePath?: string; allowedOrigins?: string }
 ) {
-  const wss = new WebSocketServer({ port, maxPayload: 8192 });
+  const allowedOrigins = parseAllowedOrigins(options?.allowedOrigins ?? process.env.ALLOWED_ORIGIN);
   const rooms = new Map<string, Room>();
   const clientMap = new Map<WebSocket, ConnectedClient>();
   const activityStore = new CityActivityStore(options?.storePath);
+  const startedAtMs = Date.now();
+
+  const server = http.createServer((req, res) => {
+    const reqUrl = (req.url || "/").split("?")[0];
+    if (req.method === "GET" && (reqUrl === "/health" || reqUrl === "/")) {
+      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+      res.end(
+        JSON.stringify({
+          ok: true,
+          status: "ready",
+          version: "0.1.0",
+          protocolVersion: "13h",
+          activeRooms: rooms.size,
+          uptimeSec: Math.floor((Date.now() - startedAtMs) / 1000),
+        })
+      );
+      return;
+    }
+    res.writeHead(404, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: false, error: "Not found" }));
+  });
+
+  const wss = new WebSocketServer({
+    server,
+    maxPayload: 8192,
+    verifyClient: ({ origin }, cb) => {
+      // Allow non-browser clients/tests without an Origin header; enforce strict allowlist for browsers
+      if (!origin) {
+        cb(true);
+        return;
+      }
+      const norm = origin.replace(/\/$/, "");
+      if (allowedOrigins.has(norm)) {
+        cb(true);
+      } else {
+        cb(false, 403, "Origin not allowed");
+      }
+    },
+  });
+
+  server.listen(port);
 
   function send(ws: WebSocket, msg: ServerToClientMessage) {
     if (ws.readyState === WebSocket.OPEN) {
@@ -551,6 +609,7 @@ export function createGameServer(
 
   return {
     wss,
+    httpServer: server,
     rooms,
     close: () =>
       new Promise<void>((resolve) => {
@@ -558,13 +617,20 @@ export function createGameServer(
           if (room.timerInterval) clearInterval(room.timerInterval);
           if (room.cityInterval) clearInterval(room.cityInterval);
         }
-        wss.close(() => resolve());
+        wss.close(() => {
+          server.close(() => resolve());
+        });
       }),
   };
 }
 
 if (process.argv[1]?.endsWith("index.ts") || process.argv[1]?.endsWith("index.js")) {
-  const port = Number(process.env.GAME_SERVER_PORT || 4001);
-  createGameServer(port);
-  console.log(`[MOON PAATI] Authoritative Game Server listening on ws://localhost:${port}`);
+  const port = Number(process.env.PORT || process.env.GAME_SERVER_PORT || 4001);
+  const instance = createGameServer(port);
+  console.log(`[MOON PAATI] Authoritative Game Server listening on :${port} (health: /health)`);
+  const shutdown = () => {
+    instance.close().then(() => process.exit(0));
+  };
+  process.on("SIGTERM", shutdown);
+  process.on("SIGINT", shutdown);
 }
