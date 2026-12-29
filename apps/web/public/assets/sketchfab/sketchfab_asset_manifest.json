@@ -3480,10 +3480,11 @@
       "category": "indian_props",
       "intendedLocation": "indian props",
       "queryUsed": "street bench",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 3
+      "batchNumber": 3,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_indian_props_002",
@@ -3496,10 +3497,11 @@
       "category": "indian_props",
       "intendedLocation": "indian props",
       "queryUsed": "street lamp",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 3
+      "batchNumber": 3,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_indian_props_003",
@@ -3512,10 +3514,11 @@
       "category": "indian_props",
       "intendedLocation": "indian props",
       "queryUsed": "street lamp",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 3
+      "batchNumber": 3,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_indian_props_004",
