@@ -27,8 +27,10 @@ interface CropDef {
 const CROPS: CropDef[] = [
   { id: "rice", itemId: "starlight_rice", name: "Starlight Rice", emoji: "🌾", growSeconds: 10, yieldQty: 2, xp: 30, color: "#FDE68A" },
   { id: "curry", itemId: "moon_curry_leaves", name: "Curry Leaves", emoji: "🌿", growSeconds: 8, yieldQty: 2, xp: 25, color: "#4ADE80" },
+  { id: "onion", itemId: "crater_onion", name: "Crater Onion", emoji: "🧅", growSeconds: 9, yieldQty: 2, xp: 30, color: "#FDBA74" },
   { id: "tomato", itemId: "crater_tomato", name: "Crater Tomato", emoji: "🍅", growSeconds: 12, yieldQty: 2, xp: 35, color: "#F87171" },
   { id: "chili", itemId: "green_chili", name: "Green Chili", emoji: "🌶️", growSeconds: 11, yieldQty: 2, xp: 35, color: "#22C55E" },
+  { id: "beans", itemId: "roasted_moon_beans", name: "Moon Beans", emoji: "🫘", growSeconds: 14, yieldQty: 2, xp: 45, color: "#A16207" },
   { id: "pepper", itemId: "cosmic_pepper", name: "Cosmic Pepper", emoji: "✨", growSeconds: 16, yieldQty: 1, xp: 60, color: "#C084FC" },
 ];
 
@@ -146,6 +148,23 @@ export function GreenhouseModal({
               <span className="text-[10px] text-[#86EFAC]">({Math.round(crop.growSeconds * speedFactor)}s)</span>
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => {
+              const crop = CROPS.find((c) => c.id === selectedCropId) ?? CROPS[0];
+              playSfx("collect");
+              onUpdateSlots(
+                slots.map((s) =>
+                  !s.cropId
+                    ? { ...s, cropId: crop.id, plantedAt: Date.now(), growMs: Math.round(crop.growSeconds * 1000 * speedFactor), watered: false }
+                    : s
+                )
+              );
+            }}
+            className="ml-auto px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-[11px] font-bold text-emerald-200 cursor-pointer"
+          >
+            🌱 Plant Empty Bays
+          </button>
         </div>
 
         {/* 6 Interactive Hydroponic Bays */}

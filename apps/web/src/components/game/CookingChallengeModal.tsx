@@ -37,8 +37,9 @@ export function CookingChallengeModal({
   onClose,
   onComplete,
 }: CookingChallengeModalProps) {
-  const [phase, setPhase] = useState<"menu" | "spread" | "flip" | "catch" | "result">("menu");
+  const [phase, setPhase] = useState<"menu" | "prep" | "spread" | "flip" | "catch" | "result">("menu");
   const [activeRecipe, setActiveRecipe] = useState<RecipeDefinition | null>(null);
+  const [prepPct, setPrepPct] = useState(0);
   const [spreadPct, setSpreadPct] = useState(0);
   const [heatPos, setHeatPos] = useState(10);
   const [heatDir, setHeatDir] = useState(1);
@@ -57,6 +58,7 @@ export function CookingChallengeModal({
 
   const startRecipe = useCallback((recipe: RecipeDefinition) => {
     setActiveRecipe(recipe);
+    setPrepPct(0);
     setSpreadPct(0);
     setHeatPos(10);
     flipDirRef.current = 1;
@@ -65,7 +67,7 @@ export function CookingChallengeModal({
     setCatchTime(9);
     setResultData(null);
     playSfx("cook");
-    setPhase("spread");
+    setPhase("prep");
   }, []);
 
   // Phase 2: Flip heat needle animation
@@ -245,6 +247,9 @@ export function CookingChallengeModal({
         {/* PHASE 0: RECIPE SELECTOR */}
         {phase === "menu" && (
           <div className="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
+            <div className="rounded-xl bg-amber-500/10 border border-amber-400/35 px-3.5 py-2.5 text-[11px] text-amber-100 italic">
+              &ldquo;Rex, my boy! Wash &amp; chop fresh Moon crops with care — the crew feast feeds our whole settlement and wakes the ancient spice shrines!&rdquo; — Paati
+            </div>
             {RECIPES.map((recipe) => {
               const check = canCookRecipe(recipe, invMap);
               return (
@@ -274,6 +279,35 @@ export function CookingChallengeModal({
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {/* PHASE 0.5: WASH, CHOP & GRIND PREP */}
+        {phase === "prep" && activeRecipe && (
+          <div className="text-center space-y-4 py-2">
+            <p className="font-display text-sm uppercase tracking-wider text-[#FCD34D]">
+              Prep • Wash, Chop &amp; Grind ({prepPct}%)
+            </p>
+            <div className="h-3 rounded-full bg-slate-800 overflow-hidden border border-slate-600 max-w-xs mx-auto">
+              <div
+                className="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-150"
+                style={{ width: `${prepPct}%` }}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                playSfx("collect");
+                setPrepPct((prev) => {
+                  const next = Math.min(100, prev + 34);
+                  if (next >= 100) setTimeout(() => setPhase("spread"), 200);
+                  return next;
+                });
+              }}
+              className="px-7 py-3 rounded-full bg-gradient-to-r from-emerald-500 to-amber-400 text-[#0B1221] font-display font-extrabold uppercase text-xs tracking-wider cursor-pointer active:scale-95 transition"
+            >
+              🔪 Chop &amp; Grind Ingredients ({Math.min(3, Math.floor(prepPct / 34) + 1)}/3)
+            </button>
           </div>
         )}
 
