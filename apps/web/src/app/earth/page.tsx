@@ -33,6 +33,9 @@ export default function EarthStoryPage() {
   const [climbTrigger, setClimbTrigger] = useState(0);
   const [nearBuilding, setNearBuilding] = useState<EarthBuildingDef | null>(null);
   const [insideBuilding, setInsideBuilding] = useState<EarthBuildingDef | null>(null);
+  const [savedOutdoorPos, setSavedOutdoorPos] = useState<[number, number]>([16, 108]);
+  const [debugColliders, setDebugColliders] = useState(false);
+  const [streamedCount, setStreamedCount] = useState(2);
   const [launcherCountdown, setLauncherCountdown] = useState<number | null>(null);
 
   // Morning Routine at Rex's Adyar Home
@@ -95,12 +98,13 @@ export default function EarthStoryPage() {
     return () => clearInterval(timer);
   }, []);
 
-  // Keyboard shortcuts for Crawl (C) and Ride Auto-Rickshaw (V)
+  // Keyboard shortcuts for Crawl (C), Ride Auto-Rickshaw (V), and Collider Debug (B)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
       if (k === "c") setCrawlActive((c) => !c);
       if (k === "v") setRideActive((r) => !r);
+      if (k === "b") setDebugColliders((d) => !d);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -232,8 +236,21 @@ export default function EarthStoryPage() {
         crawlActive={crawlActive}
         rideActive={rideActive}
         climbTrigger={climbTrigger}
+        debugColliders={debugColliders}
+        initialPos={savedOutdoorPos}
+        insideBuilding={insideBuilding}
+        onExitInterior={() => setInsideBuilding(null)}
+        onTriggerInteriorActivity={(act) =>
+          setDialogue({
+            speaker: step >= 3 && loshFollowing ? "REX & LOSH" : "REX",
+            title: insideBuilding?.name ?? "Interior",
+            text: `Completed inside ${insideBuilding?.name}: ${act}!`,
+            stepNum: step,
+          })
+        }
         onPosUpdate={(x, z) => setPos({ x, z })}
         onNearBuilding={setNearBuilding}
+        onStreamUpdate={(d) => setStreamedCount(d.length)}
         onReachObjective={handleReach}
       />
 
@@ -290,7 +307,7 @@ export default function EarthStoryPage() {
               </button>
             )}
             <div className="text-[10px] text-white/75 font-mono">
-              {dist}m ahead • Drag 360° • Shift Sprint • WASD
+              {dist}m ahead • {streamedCount}/8 Districts • Drag 360° • WASD
             </div>
             {/* Morning Routine Checklist at Home */}
             {step === 1 && (!morningDone.phone || !morningDone.breakfast) && (
@@ -440,43 +457,40 @@ export default function EarthStoryPage() {
         </div>
       )}
 
-      {/* Center-Screen Enterable Building Interior Explorer (Together with LOSH or Alone) */}
+      {/* Walkable 3D Building Interior HUD Overlay (Keeps 3D Room Visible!) */}
       {insideBuilding && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-3xl border-2 border-amber-400/70 bg-[#070b14]/95 p-6 text-white shadow-2xl space-y-4 text-center">
-            <div className="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">
-              Inside Building • {step >= 3 && loshFollowing ? "Rex & LOSH Together" : "Rex Solo"}
-            </div>
-            <h2 className="text-xl font-black uppercase">{insideBuilding.name}</h2>
-            <p className="text-xs text-white/80">{insideBuilding.interiorSummary}</p>
-            <div className="grid grid-cols-1 gap-2">
-              {insideBuilding.activities.map((act) => (
-                <button
-                  key={act}
-                  type="button"
-                  onClick={() => {
-                    setInsideBuilding(null);
-                    setDialogue({
-                      speaker: step >= 3 && loshFollowing ? "REX & LOSH" : "REX",
-                      title: insideBuilding.name,
-                      text: `Completed: ${act}!`,
-                      stepNum: step,
-                    });
-                  }}
-                  className="py-2 px-4 rounded-xl bg-white/10 hover:bg-amber-500/25 border border-white/15 text-xs font-bold cursor-pointer"
-                >
-                  {act}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => setInsideBuilding(null)}
-              className="px-9 py-2 rounded-full bg-gradient-to-r from-amber-400 to-sky-500 text-black text-xs font-extrabold uppercase cursor-pointer"
-            >
-              OK
-            </button>
+        <div className="fixed top-20 right-3 z-30 w-72 rounded-2xl bg-[#070b14]/90 border border-amber-400/60 p-4 text-white space-y-2.5 shadow-2xl">
+          <div className="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">
+            Walkable Interior • {step >= 3 && loshFollowing ? "Rex & LOSH" : "Rex Solo"}
           </div>
+          <div className="text-sm font-black uppercase">{insideBuilding.name}</div>
+          <p className="text-[11px] text-white/75">Walk to the green doorway mat or press Exit to return outside.</p>
+          <div className="grid grid-cols-1 gap-1.5">
+            {insideBuilding.activities.map((act) => (
+              <button
+                key={act}
+                type="button"
+                onClick={() =>
+                  setDialogue({
+                    speaker: step >= 3 && loshFollowing ? "REX & LOSH" : "REX",
+                    title: insideBuilding.name,
+                    text: `Completed: ${act}!`,
+                    stepNum: step,
+                  })
+                }
+                className="py-1.5 px-3 rounded-xl bg-white/10 hover:bg-amber-500/25 text-[11px] font-bold text-left cursor-pointer"
+              >
+                {act}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setInsideBuilding(null)}
+            className="w-full py-2 rounded-full bg-gradient-to-r from-amber-400 to-sky-500 text-black text-xs font-extrabold uppercase cursor-pointer"
+          >
+            Exit Building
+          </button>
         </div>
       )}
 
@@ -672,11 +686,14 @@ export default function EarthStoryPage() {
       </div>
       {/* Action Controls Bar (Crawl, Ride Auto-Rickshaw, Climb Shop & Enter Building) */}
       <div className="fixed bottom-4 right-4 z-20 flex flex-wrap items-center justify-end gap-2">
-        {nearBuilding && (
+        {nearBuilding && !insideBuilding && (
           <>
             <button
               type="button"
-              onClick={() => setInsideBuilding(nearBuilding)}
+              onClick={() => {
+                setSavedOutdoorPos([pos.x, pos.z]);
+                setInsideBuilding(nearBuilding);
+              }}
               className="px-3.5 py-2 rounded-full bg-amber-400 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer"
             >
               Enter {nearBuilding.name}
@@ -690,6 +707,15 @@ export default function EarthStoryPage() {
             </button>
           </>
         )}
+        <button
+          type="button"
+          onClick={() => setDebugColliders((d) => !d)}
+          className={`px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${
+            debugColliders ? "bg-cyan-400 text-black border-cyan-300" : "bg-black/70 text-white border-white/25"
+          }`}
+        >
+          Colliders (B)
+        </button>
         <button
           type="button"
           onClick={() => setCrawlActive((c) => !c)}

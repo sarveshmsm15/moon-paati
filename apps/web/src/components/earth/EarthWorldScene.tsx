@@ -7,6 +7,15 @@ import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js
 import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
 import { getAssetPath } from "@/lib/assetPath";
+import {
+  CHENNAI_SIDEWALK_ZONES,
+  CHENNAI_STATIC_COLLIDERS,
+  SpatialColliderGrid,
+  computeStreamedDistricts,
+  getSidewalkElevation,
+  resolveAxisSeparatedCollision,
+  type EarthColliderDef,
+} from "@moon-paati/game-core";
 
 export interface EarthStoryObjective {
   step: number;
@@ -423,6 +432,7 @@ function WalkingGlbNpc({
 }
 
 function MovingTrafficCar({
+  id,
   file,
   axis,
   laneCoord,
@@ -430,7 +440,9 @@ function MovingTrafficCar({
   range,
   speed,
   phase = 0,
+  gridRef,
 }: {
+  id: string;
   file: string;
   axis: "x" | "z";
   laneCoord: number;
@@ -438,6 +450,7 @@ function MovingTrafficCar({
   range: number;
   speed: number;
   phase?: number;
+  gridRef?: React.MutableRefObject<SpatialColliderGrid>;
 }) {
   const ref = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
@@ -445,12 +458,26 @@ function MovingTrafficCar({
     const t = clock.getElapsedTime() * speed + phase;
     const pos = centerOffset + Math.sin(t) * range;
     const dir = Math.cos(t) >= 0 ? 1 : -1;
-    if (axis === "z") {
-      ref.current.position.set(laneCoord, 0, pos);
-      ref.current.rotation.y = dir > 0 ? 0 : Math.PI;
-    } else {
-      ref.current.position.set(pos, 0, laneCoord);
-      ref.current.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+    const cx = axis === "z" ? laneCoord : pos;
+    const cz = axis === "z" ? pos : laneCoord;
+    ref.current.position.set(cx, 0, cz);
+    ref.current.rotation.y = axis === "z" ? (dir > 0 ? 0 : Math.PI) : dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+    if (gridRef?.current) {
+      gridRef.current.updateDynamic({
+        id,
+        districtId: "_dynamic",
+        category: "dynamic",
+        shape: "circle",
+        minX: cx - 1.4,
+        maxX: cx + 1.4,
+        minZ: cz - 1.4,
+        maxZ: cz + 1.4,
+        centerX: cx,
+        centerZ: cz,
+        radius: 1.35,
+        height: 1.8,
+        label: "Moving Vehicle",
+      });
     }
   });
   return (
@@ -483,6 +510,138 @@ function PartyPup({ pos, speed }: { pos: [number, number, number]; speed: number
   );
 }
 
+function ColliderDebugOverlay({ grid }: { grid: SpatialColliderGrid }) {
+  const cols = grid.getAll();
+  return (
+    <group>
+      {cols.map((c) => {
+        const w = Math.max(0.4, c.maxX - c.minX);
+        const d = Math.max(0.4, c.maxZ - c.minZ);
+        const cx = (c.minX + c.maxX) * 0.5;
+        const cz = (c.minZ + c.maxZ) * 0.5;
+        return (
+          <mesh key={c.id} position={[cx, c.height * 0.5, cz]}>
+            <boxGeometry args={[w, c.height, d]} />
+            <meshBasicMaterial color={c.category === "dynamic" ? "#f43f5e" : "#22d3ee"} wireframe />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+}
+
+function WalkableInteriorScene({
+  building,
+  touchMove,
+  touchJump,
+  onExitInterior,
+  onTriggerActivity,
+}: {
+  building: EarthBuildingDef;
+  touchMove: { x: number; z: number };
+  touchJump: boolean;
+  onExitInterior: () => void;
+  onTriggerActivity: (act: string) => void;
+}) {
+  const { camera } = useThree();
+  const keys = useRef<Record<string, boolean>>({});
+  const playerRef = useRef<THREE.Group>(null);
+  const posRef = useRef(new THREE.Vector3(0, 0, 3.6));
+  const rotYRef = useRef(Math.PI);
+  const [animMoving, setAnimMoving] = React.useState(false);
+  const isMovingRef = useRef(false);
+  const interiorGrid = useMemo(() => {
+    const g = new SpatialColliderGrid(8);
+    // Room bounds: 14m x 12m (inner walkable -6.2..6.2, -5.2..5.2)
+    g.register({ id: "int_w", districtId: "int", category: "solid", shape: "aabb", minX: -7.5, maxX: -6.3, minZ: -6.5, maxZ: 6.5, height: 3.5 });
+    g.register({ id: "int_e", districtId: "int", category: "solid", shape: "aabb", minX: 6.3, maxX: 7.5, minZ: -6.5, maxZ: 6.5, height: 3.5 });
+    g.register({ id: "int_n", districtId: "int", category: "solid", shape: "aabb", minX: -7.5, maxX: 7.5, minZ: -6.5, maxZ: -5.3, height: 3.5 });
+    g.register({ id: "int_s", districtId: "int", category: "solid", shape: "aabb", minX: -7.5, maxX: 7.5, minZ: 5.5, maxZ: 6.5, height: 3.5 });
+    // Center study/activity table
+    g.register({ id: "int_desk", districtId: "int", category: "solid", shape: "aabb", minX: -1.6, maxX: 1.6, minZ: -2.6, maxZ: -1.0, height: 1.0 });
+    return g;
+  }, []);
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = true; };
+    const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+  }, []);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const k = keys.current;
+    let mx = touchMove.x;
+    let mz = touchMove.z;
+    if (k["w"] || k["arrowup"]) mz -= 1;
+    if (k["s"] || k["arrowdown"]) mz += 1;
+    if (k["a"] || k["arrowleft"]) mx -= 1;
+    if (k["d"] || k["arrowright"]) mx += 1;
+
+    const moving = Math.abs(mx) > 0.05 || Math.abs(mz) > 0.05;
+    if (moving !== isMovingRef.current) {
+      isMovingRef.current = moving;
+      setAnimMoving(moving);
+    }
+    if (moving) {
+      const v = new THREE.Vector3(mx, 0, mz).normalize();
+      const nx = posRef.current.x + v.x * 6.5 * dt;
+      const nz = posRef.current.z + v.z * 6.5 * dt;
+      const res = resolveAxisSeparatedCollision(posRef.current.x, posRef.current.z, nx, nz, 0.5, interiorGrid);
+      posRef.current.x = res.x;
+      posRef.current.z = res.z;
+      rotYRef.current = Math.atan2(v.x, v.z);
+    }
+    if (playerRef.current) {
+      playerRef.current.position.copy(posRef.current);
+      playerRef.current.rotation.y = rotYRef.current;
+    }
+    camera.position.lerp(new THREE.Vector3(posRef.current.x, 4.2, posRef.current.z + 6.2), 1 - Math.exp(-8 * dt));
+    camera.lookAt(posRef.current.x, 1.3, posRef.current.z);
+
+    if (Math.hypot(posRef.current.x, posRef.current.z - 4.9) < 1.0) {
+      onExitInterior();
+    }
+    if ((k["e"] || touchJump) && Math.hypot(posRef.current.x, posRef.current.z + 1.8) < 2.4 && building.activities[0]) {
+      onTriggerActivity(building.activities[0]);
+    }
+  });
+
+  return (
+    <group>
+      <color attach="background" args={["#0f172a"]} />
+      <ambientLight intensity={0.9} color="#fef3c7" />
+      <pointLight position={[0, 3.4, 0]} intensity={1.8} color="#fde68a" />
+      {/* Walkable Interior Floor */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[14, 12]} />
+        <meshStandardMaterial color="#e2e8f0" roughness={0.8} />
+      </mesh>
+      {/* Walls */}
+      <mesh position={[0, 1.8, -5.8]}><boxGeometry args={[14, 3.6, 0.4]} /><meshStandardMaterial color="#cbd5e1" /></mesh>
+      <mesh position={[-6.8, 1.8, 0]}><boxGeometry args={[0.4, 3.6, 12]} /><meshStandardMaterial color="#cbd5e1" /></mesh>
+      <mesh position={[6.8, 1.8, 0]}><boxGeometry args={[0.4, 3.6, 12]} /><meshStandardMaterial color="#cbd5e1" /></mesh>
+      {/* Interactive Desk */}
+      <mesh position={[0, 0.5, -1.8]}><boxGeometry args={[3.0, 1.0, 1.4]} /><meshStandardMaterial color="#92400e" /></mesh>
+      {/* Exit Doorway Mat */}
+      <mesh position={[0, 0.02, 4.9]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[2.2, 1.2]} />
+        <meshBasicMaterial color="#22c55e" />
+      </mesh>
+      <group ref={playerRef} position={[0, 0, 3.6]}>
+        <Suspense fallback={null}>
+          <RexHumanController isMoving={animMoving} isSprinting={false} isJumping={false} isCrawling={false} isRiding={false} />
+        </Suspense>
+      </group>
+    </group>
+  );
+}
+
 function EarthCityWorld({
   touchMove,
   touchJump,
@@ -491,8 +650,11 @@ function EarthCityWorld({
   crawlActive,
   rideActive,
   climbTrigger,
+  debugColliders,
+  initialPos,
   onPosUpdate,
   onNearBuilding,
+  onStreamUpdate,
   onReachObjective,
 }: {
   touchMove: { x: number; z: number };
@@ -502,18 +664,38 @@ function EarthCityWorld({
   crawlActive: boolean;
   rideActive: boolean;
   climbTrigger: number;
+  debugColliders: boolean;
+  initialPos: [number, number];
   onPosUpdate: (x: number, z: number) => void;
   onNearBuilding: (b: EarthBuildingDef | null) => void;
+  onStreamUpdate: (districts: string[]) => void;
   onReachObjective: (step: number) => void;
 }) {
   const { camera } = useThree();
   const keys = useRef<Record<string, boolean>>({});
   const playerRef = useRef<THREE.Group>(null);
-  const posRef = useRef(new THREE.Vector3(16, 0, 108));
+  const posRef = useRef(new THREE.Vector3(initialPos[0], 0, initialPos[1]));
   const velYRef = useRef(0);
   const rotYRef = useRef(Math.PI);
   const syncRef = useRef(0);
   const beaconRef = useRef<THREE.Mesh>(null);
+  const gridRef = useRef(new SpatialColliderGrid(24));
+  const [streamedDistricts, setStreamedDistricts] = React.useState<string[]>(() =>
+    computeStreamedDistricts(initialPos[0], initialPos[1], [], "adyar")
+  );
+  const streamedSet = useMemo(() => new Set(streamedDistricts), [streamedDistricts]);
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    for (const col of CHENNAI_STATIC_COLLIDERS) {
+      if (streamedSet.has(col.districtId)) {
+        grid.register(col);
+      } else {
+        grid.unregister(col.id);
+      }
+    }
+    onStreamUpdate(streamedDistricts);
+  }, [streamedDistricts, streamedSet, onStreamUpdate]);
   const camYaw = useRef(0);
   const camPitch = useRef(0.32);
   const targetZoom = useRef(9.2);
@@ -664,8 +846,18 @@ function EarthCityWorld({
     const speed = rideActive ? 26.0 : crawlActive ? 4.8 : sprinting ? 18.0 : 10.5;
     if (moving) {
       const v = new THREE.Vector3(mx, 0, mz).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw.current);
-      posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -340, 340);
-      posRef.current.z = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -480, 200);
+      const rawX = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -340, 340);
+      const rawZ = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -480, 200);
+      const resolved = resolveAxisSeparatedCollision(
+        posRef.current.x,
+        posRef.current.z,
+        rawX,
+        rawZ,
+        0.55,
+        gridRef.current
+      );
+      posRef.current.x = resolved.x;
+      posRef.current.z = resolved.z;
       const targetRot = Math.atan2(v.x, v.z);
       let diff = targetRot - rotYRef.current;
       while (diff > Math.PI) diff -= Math.PI * 2;
@@ -692,8 +884,9 @@ function EarthCityWorld({
       roofFloorY.current = 0;
     }
 
-    // TRUE EARTH 1G GRAVITY (grounded walking/climbing/jumping)
-    const floorY = roofFloorY.current;
+    // TRUE EARTH 1G GRAVITY + 0.15m RAISED SIDEWALK STEP-UP
+    const sidewalkY = getSidewalkElevation(posRef.current.x, posRef.current.z);
+    const floorY = Math.max(roofFloorY.current, sidewalkY);
     if ((k[" "] || touchJump) && posRef.current.y <= floorY + 0.05) {
       velYRef.current = 5.8;
     }
@@ -735,9 +928,21 @@ function EarthCityWorld({
     }
 
     syncRef.current += dt;
-    if (syncRef.current > 0.2) {
+    if (syncRef.current > 0.25) {
       syncRef.current = 0;
       onPosUpdate(posRef.current.x, posRef.current.z);
+      const nextStream = computeStreamedDistricts(
+        posRef.current.x,
+        posRef.current.z,
+        streamedDistricts,
+        activeStep >= 7 ? "research" : activeStep === 2 ? "school" : "adyar"
+      );
+      if (
+        nextStream.length !== streamedDistricts.length ||
+        nextStream.some((id, i) => id !== streamedDistricts[i])
+      ) {
+        setStreamedDistricts(nextStream);
+      }
     }
   });
 
@@ -796,6 +1001,31 @@ function EarthCityWorld({
           ))}
         </group>
       ))}
+      {/* Raised 0.15m Sidewalks / Footpaths along Anna Salai, School Rd & 5.5m Adyar Residential Lane */}
+      {CHENNAI_SIDEWALK_ZONES.map((sw) => (
+        <mesh
+          key={sw.id}
+          position={[(sw.minX + sw.maxX) * 0.5, sw.elevation * 0.5, (sw.minZ + sw.maxZ) * 0.5]}
+          receiveShadow
+        >
+          <boxGeometry args={[sw.maxX - sw.minX, sw.elevation, sw.maxZ - sw.minZ]} />
+          <meshStandardMaterial color="#94a3b8" roughness={0.92} />
+        </mesh>
+      ))}
+      {/* 5.5m Wide Adyar Residential Lane (X=16, Z=75..124) connecting Rex's Home to South Ring Road */}
+      <mesh position={[16, 0.022, 100]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[5.5, 48]} />
+        <meshStandardMaterial color="#334155" roughness={0.86} />
+      </mesh>
+      {/* Traffic Signals at Anna Salai Intersections (South Ring Z=75 & School Rd Z=-60) */}
+      {[[-10.5, 68], [10.5, -53]].map(([sx, sz], i) => (
+        <group key={`sig_${i}`} position={[sx, 0, sz]}>
+          <mesh position={[0, 2.2, 0]}><cylinderGeometry args={[0.1, 0.12, 4.4, 8]} /><meshStandardMaterial color="#1e293b" /></mesh>
+          <mesh position={[0, 4.1, 0]}><boxGeometry args={[0.35, 0.9, 0.35]} /><meshStandardMaterial color="#0f172a" /></mesh>
+          <mesh position={[0, 4.35, 0.18]}><sphereGeometry args={[0.09, 8, 8]} /><meshBasicMaterial color="#ef4444" /></mesh>
+          <mesh position={[0, 3.85, 0.18]}><sphereGeometry args={[0.09, 8, 8]} /><meshBasicMaterial color="#22c55e" /></mesh>
+        </group>
+      ))}
       {/* South Ring Road (Z=75) */}
       <mesh position={[0, 0.02, 75]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[520, 14]} />
@@ -842,91 +1072,122 @@ function EarthCityWorld({
       {/* LOSH waits at City School until Rex meets & talks to her (Step >= 3), then follows when invited! */}
       <LoshPartnerNpc hasJoinedRex={activeStep >= 3 && loshFollowing} rexPosRef={posRef} rexRotYRef={rotYRef} />
 
-      {/* DISTRICT 1: SOUTH RESIDENTIAL NEIGHBORHOOD (Adyar Home, Chai Corner, Banyan) */}
-      <group position={[26, 0, 110]}><Suspense fallback={null}><GlbModel file="ec4_villa.glb" scale={1} /></Suspense></group>
-      <group position={[-32, 0, 108]}><Suspense fallback={null}><GlbModel file="in_house_old.glb" scale={1} /></Suspense></group>
-      <group position={[-18, 0, 56]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="in_chai_corner.glb" scale={1} /></Suspense></group>
-      <group position={[-28, 0, 40]}><Suspense fallback={null}><GlbModel file="ec2_coffee_shop.glb" scale={1} /></Suspense></group>
-      <group position={[-22, 0, 44]}><Suspense fallback={null}><GlbModel file="ec4_cafe_table.glb" scale={1} /></Suspense></group>
-      <group position={[28, 0, 42]}><Suspense fallback={null}><GlbModel file="ec3_apartments.glb" scale={1} /></Suspense></group>
-      <group position={[18, 0, 96]}><Suspense fallback={null}><GlbModel file="ec4_tesla.glb" scale={1} /></Suspense></group>
-      <group position={[-12, 0, -20]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="in_bus_stop.glb" scale={1} /></Suspense></group>
-
-      {/* DISTRICT 2: CITY SCHOOL & CAMPUS (Z=-60, X=-110 — Where Rex Meets LOSH!) */}
-      <group position={[-118, 0, -34]}><Suspense fallback={null}><GlbModel file="ec5_school.glb" scale={1} /></Suspense></group>
-      <group position={[-86, 0, -36]}><Suspense fallback={null}><GlbModel file="ec3_playground.glb" scale={1} /></Suspense></group>
-      <group position={[-68, 0, -32]}><Suspense fallback={null}><GlbModel file="in_banyan_tree.glb" scale={1} /></Suspense></group>
-      <group position={[-90, 0, -50]}><Suspense fallback={null}><GlbModel file="in_bus_stop.glb" scale={1} /></Suspense></group>
-      <group position={[-104, 0, -82]}><Suspense fallback={null}><GlbModel file="ec2_treadmill.glb" scale={1} /></Suspense></group>
-      <WalkingGlbNpc file="ec4_jane_walk.glb" startPos={[-104, 0, -48]} patrolRadius={5} speed={0.95} />
-      <WalkingGlbNpc file="ec3_chibi_walk.glb" startPos={[-96, 0, -68]} patrolRadius={4.5} speed={1.1} />
-
-      {/* DISTRICT 3: MYLAPORE & LOVE FOUNTAIN PLAZA (Z=-120, X=0 — South Indian Temple & Banyan) */}
-      <group position={[0, 0, -120]}>
-        <Suspense fallback={null}><GlbModel file="ec_fountain.glb" scale={1} /></Suspense>
-        <mesh position={[0, 3.8, 0]}>
-          <torusGeometry args={[1.05, 0.14, 12, 24]} />
-          <meshStandardMaterial color="#f43f5e" emissive="#f43f5e" emissiveIntensity={1.2} />
-        </mesh>
-      </group>
-      <group position={[-28, 0, -122]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="in_temple.glb" scale={1} /></Suspense></group>
-      <group position={[28, 0, -135]} rotation={[0, -1.57, 0]}><Suspense fallback={null}><GlbModel file="in_house_old.glb" scale={1} /></Suspense></group>
-      <group position={[26, 0, -102]}><Suspense fallback={null}><GlbModel file="in_banyan_tree.glb" scale={1} /></Suspense></group>
-      {[[-16, -112], [16, -112], [-16, -128], [16, -128]].map(([x, z], i) => (
-        <group key={`fb_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec3_flower_bed.glb" scale={1} /></Suspense></group>
-      ))}
-      {[[-13, -120], [13, -120]].map(([x, z], i) => (
-        <group key={`bn_${i}`} position={[x, 0, z]} rotation={[0, i === 0 ? 1.57 : -1.57, 0]}>
-          <Suspense fallback={null}><GlbModel file="ec_bench.glb" scale={1} /></Suspense>
+      {/* STREAMED CHENNAI DISTRICTS (Distance-based loading/unloading with hysteresis) */}
+      {streamedSet.has("adyar") && (
+        <group>
+          {/* DISTRICT 1: ADYAR RESIDENTIAL (Rex's Home, Compound Wall, Chai Corner, 5.5m Lane) */}
+          <group position={[26, 0, 110]}><Suspense fallback={null}><GlbModel file="ec4_villa.glb" scale={1} /></Suspense></group>
+          <mesh position={[29, 0.9, 102]}><boxGeometry args={[10, 1.8, 0.45]} /><meshStandardMaterial color="#cbd5e1" roughness={0.9} /></mesh>
+          <group position={[-32, 0, 108]}><Suspense fallback={null}><GlbModel file="in_house_old.glb" scale={1} /></Suspense></group>
+          <group position={[-18, 0, 56]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="in_chai_corner.glb" scale={1} /></Suspense></group>
+          <group position={[-28, 0, 40]}><Suspense fallback={null}><GlbModel file="ec2_coffee_shop.glb" scale={1} /></Suspense></group>
+          <group position={[-22, 0, 44]}><Suspense fallback={null}><GlbModel file="ec4_cafe_table.glb" scale={1} /></Suspense></group>
+          <group position={[28, 0, 42]}><Suspense fallback={null}><GlbModel file="ec3_apartments.glb" scale={1} /></Suspense></group>
+          <group position={[18, 0, 96]}><Suspense fallback={null}><GlbModel file="ec4_tesla.glb" scale={1} /></Suspense></group>
+          <group position={[-12, 0, -20]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="optimized/in_bus_stop.glb" scale={1} /></Suspense></group>
         </group>
-      ))}
+      )}
 
-      {/* DISTRICT 4: EAST COMMERCIAL MARKET & T. NAGAR BAZAAR (X=+130, Z=-60) */}
-      <group position={[156, 0, -32]}><Suspense fallback={null}><GlbModel file="ec4_shopping_center.glb" scale={1} /></Suspense></group>
-      <group position={[156, 0, -88]}><Suspense fallback={null}><GlbModel file="ec3_fast_food.glb" scale={1} /></Suspense></group>
-      <group position={[114, 0, -52]}><Suspense fallback={null}><GlbModel file="in_food_cart.glb" scale={1} /></Suspense></group>
-      <group position={[104, 0, -40]}><Suspense fallback={null}><GlbModel file="ec2_food_cart.glb" scale={1} /></Suspense></group>
-      <group position={[104, 0, -80]}><Suspense fallback={null}><GlbModel file="ec3_ice_cream.glb" scale={1} /></Suspense></group>
-      <group position={[164, 0, 24]}><Suspense fallback={null}><GlbModel file="ec4_gas_station.glb" scale={1} /></Suspense></group>
-      <group position={[110, 0, -28]}><Suspense fallback={null}><GlbModel file="ec3_city_bldgs.glb" scale={1} /></Suspense></group>
-
-      {/* DISTRICT 5: WEST CIVIC, HOSPITAL & FIRE STATION (X=-130, Z=-180) */}
-      <group position={[-158, 0, -150]}><Suspense fallback={null}><GlbModel file="ec3_hospital.glb" scale={1} /></Suspense></group>
-      <group position={[-158, 0, -212]}><Suspense fallback={null}><GlbModel file="ec5_fire_station.glb" scale={1} /></Suspense></group>
-      <group position={[-100, 0, -210]}><Suspense fallback={null}><GlbModel file="ec5_museum.glb" scale={1} /></Suspense></group>
-      <group position={[-104, 0, -150]}><Suspense fallback={null}><GlbModel file="ec5_clock_tower.glb" scale={1} /></Suspense></group>
-      <group position={[-142, 0, -168]}><Suspense fallback={null}><GlbModel file="ec5_ambulance.glb" scale={1} /></Suspense></group>
-
-      {/* DISTRICT 6: CHENNAI CENTRAL RAILWAY STATION & METRO PARK (X=+130, Z=-180) */}
-      <group position={[156, 0, -182]} rotation={[0, -1.57, 0]}><Suspense fallback={null}><GlbModel file="in_railway_station.glb" scale={1} /></Suspense></group>
-      <group position={[172, 0, -182]} rotation={[0, 0, 0]}><Suspense fallback={null}><GlbModel file="in_train.glb" scale={1} /></Suspense></group>
-      <group position={[154, 0, -142]}><Suspense fallback={null}><GlbModel file="ec5_ferris_wheel.glb" scale={1} /></Suspense></group>
-      <group position={[154, 0, -222]}><Suspense fallback={null}><GlbModel file="ec5_waterfall.glb" scale={1} /></Suspense></group>
-      <group position={[104, 0.04, -162]}><Suspense fallback={null}><GlbModel file="ec5_tram.glb" scale={1} /></Suspense></group>
-      <group position={[104, 0, -206]}><Suspense fallback={null}><GlbModel file="ec2_city_bus.glb" scale={1} /></Suspense></group>
-
-      {/* DISTRICT 7: WILDARION RESEARCH PARK (Z=-320, X=0 — Dr. Mitu & Lady Doctors!) */}
-      <group position={[0, 0, -320]}>
-        <mesh position={[-6, 4.5, 0]}><boxGeometry args={[1.4, 9, 1.4]} /><meshStandardMaterial color="#cbd5e1" metalness={0.7} /></mesh>
-        <mesh position={[6, 4.5, 0]}><boxGeometry args={[1.4, 9, 1.4]} /><meshStandardMaterial color="#cbd5e1" metalness={0.7} /></mesh>
-        <mesh position={[0, 9, 0]}><boxGeometry args={[14, 1.4, 1.6]} /><meshStandardMaterial color="#facc15" emissive="#f59e0b" emissiveIntensity={0.5} /></mesh>
-        <group position={[22, 0, -18]} rotation={[0, -0.6, 0]}><Suspense fallback={null}><GlbModel file="ec2_radar_dish.glb" scale={1} /></Suspense></group>
-        <group position={[-22, 0, -18]}><Suspense fallback={null}><GlbModel file="ec2_scifi_console.glb" scale={1} /></Suspense></group>
-        <WalkingGlbNpc file="ec5_dr_mitu_sci.glb" startPos={[-5, 0, -10]} rotY={0.35} />
-        <WalkingGlbNpc file="ec5_dr_scp.glb" startPos={[5, 0, -10]} rotY={-0.35} />
-        <WalkingGlbNpc file="ec4_dr_elena.glb" startPos={[-12, 0, -16]} rotY={0.6} />
-        <WalkingGlbNpc file="ec4_dr_mitu.glb" startPos={[12, 0, -16]} rotY={-0.6} />
-      </group>
-
-      {/* DISTRICT 8: WILDARION SPACEPORT LAUNCH COMPLEX (Z=-430, X=0 — Far North!) */}
-      <group position={[0, 0, -430]}>
-        <Suspense fallback={null}><GlbModel file="ws_falcon9_pad.glb" scale={0.95} /></Suspense>
-        <group position={[16, 0, 12]} rotation={[0, -0.5, 0]}>
-          <Suspense fallback={null}><GlbModel file="ws_space_capsule.glb" scale={1.1} /></Suspense>
+      {streamedSet.has("school") && (
+        <group>
+          {/* DISTRICT 2: CITY SCHOOL & CAMPUS (Z=-60, X=-110 — Where Rex Meets LOSH!) */}
+          <group position={[-118, 0, -34]}><Suspense fallback={null}><GlbModel file="ec5_school.glb" scale={1} /></Suspense></group>
+          <mesh position={[-124, 0.9, -44]}><boxGeometry args={[12, 1.8, 0.45]} /><meshStandardMaterial color="#fef3c7" roughness={0.9} /></mesh>
+          <group position={[-86, 0, -36]}><Suspense fallback={null}><GlbModel file="ec3_playground.glb" scale={1} /></Suspense></group>
+          <group position={[-68, 0, -32]}><Suspense fallback={null}><GlbModel file="optimized/in_banyan_tree.glb" scale={1} /></Suspense></group>
+          <group position={[-90, 0, -50]}><Suspense fallback={null}><GlbModel file="optimized/in_bus_stop.glb" scale={1} /></Suspense></group>
+          <group position={[-104, 0, -82]}><Suspense fallback={null}><GlbModel file="ec2_treadmill.glb" scale={1} /></Suspense></group>
+          <WalkingGlbNpc file="ec4_jane_walk.glb" startPos={[-104, 0, -48]} patrolRadius={5} speed={0.95} />
+          <WalkingGlbNpc file="ec3_chibi_walk.glb" startPos={[-96, 0, -68]} patrolRadius={4.5} speed={1.1} />
         </group>
-        <group position={[-28, 0, 8]}><Suspense fallback={null}><GlbModel file="ec2_helipad.glb" scale={1} /></Suspense></group>
-        <group position={[-28, 0.3, 8]}><Suspense fallback={null}><GlbModel file="ec3_helicopter.glb" scale={1} /></Suspense></group>
-      </group>
+      )}
+
+      {streamedSet.has("mylapore") && (
+        <group>
+          {/* DISTRICT 3: MYLAPORE & LOVE FOUNTAIN PLAZA (Z=-120, X=0 — South Indian Temple & Banyan) */}
+          <group position={[0, 0, -120]}>
+            <Suspense fallback={null}><GlbModel file="ec_fountain.glb" scale={1} /></Suspense>
+            <mesh position={[0, 3.8, 0]}>
+              <torusGeometry args={[1.05, 0.14, 12, 24]} />
+              <meshStandardMaterial color="#f43f5e" emissive="#f43f5e" emissiveIntensity={1.2} />
+            </mesh>
+          </group>
+          <group position={[-28, 0, -122]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="in_temple.glb" scale={1} /></Suspense></group>
+          <group position={[28, 0, -135]} rotation={[0, -1.57, 0]}><Suspense fallback={null}><GlbModel file="in_house_old.glb" scale={1} /></Suspense></group>
+          <group position={[26, 0, -102]}><Suspense fallback={null}><GlbModel file="optimized/in_banyan_tree.glb" scale={1} /></Suspense></group>
+          {[[-16, -112], [16, -112], [-16, -128], [16, -128]].map(([x, z], i) => (
+            <group key={`fb_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec3_flower_bed.glb" scale={1} /></Suspense></group>
+          ))}
+          {[[-13, -120], [13, -120]].map(([x, z], i) => (
+            <group key={`bn_${i}`} position={[x, 0, z]} rotation={[0, i === 0 ? 1.57 : -1.57, 0]}>
+              <Suspense fallback={null}><GlbModel file="ec_bench.glb" scale={1} /></Suspense>
+            </group>
+          ))}
+        </group>
+      )}
+
+      {streamedSet.has("tnagar") && (
+        <group>
+          {/* DISTRICT 4: EAST COMMERCIAL MARKET & T. NAGAR BAZAAR (X=+130, Z=-60) */}
+          <group position={[156, 0, -32]}><Suspense fallback={null}><GlbModel file="ec4_shopping_center.glb" scale={1} /></Suspense></group>
+          <group position={[156, 0, -88]}><Suspense fallback={null}><GlbModel file="ec3_fast_food.glb" scale={1} /></Suspense></group>
+          <group position={[114, 0, -52]}><Suspense fallback={null}><GlbModel file="in_food_cart.glb" scale={1} /></Suspense></group>
+          <group position={[104, 0, -40]}><Suspense fallback={null}><GlbModel file="ec2_food_cart.glb" scale={1} /></Suspense></group>
+          <group position={[104, 0, -80]}><Suspense fallback={null}><GlbModel file="ec3_ice_cream.glb" scale={1} /></Suspense></group>
+          <group position={[164, 0, 24]}><Suspense fallback={null}><GlbModel file="ec4_gas_station.glb" scale={1} /></Suspense></group>
+          <group position={[110, 0, -28]}><Suspense fallback={null}><GlbModel file="ec3_city_bldgs.glb" scale={1} /></Suspense></group>
+        </group>
+      )}
+
+      {streamedSet.has("egmore") && (
+        <group>
+          {/* DISTRICT 5: WEST CIVIC, HOSPITAL & FIRE STATION (X=-130, Z=-180) */}
+          <group position={[-158, 0, -150]}><Suspense fallback={null}><GlbModel file="ec3_hospital.glb" scale={1} /></Suspense></group>
+          <group position={[-158, 0, -212]}><Suspense fallback={null}><GlbModel file="ec5_fire_station.glb" scale={1} /></Suspense></group>
+          <group position={[-100, 0, -210]}><Suspense fallback={null}><GlbModel file="ec5_museum.glb" scale={1} /></Suspense></group>
+          <group position={[-104, 0, -150]}><Suspense fallback={null}><GlbModel file="ec5_clock_tower.glb" scale={1} /></Suspense></group>
+          <group position={[-142, 0, -168]}><Suspense fallback={null}><GlbModel file="ec5_ambulance.glb" scale={1} /></Suspense></group>
+        </group>
+      )}
+
+      {streamedSet.has("central") && (
+        <group>
+          {/* DISTRICT 6: CHENNAI CENTRAL RAILWAY STATION & METRO PARK (X=+130, Z=-180) */}
+          <group position={[156, 0, -182]} rotation={[0, -1.57, 0]}><Suspense fallback={null}><GlbModel file="optimized/in_railway_station.glb" scale={1} /></Suspense></group>
+          <group position={[172, 0, -182]} rotation={[0, 0, 0]}><Suspense fallback={null}><GlbModel file="in_train.glb" scale={1} /></Suspense></group>
+          <group position={[154, 0, -142]}><Suspense fallback={null}><GlbModel file="ec5_ferris_wheel.glb" scale={1} /></Suspense></group>
+          <group position={[154, 0, -222]}><Suspense fallback={null}><GlbModel file="ec5_waterfall.glb" scale={1} /></Suspense></group>
+          <group position={[104, 0.04, -162]}><Suspense fallback={null}><GlbModel file="ec5_tram.glb" scale={1} /></Suspense></group>
+          <group position={[104, 0, -206]}><Suspense fallback={null}><GlbModel file="ec2_city_bus.glb" scale={1} /></Suspense></group>
+        </group>
+      )}
+
+      {streamedSet.has("research") && (
+        <group position={[0, 0, -320]}>
+          {/* DISTRICT 7: WILDARION RESEARCH PARK (Z=-320, X=0 — Dr. Mitu & Lady Doctors!) */}
+          <mesh position={[-6, 4.5, 0]}><boxGeometry args={[1.4, 9, 1.4]} /><meshStandardMaterial color="#cbd5e1" metalness={0.7} /></mesh>
+          <mesh position={[6, 4.5, 0]}><boxGeometry args={[1.4, 9, 1.4]} /><meshStandardMaterial color="#cbd5e1" metalness={0.7} /></mesh>
+          <mesh position={[0, 9, 0]}><boxGeometry args={[14, 1.4, 1.6]} /><meshStandardMaterial color="#facc15" emissive="#f59e0b" emissiveIntensity={0.5} /></mesh>
+          <group position={[22, 0, -18]} rotation={[0, -0.6, 0]}><Suspense fallback={null}><GlbModel file="ec2_radar_dish.glb" scale={1} /></Suspense></group>
+          <group position={[-22, 0, -18]}><Suspense fallback={null}><GlbModel file="ec2_scifi_console.glb" scale={1} /></Suspense></group>
+          <WalkingGlbNpc file="ec5_dr_mitu_sci.glb" startPos={[-5, 0, -10]} rotY={0.35} />
+          <WalkingGlbNpc file="ec5_dr_scp.glb" startPos={[5, 0, -10]} rotY={-0.35} />
+          <WalkingGlbNpc file="ec4_dr_elena.glb" startPos={[-12, 0, -16]} rotY={0.6} />
+          <WalkingGlbNpc file="ec4_dr_mitu.glb" startPos={[12, 0, -16]} rotY={-0.6} />
+        </group>
+      )}
+
+      {streamedSet.has("spaceport") && (
+        <group position={[0, 0, -430]}>
+          {/* DISTRICT 8: WILDARION SPACEPORT LAUNCH COMPLEX (Z=-430, X=0 — Far North!) */}
+          <Suspense fallback={null}><GlbModel file="ws_falcon9_pad.glb" scale={0.95} /></Suspense>
+          <group position={[16, 0, 12]} rotation={[0, -0.5, 0]}>
+            <Suspense fallback={null}><GlbModel file="ws_space_capsule.glb" scale={1.1} /></Suspense>
+          </group>
+          <group position={[-28, 0, 8]}><Suspense fallback={null}><GlbModel file="ec2_helipad.glb" scale={1} /></Suspense></group>
+          <group position={[-28, 0.3, 8]}><Suspense fallback={null}><GlbModel file="ec3_helicopter.glb" scale={1} /></Suspense></group>
+        </group>
+      )}
 
       {/* Palm Boulevards & Street Lights */}
       {palms.map(([x, z], i) => (
@@ -959,12 +1220,14 @@ function EarthCityWorld({
         <meshStandardMaterial color="#334155" roughness={0.85} />
       </mesh>
 
-      {/* Moving Indian Left-Side Traffic (incl. Auto-Rickshaw!) along Anna Salai & Cross Avenues */}
-      <MovingTrafficCar file="in_auto_rickshaw.glb" axis="z" laneCoord={-4.0} centerOffset={-40} range={130} speed={0.26} phase={0.7} />
-      <MovingTrafficCar file="ec3_taxi.glb" axis="z" laneCoord={-4.2} centerOffset={-80} range={140} speed={0.22} phase={0} />
-      <MovingTrafficCar file="ec_scifi_car.glb" axis="z" laneCoord={4.2} centerOffset={-80} range={140} speed={0.24} phase={2.2} />
-      <MovingTrafficCar file="ec4_tesla.glb" axis="x" laneCoord={-63.5} centerOffset={0} range={180} speed={0.18} phase={1.1} />
-      <MovingTrafficCar file="ec5_convertible.glb" axis="x" laneCoord={-176.5} centerOffset={0} range={160} speed={0.2} phase={3.0} />
+      {/* Moving Indian Left-Side Traffic (incl. Auto-Rickshaw!) with Dynamic Colliders */}
+      <MovingTrafficCar id="dyn_auto" file="in_auto_rickshaw.glb" axis="z" laneCoord={-4.0} centerOffset={-40} range={130} speed={0.26} phase={0.7} gridRef={gridRef} />
+      <MovingTrafficCar id="dyn_taxi" file="ec3_taxi.glb" axis="z" laneCoord={-4.2} centerOffset={-80} range={140} speed={0.22} phase={0} gridRef={gridRef} />
+      <MovingTrafficCar id="dyn_scifi" file="ec_scifi_car.glb" axis="z" laneCoord={4.2} centerOffset={-80} range={140} speed={0.24} phase={2.2} gridRef={gridRef} />
+      <MovingTrafficCar id="dyn_tesla" file="ec4_tesla.glb" axis="x" laneCoord={-63.5} centerOffset={0} range={180} speed={0.18} phase={1.1} gridRef={gridRef} />
+      <MovingTrafficCar id="dyn_conv" file="ec5_convertible.glb" axis="x" laneCoord={-176.5} centerOffset={0} range={160} speed={0.2} phase={3.0} gridRef={gridRef} />
+
+      {debugColliders && <ColliderDebugOverlay grid={gridRef.current} />}
 
       {/* Friendly Citizens & Pups */}
       <WalkingGlbNpc file="ec3_couple_walk.glb" startPos={[18, 0, -110]} patrolRadius={4.5} speed={0.85} />
@@ -1161,8 +1424,8 @@ function RegionalIndiaScene({
       <group position={[28, 0, 24]}><Suspense fallback={null}><GlbModel file={isHimalaya ? "ec3_hospital.glb" : "ec2_coffee_shop.glb"} scale={1} /></Suspense></group>
       <group position={[-32, 0, 26]}><Suspense fallback={null}><GlbModel file="ec5_clock_tower.glb" scale={1} /></Suspense></group>
       <group position={[0, 0, -68]}><Suspense fallback={null}><GlbModel file="ec_fountain.glb" scale={1} /></Suspense></group>
-      <MovingTrafficCar file="ec3_taxi.glb" axis="z" laneCoord={-4.0} centerOffset={0} range={90} speed={0.25} phase={0} />
-      <MovingTrafficCar file="ec2_city_bus.glb" axis="x" laneCoord={3.8} centerOffset={0} range={90} speed={0.18} phase={1.5} />
+      <MovingTrafficCar id="reg_taxi" file="ec3_taxi.glb" axis="z" laneCoord={-4.0} centerOffset={0} range={90} speed={0.25} phase={0} />
+      <MovingTrafficCar id="reg_bus" file="ec2_city_bus.glb" axis="x" laneCoord={3.8} centerOffset={0} range={90} speed={0.18} phase={1.5} />
       {[[-14, -14], [14, -14], [-14, 14], [14, 14], [-44, -44], [44, -44]].map(([x, z], i) => (
         <group key={`rt_${i}`} position={[x, 0, z]}>
           <Suspense fallback={null}>
@@ -1183,14 +1446,28 @@ export default function EarthWorldScene(props: {
   crawlActive?: boolean;
   rideActive?: boolean;
   climbTrigger?: number;
+  debugColliders?: boolean;
+  initialPos?: [number, number];
+  insideBuilding?: EarthBuildingDef | null;
+  onExitInterior?: () => void;
+  onTriggerInteriorActivity?: (act: string) => void;
   onPosUpdate: (x: number, z: number) => void;
   onNearBuilding?: (b: EarthBuildingDef | null) => void;
+  onStreamUpdate?: (districts: string[]) => void;
   onReachObjective: (step: number) => void;
 }) {
   const isChennai = !props.activeRegionId || props.activeRegionId === "tn";
   return (
     <Canvas shadows camera={{ position: [16, 4.6, 117.2], fov: 54, near: 0.2, far: 650 }} dpr={[1, 1.5]}>
-      {isChennai ? (
+      {props.insideBuilding ? (
+        <WalkableInteriorScene
+          building={props.insideBuilding}
+          touchMove={props.touchMove}
+          touchJump={props.touchJump}
+          onExitInterior={props.onExitInterior ?? (() => {})}
+          onTriggerActivity={props.onTriggerInteriorActivity ?? (() => {})}
+        />
+      ) : isChennai ? (
         <EarthCityWorld
           touchMove={props.touchMove}
           touchJump={props.touchJump}
@@ -1199,8 +1476,11 @@ export default function EarthWorldScene(props: {
           crawlActive={Boolean(props.crawlActive)}
           rideActive={Boolean(props.rideActive)}
           climbTrigger={props.climbTrigger ?? 0}
+          debugColliders={Boolean(props.debugColliders)}
+          initialPos={props.initialPos ?? [16, 108]}
           onPosUpdate={props.onPosUpdate}
           onNearBuilding={props.onNearBuilding ?? (() => {})}
+          onStreamUpdate={props.onStreamUpdate ?? (() => {})}
           onReachObjective={props.onReachObjective}
         />
       ) : (
