@@ -795,8 +795,13 @@ function CitySchoolInteriorScene({
   return (
     <group>
       <color attach="background" args={["#0f172a"]} />
-      <ambientLight intensity={0.95} color="#fff7ed" />
-      <directionalLight position={[10, 18, 12]} intensity={1.1} color="#ffffff" />
+      <ambientLight intensity={0.88} color="#fff7ed" />
+      <hemisphereLight args={["#e0f2fe", "#475569", 0.55]} />
+      <directionalLight position={[10, 18, 12]} intensity={1.0} color="#ffffff" />
+      {/* Floor-aware Library beacon guiding Rex to LOSH before first meeting */}
+      {!loshMet && (
+        <ActiveObjectiveBeacon3D target={{ x: SCHOOL_LOSH_MEETING_POS[0], z: SCHOOL_LOSH_MEETING_POS[2], color: "#ec4899" }} />
+      )}
 
       {/* Ground & Upper Floor Rooms */}
       {CITY_SCHOOL_ROOMS.map((rm) => (
@@ -950,8 +955,11 @@ function TNagarMallInteriorScene({
   return (
     <group>
       <color attach="background" args={["#0b1120"]} />
-      <ambientLight intensity={1.0} color="#fffbeb" />
-      <directionalLight position={[12, 22, 10]} intensity={1.1} color="#ffffff" />
+      <ambientLight intensity={0.92} color="#fffbeb" />
+      <hemisphereLight args={["#fef3c7", "#334155", 0.55]} />
+      <directionalLight position={[12, 22, 10]} intensity={1.05} color="#ffffff" />
+      {/* Escalator guidance marker on Ground Floor leading upward to 1F/2F Food Court */}
+      <ActiveObjectiveBeacon3D target={{ x: 13.9, z: 5.4, color: "#38bdf8" }} />
 
       {/* 3 Walkable Floors */}
       {[0, 1, 2].map((fl) => (
@@ -2333,7 +2341,12 @@ export default function EarthWorldScene(props: {
 }) {
   const isChennai = !props.activeRegionId || props.activeRegionId === "tn";
   return (
-    <Canvas shadows camera={{ position: [16, 4.6, 117.2], fov: 54, near: 0.2, far: 650 }} dpr={[1, 1.5]}>
+    <Canvas
+      shadows
+      camera={{ position: [16, 4.6, 117.2], fov: 54, near: 0.2, far: 650 }}
+      dpr={[1, 1.5]}
+      gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.04 }}
+    >
       {props.insideBuilding?.id === "school" ? (
         <CitySchoolInteriorScene
           touchMove={props.touchMove}

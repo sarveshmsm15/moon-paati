@@ -43,6 +43,7 @@ import {
   computeCompassBearing,
   createCityFoodOrder,
   createInitialSyncedBus,
+  detectQualityProfile,
   evaluateMissionEligibility,
   evaluateUnlockedAchievements,
   exitCityBus,
@@ -492,9 +493,15 @@ export default function EarthStoryPage() {
     } catch {
       // ignore
     }
-    // Set sensible mobile quality default automatically
-    if (typeof window !== "undefined" && window.innerWidth < 768) {
-      setSimWeather((w) => ({ ...w, quality: "low" }));
+    // Capability-aware quality profile (CPU cores + deviceMemory + viewport width)
+    if (typeof window !== "undefined") {
+      const nav = navigator as Navigator & { deviceMemory?: number };
+      const quality = detectQualityProfile({
+        viewportWidth: window.innerWidth,
+        hardwareConcurrency: nav.hardwareConcurrency,
+        deviceMemoryGb: nav.deviceMemory,
+      });
+      setSimWeather((w) => ({ ...w, quality }));
     }
     // Enable dev-only simulation debug panel only on explicit ?debug=1 or dev mode F9
     if (typeof window !== "undefined" && window.location.search.includes("debug=1")) {
@@ -1230,7 +1237,7 @@ export default function EarthStoryPage() {
       )}
 
       {/* Compact Touch D-Pad + Jump for Mobile */}
-      <div className="fixed bottom-3 left-3 z-20 flex sm:hidden items-center gap-1.5">
+      <div className="fixed bottom-3 left-3 z-20 flex sm:hidden items-center gap-2 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
         <button type="button" onPointerDown={() => setTouchMove({ x: -1, z: 0 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} className="w-10 h-10 rounded-full bg-black/60 text-white font-bold">◀</button>
         <div className="flex flex-col gap-1.5">
           <button type="button" onPointerDown={() => setTouchMove({ x: 0, z: -1 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} className="w-10 h-10 rounded-full bg-black/60 text-white font-bold">▲</button>
@@ -1239,7 +1246,7 @@ export default function EarthStoryPage() {
         <button type="button" onPointerDown={() => setTouchMove({ x: 1, z: 0 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} className="w-10 h-10 rounded-full bg-black/60 text-white font-bold">▶</button>
       </div>
       {/* Action Controls Bar (Crawl, Ride Auto-Rickshaw, Climb Shop & Enter Building) */}
-      <div className="fixed bottom-4 right-4 z-20 flex flex-wrap items-center justify-end gap-2">
+      <div className="fixed bottom-4 right-4 z-20 flex flex-wrap items-center justify-end gap-2 pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)]">
         {nearBuilding && !insideBuilding && (
           <>
             <button
