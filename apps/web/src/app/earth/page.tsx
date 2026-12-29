@@ -9,9 +9,12 @@ import {
   CHENNAI_DISTRICTS_12,
   INDIA_FESTIVALS,
   INDIA_REGIONS_36,
+  INDIA_STATE_BORDER_PATHS,
+  INITIAL_SCHOOL_STORY_FLAGS,
   REX_LOSH_COMMANDS,
   type IndiaRegionDef,
   type IndiaZone,
+  type SchoolStoryFlags,
 } from "@moon-paati/game-core";
 import { Award, ArrowRight, Globe2, Heart, MapPin, Rocket, Sparkles, Users, X } from "lucide-react";
 
@@ -36,6 +39,7 @@ export default function EarthStoryPage() {
   const [savedOutdoorPos, setSavedOutdoorPos] = useState<[number, number]>([16, 108]);
   const [debugColliders, setDebugColliders] = useState(false);
   const [streamedCount, setStreamedCount] = useState(2);
+  const [schoolFlags, setSchoolFlags] = useState<SchoolStoryFlags>(INITIAL_SCHOOL_STORY_FLAGS);
   const [launcherCountdown, setLauncherCountdown] = useState<number | null>(null);
 
   // Morning Routine at Rex's Adyar Home
@@ -77,12 +81,13 @@ export default function EarthStoryPage() {
     try {
       const saved = JSON.parse(
         localStorage.getItem("moonpaati_earth_rex_v1") ??
-          localStorage.getItem("moonpaati_earth_losh_v1") ??
-          "null"
+        localStorage.getItem("moonpaati_earth_losh_v1") ??
+        "null"
       );
       if (saved?.step) setStep(saved.step);
       if (saved?.certEarned) setCertEarned(true);
       if (saved?.relationship) setRelationship(saved.relationship);
+      if (saved?.schoolFlags) setSchoolFlags(saved.schoolFlags);
     } catch {
       // ignore
     }
@@ -142,11 +147,16 @@ export default function EarthStoryPage() {
                     ? "Central Metro & Park"
                     : "Anna Salai • Mylapore";
 
-  const persistProgress = (nextStep: number, earned: boolean, rel = relationship) => {
+  const persistProgress = (
+    nextStep: number,
+    earned: boolean,
+    rel = relationship,
+    flags = schoolFlags
+  ) => {
     try {
       localStorage.setItem(
         "moonpaati_earth_rex_v1",
-        JSON.stringify({ step: nextStep, certEarned: earned, relationship: rel })
+        JSON.stringify({ step: nextStep, certEarned: earned, relationship: rel, schoolFlags: flags })
       );
     } catch {
       // ignore
@@ -232,6 +242,7 @@ export default function EarthStoryPage() {
         touchJump={touchJump}
         activeStep={step}
         loshFollowing={loshFollowing}
+        loshMet={schoolFlags.loshFirstMeetingCompleted}
         activeRegionId={activeRegionId}
         crawlActive={crawlActive}
         rideActive={rideActive}
@@ -240,6 +251,24 @@ export default function EarthStoryPage() {
         initialPos={savedOutdoorPos}
         insideBuilding={insideBuilding}
         onExitInterior={() => setInsideBuilding(null)}
+        onMeetLoshInSchool={() => {
+          if (schoolFlags.loshFirstMeetingCompleted) return;
+          const nextFlags: SchoolStoryFlags = {
+            citySchoolVisited: true,
+            loshFirstMeetingCompleted: true,
+            schoolIntroductionCompleted: true,
+          };
+          setSchoolFlags(nextFlags);
+          const nextStep = Math.max(step, 3);
+          setStep(nextStep);
+          persistProgress(nextStep, certEarned, relationship, nextFlags);
+          setDialogue({
+            speaker: "LOSH",
+            title: "First Meeting — City School Library",
+            text: "Hey Rex! I saw you reading the Space Atlas! I'm LOSH — want to team up for the aerospace project?",
+            stepNum: 2,
+          });
+        }}
         onTriggerInteriorActivity={(act) =>
           setDialogue({
             speaker: step >= 3 && loshFollowing ? "REX & LOSH" : "REX",
@@ -388,9 +417,8 @@ export default function EarthStoryPage() {
           <button
             type="button"
             onClick={() => setLoshFollowing((f) => !f)}
-            className={`w-full py-1.5 rounded-full text-[10px] font-bold uppercase cursor-pointer ${
-              loshFollowing ? "bg-pink-500 text-white" : "bg-white/10 text-white/80"
-            }`}
+            className={`w-full py-1.5 rounded-full text-[10px] font-bold uppercase cursor-pointer ${loshFollowing ? "bg-pink-500 text-white" : "bg-white/10 text-white/80"
+              }`}
           >
             {loshFollowing ? "Walking Together ✓ (Click to Wait)" : "Invite LOSH to Walk Together"}
           </button>
@@ -418,11 +446,10 @@ export default function EarthStoryPage() {
                       stepNum: step,
                     });
                   }}
-                  className={`text-left px-3 py-2 rounded-xl border text-[11px] ${
-                    unlocked
-                      ? "bg-white/5 hover:bg-pink-500/20 border-white/15 cursor-pointer"
-                      : "bg-black/30 border-white/5 opacity-45 cursor-not-allowed"
-                  }`}
+                  className={`text-left px-3 py-2 rounded-xl border text-[11px] ${unlocked
+                    ? "bg-white/5 hover:bg-pink-500/20 border-white/15 cursor-pointer"
+                    : "bg-black/30 border-white/5 opacity-45 cursor-not-allowed"
+                    }`}
                 >
                   <div className="font-bold flex justify-between">
                     <span>{cmd.label}</span>
@@ -537,9 +564,8 @@ export default function EarthStoryPage() {
                 key={z}
                 type="button"
                 onClick={() => setZoneFilter(z)}
-                className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer whitespace-nowrap ${
-                  zoneFilter === z ? "bg-sky-500 text-black" : "bg-white/5 text-white/75"
-                }`}
+                className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer whitespace-nowrap ${zoneFilter === z ? "bg-sky-500 text-black" : "bg-white/5 text-white/75"
+                  }`}
               >
                 {z} {z === "All" ? `(${INDIA_REGIONS_36.length})` : ""}
               </button>
@@ -555,16 +581,29 @@ export default function EarthStoryPage() {
               <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
-                className="absolute inset-0 w-full h-full pointer-events-none opacity-35"
+                className="absolute inset-0 w-full h-full pointer-events-none"
               >
-                {/* Geographic India mainland & island silhouette aligned with mapX/mapY coordinates */}
-                <path
-                  d="M 33 6 L 42 7 L 45 14 L 40 20 L 45 24 L 54 31 L 66 35 L 72 30 L 76 34 L 84 31 L 92 25 L 90 36 L 86 47 L 80 46 L 74 42 L 70 46 L 63 56 L 54 64 L 47 74 L 45 86 L 39 92 L 34 86 L 30 74 L 27 62 L 22 52 L 16 46 L 23 36 L 29 24 L 31 14 Z"
-                  fill="#0ea5e9"
-                  fillOpacity="0.22"
-                  stroke="#38bdf8"
-                  strokeWidth="0.7"
-                />
+                {/* Generalized State & UT border paths aligned to INDIA_REGIONS_36 (0..100) */}
+                {INDIA_REGIONS_36.map((reg) => {
+                  const d = INDIA_STATE_BORDER_PATHS[reg.id];
+                  if (!d) return null;
+                  const isSel = selectedRegion.id === reg.id;
+                  return (
+                    <path
+                      key={`brd_${reg.id}`}
+                      d={d}
+                      fill={
+                        reg.playableFlagship
+                          ? "rgba(52,211,153,0.34)"
+                          : isSel
+                            ? "rgba(250,204,21,0.38)"
+                            : "rgba(14,165,233,0.16)"
+                      }
+                      stroke={isSel ? "#facc15" : "#38bdf8"}
+                      strokeWidth={isSel ? "0.7" : "0.35"}
+                    />
+                  );
+                })}
                 {/* Major National Highway & Rail Spine Lines */}
                 <line x1="38" y1="28" x2="44" y2="84" stroke="#facc15" strokeWidth="0.35" strokeDasharray="1.2 1.2" />
                 <line x1="20" y1="47" x2="68" y2="45" stroke="#94a3b8" strokeWidth="0.35" strokeDasharray="1.2 1.2" />
@@ -578,15 +617,14 @@ export default function EarthStoryPage() {
                     type="button"
                     onClick={() => setSelectedRegion(reg)}
                     style={{ left: `${reg.mapX}%`, top: `${reg.mapY}%` }}
-                    className={`absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-bold transition cursor-pointer ${
-                      reg.playableFlagship
-                        ? "bg-emerald-400 text-black ring-4 ring-emerald-400/35 z-20"
-                        : isSelected
-                          ? "bg-amber-400 text-black ring-4 ring-amber-400/30 z-10"
-                          : reg.kind === "ut"
-                            ? "bg-pink-500/80 text-white hover:scale-110"
-                            : "bg-sky-500/75 text-white hover:scale-110"
-                    }`}
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-bold transition cursor-pointer ${reg.playableFlagship
+                      ? "bg-emerald-400 text-black ring-4 ring-emerald-400/35 z-20"
+                      : isSelected
+                        ? "bg-amber-400 text-black ring-4 ring-amber-400/30 z-10"
+                        : reg.kind === "ut"
+                          ? "bg-pink-500/80 text-white hover:scale-110"
+                          : "bg-sky-500/75 text-white hover:scale-110"
+                      }`}
                     title={`${reg.name} (${reg.capital})`}
                   >
                     {reg.id.toUpperCase()}
@@ -710,27 +748,24 @@ export default function EarthStoryPage() {
         <button
           type="button"
           onClick={() => setDebugColliders((d) => !d)}
-          className={`px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${
-            debugColliders ? "bg-cyan-400 text-black border-cyan-300" : "bg-black/70 text-white border-white/25"
-          }`}
+          className={`px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${debugColliders ? "bg-cyan-400 text-black border-cyan-300" : "bg-black/70 text-white border-white/25"
+            }`}
         >
           Colliders (B)
         </button>
         <button
           type="button"
           onClick={() => setCrawlActive((c) => !c)}
-          className={`px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${
-            crawlActive ? "bg-amber-400 text-black border-amber-300" : "bg-black/70 text-white border-white/25"
-          }`}
+          className={`px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${crawlActive ? "bg-amber-400 text-black border-amber-300" : "bg-black/70 text-white border-white/25"
+            }`}
         >
           {crawlActive ? "Crawling (C)" : "Crawl (C)"}
         </button>
         <button
           type="button"
           onClick={() => setRideActive((r) => !r)}
-          className={`px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${
-            rideActive ? "bg-emerald-400 text-black border-emerald-300" : "bg-black/70 text-white border-white/25"
-          }`}
+          className={`px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${rideActive ? "bg-emerald-400 text-black border-emerald-300" : "bg-black/70 text-white border-white/25"
+            }`}
         >
           {rideActive ? "Riding Auto (V)" : "Ride Auto (V)"}
         </button>

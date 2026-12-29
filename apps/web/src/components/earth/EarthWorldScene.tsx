@@ -10,11 +10,25 @@ import { getAssetPath } from "@/lib/assetPath";
 import {
   CHENNAI_SIDEWALK_ZONES,
   CHENNAI_STATIC_COLLIDERS,
+  CHENNAI_TRAFFIC_INTERSECTIONS,
+  CITY_SCHOOL_ROOMS,
+  MALL_FLOOR_HEIGHT,
+  SCHOOL_EXIT_POS,
+  SCHOOL_LOSH_MEETING_POS,
+  SCHOOL_UPPER_FLOOR_Y,
   SpatialColliderGrid,
+  TNAGAR_MALL_SHOPS,
+  buildMallColliders,
+  buildSchoolColliders,
   computeStreamedDistricts,
+  computeTrafficVehicleStep,
+  getMallFloorY,
+  getSchoolFloorY,
   getSidewalkElevation,
+  getTrafficSignalState,
   resolveAxisSeparatedCollision,
   type EarthColliderDef,
+  type TrafficIntersectionDef,
 } from "@moon-paati/game-core";
 
 export interface EarthStoryObjective {
@@ -431,37 +445,94 @@ function WalkingGlbNpc({
   );
 }
 
+function TrafficSignalPole({ def }: { def: TrafficIntersectionDef }) {
+  const redRef = useRef<THREE.MeshBasicMaterial>(null);
+  const ambRef = useRef<THREE.MeshBasicMaterial>(null);
+  const grnRef = useRef<THREE.MeshBasicMaterial>(null);
+
+  useFrame(({ clock }) => {
+    const snap = getTrafficSignalState(def, clock.getElapsedTime());
+    if (redRef.current) redRef.current.color.set(snap.ns === "RED" ? "#ef4444" : "#3f1d1d");
+    if (ambRef.current) ambRef.current.color.set(snap.ns === "AMBER" ? "#facc15" : "#423a12");
+    if (grnRef.current) grnRef.current.color.set(snap.ns === "GREEN" ? "#22c55e" : "#143822");
+  });
+
+  return (
+    <group position={[def.x - 10.5, 0, def.z - def.stopOffset]}>
+      <mesh position={[0, 2.3, 0]}>
+        <cylinderGeometry args={[0.1, 0.12, 4.6, 8]} />
+        <meshStandardMaterial color="#1e293b" />
+      </mesh>
+      <mesh position={[0, 4.2, 0]}>
+        <boxGeometry args={[0.38, 1.15, 0.36]} />
+        <meshStandardMaterial color="#0f172a" />
+      </mesh>
+      <mesh position={[0, 4.55, 0.19]}>
+        <sphereGeometry args={[0.1, 8, 8]} />
+        <meshBasicMaterial ref={redRef} color="#ef4444" />
+      </mesh>
+      <mesh position={[0, 4.2, 0.19]}>
+        <sphereGeometry args={[0.1, 8, 8]} />
+        <meshBasicMaterial ref={ambRef} color="#423a12" />
+      </mesh>
+      <mesh position={[0, 3.85, 0.19]}>
+        <sphereGeometry args={[0.1, 8, 8]} />
+        <meshBasicMaterial ref={grnRef} color="#22c55e" />
+      </mesh>
+    </group>
+  );
+}
+
 function MovingTrafficCar({
   id,
   file,
   axis,
   laneCoord,
-  centerOffset = 0,
-  range,
-  speed,
-  phase = 0,
+  startPos = 0,
+  dir = 1,
+  minBound = -260,
+  maxBound = 160,
+  maxSpeed = 12,
   gridRef,
+  intersections = CHENNAI_TRAFFIC_INTERSECTIONS,
 }: {
   id: string;
   file: string;
   axis: "x" | "z";
   laneCoord: number;
-  centerOffset?: number;
-  range: number;
-  speed: number;
-  phase?: number;
+  startPos?: number;
+  dir?: 1 | -1;
+  minBound?: number;
+  maxBound?: number;
+  maxSpeed?: number;
   gridRef?: React.MutableRefObject<SpatialColliderGrid>;
+  intersections?: TrafficIntersectionDef[];
 }) {
   const ref = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
+  const stateRef = useRef({ pos: startPos, speed: maxSpeed * 0.5, dir });
+
+  useFrame(({ clock }, delta) => {
     if (!ref.current) return;
-    const t = clock.getElapsedTime() * speed + phase;
-    const pos = centerOffset + Math.sin(t) * range;
-    const dir = Math.cos(t) >= 0 ? 1 : -1;
-    const cx = axis === "z" ? laneCoord : pos;
-    const cz = axis === "z" ? pos : laneCoord;
+    const { next } = computeTrafficVehicleStep({
+      vehicle: stateRef.current,
+      dt: Math.min(delta, 0.05),
+      maxSpeed,
+      accel: 5.5,
+      decel: 7.5,
+      minBound,
+      maxBound,
+      axis: axis === "z" ? "ns" : "ew",
+      intersections,
+      elapsedSec: clock.getElapsedTime(),
+    });
+    stateRef.current = next;
+
+    const cx = axis === "z" ? laneCoord : next.pos;
+    const cz = axis === "z" ? next.pos : laneCoord;
     ref.current.position.set(cx, 0, cz);
-    ref.current.rotation.y = axis === "z" ? (dir > 0 ? 0 : Math.PI) : dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+    ref.current.rotation.y =
+      axis === "z" ? (next.dir > 0 ? 0 : Math.PI) : next.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+
     if (gridRef?.current) {
       gridRef.current.updateDynamic({
         id,
@@ -526,6 +597,291 @@ function ColliderDebugOverlay({ grid }: { grid: SpatialColliderGrid }) {
           </mesh>
         );
       })}
+    </group>
+  );
+}
+
+function CitySchoolInteriorScene({
+  touchMove,
+  loshMet,
+  onMeetLosh,
+  onExitInterior,
+  onRoomEvent,
+}: {
+  touchMove: { x: number; z: number };
+  loshMet: boolean;
+  onMeetLosh: () => void;
+  onExitInterior: () => void;
+  onRoomEvent: (title: string, text: string) => void;
+}) {
+  const { camera } = useThree();
+  const keys = useRef<Record<string, boolean>>({});
+  const playerRef = useRef<THREE.Group>(null);
+  const posRef = useRef(new THREE.Vector3(0, 0, 7.6));
+  const rotYRef = useRef(Math.PI);
+  const [animMoving, setAnimMoving] = React.useState(false);
+  const isMovingRef = useRef(false);
+  const metTriggeredRef = useRef(loshMet);
+  const loshGltf = useGLTF(getAssetPath("/models/ec_losh_girl.glb"));
+  const loshClone = useMemo(() => loshGltf.scene.clone(true), [loshGltf.scene]);
+
+  const schoolGrid = useMemo(() => {
+    const g = new SpatialColliderGrid(10);
+    for (const c of buildSchoolColliders()) g.register(c);
+    return g;
+  }, []);
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = true; };
+    const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+  }, []);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const k = keys.current;
+    let mx = touchMove.x;
+    let mz = touchMove.z;
+    if (k["w"] || k["arrowup"]) mz -= 1;
+    if (k["s"] || k["arrowdown"]) mz += 1;
+    if (k["a"] || k["arrowleft"]) mx -= 1;
+    if (k["d"] || k["arrowright"]) mx += 1;
+
+    const moving = Math.abs(mx) > 0.05 || Math.abs(mz) > 0.05;
+    if (moving !== isMovingRef.current) {
+      isMovingRef.current = moving;
+      setAnimMoving(moving);
+    }
+    if (moving) {
+      const v = new THREE.Vector3(mx, 0, mz).normalize();
+      const nx = posRef.current.x + v.x * 7.2 * dt;
+      const nz = posRef.current.z + v.z * 7.2 * dt;
+      const res = resolveAxisSeparatedCollision(posRef.current.x, posRef.current.z, nx, nz, 0.5, schoolGrid);
+      posRef.current.x = res.x;
+      posRef.current.z = res.z;
+      posRef.current.y = getSchoolFloorY(res.x, res.z, posRef.current.y);
+      rotYRef.current = Math.atan2(v.x, v.z);
+    }
+    if (playerRef.current) {
+      playerRef.current.position.copy(posRef.current);
+      playerRef.current.rotation.y = rotYRef.current;
+    }
+    camera.position.lerp(
+      new THREE.Vector3(posRef.current.x, posRef.current.y + 4.8, posRef.current.z + 7.5),
+      1 - Math.exp(-8 * dt)
+    );
+    camera.lookAt(posRef.current.x, posRef.current.y + 1.2, posRef.current.z);
+
+    if (
+      !metTriggeredRef.current &&
+      posRef.current.y < 1.5 &&
+      Math.hypot(posRef.current.x - SCHOOL_LOSH_MEETING_POS[0], posRef.current.z - SCHOOL_LOSH_MEETING_POS[2]) < 3.4
+    ) {
+      metTriggeredRef.current = true;
+      onMeetLosh();
+    }
+
+    if (posRef.current.y < 1.0 && Math.hypot(posRef.current.x - SCHOOL_EXIT_POS[0], posRef.current.z - SCHOOL_EXIT_POS[1]) < 1.4) {
+      onExitInterior();
+    }
+
+    if (k["e"]) {
+      for (const rm of CITY_SCHOOL_ROOMS) {
+        if (!rm.activityText) continue;
+        const floorY = rm.floor * SCHOOL_UPPER_FLOOR_Y;
+        if (Math.abs(posRef.current.y - floorY) < 1.2 && Math.hypot(posRef.current.x - rm.x, posRef.current.z - rm.z) < 4.0) {
+          onRoomEvent(rm.name, rm.activityText);
+          k["e"] = false;
+          break;
+        }
+      }
+    }
+  });
+
+  return (
+    <group>
+      <color attach="background" args={["#0f172a"]} />
+      <ambientLight intensity={0.95} color="#fff7ed" />
+      <directionalLight position={[10, 18, 12]} intensity={1.1} color="#ffffff" />
+
+      {/* Ground & Upper Floor Rooms */}
+      {CITY_SCHOOL_ROOMS.map((rm) => (
+        <mesh
+          key={rm.id}
+          position={[rm.x, rm.floor * SCHOOL_UPPER_FLOOR_Y, rm.z]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          receiveShadow
+        >
+          <planeGeometry args={[rm.w, rm.d]} />
+          <meshStandardMaterial color={rm.color} roughness={0.85} />
+        </mesh>
+      ))}
+      {/* Staircase Ramp (East side: x=14.5, z=4.8 -> -3.2) */}
+      <mesh position={[14.5, SCHOOL_UPPER_FLOOR_Y * 0.5, 0.8]} rotation={[Math.atan2(SCHOOL_UPPER_FLOOR_Y, 8.0), 0, 0]}>
+        <boxGeometry args={[3.2, 0.25, 8.8]} />
+        <meshStandardMaterial color="#94a3b8" roughness={0.75} />
+      </mesh>
+      {/* Classroom Desks & Blackboards */}
+      {[-9.5, 0].map((cx) => (
+        <group key={`cls_${cx}`} position={[cx, 0, -9.3]}>
+          <mesh position={[0, 0.5, 0]}><boxGeometry args={[2.6, 0.9, 1.0]} /><meshStandardMaterial color="#92400e" /></mesh>
+          <mesh position={[0, 1.9, -1.2]}><boxGeometry args={[4.6, 1.6, 0.15]} /><meshStandardMaterial color="#14532d" /></mesh>
+        </group>
+      ))}
+      {/* Library Bookshelf */}
+      <mesh position={[-18.1, 1.1, 0]}><boxGeometry args={[1.2, 2.2, 8.8]} /><meshStandardMaterial color="#78350f" /></mesh>
+      {/* Exit Doorway Mat */}
+      <mesh position={[SCHOOL_EXIT_POS[0], 0.03, SCHOOL_EXIT_POS[1]]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[2.6, 1.4]} />
+        <meshBasicMaterial color="#22c55e" />
+      </mesh>
+
+      {/* LOSH at School Library Meeting Point */}
+      <group position={SCHOOL_LOSH_MEETING_POS} rotation={[0, Math.PI * 0.5, 0]}>
+        <primitive object={loshClone} />
+      </group>
+
+      <group ref={playerRef} position={[0, 0, 7.6]}>
+        <Suspense fallback={null}>
+          <RexHumanController isMoving={animMoving} isSprinting={false} isJumping={false} isCrawling={false} isRiding={false} />
+        </Suspense>
+      </group>
+    </group>
+  );
+}
+
+function TNagarMallInteriorScene({
+  touchMove,
+  onExitInterior,
+  onShopInteract,
+}: {
+  touchMove: { x: number; z: number };
+  onExitInterior: () => void;
+  onShopInteract: (shopName: string, desc: string) => void;
+}) {
+  const { camera } = useThree();
+  const keys = useRef<Record<string, boolean>>({});
+  const playerRef = useRef<THREE.Group>(null);
+  const posRef = useRef(new THREE.Vector3(0, 0, 7.8));
+  const rotYRef = useRef(Math.PI);
+  const [animMoving, setAnimMoving] = React.useState(false);
+  const isMovingRef = useRef(false);
+
+  const mallGrid = useMemo(() => {
+    const g = new SpatialColliderGrid(10);
+    for (const c of buildMallColliders()) g.register(c);
+    return g;
+  }, []);
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = true; };
+    const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+  }, []);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const k = keys.current;
+    let mx = touchMove.x;
+    let mz = touchMove.z;
+    if (k["w"] || k["arrowup"]) mz -= 1;
+    if (k["s"] || k["arrowdown"]) mz += 1;
+    if (k["a"] || k["arrowleft"]) mx -= 1;
+    if (k["d"] || k["arrowright"]) mx += 1;
+
+    const moving = Math.abs(mx) > 0.05 || Math.abs(mz) > 0.05;
+    if (moving !== isMovingRef.current) {
+      isMovingRef.current = moving;
+      setAnimMoving(moving);
+    }
+    if (moving) {
+      const v = new THREE.Vector3(mx, 0, mz).normalize();
+      const nx = posRef.current.x + v.x * 7.5 * dt;
+      const nz = posRef.current.z + v.z * 7.5 * dt;
+      const res = resolveAxisSeparatedCollision(posRef.current.x, posRef.current.z, nx, nz, 0.5, mallGrid);
+      posRef.current.x = res.x;
+      posRef.current.z = res.z;
+      posRef.current.y = getMallFloorY(res.x, res.z, posRef.current.y);
+      rotYRef.current = Math.atan2(v.x, v.z);
+    }
+    if (playerRef.current) {
+      playerRef.current.position.copy(posRef.current);
+      playerRef.current.rotation.y = rotYRef.current;
+    }
+    camera.position.lerp(
+      new THREE.Vector3(posRef.current.x, posRef.current.y + 4.8, posRef.current.z + 7.6),
+      1 - Math.exp(-8 * dt)
+    );
+    camera.lookAt(posRef.current.x, posRef.current.y + 1.2, posRef.current.z);
+
+    if (posRef.current.y < 1.0 && Math.hypot(posRef.current.x, posRef.current.z - 9.2) < 1.5) {
+      onExitInterior();
+    }
+    if (k["e"]) {
+      for (const shop of TNAGAR_MALL_SHOPS) {
+        const floorY = shop.floor * MALL_FLOOR_HEIGHT;
+        if (Math.abs(posRef.current.y - floorY) < 1.2 && Math.hypot(posRef.current.x - shop.x, posRef.current.z - shop.z) < 4.5) {
+          onShopInteract(shop.name, shop.description);
+          k["e"] = false;
+          break;
+        }
+      }
+    }
+  });
+
+  return (
+    <group>
+      <color attach="background" args={["#0b1120"]} />
+      <ambientLight intensity={1.0} color="#fffbeb" />
+      <directionalLight position={[12, 22, 10]} intensity={1.1} color="#ffffff" />
+
+      {/* 3 Walkable Floors */}
+      {[0, 1, 2].map((fl) => (
+        <mesh key={`mfl_${fl}`} position={[0, fl * MALL_FLOOR_HEIGHT, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[32, 21]} />
+          <meshStandardMaterial color={fl === 0 ? "#f1f5f9" : fl === 1 ? "#e2e8f0" : "#fef3c7"} roughness={0.6} />
+        </mesh>
+      ))}
+      {/* Escalator Ramp 1 (East: GF -> 1F) */}
+      <mesh position={[13.9, MALL_FLOOR_HEIGHT * 0.5, 1.5]} rotation={[Math.atan2(MALL_FLOOR_HEIGHT, 9.0), 0, 0]}>
+        <boxGeometry args={[3.0, 0.25, 9.8]} />
+        <meshStandardMaterial color="#38bdf8" roughness={0.4} metalness={0.5} />
+      </mesh>
+      {/* Escalator Ramp 2 (West: 1F -> 2F Food Court) */}
+      <mesh position={[-13.9, MALL_FLOOR_HEIGHT * 1.5, 1.5]} rotation={[-Math.atan2(MALL_FLOOR_HEIGHT, 9.0), 0, 0]}>
+        <boxGeometry args={[3.0, 0.25, 9.8]} />
+        <meshStandardMaterial color="#f59e0b" roughness={0.4} metalness={0.5} />
+      </mesh>
+      {/* Shopfronts across all 3 floors */}
+      {TNAGAR_MALL_SHOPS.map((s) => (
+        <group key={s.id} position={[s.x, s.floor * MALL_FLOOR_HEIGHT, s.z]}>
+          <mesh position={[0, 1.2, 0]}>
+            <boxGeometry args={[4.4, 2.4, 2.6]} />
+            <meshStandardMaterial color={s.color} roughness={0.55} />
+          </mesh>
+        </group>
+      ))}
+      {/* Exit Mat */}
+      <mesh position={[0, 0.03, 9.2]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[2.8, 1.4]} />
+        <meshBasicMaterial color="#22c55e" />
+      </mesh>
+
+      <group ref={playerRef} position={[0, 0, 7.8]}>
+        <Suspense fallback={null}>
+          <RexHumanController isMoving={animMoving} isSprinting={false} isJumping={false} isCrawling={false} isRiding={false} />
+        </Suspense>
+      </group>
     </group>
   );
 }
@@ -1017,14 +1373,9 @@ function EarthCityWorld({
         <planeGeometry args={[5.5, 48]} />
         <meshStandardMaterial color="#334155" roughness={0.86} />
       </mesh>
-      {/* Traffic Signals at Anna Salai Intersections (South Ring Z=75 & School Rd Z=-60) */}
-      {[[-10.5, 68], [10.5, -53]].map(([sx, sz], i) => (
-        <group key={`sig_${i}`} position={[sx, 0, sz]}>
-          <mesh position={[0, 2.2, 0]}><cylinderGeometry args={[0.1, 0.12, 4.4, 8]} /><meshStandardMaterial color="#1e293b" /></mesh>
-          <mesh position={[0, 4.1, 0]}><boxGeometry args={[0.35, 0.9, 0.35]} /><meshStandardMaterial color="#0f172a" /></mesh>
-          <mesh position={[0, 4.35, 0.18]}><sphereGeometry args={[0.09, 8, 8]} /><meshBasicMaterial color="#ef4444" /></mesh>
-          <mesh position={[0, 3.85, 0.18]}><sphereGeometry args={[0.09, 8, 8]} /><meshBasicMaterial color="#22c55e" /></mesh>
-        </group>
+      {/* Live Signal-Controlled Traffic Lights at Anna Salai Intersections */}
+      {CHENNAI_TRAFFIC_INTERSECTIONS.map((intr) => (
+        <TrafficSignalPole key={intr.id} def={intr} />
       ))}
       {/* South Ring Road (Z=75) */}
       <mesh position={[0, 0.02, 75]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -1220,12 +1571,12 @@ function EarthCityWorld({
         <meshStandardMaterial color="#334155" roughness={0.85} />
       </mesh>
 
-      {/* Moving Indian Left-Side Traffic (incl. Auto-Rickshaw!) with Dynamic Colliders */}
-      <MovingTrafficCar id="dyn_auto" file="in_auto_rickshaw.glb" axis="z" laneCoord={-4.0} centerOffset={-40} range={130} speed={0.26} phase={0.7} gridRef={gridRef} />
-      <MovingTrafficCar id="dyn_taxi" file="ec3_taxi.glb" axis="z" laneCoord={-4.2} centerOffset={-80} range={140} speed={0.22} phase={0} gridRef={gridRef} />
-      <MovingTrafficCar id="dyn_scifi" file="ec_scifi_car.glb" axis="z" laneCoord={4.2} centerOffset={-80} range={140} speed={0.24} phase={2.2} gridRef={gridRef} />
-      <MovingTrafficCar id="dyn_tesla" file="ec4_tesla.glb" axis="x" laneCoord={-63.5} centerOffset={0} range={180} speed={0.18} phase={1.1} gridRef={gridRef} />
-      <MovingTrafficCar id="dyn_conv" file="ec5_convertible.glb" axis="x" laneCoord={-176.5} centerOffset={0} range={160} speed={0.2} phase={3.0} gridRef={gridRef} />
+      {/* Moving Indian Left-Side Traffic obeying live Traffic Signals & Queue Spacing */}
+      <MovingTrafficCar id="dyn_auto" file="in_auto_rickshaw.glb" axis="z" laneCoord={-4.0} startPos={95} dir={-1} minBound={-360} maxBound={160} maxSpeed={10.5} gridRef={gridRef} />
+      <MovingTrafficCar id="dyn_taxi" file="ec3_taxi.glb" axis="z" laneCoord={-4.2} startPos={-20} dir={-1} minBound={-360} maxBound={160} maxSpeed={12.0} gridRef={gridRef} />
+      <MovingTrafficCar id="dyn_scifi" file="ec_scifi_car.glb" axis="z" laneCoord={4.2} startPos={-140} dir={1} minBound={-360} maxBound={160} maxSpeed={13.0} gridRef={gridRef} />
+      <MovingTrafficCar id="dyn_tesla" file="ec4_tesla.glb" axis="x" laneCoord={-63.5} startPos={-140} dir={1} minBound={-240} maxBound={200} maxSpeed={11.5} gridRef={gridRef} />
+      <MovingTrafficCar id="dyn_conv" file="ec5_convertible.glb" axis="x" laneCoord={-176.5} startPos={120} dir={-1} minBound={-240} maxBound={200} maxSpeed={11.0} gridRef={gridRef} />
 
       {debugColliders && <ColliderDebugOverlay grid={gridRef.current} />}
 
@@ -1424,8 +1775,8 @@ function RegionalIndiaScene({
       <group position={[28, 0, 24]}><Suspense fallback={null}><GlbModel file={isHimalaya ? "ec3_hospital.glb" : "ec2_coffee_shop.glb"} scale={1} /></Suspense></group>
       <group position={[-32, 0, 26]}><Suspense fallback={null}><GlbModel file="ec5_clock_tower.glb" scale={1} /></Suspense></group>
       <group position={[0, 0, -68]}><Suspense fallback={null}><GlbModel file="ec_fountain.glb" scale={1} /></Suspense></group>
-      <MovingTrafficCar id="reg_taxi" file="ec3_taxi.glb" axis="z" laneCoord={-4.0} centerOffset={0} range={90} speed={0.25} phase={0} />
-      <MovingTrafficCar id="reg_bus" file="ec2_city_bus.glb" axis="x" laneCoord={3.8} centerOffset={0} range={90} speed={0.18} phase={1.5} />
+      <MovingTrafficCar id="reg_taxi" file="ec3_taxi.glb" axis="z" laneCoord={-4.0} startPos={-60} dir={1} minBound={-120} maxBound={120} maxSpeed={10} intersections={[]} />
+      <MovingTrafficCar id="reg_bus" file="ec2_city_bus.glb" axis="x" laneCoord={3.8} startPos={40} dir={-1} minBound={-120} maxBound={120} maxSpeed={9} intersections={[]} />
       {[[-14, -14], [14, -14], [-14, 14], [14, 14], [-44, -44], [44, -44]].map(([x, z], i) => (
         <group key={`rt_${i}`} position={[x, 0, z]}>
           <Suspense fallback={null}>
@@ -1442,6 +1793,7 @@ export default function EarthWorldScene(props: {
   touchJump: boolean;
   activeStep: number;
   loshFollowing: boolean;
+  loshMet?: boolean;
   activeRegionId?: string;
   crawlActive?: boolean;
   rideActive?: boolean;
@@ -1450,6 +1802,7 @@ export default function EarthWorldScene(props: {
   initialPos?: [number, number];
   insideBuilding?: EarthBuildingDef | null;
   onExitInterior?: () => void;
+  onMeetLoshInSchool?: () => void;
   onTriggerInteriorActivity?: (act: string) => void;
   onPosUpdate: (x: number, z: number) => void;
   onNearBuilding?: (b: EarthBuildingDef | null) => void;
@@ -1459,13 +1812,27 @@ export default function EarthWorldScene(props: {
   const isChennai = !props.activeRegionId || props.activeRegionId === "tn";
   return (
     <Canvas shadows camera={{ position: [16, 4.6, 117.2], fov: 54, near: 0.2, far: 650 }} dpr={[1, 1.5]}>
-      {props.insideBuilding ? (
+      {props.insideBuilding?.id === "school" ? (
+        <CitySchoolInteriorScene
+          touchMove={props.touchMove}
+          loshMet={Boolean(props.loshMet)}
+          onMeetLosh={props.onMeetLoshInSchool ?? (() => {})}
+          onExitInterior={props.onExitInterior ?? (() => {})}
+          onRoomEvent={(title, text) => props.onTriggerInteriorActivity?.(`${title}: ${text}`)}
+        />
+      ) : props.insideBuilding?.id === "mall" ? (
+        <TNagarMallInteriorScene
+          touchMove={props.touchMove}
+          onExitInterior={props.onExitInterior ?? (() => {})}
+          onShopInteract={(shopName, desc) => props.onTriggerInteriorActivity?.(`${shopName} — ${desc}`)}
+        />
+      ) : props.insideBuilding ? (
         <WalkableInteriorScene
           building={props.insideBuilding}
           touchMove={props.touchMove}
           touchJump={props.touchJump}
-          onExitInterior={props.onExitInterior ?? (() => {})}
-          onTriggerActivity={props.onTriggerInteriorActivity ?? (() => {})}
+          onExitInterior={props.onExitInterior ?? (() => { })}
+          onTriggerActivity={props.onTriggerInteriorActivity ?? (() => { })}
         />
       ) : isChennai ? (
         <EarthCityWorld
@@ -1479,8 +1846,8 @@ export default function EarthWorldScene(props: {
           debugColliders={Boolean(props.debugColliders)}
           initialPos={props.initialPos ?? [16, 108]}
           onPosUpdate={props.onPosUpdate}
-          onNearBuilding={props.onNearBuilding ?? (() => {})}
-          onStreamUpdate={props.onStreamUpdate ?? (() => {})}
+          onNearBuilding={props.onNearBuilding ?? (() => { })}
+          onStreamUpdate={props.onStreamUpdate ?? (() => { })}
           onReachObjective={props.onReachObjective}
         />
       ) : (

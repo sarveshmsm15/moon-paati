@@ -550,3 +550,4 @@ export * from "./wildarion";
 export * from "./spaceExpansion";
 export * from "./indiaWorld";
 export * from "./earthCollision";
+export * from "./phase13c";
