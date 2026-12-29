@@ -7,8 +7,13 @@ import { useRouter } from "next/navigation";
 import { EARTH_STORY_OBJECTIVES, type EarthBuildingDef } from "@/components/earth/EarthWorldScene";
 import {
   ANNA_SALAI_BUS_STOPS,
+  CHENNAI_ACHIEVEMENTS,
   CHENNAI_BUSINESSES,
+  CHENNAI_CAMPAIGN_MISSIONS,
+  CHENNAI_DISCOVERIES,
   CHENNAI_DISTRICTS_12,
+  CHENNAI_NPC_DIALOGUES,
+  CHENNAI_STORY_CHAPTERS,
   CHENNAI_WEATHER_PRESETS,
   CITY_ACTIVITY_STORAGE_KEY,
   CITY_MENU_ITEMS,
@@ -22,24 +27,31 @@ import {
   INDIA_NE10M_CENTROIDS,
   INDIA_REGIONS_36,
   INDIA_STATE_BORDER_PATHS,
+  INITIAL_CHENNAI_JOURNAL,
   INITIAL_CITY_ACTIVITIES,
   INITIAL_SCHOOL_STORY_FLAGS,
   INITIAL_WEATHER_STATE,
   INITIAL_WORLD_CLOCK,
+  JOURNAL_STORAGE_KEY,
   REX_LOSH_COMMANDS,
   advanceCityOrders,
   boardCityBus,
+  checkProximityDiscoveries,
   claimSeat,
   collectCityFoodOrder,
   createCityFoodOrder,
   createInitialSyncedBus,
   evaluateMissionEligibility,
+  evaluateUnlockedAchievements,
   exitCityBus,
   formatWorldTime,
   getBusinessState,
+  getMissionStatus,
   getTrafficDensityMultiplier,
+  isMultiplayerEnabled,
   migratePersistedCityActivities,
   migratePersistedCitySim,
+  migratePersistedJournal,
   releasePlayerSeats,
   resolveAmbienceZone,
   setCityBusDestination,
@@ -52,6 +64,7 @@ import {
   type FoodOrderRecord,
   type IndiaRegionDef,
   type IndiaZone,
+  type PersistedChennaiJournal,
   type PersistedCityActivities,
   type SchoolStoryFlags,
   type SyncedBusState,
@@ -63,7 +76,7 @@ import { cityAmbience } from "@/lib/cityAmbience";
 import { CityMultiplayerClient, type MpConnectionState } from "@/lib/cityMultiplayerClient";
 import type { CitySyncSnapshot } from "@moon-paati/game-core";
 import type { RemotePlayerState } from "@moon-paati/shared-types";
-import { Award, ArrowRight, Bus, Coffee, Globe2, Heart, MapPin, Rocket, Sparkles, Users, Volume2, VolumeX, Wifi, WifiOff, X } from "lucide-react";
+import { Award, ArrowRight, BookOpen, Bus, Coffee, Globe2, Heart, MapPin, Rocket, Sparkles, Users, Volume2, VolumeX, Wifi, WifiOff, X } from "lucide-react";
 
 const EarthWorldScene = dynamic(() => import("@/components/earth/EarthWorldScene"), {
   ssr: false,
@@ -123,6 +136,14 @@ export default function EarthStoryPage() {
     (p) => p.playerId === SOLO_PLAYER_ID || p.playerId === localPlayerIdRef.current
   );
 
+  // Phase 13I: Feature-gated multiplayer (default false -> Coming Soon) + Exploration Journal
+  const mpEnabled = useMemo(() => isMultiplayerEnabled(), []);
+  const [showJournal, setShowJournal] = useState(false);
+  const [journalTab, setJournalTab] = useState<"chapters" | "discoveries" | "npcs" | "badges">("chapters");
+  const [journal, setJournal] = useState<PersistedChennaiJournal>(INITIAL_CHENNAI_JOURNAL);
+  const [discoveryToast, setDiscoveryToast] = useState<string | null>(null);
+  const [npcReplyId, setNpcReplyId] = useState<string | null>(null);
+
   const openBusinessesCount = useMemo(
     () => CHENNAI_BUSINESSES.filter((b) => getBusinessState(b, simClock.hour).isOpen).length,
     [simClock.hour]
@@ -137,8 +158,9 @@ export default function EarthStoryPage() {
     [completedDynMissions, simClock.hour, simWeather.rainIntensity]
   );
 
-  // Phase 13G: Initialize reusable CityMultiplayerClient once & clean up listeners on unmount
+  // Phase 13G/13I: Initialize CityMultiplayerClient ONLY when NEXT_PUBLIC_MULTIPLAYER_ENABLED=true
   useEffect(() => {
+    if (!mpEnabled) return;
     const client = new CityMultiplayerClient();
     mpClientRef.current = client;
     const unsubState = client.onStateChange((st, detail) => {
@@ -199,6 +221,24 @@ export default function EarthStoryPage() {
       client.disconnect();
     };
   }, []);
+
+  // Phase 13I: Load & save Chennai Exploration Journal (preserves all earlier save keys)
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(JOURNAL_STORAGE_KEY) ?? "null");
+      setJournal(migratePersistedJournal(raw));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(JOURNAL_STORAGE_KEY, JSON.stringify(journal));
+    } catch {
+      // ignore
+    }
+  }, [journal]);
 
   // Broadcast local Rex movement when in an online multiplayer room (throttled ~15Hz)
   useEffect(() => {
@@ -312,6 +352,49 @@ export default function EarthStoryPage() {
     () => INDIA_REGIONS_36.find((r) => r.id === activeRegionId) ?? INDIA_REGIONS_36[0],
     [activeRegionId]
   );
+
+  // Automatic single-award proximity discovery & rain/night exploration tracking
+  useEffect(() => {
+    if (activeRegionId !== "tn") return;
+    const hit = checkProximityDiscoveries(pos.x, pos.z, journal.discoveredIds);
+    const inRain = simWeather.rainIntensity >= 0.2 && !insideBuilding;
+    const atNight = simClock.hour >= 19 || simClock.hour < 5;
+    if (hit || (inRain && !journal.exploredInRain) || (atNight && !journal.exploredAtNight)) {
+      setJournal((prev) => {
+        const nextDisc = hit && !prev.discoveredIds.includes(hit.id)
+          ? [...prev.discoveredIds, hit.id]
+          : prev.discoveredIds;
+        const nextDist = hit && !prev.visitedDistricts.includes(hit.districtId)
+          ? [...prev.visitedDistricts, hit.districtId]
+          : prev.visitedDistricts;
+        const nextXp = prev.totalDiscoveryXp + (hit && !prev.discoveredIds.includes(hit.id) ? hit.rewardXp : 0);
+        const nextRain = prev.exploredInRain || inRain;
+        const nextNight = prev.exploredAtNight || atNight;
+        const unlocked = evaluateUnlockedAchievements({
+          discoveredIds: nextDisc,
+          visitedDistricts: nextDist,
+          completedOrdersCount: cityActivities.completedOrderIds.length,
+          busTripsCompleted: cityActivities.busTripsCompleted,
+          exploredInRain: nextRain,
+          exploredAtNight: nextNight,
+          loshMet: schoolFlags.loshFirstMeetingCompleted,
+        }).map((a) => a.id);
+        return {
+          ...prev,
+          discoveredIds: nextDisc,
+          visitedDistricts: nextDist,
+          totalDiscoveryXp: nextXp,
+          exploredInRain: nextRain,
+          exploredAtNight: nextNight,
+          unlockedAchievementIds: Array.from(new Set([...prev.unlockedAchievementIds, ...unlocked])),
+        };
+      });
+      if (hit) {
+        setDiscoveryToast(`Discovered: ${hit.name} (+${hit.rewardXp} XP)`);
+        setTimeout(() => setDiscoveryToast(null), 4000);
+      }
+    }
+  }, [pos.x, pos.z, activeRegionId, insideBuilding, simWeather.rainIntensity, simClock.hour, journal.discoveredIds, journal.exploredInRain, journal.exploredAtNight, cityActivities.completedOrderIds.length, cityActivities.busTripsCompleted, schoolFlags.loshFirstMeetingCompleted]);
 
   const [dialogue, setDialogue] = useState<{
     speaker: string;
@@ -670,13 +753,25 @@ export default function EarthStoryPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setShowMpModal(true)}
-                className={`px-2 py-0.5 rounded-full border flex items-center gap-1 cursor-pointer ${mpState === "in_room" ? "bg-emerald-500/25 text-emerald-200 border-emerald-400/40" : "bg-white/10 text-white/80 border-white/20 hover:bg-white/20"}`}
+                onClick={() => setShowJournal(true)}
+                className="px-2 py-0.5 rounded-full bg-violet-500/25 hover:bg-violet-500/40 text-violet-200 border border-violet-400/35 flex items-center gap-1 cursor-pointer"
               >
-                {mpState === "in_room" ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
-                {mpState === "in_room" ? `Online (${mpPlayers.length + 1})` : "Multiplayer"}
+                <BookOpen className="w-3 h-3" /> Journal ({journal.discoveredIds.length}/{CHENNAI_DISCOVERIES.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowMpModal(true)}
+                className={`px-2 py-0.5 rounded-full border flex items-center gap-1 cursor-pointer ${mpEnabled && mpState === "in_room" ? "bg-emerald-500/25 text-emerald-200 border-emerald-400/40" : "bg-white/10 text-white/80 border-white/20 hover:bg-white/20"}`}
+              >
+                {mpEnabled && mpState === "in_room" ? <Wifi className="w-3 h-3" /> : <Users className="w-3 h-3" />}
+                {mpEnabled && mpState === "in_room" ? `Online (${mpPlayers.length + 1})` : "Multiplayer"}
               </button>
             </div>
+            {discoveryToast && (
+              <div className="mt-1.5 px-2.5 py-1 rounded-full bg-violet-500/90 text-white text-[9px] font-bold shadow-lg">
+                {discoveryToast}
+              </div>
+            )}
             {eligibleMissions.length > 0 && activeRegionId === "tn" && (
               <div className="mt-1 text-[9px] text-amber-200/90 truncate">
                 Optional: {eligibleMissions[0].title}
@@ -1441,10 +1536,40 @@ export default function EarthStoryPage() {
         </div>
       )}
 
-      {/* Phase 13G: Online Multiplayer Connection & Room Management Panel */}
+      {/* Phase 13I: Online Multiplayer Coming Soon (by default) OR Live MP Panel when feature flag enabled */}
       {showMpModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3">
-          <div className="w-full max-w-md rounded-3xl border border-emerald-400/40 bg-[#071422] p-5 text-white shadow-2xl space-y-3.5">
+          {!mpEnabled ? (
+            <div className="w-full max-w-md rounded-3xl border border-sky-400/40 bg-[#071422] p-6 text-white shadow-2xl text-center space-y-4">
+              <div className="flex justify-end -mt-2 -mr-2">
+                <button type="button" onClick={() => setShowMpModal(false)} className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="mx-auto w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center">
+                <Users className="w-7 h-7 text-sky-300" />
+              </div>
+              <div className="space-y-1.5">
+                <div className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-amber-300">
+                  Coming Soon
+                </div>
+                <h2 className="text-xl font-extrabold tracking-tight text-white">
+                  ONLINE MULTIPLAYER
+                </h2>
+                <p className="text-xs text-white/75 leading-relaxed">
+                  Explore Chennai with friends. Shared adventures, city bus journeys and multiplayer activities are coming soon.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMpModal(false)}
+                className="px-6 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-black text-xs font-extrabold cursor-pointer"
+              >
+                Continue Solo Adventure
+              </button>
+            </div>
+          ) : (
+            <div className="w-full max-w-md rounded-3xl border border-emerald-400/40 bg-[#071422] p-5 text-white shadow-2xl space-y-3.5">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base font-extrabold text-emerald-300">Online Multiplayer</h2>
@@ -1536,6 +1661,142 @@ export default function EarthStoryPage() {
                 >
                   Leave Room (Return to Solo)
                 </button>
+              </div>
+            )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Phase 13I: Centered Chennai Exploration Journal (Chapters, Discoveries, NPCs, Achievements) */}
+      {showJournal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3">
+          <div className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl border border-violet-400/40 bg-[#0b0f22] p-4 sm:p-5 text-white shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-extrabold text-violet-300">Chennai Exploration Journal</h2>
+                <p className="text-[11px] text-white/70">
+                  {journal.discoveredIds.length}/{CHENNAI_DISCOVERIES.length} Landmarks • {journal.visitedDistricts.length} Districts • {journal.totalDiscoveryXp} Exploration XP
+                </p>
+              </div>
+              <button type="button" onClick={() => setShowJournal(false)} className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex gap-1.5 overflow-x-auto pb-1">
+              {([["chapters", "Story Chapters"], ["discoveries", "Discoveries"], ["npcs", "NPCs & LOSH"], ["badges", "Achievements"]] as const).map(([id, lbl]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setJournalTab(id)}
+                  className={`px-3 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap cursor-pointer ${journalTab === id ? "bg-violet-400 text-black" : "bg-white/10 text-white/80 hover:bg-white/20"}`}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+
+            {journalTab === "chapters" && (
+              <div className="space-y-3">
+                {CHENNAI_STORY_CHAPTERS.map((ch) => (
+                  <div key={ch.id} className="rounded-2xl border border-white/10 bg-white/5 p-3 space-y-2">
+                    <div>
+                      <div className="text-xs font-extrabold text-amber-300">Chapter {ch.number} — {ch.title}</div>
+                      <div className="text-[10px] text-white/65">{ch.subtitle}</div>
+                    </div>
+                    <div className="space-y-1.5">
+                      {CHENNAI_CAMPAIGN_MISSIONS.filter((m) => m.chapter === ch.number).map((m) => {
+                        const st = getMissionStatus(m, journal.completedMissionIds);
+                        return (
+                          <div key={m.id} className="rounded-xl bg-black/30 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                            <div>
+                              <div className="font-bold flex items-center gap-1.5">
+                                <span>{m.title}</span>
+                                {m.optional && <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-white/70">Optional</span>}
+                              </div>
+                              <div className="text-[10px] text-white/65">{m.objectiveText}</div>
+                            </div>
+                            <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase shrink-0 ${st === "completed" ? "bg-emerald-500/25 text-emerald-300" : st === "available" ? "bg-sky-500/25 text-sky-300" : "bg-white/10 text-white/45"}`}>
+                              {st}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {journalTab === "discoveries" && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {CHENNAI_DISCOVERIES.map((d) => {
+                  const found = journal.discoveredIds.includes(d.id);
+                  return (
+                    <div key={d.id} className={`rounded-2xl border p-3 ${found ? "border-emerald-400/40 bg-emerald-500/10" : "border-white/10 bg-white/5 opacity-75"}`}>
+                      <div className="flex items-center justify-between text-xs font-bold">
+                        <span>{found ? d.name : "Undiscovered Landmark"}</span>
+                        <span className="text-[10px] text-amber-300">+{d.rewardXp} XP</span>
+                      </div>
+                      <div className="text-[10px] text-white/70 mt-1">
+                        {found ? d.description : `Explore the ${d.districtId.toUpperCase()} district to discover.`}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {journalTab === "npcs" && (
+              <div className="space-y-2">
+                {CHENNAI_NPC_DIALOGUES.filter((d) => !d.requiresLoshMet || schoolFlags.loshFirstMeetingCompleted).map((d) => (
+                  <div key={d.id} className="rounded-2xl border border-white/10 bg-white/5 p-3 space-y-1.5 text-xs">
+                    <div className="font-bold text-sky-300">{d.npcName} <span className="text-[10px] text-white/55 font-normal">• {d.role}</span></div>
+                    <div className="text-white/85">&ldquo;{d.line}&rdquo;</div>
+                    {npcReplyId === d.id ? (
+                      <div className="text-amber-200 bg-amber-500/10 rounded-xl px-2.5 py-1.5 text-[11px]">{d.followUp}</div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNpcReplyId(d.id);
+                          setJournal((p) => ({
+                            ...p,
+                            talkedDialogueIds: Array.from(new Set([...p.talkedDialogueIds, d.id])),
+                          }));
+                        }}
+                        className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-bold cursor-pointer"
+                      >
+                        {d.replyChoice}
+                      </button>
+                    )}
+                  </div>
+                ))}
+                {!schoolFlags.loshFirstMeetingCompleted && (
+                  <div className="rounded-2xl border border-pink-400/30 bg-pink-500/10 p-3 text-[11px] text-pink-200">
+                    LOSH&apos;s follow-up conversations unlock after meeting her at City School Library.
+                  </div>
+                )}
+              </div>
+            )}
+
+            {journalTab === "badges" && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {CHENNAI_ACHIEVEMENTS.map((a) => {
+                  const unlocked = journal.unlockedAchievementIds.includes(a.id);
+                  return (
+                    <div key={a.id} className={`rounded-2xl border p-3 ${unlocked ? "border-amber-400/50 bg-amber-500/15" : "border-white/10 bg-white/5 opacity-65"}`}>
+                      <div className="flex items-center justify-between text-xs font-bold">
+                        <span>{a.title}</span>
+                        <span className={`text-[9px] px-1.5 py-0.5 rounded uppercase ${unlocked ? "bg-amber-400 text-black" : "bg-white/10 text-white/60"}`}>
+                          {unlocked ? "Unlocked" : "Locked"}
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-white/70 mt-1">{a.description}</div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
