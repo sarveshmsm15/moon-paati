@@ -6,7 +6,7 @@ import { OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
 
-export type CockpitCamMode = "first_person" | "cabin";
+export type CockpitCamMode = "first_person" | "cabin" | "eva";
 
 function EarthOutside() {
   const earthRef = useRef<THREE.Mesh>(null);
@@ -113,6 +113,31 @@ function ExteriorMissionProp({ missionId }: { missionId?: string }) {
   );
 }
 
+function RexEvaAstronaut() {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const t = clock.getElapsedTime();
+    ref.current.position.y = 1.65 + Math.sin(t * 1.4) * 0.12;
+    ref.current.rotation.z = Math.sin(t * 0.9) * 0.08;
+    ref.current.rotation.y = Math.PI + Math.sin(t * 0.5) * 0.18;
+  });
+  return (
+    <group>
+      <group ref={ref} position={[-0.7, 1.65, -4.8]} scale={0.75}>
+        <Suspense fallback={null}>
+          <GlbModel file="astronaut_hq.glb" scale={1} />
+        </Suspense>
+      </group>
+      {/* Safety tether connecting Rex to the spacecraft cupola */}
+      <mesh position={[-0.35, 1.45, -3.8]} rotation={[0.18, -0.32, 0]}>
+        <cylinderGeometry args={[0.015, 0.015, 2.2, 6]} />
+        <meshStandardMaterial color="#facc15" emissive="#f59e0b" emissiveIntensity={0.6} />
+      </mesh>
+    </group>
+  );
+}
+
 function InteriorContent({
   activeSystems,
   camMode,
@@ -131,7 +156,12 @@ function InteriorContent({
     if (pulseRef.current) {
       pulseRef.current.intensity = alertActive ? 2.4 + Math.sin(t * 7) * 1.4 : 1.5;
     }
-    const desired = camMode === "first_person" ? [0, 1.45, 0.65] : [2.8, 2.2, 4.1];
+    const desired =
+      camMode === "eva"
+        ? [0.6, 2.2, -3.4]
+        : camMode === "first_person"
+          ? [0, 1.45, 0.65]
+          : [2.8, 2.2, 4.1];
     camera.position.lerp(new THREE.Vector3(desired[0], desired[1], desired[2]), 0.06);
   });
 
@@ -152,6 +182,7 @@ function InteriorContent({
 
       <EarthOutside />
       <ExteriorMissionProp missionId={missionId} />
+      {camMode === "eva" && <RexEvaAstronaut />}
 
       {/* Cabin floor */}
       <mesh position={[0, 0, 0]} receiveShadow>

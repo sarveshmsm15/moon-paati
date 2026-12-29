@@ -36,6 +36,7 @@ export default function OrbitPage() {
   const [scenarioSeed, setScenarioSeed] = useState(101);
   const [resolvedCondIds, setResolvedCondIds] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
+  const [rcsOffset, setRcsOffset] = useState<{ x: number; y: number }>({ x: 24, y: -18 });
 
   useEffect(() => {
     try {
@@ -151,6 +152,8 @@ export default function OrbitPage() {
   };
 
   const alertActive = state.activeCockpitSystems.length < 4;
+  const rcsAligned = Math.hypot(rcsOffset.x, rcsOffset.y) <= 10;
+  const tliUnlocked = state.completedOrbitalMissionIds.length >= 4 || state.completedOrbitalMissionIds.includes("orb_06");
 
   return (
     <div className="fixed inset-0 bg-[#020512] text-white flex flex-col overflow-hidden">
@@ -188,18 +191,30 @@ export default function OrbitPage() {
           ))}
         </div>
         <div className="flex items-center gap-2">
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-[10px] font-bold text-sky-200">
+            REX • 210 km Orbit • O2 98%{camMode === "eva" ? " • Tether Locked" : ""}
+          </span>
           <button
             type="button"
-            onClick={() => setCamMode((m) => (m === "first_person" ? "cabin" : "first_person"))}
+            onClick={() =>
+              setCamMode((m) =>
+                m === "first_person" ? "cabin" : m === "cabin" ? "eva" : "first_person"
+              )
+            }
             className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-bold uppercase flex items-center gap-1 cursor-pointer"
           >
-            <Eye className="w-3 h-3" /> {camMode === "first_person" ? "Cabin Cam" : "Pilot POV"}
+            <Eye className="w-3 h-3" />{" "}
+            {camMode === "first_person" ? "Pilot POV" : camMode === "cabin" ? "Cabin Cam" : "EVA Spacewalk"}
           </button>
           <Link
             href="/play?mode=solo"
-            className="px-3 py-1 rounded-full bg-gradient-to-r from-[#22c55e] to-[#0ea5e9] text-black text-[10px] font-extrabold uppercase flex items-center gap-1"
+            className={`px-3 py-1 rounded-full text-black text-[10px] font-extrabold uppercase flex items-center gap-1 ${
+              tliUnlocked
+                ? "bg-gradient-to-r from-[#22c55e] to-[#facc15] shadow-[0_0_18px_rgba(34,197,94,0.45)]"
+                : "bg-gradient-to-r from-[#22c55e] to-[#0ea5e9]"
+            }`}
           >
-            Enter Moon <ArrowRight className="w-3 h-3" />
+            {tliUnlocked ? "TLI Burn → Moon" : "Enter Moon"} <ArrowRight className="w-3 h-3" />
           </Link>
         </div>
       </div>
@@ -339,11 +354,39 @@ export default function OrbitPage() {
                             <div className="text-[10px] text-sky-200 font-semibold">
                               Next: {m.steps[step] ?? "Ready to finish"}
                             </div>
+                            {(m.id === "orb_02" || m.id === "orb_03" || m.id === "orb_04") && (
+                              <div
+                                onClick={(e) => e.stopPropagation()}
+                                className="p-2 rounded-lg bg-black/45 border border-sky-500/35 space-y-1.5"
+                              >
+                                <div className="flex justify-between text-[9px] font-bold uppercase">
+                                  <span className="text-sky-300">
+                                    {m.id === "orb_04" ? "Docking Crosshair Alignment" : "EVA Thruster Alignment"}
+                                  </span>
+                                  <span className={rcsAligned ? "text-emerald-400" : "text-amber-300"}>
+                                    {rcsAligned ? "ALIGNED ✓" : `DRIFT (${rcsOffset.x}, ${rcsOffset.y})`}
+                                  </span>
+                                </div>
+                                <div className="flex items-center justify-center gap-1.5">
+                                  <button type="button" onClick={() => setRcsOffset((p) => ({ ...p, x: p.x - 8 }))} className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold cursor-pointer">◀</button>
+                                  <button type="button" onClick={() => setRcsOffset((p) => ({ ...p, y: p.y + 8 }))} className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold cursor-pointer">▲</button>
+                                  <button type="button" onClick={() => setRcsOffset((p) => ({ ...p, y: p.y - 8 }))} className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold cursor-pointer">▼</button>
+                                  <button type="button" onClick={() => setRcsOffset((p) => ({ ...p, x: p.x + 8 }))} className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold cursor-pointer">▶</button>
+                                </div>
+                              </div>
+                            )}
                             <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
+                                if ((m.id === "orb_02" || m.id === "orb_03" || m.id === "orb_04") && !rcsAligned) {
+                                  playSfx("error");
+                                  notify("Center RCS / Docking alignment within ±10 before executing!");
+                                  return;
+                                }
+                                if (m.id === "orb_02") setCamMode("eva");
                                 advanceMissionStep(m.id);
+                                setRcsOffset({ x: ((step + 1) * 16) % 28 - 14, y: ((step + 2) * 14) % 26 - 13 });
                               }}
                               className="w-full py-1.5 rounded-full bg-[#facc15] text-black text-[10px] font-extrabold uppercase cursor-pointer"
                             >
