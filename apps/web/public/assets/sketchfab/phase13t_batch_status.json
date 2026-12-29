@@ -1,0 +1,176 @@
+{
+  "generatedAt": "2026-12-29T15:57:05.935Z",
+  "totals": {
+    "generatedAt": "2026-12-29T15:57:05.935Z",
+    "targetTotal": 1500,
+    "curatedTotal": 1500,
+    "uniqueUidCount": 1500,
+    "duplicateUids": 0,
+    "downloadedFiles": 137,
+    "validGlbs": 137,
+    "invalidGlbs": 0,
+    "duplicateHashes": 0,
+    "rateLimited": 63,
+    "otherFailed": 0,
+    "pending": 1300,
+    "totalMB": 2083.24,
+    "totalAnimations": 2,
+    "totalSkins": 0,
+    "largestModel": {
+      "file": "sf_industrial_mining_017.glb",
+      "mb": 223.03
+    }
+  },
+  "batches": [
+    {
+      "batchNumber": 1,
+      "target": 100,
+      "downloaded": 83,
+      "validated": 83,
+      "rateLimited": 17,
+      "otherFailed": 0,
+      "pending": 0,
+      "downloadedMB": 1431.5
+    },
+    {
+      "batchNumber": 2,
+      "target": 100,
+      "downloaded": 54,
+      "validated": 54,
+      "rateLimited": 46,
+      "otherFailed": 0,
+      "pending": 0,
+      "downloadedMB": 651.74
+    },
+    {
+      "batchNumber": 3,
+      "target": 100,
+      "downloaded": 0,
+      "validated": 0,
+      "rateLimited": 0,
+      "otherFailed": 0,
+      "pending": 100,
+      "downloadedMB": 0
+    },
+    {
+      "batchNumber": 4,
+      "target": 100,
+      "downloaded": 0,
+      "validated": 0,
+      "rateLimited": 0,
+      "otherFailed": 0,
+      "pending": 100,
+      "downloadedMB": 0
+    },
+    {
+      "batchNumber": 5,
+      "target": 100,
+      "downloaded": 0,
+      "validated": 0,
+      "rateLimited": 0,
+      "otherFailed": 0,
+      "pending": 100,
+      "downloadedMB": 0
+    },
+    {
+      "batchNumber": 6,
+      "target": 100,
+      "downloaded": 0,
+      "validated": 0,
+      "rateLimited": 0,
+      "otherFailed": 0,
+      "pending": 100,
+      "downloadedMB": 0
+    },
+    {
+      "batchNumber": 7,
+      "target": 100,
+      "downloaded": 0,
+      "validated": 0,
+      "rateLimited": 0,
+      "otherFailed": 0,
+      "pending": 100,
+      "downloadedMB": 0
+    },
+    {
+      "batchNumber": 8,
+      "target": 100,
+      "downloaded": 0,
+      "validated": 0,
+      "rateLimited": 0,
+      "otherFailed": 0,
+      "pending": 100,
+      "downloadedMB": 0
+    },
+    {
+      "batchNumber": 9,
+      "target": 100,
+      "downloaded": 0,
+      "validated": 0,
+      "rateLimited": 0,
+      "otherFailed": 0,
+      "pending": 100,
+      "downloadedMB": 0
+    },
+    {
+      "batchNumber": 10,
+      "target": 100,
+      "downloaded": 0,
+      "validated": 0,
+      "rateLimited": 0,
+      "otherFailed": 0,
+      "pending": 100,
+      "downloadedMB": 0
+    },
+    {
+      "batchNumber": 11,
+      "target": 100,
+      "downloaded": 0,
+      "validated": 0,
+      "rateLimited": 0,
+      "otherFailed": 0,
+      "pending": 100,
+      "downloadedMB": 0
+    },
+    {
+      "batchNumber": 12,
+      "target": 100,
+      "downloaded": 0,
+      "validated": 0,
+      "rateLimited": 0,
+      "otherFailed": 0,
+      "pending": 100,
+      "downloadedMB": 0
+    },
+    {
+      "batchNumber": 13,
+      "target": 100,
+      "downloaded": 0,
+      "validated": 0,
+      "rateLimited": 0,
+      "otherFailed": 0,
+      "pending": 100,
+      "downloadedMB": 0
+    },
+    {
+      "batchNumber": 14,
+      "target": 100,
+      "downloaded": 0,
+      "validated": 0,
+      "rateLimited": 0,
+      "otherFailed": 0,
+      "pending": 100,
+      "downloadedMB": 0
+    },
+    {
+      "batchNumber": 15,
+      "target": 100,
+      "downloaded": 0,
+      "validated": 0,
+      "rateLimited": 0,
+      "otherFailed": 0,
+      "pending": 100,
+      "downloadedMB": 0
+    }
+  ]
+}
