@@ -1,176 +1,134 @@
 {
-  "generatedAt": "2026-12-29T15:57:05.935Z",
-  "totals": {
-    "generatedAt": "2026-12-29T15:57:05.935Z",
-    "targetTotal": 1500,
-    "curatedTotal": 1500,
-    "uniqueUidCount": 1500,
-    "duplicateUids": 0,
-    "downloadedFiles": 137,
-    "validGlbs": 137,
-    "invalidGlbs": 0,
-    "duplicateHashes": 0,
-    "rateLimited": 63,
-    "otherFailed": 0,
-    "pending": 1300,
-    "totalMB": 2083.24,
-    "totalAnimations": 2,
-    "totalSkins": 0,
-    "largestModel": {
-      "file": "sf_industrial_mining_017.glb",
-      "mb": 223.03
-    }
-  },
+  "generatedAt": "2026-12-29T16:37:27.480Z",
+  "totalCurated": 1500,
+  "totalDownloaded": 363,
+  "totalValid": 363,
+  "totalInvalid": 0,
+  "totalRateLimited": 101,
+  "totalOtherFailed": 0,
+  "totalPending": 1036,
+  "totalMB": 4946.4,
+  "dupHashes": 0,
   "batches": [
     {
-      "batchNumber": 1,
+      "batch": 1,
       "target": 100,
       "downloaded": 83,
-      "validated": 83,
       "rateLimited": 17,
       "otherFailed": 0,
-      "pending": 0,
-      "downloadedMB": 1431.5
+      "pending": 0
     },
     {
-      "batchNumber": 2,
+      "batch": 2,
       "target": 100,
       "downloaded": 54,
-      "validated": 54,
       "rateLimited": 46,
       "otherFailed": 0,
-      "pending": 0,
-      "downloadedMB": 651.74
+      "pending": 0
     },
     {
-      "batchNumber": 3,
+      "batch": 3,
       "target": 100,
-      "downloaded": 0,
-      "validated": 0,
-      "rateLimited": 0,
+      "downloaded": 96,
+      "rateLimited": 4,
       "otherFailed": 0,
-      "pending": 100,
-      "downloadedMB": 0
+      "pending": 0
     },
     {
-      "batchNumber": 4,
+      "batch": 4,
       "target": 100,
-      "downloaded": 0,
-      "validated": 0,
-      "rateLimited": 0,
+      "downloaded": 93,
+      "rateLimited": 7,
       "otherFailed": 0,
-      "pending": 100,
-      "downloadedMB": 0
+      "pending": 0
     },
     {
-      "batchNumber": 5,
+      "batch": 5,
       "target": 100,
-      "downloaded": 0,
-      "validated": 0,
-      "rateLimited": 0,
+      "downloaded": 37,
+      "rateLimited": 27,
       "otherFailed": 0,
-      "pending": 100,
-      "downloadedMB": 0
+      "pending": 36
     },
     {
-      "batchNumber": 6,
+      "batch": 6,
       "target": 100,
       "downloaded": 0,
-      "validated": 0,
       "rateLimited": 0,
       "otherFailed": 0,
-      "pending": 100,
-      "downloadedMB": 0
+      "pending": 100
     },
     {
-      "batchNumber": 7,
+      "batch": 7,
       "target": 100,
       "downloaded": 0,
-      "validated": 0,
       "rateLimited": 0,
       "otherFailed": 0,
-      "pending": 100,
-      "downloadedMB": 0
+      "pending": 100
     },
     {
-      "batchNumber": 8,
+      "batch": 8,
       "target": 100,
       "downloaded": 0,
-      "validated": 0,
       "rateLimited": 0,
       "otherFailed": 0,
-      "pending": 100,
-      "downloadedMB": 0
+      "pending": 100
     },
     {
-      "batchNumber": 9,
+      "batch": 9,
       "target": 100,
       "downloaded": 0,
-      "validated": 0,
       "rateLimited": 0,
       "otherFailed": 0,
-      "pending": 100,
-      "downloadedMB": 0
+      "pending": 100
     },
     {
-      "batchNumber": 10,
+      "batch": 10,
       "target": 100,
       "downloaded": 0,
-      "validated": 0,
       "rateLimited": 0,
       "otherFailed": 0,
-      "pending": 100,
-      "downloadedMB": 0
+      "pending": 100
     },
     {
-      "batchNumber": 11,
+      "batch": 11,
       "target": 100,
       "downloaded": 0,
-      "validated": 0,
       "rateLimited": 0,
       "otherFailed": 0,
-      "pending": 100,
-      "downloadedMB": 0
+      "pending": 100
     },
     {
-      "batchNumber": 12,
+      "batch": 12,
       "target": 100,
       "downloaded": 0,
-      "validated": 0,
       "rateLimited": 0,
       "otherFailed": 0,
-      "pending": 100,
-      "downloadedMB": 0
+      "pending": 100
     },
     {
-      "batchNumber": 13,
+      "batch": 13,
       "target": 100,
       "downloaded": 0,
-      "validated": 0,
       "rateLimited": 0,
       "otherFailed": 0,
-      "pending": 100,
-      "downloadedMB": 0
+      "pending": 100
     },
     {
-      "batchNumber": 14,
+      "batch": 14,
       "target": 100,
       "downloaded": 0,
-      "validated": 0,
       "rateLimited": 0,
       "otherFailed": 0,
-      "pending": 100,
-      "downloadedMB": 0
+      "pending": 100
     },
     {
-      "batchNumber": 15,
+      "batch": 15,
       "target": 100,
       "downloaded": 0,
-      "validated": 0,
       "rateLimited": 0,
       "otherFailed": 0,
-      "pending": 100,
-      "downloadedMB": 0
+      "pending": 100
     }
   ]
 }

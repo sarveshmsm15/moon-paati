@@ -1,166 +1,73 @@
 {
-  "summary": {
-    "generatedAt": "2026-12-29T15:57:05.935Z",
-    "targetTotal": 1500,
-    "curatedTotal": 1500,
-    "uniqueUidCount": 1500,
-    "duplicateUids": 0,
-    "downloadedFiles": 137,
-    "validGlbs": 137,
-    "invalidGlbs": 0,
-    "duplicateHashes": 0,
-    "rateLimited": 63,
-    "otherFailed": 0,
-    "pending": 1300,
-    "totalMB": 2083.24,
-    "totalAnimations": 2,
-    "totalSkins": 0,
-    "largestModel": {
-      "file": "sf_industrial_mining_017.glb",
-      "mb": 223.03
-    }
-  },
-  "heaviest10": [
+  "generatedAt": "2026-12-29T16:37:27.478Z",
+  "totalFiles": 363,
+  "valid": 363,
+  "invalid": 0,
+  "dupHashes": 0,
+  "over5MB": 231,
+  "totalMB": 4946.4,
+  "totalAnims": 10,
+  "bad": [],
+  "top10": [
     {
       "file": "sf_industrial_mining_017.glb",
-      "sha256": "dd3bd2691be61861b88271010745e93f08730fc9e03c5aaa0cda4bdc31dbccff",
-      "duplicateHash": false,
-      "valid": true,
-      "reason": null,
-      "bytes": 233861212,
       "mb": 223.03,
       "meshes": 31,
-      "materials": 1,
-      "textures": 1,
-      "animations": 0,
-      "skins": 0
+      "anims": 0
     },
     {
       "file": "sf_industrial_mining_003.glb",
-      "sha256": "ed9e3efc12cd9f71299207a7840c2f2600d27a4a6eb5e704c3a391678221962b",
-      "duplicateHash": false,
-      "valid": true,
-      "reason": null,
-      "bytes": 187650800,
       "mb": 178.96,
       "meshes": 122,
-      "materials": 3,
-      "textures": 0,
-      "animations": 0,
-      "skins": 0
+      "anims": 0
+    },
+    {
+      "file": "sf_rare_resources_crystals_009.glb",
+      "mb": 128.75,
+      "meshes": 26,
+      "anims": 0
+    },
+    {
+      "file": "sf_spacecraft_astronaut_006.glb",
+      "mb": 118.8,
+      "meshes": 50,
+      "anims": 0
+    },
+    {
+      "file": "sf_vehicles_020.glb",
+      "mb": 116.96,
+      "meshes": 62,
+      "anims": 0
+    },
+    {
+      "file": "sf_bridges_roads_infra_014.glb",
+      "mb": 113.92,
+      "meshes": 23,
+      "anims": 0
     },
     {
       "file": "sf_industrial_mining_004.glb",
-      "sha256": "48a6767765f7c9e40cd23061e555a46efd3232708a880a5494f0b0f29e29b991",
-      "duplicateHash": false,
-      "valid": true,
-      "reason": null,
-      "bytes": 111219492,
       "mb": 106.07,
       "meshes": 38,
-      "materials": 5,
-      "textures": 5,
-      "animations": 0,
-      "skins": 0
+      "anims": 0
+    },
+    {
+      "file": "sf_furniture_interiors_006.glb",
+      "mb": 89.3,
+      "meshes": 29,
+      "anims": 0
     },
     {
       "file": "sf_research_labs_011.glb",
-      "sha256": "4cd40e5615b50f4d07557c4437e9f7bb45a4313c22c3bbe0a2315c15102b58d1",
-      "duplicateHash": false,
-      "valid": true,
-      "reason": null,
-      "bytes": 91677920,
       "mb": 87.43,
       "meshes": 25,
-      "materials": 2,
-      "textures": 8,
-      "animations": 0,
-      "skins": 0
+      "anims": 0
     },
     {
       "file": "sf_geological_rocks_004.glb",
-      "sha256": "e8c528c3376d1137db24c8ca9e99ef890f4ade70d8a677d7e982c9475f228ba5",
-      "duplicateHash": false,
-      "valid": true,
-      "reason": null,
-      "bytes": 78389808,
       "mb": 74.76,
       "meshes": 33,
-      "materials": 2,
-      "textures": 2,
-      "animations": 1,
-      "skins": 0
-    },
-    {
-      "file": "sf_indian_regional_buildings_007.glb",
-      "sha256": "d7758a8022ee01489b47c5aa4b828087af302f1a18891512c04477136dac8cd9",
-      "duplicateHash": false,
-      "valid": true,
-      "reason": null,
-      "bytes": 60095928,
-      "mb": 57.31,
-      "meshes": 24,
-      "materials": 1,
-      "textures": 1,
-      "animations": 0,
-      "skins": 0
-    },
-    {
-      "file": "sf_houses_shops_village_007.glb",
-      "sha256": "c70fcaecae1efa4802318210683971fa4fd5f2a988f420cb017eb6ce4713a071",
-      "duplicateHash": false,
-      "valid": true,
-      "reason": null,
-      "bytes": 58055244,
-      "mb": 55.37,
-      "meshes": 40,
-      "materials": 28,
-      "textures": 96,
-      "animations": 0,
-      "skins": 0
-    },
-    {
-      "file": "sf_indian_regional_buildings_045.glb",
-      "sha256": "90137133e4d252a0ba78fbfb53b3e8654a6aa4912804efc318cfc2703a2b382b",
-      "duplicateHash": false,
-      "valid": true,
-      "reason": null,
-      "bytes": 48889524,
-      "mb": 46.62,
-      "meshes": 15,
-      "materials": 1,
-      "textures": 1,
-      "animations": 0,
-      "skins": 0
-    },
-    {
-      "file": "sf_indian_regional_buildings_022.glb",
-      "sha256": "51e6c3a5dc476a36d24fb1b41e12cb36b6ca106f6881a8d83966a46e3ad654d6",
-      "duplicateHash": false,
-      "valid": true,
-      "reason": null,
-      "bytes": 46720792,
-      "mb": 44.56,
-      "meshes": 14,
-      "materials": 1,
-      "textures": 2,
-      "animations": 0,
-      "skins": 0
-    },
-    {
-      "file": "sf_indian_regional_buildings_015.glb",
-      "sha256": "c2da7cc7e85bf27cffb4db4b917d1e74a3bc3b10696633b82cbf25f4429e6948",
-      "duplicateHash": false,
-      "valid": true,
-      "reason": null,
-      "bytes": 45756184,
-      "mb": 43.64,
-      "meshes": 17,
-      "materials": 2,
-      "textures": 1,
-      "animations": 0,
-      "skins": 0
+      "anims": 1
     }
-  ],
-  "invalidFiles": []
+  ]
 }
