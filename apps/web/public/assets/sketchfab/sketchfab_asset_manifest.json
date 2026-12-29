@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-29T14:46:00.000Z",
+  "project": "MOON PAATI — Rex: Earth-to-Moon Open-World Adventure",
+  "targetTotal": 300,
+  "blockers": {
+    "sketchfabApiTokenConfigured": false,
+    "availableDiskSpace": "1.0Gi (100% capacity — below safe batch download headroom)",
+    "actionRequired": "Free at least 10 GB disk space and set SKETCHFAB_API_TOKEN before running scripts/sketchfab-batch-downloader.mjs"
+  },
+  "categoryTargets": {
+    "indian_regional_buildings": 35,
+    "houses_shops_village": 20,
+    "research_labs": 15,
+    "industrial_mining": 20,
+    "geological_rocks": 25,
+    "trees_vegetation": 35,
+    "indian_props": 20,
+    "vehicles": 15,
+    "wildlife_birds": 20,
+    "spacecraft_astronaut": 20,
+    "scientific_instruments": 15,
+    "furniture_interiors": 15,
+    "bridges_roads_infra": 15,
+    "rare_resources_crystals": 15,
+    "exploration_misc": 15
+  },
+  "localLibrarySummary": {
+    "totalGlbFiles": 823,
+    "validGlbFiles": 823,
+    "invalidGlbFiles": 0,
+    "totalMB": 345.5,
+    "totalAnimations": 124
+  },
+  "assets": [
+    { "assetId": "local_in_temple", "modelName": "Indian Temple", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "indian_regional_buildings", "intendedLocation": "Chennai & Regional Heritage Worlds", "glbPath": "/models/in_temple.glb", "downloadStatus": "local_existing", "optimisationStatus": "validated", "integrationStatus": "integrated" },
+    { "assetId": "local_in_railway_station", "modelName": "Indian Railway Station", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "indian_regional_buildings", "intendedLocation": "Regional Transit Hubs", "glbPath": "/models/in_railway_station.glb", "downloadStatus": "local_existing", "optimisationStatus": "atlas_baked_13d", "integrationStatus": "integrated" },
+    { "assetId": "local_in_house_old", "modelName": "Traditional Indian House", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "houses_shops_village", "intendedLocation": "Regional Village Lanes", "glbPath": "/models/in_house_old.glb", "downloadStatus": "local_existing", "optimisationStatus": "validated", "integrationStatus": "integrated" },
+    { "assetId": "local_in_chai_corner", "modelName": "Indian Chai Corner", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "houses_shops_village", "intendedLocation": "Chennai & Regional Streets", "glbPath": "/models/in_chai_corner.glb", "downloadStatus": "local_existing", "optimisationStatus": "validated", "integrationStatus": "integrated" },
+    { "assetId": "local_ws_space_hangar", "modelName": "Wildarion Space Hangar", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "research_labs", "intendedLocation": "Wildarion Space HQ (District 7)", "glbPath": "/models/ws_space_hangar.glb", "downloadStatus": "local_existing", "optimisationStatus": "heavy_over_5mb", "integrationStatus": "integrated" },
+    { "assetId": "local_ws_hologram_console", "modelName": "Hologram Console", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "scientific_instruments", "intendedLocation": "Dr. Mitu's Office & Research Park", "glbPath": "/models/ws_hologram_console.glb", "downloadStatus": "local_existing", "optimisationStatus": "validated", "integrationStatus": "integrated" },
+    { "assetId": "local_ws_satellite_dish", "modelName": "Satellite Dish", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "scientific_instruments", "intendedLocation": "Wildarion HQ & Desert/Highland Stations", "glbPath": "/models/ws_satellite_dish.glb", "downloadStatus": "local_existing", "optimisationStatus": "validated", "integrationStatus": "integrated" },
+    { "assetId": "local_ws_falcon9_pad", "modelName": "Rocket Launch Pad", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "spacecraft_astronaut", "intendedLocation": "Spaceport (District 8) & /campaign", "glbPath": "/models/ws_falcon9_pad.glb", "downloadStatus": "local_existing", "optimisationStatus": "validated", "integrationStatus": "integrated" },
+    { "assetId": "local_ws_space_capsule", "modelName": "Crew Space Capsule", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "spacecraft_astronaut", "intendedLocation": "Spaceport & /campaign", "glbPath": "/models/ws_space_capsule.glb", "downloadStatus": "local_existing", "optimisationStatus": "validated", "integrationStatus": "integrated" },
+    { "assetId": "local_in_banyan_tree", "modelName": "Indian Banyan Tree", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "trees_vegetation", "intendedLocation": "Plateau, River Plains & Urban Heritage", "glbPath": "/models/in_banyan_tree.glb", "downloadStatus": "local_existing", "optimisationStatus": "heavy_over_5mb_4008_meshes", "integrationStatus": "integrated" },
+    { "assetId": "local_in_palm_tree", "modelName": "Coconut Palm Tree", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "trees_vegetation", "intendedLocation": "Coastal, Backwater & Island Worlds", "glbPath": "/models/in_palm_tree.glb", "downloadStatus": "local_existing", "optimisationStatus": "validated", "integrationStatus": "integrated" },
+    { "assetId": "local_in_auto_rickshaw", "modelName": "Indian Auto Rickshaw", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "vehicles", "intendedLocation": "Chennai Left-Side Traffic", "glbPath": "/models/in_auto_rickshaw.glb", "downloadStatus": "local_existing", "optimisationStatus": "validated", "integrationStatus": "integrated" },
+    { "assetId": "local_ec2_city_bus", "modelName": "City Bus", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "vehicles", "intendedLocation": "Anna Salai Bus Route & Regional Roads", "glbPath": "/models/ec2_city_bus.glb", "downloadStatus": "local_existing", "optimisationStatus": "validated", "integrationStatus": "integrated" },
+    { "assetId": "local_ec5_dr_mitu_sci", "modelName": "Dr. Mitu (Rex's Sister)", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "exploration_misc", "intendedLocation": "Wildarion Space HQ", "glbPath": "/models/ec5_dr_mitu_sci.glb", "downloadStatus": "local_existing", "optimisationStatus": "validated", "integrationStatus": "integrated" },
+    { "assetId": "local_ec2_craftsman", "modelName": "Gautham (PA to Dr. Mitu)", "sketchfabUid": null, "originalModelUrl": null, "creator": "Existing Local Library", "license": "See asset-attributions.json", "category": "exploration_misc", "intendedLocation": "Wildarion Space HQ — Gautham's Workstation", "glbPath": "/models/ec2_craftsman.glb", "downloadStatus": "local_existing", "optimisationStatus": "validated", "integrationStatus": "integrated" }
+  ]
+}
