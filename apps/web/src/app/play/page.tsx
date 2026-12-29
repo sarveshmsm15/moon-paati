@@ -2845,6 +2845,27 @@ export default function PlayPage() {
           inventory={invMap}
           claimedAchievementIds={claimedExpAchievements}
           bestLapSec={bestLapSec}
+          builtBaseModules={builtBaseModules}
+          coins={(user?.lunarCoins ?? 0) + earnedCoins}
+          onUpgradeBaseModule={(id, costCoins, name) => {
+            if ((user?.lunarCoins ?? 0) + earnedCoins < costCoins) return;
+            setEarnedCoins((c) => c - costCoins);
+            setBuiltBaseModules((prev) => {
+              const nextLvl = (prev[id] ?? 0) + 1;
+              const next = { ...prev, [id]: nextLvl };
+              try {
+                const existing = JSON.parse(localStorage.getItem("moonpaati_space_exp_v1") ?? "{}");
+                localStorage.setItem(
+                  "moonpaati_space_exp_v1",
+                  JSON.stringify({ ...existing, builtBaseModules: next })
+                );
+              } catch {
+                // ignore storage errors
+              }
+              showToast(`🏗️ ${name} upgraded to Lv.${nextLvl}!`);
+              return next;
+            });
+          }}
           onCraft={(inputs, outputItemId, outputQty, xp, name) => {
             setGuestInventory((prev) => {
               const next = { ...prev };

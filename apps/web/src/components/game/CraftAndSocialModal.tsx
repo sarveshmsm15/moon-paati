@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import {
+  BASE_MODULES_10,
   CRAFTING_RECIPES,
   EXPANSION_ACHIEVEMENTS,
   HUNT_ITEMS,
@@ -9,14 +10,17 @@ import {
   canCraftRecipe,
 } from "@moon-paati/game-core";
 import { playSfx } from "@/lib/audio";
-import { Award, Flag, Hammer, Navigation, X } from "lucide-react";
+import { Award, Building2, Flag, Hammer, Navigation, X } from "lucide-react";
 
-type TabId = "craft" | "race" | "achievements";
+type TabId = "craft" | "base" | "race" | "achievements";
 
 interface CraftAndSocialModalProps {
   inventory: Record<string, number>;
   claimedAchievementIds: string[];
   bestLapSec: number | null;
+  builtBaseModules?: Record<string, number>;
+  coins?: number;
+  onUpgradeBaseModule?: (id: string, costCoins: number, name: string) => void;
   onCraft: (inputs: Record<string, number>, outputItemId: string, outputQty: number, xp: number, name: string) => void;
   onCompleteLap: (lapSec: number) => void;
   onClaimAchievement: (id: string, coins: number, xp: number, title: string) => void;
@@ -28,6 +32,9 @@ export function CraftAndSocialModal({
   inventory,
   claimedAchievementIds,
   bestLapSec,
+  builtBaseModules = {},
+  coins = 0,
+  onUpgradeBaseModule,
   onCraft,
   onCompleteLap,
   onClaimAchievement,
@@ -87,6 +94,7 @@ export function CraftAndSocialModal({
         <div className="px-4 py-2 border-b border-white/10 flex gap-2 bg-black/40 overflow-x-auto">
           {([
             { id: "craft", label: "Refining & Craft", icon: Hammer },
+            { id: "base", label: "Moon Base (10)", icon: Building2 },
             { id: "race", label: "Lunar Race Track", icon: Flag },
             { id: "achievements", label: "Achievements", icon: Award },
           ] as const).map((t) => {
@@ -202,6 +210,61 @@ export function CraftAndSocialModal({
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {tab === "base" && (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sky-500/10 border border-sky-400/30 px-4 py-2.5 text-xs">
+                <span>
+                  Constructed modules appear live in your 3D Lunar Settlement &amp; sync with Orbit.
+                </span>
+                <span className="font-bold text-amber-300">Balance: {coins} 🪙</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {BASE_MODULES_10.map((mod) => {
+                  const lvl = builtBaseModules[mod.id] ?? 0;
+                  const maxed = lvl >= mod.maxLevel;
+                  const canAfford = coins >= mod.costCoins;
+                  return (
+                    <div key={mod.id} className="rounded-xl border border-white/10 bg-white/5 p-3.5 flex flex-col justify-between gap-2">
+                      <div>
+                        <div className="flex items-center justify-between text-[10px] font-bold uppercase">
+                          <span className="text-sky-300">{mod.powerDraw}</span>
+                          <span className={lvl > 0 ? "text-emerald-300" : "text-white/50"}>
+                            Lv.{lvl}/{mod.maxLevel}
+                          </span>
+                        </div>
+                        <div className="text-sm font-bold mt-0.5">{mod.name}</div>
+                        <div className="text-[11px] text-white/60 mt-0.5">{mod.role}</div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={maxed || !canAfford || !onUpgradeBaseModule}
+                        onClick={() => {
+                          if (!maxed && canAfford && onUpgradeBaseModule) {
+                            onUpgradeBaseModule(mod.id, mod.costCoins, mod.name);
+                            playSfx("success");
+                          }
+                        }}
+                        className={`w-full py-1.5 rounded-full text-[11px] font-bold uppercase ${
+                          maxed
+                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
+                            : canAfford
+                              ? "bg-gradient-to-r from-sky-500 to-emerald-500 text-black cursor-pointer hover:brightness-110"
+                              : "bg-white/10 text-white/40 cursor-not-allowed"
+                        }`}
+                      >
+                        {maxed
+                          ? "Max Level ✓"
+                          : lvl === 0
+                            ? `Construct (${mod.costCoins} 🪙)`
+                            : `Upgrade Lv.${lvl + 1} (${mod.costCoins} 🪙)`}
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
