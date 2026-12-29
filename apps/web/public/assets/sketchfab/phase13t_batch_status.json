@@ -130,5 +130,17 @@
       "otherFailed": 0,
       "pending": 100
     }
-  ]
+  ],
+  "totals": {
+    "curatedTotal": 1500,
+    "duplicateUids": 0,
+    "downloadedTotal": 1036,
+    "validGlbs": 1036,
+    "invalidGlbs": 0,
+    "duplicateHashes": 0,
+    "rateLimited": 251,
+    "otherFailed": 0,
+    "pending": 213,
+    "totalMB": 16063.65
+  }
 }
