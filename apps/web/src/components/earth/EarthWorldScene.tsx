@@ -684,22 +684,26 @@ function EarthCityWorld({
       {/* LOSH waits at City School until Rex meets & talks to her (Step >= 3), then follows when invited! */}
       <LoshPartnerNpc hasJoinedRex={activeStep >= 3 && loshFollowing} rexPosRef={posRef} rexRotYRef={rotYRef} />
 
-      {/* DISTRICT 1: SOUTH RESIDENTIAL NEIGHBORHOOD (Rex's Home, Chai Corner, Park) */}
+      {/* DISTRICT 1: SOUTH RESIDENTIAL NEIGHBORHOOD (Adyar Home, Chai Corner, Banyan) */}
       <group position={[26, 0, 110]}><Suspense fallback={null}><GlbModel file="ec4_villa.glb" scale={1} /></Suspense></group>
-      <group position={[-32, 0, 108]}><Suspense fallback={null}><GlbModel file="ec3_autumn_house.glb" scale={1} /></Suspense></group>
+      <group position={[-32, 0, 108]}><Suspense fallback={null}><GlbModel file="in_house_old.glb" scale={1} /></Suspense></group>
+      <group position={[-18, 0, 56]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="in_chai_corner.glb" scale={1} /></Suspense></group>
       <group position={[-28, 0, 40]}><Suspense fallback={null}><GlbModel file="ec2_coffee_shop.glb" scale={1} /></Suspense></group>
       <group position={[-22, 0, 44]}><Suspense fallback={null}><GlbModel file="ec4_cafe_table.glb" scale={1} /></Suspense></group>
       <group position={[28, 0, 42]}><Suspense fallback={null}><GlbModel file="ec3_apartments.glb" scale={1} /></Suspense></group>
       <group position={[18, 0, 96]}><Suspense fallback={null}><GlbModel file="ec4_tesla.glb" scale={1} /></Suspense></group>
+      <group position={[-12, 0, -20]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="in_bus_stop.glb" scale={1} /></Suspense></group>
 
       {/* DISTRICT 2: CITY SCHOOL & CAMPUS (Z=-60, X=-110 — Where Rex Meets LOSH!) */}
       <group position={[-118, 0, -34]}><Suspense fallback={null}><GlbModel file="ec5_school.glb" scale={1} /></Suspense></group>
       <group position={[-86, 0, -36]}><Suspense fallback={null}><GlbModel file="ec3_playground.glb" scale={1} /></Suspense></group>
+      <group position={[-68, 0, -32]}><Suspense fallback={null}><GlbModel file="in_banyan_tree.glb" scale={1} /></Suspense></group>
+      <group position={[-90, 0, -50]}><Suspense fallback={null}><GlbModel file="in_bus_stop.glb" scale={1} /></Suspense></group>
       <group position={[-104, 0, -82]}><Suspense fallback={null}><GlbModel file="ec2_treadmill.glb" scale={1} /></Suspense></group>
       <WalkingGlbNpc file="ec4_jane_walk.glb" startPos={[-104, 0, -48]} patrolRadius={5} speed={0.95} />
       <WalkingGlbNpc file="ec3_chibi_walk.glb" startPos={[-96, 0, -68]} patrolRadius={4.5} speed={1.1} />
 
-      {/* DISTRICT 3: CENTRAL LOVE FOUNTAIN PLAZA (Z=-120, X=0 — Clean Open Roundabout) */}
+      {/* DISTRICT 3: MYLAPORE & LOVE FOUNTAIN PLAZA (Z=-120, X=0 — South Indian Temple & Banyan) */}
       <group position={[0, 0, -120]}>
         <Suspense fallback={null}><GlbModel file="ec_fountain.glb" scale={1} /></Suspense>
         <mesh position={[0, 3.8, 0]}>
@@ -707,6 +711,9 @@ function EarthCityWorld({
           <meshStandardMaterial color="#f43f5e" emissive="#f43f5e" emissiveIntensity={1.2} />
         </mesh>
       </group>
+      <group position={[-28, 0, -122]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="in_temple.glb" scale={1} /></Suspense></group>
+      <group position={[28, 0, -135]} rotation={[0, -1.57, 0]}><Suspense fallback={null}><GlbModel file="in_house_old.glb" scale={1} /></Suspense></group>
+      <group position={[26, 0, -102]}><Suspense fallback={null}><GlbModel file="in_banyan_tree.glb" scale={1} /></Suspense></group>
       {[[-16, -112], [16, -112], [-16, -128], [16, -128]].map(([x, z], i) => (
         <group key={`fb_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec3_flower_bed.glb" scale={1} /></Suspense></group>
       ))}
@@ -716,9 +723,10 @@ function EarthCityWorld({
         </group>
       ))}
 
-      {/* DISTRICT 4: EAST COMMERCIAL MARKET & MALL (X=+130, Z=-60) */}
+      {/* DISTRICT 4: EAST COMMERCIAL MARKET & T. NAGAR BAZAAR (X=+130, Z=-60) */}
       <group position={[156, 0, -32]}><Suspense fallback={null}><GlbModel file="ec4_shopping_center.glb" scale={1} /></Suspense></group>
       <group position={[156, 0, -88]}><Suspense fallback={null}><GlbModel file="ec3_fast_food.glb" scale={1} /></Suspense></group>
+      <group position={[114, 0, -52]}><Suspense fallback={null}><GlbModel file="in_food_cart.glb" scale={1} /></Suspense></group>
       <group position={[104, 0, -40]}><Suspense fallback={null}><GlbModel file="ec2_food_cart.glb" scale={1} /></Suspense></group>
       <group position={[104, 0, -80]}><Suspense fallback={null}><GlbModel file="ec3_ice_cream.glb" scale={1} /></Suspense></group>
       <group position={[164, 0, 24]}><Suspense fallback={null}><GlbModel file="ec4_gas_station.glb" scale={1} /></Suspense></group>
@@ -731,9 +739,11 @@ function EarthCityWorld({
       <group position={[-104, 0, -150]}><Suspense fallback={null}><GlbModel file="ec5_clock_tower.glb" scale={1} /></Suspense></group>
       <group position={[-142, 0, -168]}><Suspense fallback={null}><GlbModel file="ec5_ambulance.glb" scale={1} /></Suspense></group>
 
-      {/* DISTRICT 6: EAST METRO & FERRIS WHEEL PARK (X=+130, Z=-180) */}
-      <group position={[162, 0, -154]}><Suspense fallback={null}><GlbModel file="ec5_ferris_wheel.glb" scale={1} /></Suspense></group>
-      <group position={[162, 0, -214]}><Suspense fallback={null}><GlbModel file="ec5_waterfall.glb" scale={1} /></Suspense></group>
+      {/* DISTRICT 6: CHENNAI CENTRAL RAILWAY STATION & METRO PARK (X=+130, Z=-180) */}
+      <group position={[156, 0, -182]} rotation={[0, -1.57, 0]}><Suspense fallback={null}><GlbModel file="in_railway_station.glb" scale={1} /></Suspense></group>
+      <group position={[172, 0, -182]} rotation={[0, 0, 0]}><Suspense fallback={null}><GlbModel file="in_train.glb" scale={1} /></Suspense></group>
+      <group position={[154, 0, -142]}><Suspense fallback={null}><GlbModel file="ec5_ferris_wheel.glb" scale={1} /></Suspense></group>
+      <group position={[154, 0, -222]}><Suspense fallback={null}><GlbModel file="ec5_waterfall.glb" scale={1} /></Suspense></group>
       <group position={[104, 0.04, -162]}><Suspense fallback={null}><GlbModel file="ec5_tram.glb" scale={1} /></Suspense></group>
       <group position={[104, 0, -206]}><Suspense fallback={null}><GlbModel file="ec2_city_bus.glb" scale={1} /></Suspense></group>
 
@@ -781,13 +791,18 @@ function EarthCityWorld({
         <planeGeometry args={[120, 560]} />
         <meshStandardMaterial color="#0284c7" roughness={0.25} metalness={0.2} />
       </mesh>
+      <group position={[210, 0, -85]}><Suspense fallback={null}><GlbModel file="in_food_cart.glb" scale={1} /></Suspense></group>
+      {[[-10, -40], [-60, -90], [-120, -140]].map(([, z], i) => (
+        <group key={`mpalm_${i}`} position={[208, 0, z]}><Suspense fallback={null}><GlbModel file="in_palm_tree.glb" scale={1} /></Suspense></group>
+      ))}
       {/* ECR Coastal Road (X=198) */}
       <mesh position={[198, 0.02, -80]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[12, 420]} />
         <meshStandardMaterial color="#334155" roughness={0.85} />
       </mesh>
 
-      {/* Moving Indian Left-Side Traffic along Anna Salai (MG Rd) & Cross Avenues */}
+      {/* Moving Indian Left-Side Traffic (incl. Auto-Rickshaw!) along Anna Salai & Cross Avenues */}
+      <MovingTrafficCar file="in_auto_rickshaw.glb" axis="z" laneCoord={-4.0} centerOffset={-40} range={130} speed={0.26} phase={0.7} />
       <MovingTrafficCar file="ec3_taxi.glb" axis="z" laneCoord={-4.2} centerOffset={-80} range={140} speed={0.22} phase={0} />
       <MovingTrafficCar file="ec_scifi_car.glb" axis="z" laneCoord={4.2} centerOffset={-80} range={140} speed={0.24} phase={2.2} />
       <MovingTrafficCar file="ec4_tesla.glb" axis="x" laneCoord={-63.5} centerOffset={0} range={180} speed={0.18} phase={1.1} />
@@ -816,17 +831,207 @@ function EarthCityWorld({
   );
 }
 
+function RegionalIndiaScene({
+  regionId,
+  touchMove,
+  touchJump,
+  onPosUpdate,
+}: {
+  regionId: string;
+  touchMove: { x: number; z: number };
+  touchJump: boolean;
+  onPosUpdate: (x: number, z: number) => void;
+}) {
+  const { camera } = useThree();
+  const keys = useRef<Record<string, boolean>>({});
+  const playerRef = useRef<THREE.Group>(null);
+  const posRef = useRef(new THREE.Vector3(0, 0, 24));
+  const velYRef = useRef(0);
+  const rotYRef = useRef(Math.PI);
+  const syncRef = useRef(0);
+  const camYaw = useRef(0);
+  const camPitch = useRef(0.32);
+  const targetZoom = useRef(9.2);
+  const currentZoom = useRef(9.2);
+  const isDragging = useRef(false);
+  const lastMouse = useRef({ x: 0, y: 0 });
+  const isMovingRef = useRef(false);
+  const isSprintingRef = useRef(false);
+  const isJumpingRef = useRef(false);
+  const [animMoving, setAnimMoving] = React.useState(false);
+  const [animSprinting, setAnimSprinting] = React.useState(false);
+  const [animJumping, setAnimJumping] = React.useState(false);
+
+  const isDesert = regionId === "rj" || regionId === "gj";
+  const isHimalaya = ["hp", "uk", "jk", "la", "sk", "ar"].includes(regionId);
+  const isBackwater = ["kl", "ga", "an", "ld", "py", "as", "ml", "mn", "mz", "nl", "tr"].includes(regionId);
+
+  const groundColor = isDesert ? "#d9a05b" : isHimalaya ? "#dbeafe" : isBackwater ? "#166534" : "#2d5a27";
+  const skyColor = isDesert ? "#fbbf24" : isHimalaya ? "#bae6fd" : "#38bdf8";
+
+  useEffect(() => {
+    posRef.current.set(0, 0, 24);
+    const down = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = true; };
+    const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
+    const onPointerDown = (e: PointerEvent) => {
+      if ((e.target as HTMLElement)?.tagName === "CANVAS" && e.button === 0) {
+        isDragging.current = true;
+        lastMouse.current = { x: e.clientX, y: e.clientY };
+      }
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (!isDragging.current) return;
+      camYaw.current -= (e.clientX - lastMouse.current.x) * 0.0075;
+      camPitch.current = THREE.MathUtils.clamp(camPitch.current + (e.clientY - lastMouse.current.y) * 0.0055, 0.08, 1.05);
+      lastMouse.current = { x: e.clientX, y: e.clientY };
+    };
+    const onPointerUp = () => { isDragging.current = false; };
+    const onWheel = (e: WheelEvent) => {
+      if ((e.target as HTMLElement)?.tagName !== "CANVAS") return;
+      e.preventDefault();
+      targetZoom.current = THREE.MathUtils.clamp(targetZoom.current + e.deltaY * 0.012, 4.2, 24.0);
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("wheel", onWheel);
+    };
+  }, [regionId]);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const k = keys.current;
+    let mx = touchMove.x;
+    let mz = touchMove.z;
+    if (k["w"] || k["arrowup"]) mz -= 1;
+    if (k["s"] || k["arrowdown"]) mz += 1;
+    if (k["a"] || k["arrowleft"]) mx -= 1;
+    if (k["d"] || k["arrowright"]) mx += 1;
+
+    const moving = Math.abs(mx) > 0.05 || Math.abs(mz) > 0.05;
+    const sprinting = Boolean(k["shift"]);
+    if (moving !== isMovingRef.current) { isMovingRef.current = moving; setAnimMoving(moving); }
+    if (sprinting !== isSprintingRef.current) { isSprintingRef.current = sprinting; setAnimSprinting(sprinting); }
+    const speed = sprinting ? 18.0 : 10.5;
+    if (moving) {
+      const v = new THREE.Vector3(mx, 0, mz).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw.current);
+      posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -180, 180);
+      posRef.current.z = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -180, 180);
+      const targetRot = Math.atan2(v.x, v.z);
+      let diff = targetRot - rotYRef.current;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      rotYRef.current += diff * (1 - Math.exp(-14 * dt));
+    }
+    if ((k[" "] || touchJump) && posRef.current.y <= 0.02) velYRef.current = 5.6;
+    if (posRef.current.y > 0 || velYRef.current > 0) {
+      velYRef.current -= 16.5 * dt;
+      posRef.current.y = Math.max(0, posRef.current.y + velYRef.current * dt);
+      if (posRef.current.y === 0 && velYRef.current < 0) velYRef.current = 0;
+    }
+    const jumpingNow = posRef.current.y > 0.06;
+    if (jumpingNow !== isJumpingRef.current) { isJumpingRef.current = jumpingNow; setAnimJumping(jumpingNow); }
+    if (playerRef.current) {
+      playerRef.current.position.copy(posRef.current);
+      playerRef.current.rotation.y = rotYRef.current;
+    }
+    currentZoom.current += (targetZoom.current - currentZoom.current) * (1 - Math.exp(-9 * dt));
+    const horiz = Math.cos(camPitch.current) * currentZoom.current;
+    camera.position.lerp(
+      new THREE.Vector3(
+        posRef.current.x + Math.sin(camYaw.current) * horiz,
+        posRef.current.y + Math.sin(camPitch.current) * currentZoom.current + 1.4,
+        posRef.current.z + Math.cos(camYaw.current) * horiz
+      ),
+      1 - Math.exp(-8 * dt)
+    );
+    camera.lookAt(posRef.current.x, posRef.current.y + 1.35, posRef.current.z);
+    syncRef.current += dt;
+    if (syncRef.current > 0.2) { syncRef.current = 0; onPosUpdate(posRef.current.x, posRef.current.z); }
+  });
+
+  return (
+    <group>
+      <color attach="background" args={[skyColor]} />
+      <fog attach="fog" args={[skyColor, 140, 360]} />
+      <ambientLight intensity={0.85} color="#fffbeb" />
+      <directionalLight position={[65, 95, 55]} intensity={2.0} color="#fff7ed" castShadow />
+
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[520, 520]} />
+        <meshStandardMaterial color={groundColor} roughness={0.92} />
+      </mesh>
+      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[14, 340]} />
+        <meshStandardMaterial color="#334155" roughness={0.85} />
+      </mesh>
+      <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[340, 14]} />
+        <meshStandardMaterial color="#475569" roughness={0.85} />
+      </mesh>
+      {isBackwater && (
+        <mesh position={[120, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[70, 360]} />
+          <meshStandardMaterial color="#0284c7" roughness={0.22} metalness={0.2} />
+        </mesh>
+      )}
+
+      <group ref={playerRef} position={[0, 0, 24]}>
+        <Suspense fallback={null}>
+          <RexHumanController isMoving={animMoving} isSprinting={animSprinting} isJumping={animJumping} />
+        </Suspense>
+      </group>
+
+      {/* State-specific regional architecture & vegetation */}
+      <group position={[-28, 0, -24]}><Suspense fallback={null}><GlbModel file={isDesert ? "ec5_museum.glb" : isHimalaya ? "ec3_autumn_house.glb" : "ec4_villa.glb"} scale={1} /></Suspense></group>
+      <group position={[32, 0, -28]}><Suspense fallback={null}><GlbModel file={isBackwater ? "ec5_waterfall.glb" : "ec4_shopping_center.glb"} scale={1} /></Suspense></group>
+      <group position={[28, 0, 24]}><Suspense fallback={null}><GlbModel file={isHimalaya ? "ec3_hospital.glb" : "ec2_coffee_shop.glb"} scale={1} /></Suspense></group>
+      <group position={[-32, 0, 26]}><Suspense fallback={null}><GlbModel file="ec5_clock_tower.glb" scale={1} /></Suspense></group>
+      <group position={[0, 0, -68]}><Suspense fallback={null}><GlbModel file="ec_fountain.glb" scale={1} /></Suspense></group>
+      <MovingTrafficCar file="ec3_taxi.glb" axis="z" laneCoord={-4.0} centerOffset={0} range={90} speed={0.25} phase={0} />
+      <MovingTrafficCar file="ec2_city_bus.glb" axis="x" laneCoord={3.8} centerOffset={0} range={90} speed={0.18} phase={1.5} />
+      {[[-14, -14], [14, -14], [-14, 14], [14, 14], [-44, -44], [44, -44]].map(([x, z], i) => (
+        <group key={`rt_${i}`} position={[x, 0, z]}>
+          <Suspense fallback={null}>
+            <GlbModel file={isHimalaya ? "ec4_maple_tree.glb" : isDesert ? "ec_bamboo.glb" : "ec_palm_tree.glb"} scale={1} />
+          </Suspense>
+        </group>
+      ))}
+    </group>
+  );
+}
+
 export default function EarthWorldScene(props: {
   touchMove: { x: number; z: number };
   touchJump: boolean;
   activeStep: number;
   loshFollowing: boolean;
+  activeRegionId?: string;
   onPosUpdate: (x: number, z: number) => void;
   onReachObjective: (step: number) => void;
 }) {
+  const isChennai = !props.activeRegionId || props.activeRegionId === "tn";
   return (
     <Canvas shadows camera={{ position: [16, 4.6, 117.2], fov: 54, near: 0.2, far: 650 }} dpr={[1, 1.5]}>
-      <EarthCityWorld {...props} />
+      {isChennai ? (
+        <EarthCityWorld {...props} />
+      ) : (
+        <RegionalIndiaScene
+          regionId={props.activeRegionId!}
+          touchMove={props.touchMove}
+          touchJump={props.touchJump}
+          onPosUpdate={props.onPosUpdate}
+        />
+      )}
     </Canvas>
   );
 }

@@ -38,11 +38,16 @@ export default function EarthStoryPage() {
   const [relationship, setRelationship] = useState({ trust: 15, friendship: 20, memories: 1 });
   const [showLoshMenu, setShowLoshMenu] = useState(false);
 
-  // Full-Screen India World Map Modal
+  // Full-Screen India World Map Modal & Playable Region State
   const [showIndiaMap, setShowIndiaMap] = useState(false);
   const [zoneFilter, setZoneFilter] = useState<"All" | IndiaZone>("All");
+  const [activeRegionId, setActiveRegionId] = useState<string>("tn");
   const [selectedRegion, setSelectedRegion] = useState<IndiaRegionDef>(
     INDIA_REGIONS_36.find((r) => r.id === "tn") ?? INDIA_REGIONS_36[0]
+  );
+  const activeRegion = useMemo(
+    () => INDIA_REGIONS_36.find((r) => r.id === activeRegionId) ?? INDIA_REGIONS_36[0],
+    [activeRegionId]
   );
 
   const [dialogue, setDialogue] = useState<{
@@ -190,6 +195,7 @@ export default function EarthStoryPage() {
         touchJump={touchJump}
         activeStep={step}
         loshFollowing={loshFollowing}
+        activeRegionId={activeRegionId}
         onPosUpdate={(x, z) => setPos({ x, z })}
         onReachObjective={handleReach}
       />
@@ -230,9 +236,22 @@ export default function EarthStoryPage() {
 
           <div className="pointer-events-auto rounded-2xl bg-[#070b14]/82 px-3.5 py-2 backdrop-blur-md text-white max-w-[240px] sm:max-w-[280px]">
             <div className="text-[9px] font-extrabold uppercase tracking-widest text-sky-300">
-              REX • CHENNAI ({step}/{EARTH_STORY_OBJECTIVES.length}) • 1G
+              {activeRegionId === "tn"
+                ? `REX • CHENNAI (${step}/${EARTH_STORY_OBJECTIVES.length}) • 1G`
+                : `REX • ${activeRegion.name.toUpperCase()} (${activeRegion.capital}) • 1G`}
             </div>
-            <div className="text-xs font-bold mt-0.5">{currentObj.title}</div>
+            <div className="text-xs font-bold mt-0.5">
+              {activeRegionId === "tn" ? currentObj.title : activeRegion.biome}
+            </div>
+            {activeRegionId !== "tn" && (
+              <button
+                type="button"
+                onClick={() => setActiveRegionId("tn")}
+                className="mt-1.5 px-2.5 py-1 rounded-full bg-emerald-500/25 hover:bg-emerald-500/40 text-[9px] font-bold text-emerald-200 cursor-pointer"
+              >
+                ← Return to Chennai Story
+              </button>
+            )}
             <div className="text-[10px] text-white/75 font-mono">
               {dist}m ahead • Drag 360° • Shift Sprint • WASD
             </div>
@@ -478,6 +497,27 @@ export default function EarthStoryPage() {
                   <div><strong>Rivers &amp; Landmarks:</strong> {selectedRegion.riversAndLandmarks}</div>
                   <div><strong>Major Cities:</strong> {selectedRegion.majorCities.join(", ")}</div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveRegionId(selectedRegion.id);
+                    setShowIndiaMap(false);
+                    setDialogue({
+                      speaker: "REX",
+                      title: `Arrived in ${selectedRegion.name}`,
+                      text:
+                        selectedRegion.id === "tn"
+                          ? "Back in Chennai! Continue your story across Anna Salai, City School, and Marina Beach."
+                          : `Exploring ${selectedRegion.capital}, ${selectedRegion.name} (${selectedRegion.biome}). Open India Map anytime to travel across all 36 states & UTs!`,
+                      stepNum: step,
+                    });
+                  }}
+                  className="mt-2 w-full py-2.5 rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 text-black text-xs font-extrabold uppercase tracking-wider cursor-pointer hover:brightness-110 transition"
+                >
+                  {selectedRegion.id === activeRegionId
+                    ? `Currently Exploring ${selectedRegion.capital} ✓`
+                    : `🚆 Travel to ${selectedRegion.capital}, ${selectedRegion.name} →`}
+                </button>
               </div>
 
               <div className="rounded-2xl border border-white/15 bg-white/5 p-4 space-y-2">
