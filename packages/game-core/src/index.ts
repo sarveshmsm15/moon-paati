@@ -548,3 +548,4 @@ export * from "./world100k";
 export * from "./milestones7to9";
 export * from "./wildarion";
 export * from "./spaceExpansion";
+export * from "./indiaWorld";

@@ -401,12 +401,14 @@ function EarthCityWorld({
   touchMove,
   touchJump,
   activeStep,
+  loshFollowing,
   onPosUpdate,
   onReachObjective,
 }: {
   touchMove: { x: number; z: number };
   touchJump: boolean;
   activeStep: number;
+  loshFollowing: boolean;
   onPosUpdate: (x: number, z: number) => void;
   onReachObjective: (step: number) => void;
 }) {
@@ -679,8 +681,8 @@ function EarthCityWorld({
         </Suspense>
       </group>
 
-      {/* LOSH waits at City School until Rex meets & talks to her (Step >= 3), then follows behind Rex! */}
-      <LoshPartnerNpc hasJoinedRex={activeStep >= 3} rexPosRef={posRef} rexRotYRef={rotYRef} />
+      {/* LOSH waits at City School until Rex meets & talks to her (Step >= 3), then follows when invited! */}
+      <LoshPartnerNpc hasJoinedRex={activeStep >= 3 && loshFollowing} rexPosRef={posRef} rexRotYRef={rotYRef} />
 
       {/* DISTRICT 1: SOUTH RESIDENTIAL NEIGHBORHOOD (Rex's Home, Chai Corner, Park) */}
       <group position={[26, 0, 110]}><Suspense fallback={null}><GlbModel file="ec4_villa.glb" scale={1} /></Suspense></group>
@@ -770,10 +772,25 @@ function EarthCityWorld({
         </group>
       ))}
 
-      {/* Moving City Traffic along MG Road & Cross Avenues */}
-      <MovingTrafficCar file="ec3_taxi.glb" axis="z" laneCoord={4.2} centerOffset={-80} range={140} speed={0.22} phase={0} />
-      <MovingTrafficCar file="ec_scifi_car.glb" axis="z" laneCoord={-4.2} centerOffset={-80} range={140} speed={0.24} phase={2.2} />
-      <MovingTrafficCar file="ec4_tesla.glb" axis="x" laneCoord={-56.5} centerOffset={0} range={180} speed={0.18} phase={1.1} />
+      {/* MARINA BEACH SHORELINE & ECR PROMENADE (East Coast, X >= 200) */}
+      <mesh position={[235, 0.03, -80]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[55, 520]} />
+        <meshStandardMaterial color="#eab308" roughness={0.92} />
+      </mesh>
+      <mesh position={[315, 0.01, -80]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[120, 560]} />
+        <meshStandardMaterial color="#0284c7" roughness={0.25} metalness={0.2} />
+      </mesh>
+      {/* ECR Coastal Road (X=198) */}
+      <mesh position={[198, 0.02, -80]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[12, 420]} />
+        <meshStandardMaterial color="#334155" roughness={0.85} />
+      </mesh>
+
+      {/* Moving Indian Left-Side Traffic along Anna Salai (MG Rd) & Cross Avenues */}
+      <MovingTrafficCar file="ec3_taxi.glb" axis="z" laneCoord={-4.2} centerOffset={-80} range={140} speed={0.22} phase={0} />
+      <MovingTrafficCar file="ec_scifi_car.glb" axis="z" laneCoord={4.2} centerOffset={-80} range={140} speed={0.24} phase={2.2} />
+      <MovingTrafficCar file="ec4_tesla.glb" axis="x" laneCoord={-63.5} centerOffset={0} range={180} speed={0.18} phase={1.1} />
       <MovingTrafficCar file="ec5_convertible.glb" axis="x" laneCoord={-176.5} centerOffset={0} range={160} speed={0.2} phase={3.0} />
 
       {/* Friendly Citizens & Pups */}
@@ -803,6 +820,7 @@ export default function EarthWorldScene(props: {
   touchMove: { x: number; z: number };
   touchJump: boolean;
   activeStep: number;
+  loshFollowing: boolean;
   onPosUpdate: (x: number, z: number) => void;
   onReachObjective: (step: number) => void;
 }) {
