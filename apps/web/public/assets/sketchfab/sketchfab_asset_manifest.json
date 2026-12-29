@@ -8033,10 +8033,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "wooden fence",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_environmenta_0066",
@@ -8050,10 +8051,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "wooden fence",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_trees_plants_0067",
@@ -8067,10 +8069,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "birch tree",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_trees_plants_0068",
@@ -8084,10 +8087,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "birch tree",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_trees_plants_0069",
@@ -8101,10 +8105,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "birch tree",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_trees_plants_0070",
@@ -8118,10 +8123,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "birch tree",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_rocks_mounta_0071",
@@ -8135,10 +8141,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "cliff",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_rocks_mounta_0072",
@@ -8152,10 +8159,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "cliff",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_rocks_mounta_0073",
@@ -8169,10 +8177,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "cliff",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_rocks_mounta_0074",
@@ -8186,10 +8195,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "cliff",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_rocks_mounta_0075",
@@ -8203,10 +8213,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "cliff",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_rocks_mounta_0076",
@@ -8220,10 +8231,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "cliff",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_rocks_mounta_0077",
@@ -8237,10 +8249,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "cliff",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_rocks_mounta_0078",
@@ -8254,10 +8267,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "cliff",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_rocks_mounta_0079",
@@ -8271,10 +8285,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "cliff",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_rocks_mounta_0080",
@@ -8288,10 +8303,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "cliff",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_rocks_mounta_0081",
@@ -8305,10 +8321,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "cliff",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_minerals_ore_0082",
@@ -8322,10 +8339,11 @@
       "category": "minerals_ores_crystals",
       "intendedLocation": "minerals ores crystals",
       "queryUsed": "emerald",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_gold_diamond_0083",
@@ -8339,10 +8357,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "gold coin",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_gold_diamond_0084",
@@ -8356,10 +8375,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "gold coin",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_gold_diamond_0085",
@@ -8373,10 +8393,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "gold coin",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_animals_wild_0086",
@@ -8390,10 +8411,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "cow",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_animals_wild_0087",
@@ -8407,10 +8429,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "cow",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_industrial_m_0088",
@@ -8424,10 +8447,11 @@
       "category": "industrial_machinery",
       "intendedLocation": "industrial machinery",
       "queryUsed": "generator",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_industrial_m_0089",
@@ -8441,10 +8465,11 @@
       "category": "industrial_machinery",
       "intendedLocation": "industrial machinery",
       "queryUsed": "generator",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_labs_scienti_0090",
@@ -8458,10 +8483,11 @@
       "category": "labs_scientific_medical",
       "intendedLocation": "labs scientific medical",
       "queryUsed": "beaker",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_labs_scienti_0091",
@@ -8475,10 +8501,11 @@
       "category": "labs_scientific_medical",
       "intendedLocation": "labs scientific medical",
       "queryUsed": "beaker",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_labs_scienti_0092",
@@ -8492,10 +8519,11 @@
       "category": "labs_scientific_medical",
       "intendedLocation": "labs scientific medical",
       "queryUsed": "beaker",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_labs_scienti_0093",
@@ -8509,10 +8537,11 @@
       "category": "labs_scientific_medical",
       "intendedLocation": "labs scientific medical",
       "queryUsed": "beaker",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 5
+      "batchNumber": 5,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_labs_scienti_0094",
@@ -8645,10 +8674,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "banana",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 19552860
     },
     {
       "assetId": "sf_t_food_fruit_v_0102",
@@ -8662,10 +8692,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "banana",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 58525740
     },
     {
       "assetId": "sf_t_food_fruit_v_0103",
@@ -8679,10 +8710,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "banana",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 21787064
     },
     {
       "assetId": "sf_t_tools_advent_0104",
@@ -8696,10 +8728,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "hammer",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6868076
     },
     {
       "assetId": "sf_t_tools_advent_0105",
@@ -8713,10 +8746,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "hammer",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6868096
     },
     {
       "assetId": "sf_t_tools_advent_0106",
@@ -8730,10 +8764,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "hammer",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 24488
     },
     {
       "assetId": "sf_t_tools_advent_0107",
@@ -8747,10 +8782,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "hammer",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 4082220
     },
     {
       "assetId": "sf_t_tools_advent_0108",
@@ -8764,10 +8800,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "hammer",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 5057496
     },
     {
       "assetId": "sf_t_tools_advent_0109",
@@ -8781,10 +8818,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "hammer",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 5597188
     },
     {
       "assetId": "sf_t_tools_advent_0110",
@@ -8798,10 +8836,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "hammer",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 7404112
     },
     {
       "assetId": "sf_t_tools_advent_0111",
@@ -8815,10 +8854,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "hammer",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6729656
     },
     {
       "assetId": "sf_t_tools_advent_0112",
@@ -8832,10 +8872,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "hammer",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 8870964
     },
     {
       "assetId": "sf_t_tools_advent_0113",
@@ -8849,10 +8890,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "hammer",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 5153316
     },
     {
       "assetId": "sf_t_tools_advent_0114",
@@ -8866,10 +8908,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "hammer",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 3866436
     },
     {
       "assetId": "sf_t_tools_advent_0115",
@@ -8883,10 +8926,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "hammer",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 90814592
     },
     {
       "assetId": "sf_t_environmenta_0116",
@@ -8900,10 +8944,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "barrel wood",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 12404444
     },
     {
       "assetId": "sf_t_environmenta_0117",
@@ -8917,10 +8962,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "barrel wood",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 4389016
     },
     {
       "assetId": "sf_t_environmenta_0118",
@@ -8934,10 +8980,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "barrel wood",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_environmenta_0119",
@@ -8951,10 +8998,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "barrel wood",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 13994836
     },
     {
       "assetId": "sf_t_environmenta_0120",
@@ -8968,10 +9016,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "barrel wood",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 5849192
     },
     {
       "assetId": "sf_t_environmenta_0121",
@@ -8985,10 +9034,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "barrel wood",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 7652908
     },
     {
       "assetId": "sf_t_environmenta_0122",
@@ -9002,10 +9052,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "barrel wood",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 16056880
     },
     {
       "assetId": "sf_t_environmenta_0123",
@@ -9019,10 +9070,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "barrel wood",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 7500920
     },
     {
       "assetId": "sf_t_environmenta_0124",
@@ -9036,10 +9088,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "barrel wood",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6063764
     },
     {
       "assetId": "sf_t_environmenta_0125",
@@ -9053,10 +9106,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "barrel wood",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 5706720
     },
     {
       "assetId": "sf_t_environmenta_0126",
@@ -9070,10 +9124,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "barrel wood",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 7128164
     },
     {
       "assetId": "sf_t_environmenta_0127",
@@ -9087,10 +9142,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "barrel wood",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6277788
     },
     {
       "assetId": "sf_t_residential__0128",
@@ -9104,10 +9160,11 @@
       "category": "residential_houses_apartments",
       "intendedLocation": "residential houses apartments",
       "queryUsed": "cottage house",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 7115256
     },
     {
       "assetId": "sf_t_trees_plants_0129",
@@ -9121,10 +9178,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "fern plant",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 15612416
     },
     {
       "assetId": "sf_t_trees_plants_0130",
@@ -9138,10 +9196,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "fern plant",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6707844
     },
     {
       "assetId": "sf_t_trees_plants_0131",
@@ -9155,10 +9214,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "fern plant",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 7149380
     },
     {
       "assetId": "sf_t_trees_plants_0132",
@@ -9172,10 +9232,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "fern plant",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 4870460
     },
     {
       "assetId": "sf_t_trees_plants_0133",
@@ -9189,10 +9250,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "fern plant",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 8320808
     },
     {
       "assetId": "sf_t_trees_plants_0134",
@@ -9206,10 +9268,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "fern plant",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 7105388
     },
     {
       "assetId": "sf_t_trees_plants_0135",
@@ -9223,10 +9286,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "fern plant",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 8238244
     },
     {
       "assetId": "sf_t_rocks_mounta_0136",
@@ -9240,10 +9304,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "granite rock",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 9597756
     },
     {
       "assetId": "sf_t_gold_diamond_0137",
@@ -9257,10 +9322,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "diamond",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 15588468
     },
     {
       "assetId": "sf_t_gold_diamond_0138",
@@ -9274,10 +9340,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "diamond",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 15521764
     },
     {
       "assetId": "sf_t_gold_diamond_0139",
@@ -9291,10 +9358,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "diamond",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 15365712
     },
     {
       "assetId": "sf_t_gold_diamond_0140",
@@ -9308,10 +9376,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "diamond",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 15364896
     },
     {
       "assetId": "sf_t_gold_diamond_0141",
@@ -9325,10 +9394,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "diamond",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 12192564
     },
     {
       "assetId": "sf_t_gold_diamond_0142",
@@ -9342,10 +9412,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "diamond",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 61834484
     },
     {
       "assetId": "sf_t_gold_diamond_0143",
@@ -9359,10 +9430,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "diamond",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 4346948
     },
     {
       "assetId": "sf_t_gold_diamond_0144",
@@ -9376,10 +9448,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "diamond",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 12992524
     },
     {
       "assetId": "sf_t_gold_diamond_0145",
@@ -9393,10 +9466,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "diamond",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 4623044
     },
     {
       "assetId": "sf_t_gold_diamond_0146",
@@ -9410,10 +9484,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "diamond",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 5006364
     },
     {
       "assetId": "sf_t_spacecraft_r_0147",
@@ -9427,10 +9502,11 @@
       "category": "spacecraft_rockets_parts",
       "intendedLocation": "spacecraft rockets parts",
       "queryUsed": "space shuttle",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 12510344
     },
     {
       "assetId": "sf_t_animals_wild_0148",
@@ -9444,10 +9520,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "dog low poly",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 571136
     },
     {
       "assetId": "sf_t_animals_wild_0149",
@@ -9461,10 +9538,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "dog low poly",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 1146188
     },
     {
       "assetId": "sf_t_vehicles_tra_0150",
@@ -9478,10 +9556,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "bicycle",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 11471464
     },
     {
       "assetId": "sf_t_furniture_in_0151",
@@ -9495,10 +9574,11 @@
       "category": "furniture_interior_props",
       "intendedLocation": "furniture interior props",
       "queryUsed": "sofa",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 5051540
     },
     {
       "assetId": "sf_t_furniture_in_0152",
@@ -9512,10 +9592,11 @@
       "category": "furniture_interior_props",
       "intendedLocation": "furniture interior props",
       "queryUsed": "sofa",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 4600684
     },
     {
       "assetId": "sf_t_furniture_in_0153",
@@ -9529,10 +9610,11 @@
       "category": "furniture_interior_props",
       "intendedLocation": "furniture interior props",
       "queryUsed": "sofa",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 546688
     },
     {
       "assetId": "sf_t_food_fruit_v_0154",
@@ -9546,10 +9628,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "apple",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 74740908
     },
     {
       "assetId": "sf_t_food_fruit_v_0155",
@@ -9563,10 +9646,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "apple",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 146248172
     },
     {
       "assetId": "sf_t_food_fruit_v_0156",
@@ -9580,10 +9664,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "apple",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 48109012
     },
     {
       "assetId": "sf_t_food_fruit_v_0157",
@@ -9597,10 +9682,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "apple",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 62859272
     },
     {
       "assetId": "sf_t_food_fruit_v_0158",
@@ -9614,10 +9700,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "apple",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 34641504
     },
     {
       "assetId": "sf_t_food_fruit_v_0159",
@@ -9631,10 +9718,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "apple",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 25605104
     },
     {
       "assetId": "sf_t_food_fruit_v_0160",
@@ -9648,10 +9736,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "apple",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6619420
     },
     {
       "assetId": "sf_t_food_fruit_v_0161",
@@ -9665,10 +9754,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "apple",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 37672
     },
     {
       "assetId": "sf_t_food_fruit_v_0162",
@@ -9682,10 +9772,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "apple",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 8894948
     },
     {
       "assetId": "sf_t_food_fruit_v_0163",
@@ -9699,10 +9790,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "apple",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6695992
     },
     {
       "assetId": "sf_t_food_fruit_v_0164",
@@ -9716,10 +9808,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "apple",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 3980944
     },
     {
       "assetId": "sf_t_food_fruit_v_0165",
@@ -9733,10 +9826,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "apple",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 98932
     },
     {
       "assetId": "sf_t_tools_advent_0166",
@@ -9750,10 +9844,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "pickaxe",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 8160560
     },
     {
       "assetId": "sf_t_environmenta_0167",
@@ -9767,10 +9862,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "rope coil",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 110060
     },
     {
       "assetId": "sf_t_environmenta_0168",
@@ -9784,10 +9880,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "rope coil",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 9141324
     },
     {
       "assetId": "sf_t_roads_bridge_0169",
@@ -9801,10 +9898,11 @@
       "category": "roads_bridges_street_infra",
       "intendedLocation": "roads bridges street infra",
       "queryUsed": "streetlight",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 4345256
     },
     {
       "assetId": "sf_t_moon_lunar_t_0170",
@@ -9818,10 +9916,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "asteroid",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 4757944
     },
     {
       "assetId": "sf_t_moon_lunar_t_0171",
@@ -9835,10 +9934,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "asteroid",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_moon_lunar_t_0172",
@@ -9852,10 +9952,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "asteroid",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 4490184
     },
     {
       "assetId": "sf_t_moon_lunar_t_0173",
@@ -9869,10 +9970,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "asteroid",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 7158300
     },
     {
       "assetId": "sf_t_moon_lunar_t_0174",
@@ -9886,10 +9988,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "asteroid",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_moon_lunar_t_0175",
@@ -9903,10 +10006,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "asteroid",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 2439076
     },
     {
       "assetId": "sf_t_moon_lunar_t_0176",
@@ -9920,10 +10024,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "asteroid",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 3629204
     },
     {
       "assetId": "sf_t_moon_lunar_t_0177",
@@ -9937,10 +10042,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "asteroid",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 7544548
     },
     {
       "assetId": "sf_t_moon_lunar_t_0178",
@@ -9954,10 +10060,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "asteroid",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 2501720
     },
     {
       "assetId": "sf_t_moon_lunar_t_0179",
@@ -9971,10 +10078,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "asteroid",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 4079920
     },
     {
       "assetId": "sf_t_moon_lunar_t_0180",
@@ -9988,10 +10096,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "asteroid",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6106504
     },
     {
       "assetId": "sf_t_moon_lunar_t_0181",
@@ -10005,10 +10114,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "asteroid",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6713220
     },
     {
       "assetId": "sf_t_minerals_ore_0182",
@@ -10022,10 +10132,11 @@
       "category": "minerals_ores_crystals",
       "intendedLocation": "minerals ores crystals",
       "queryUsed": "mineral specimen",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 11223608
     },
     {
       "assetId": "sf_t_minerals_ore_0183",
@@ -10039,10 +10150,11 @@
       "category": "minerals_ores_crystals",
       "intendedLocation": "minerals ores crystals",
       "queryUsed": "mineral specimen",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 7173068
     },
     {
       "assetId": "sf_t_minerals_ore_0184",
@@ -10056,10 +10168,11 @@
       "category": "minerals_ores_crystals",
       "intendedLocation": "minerals ores crystals",
       "queryUsed": "mineral specimen",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 7968484
     },
     {
       "assetId": "sf_t_minerals_ore_0185",
@@ -10073,10 +10186,11 @@
       "category": "minerals_ores_crystals",
       "intendedLocation": "minerals ores crystals",
       "queryUsed": "mineral specimen",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6210108
     },
     {
       "assetId": "sf_t_minerals_ore_0186",
@@ -10090,10 +10204,11 @@
       "category": "minerals_ores_crystals",
       "intendedLocation": "minerals ores crystals",
       "queryUsed": "mineral specimen",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6070004
     },
     {
       "assetId": "sf_t_minerals_ore_0187",
@@ -10107,10 +10222,11 @@
       "category": "minerals_ores_crystals",
       "intendedLocation": "minerals ores crystals",
       "queryUsed": "mineral specimen",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 12428356
     },
     {
       "assetId": "sf_t_minerals_ore_0188",
@@ -10124,10 +10240,11 @@
       "category": "minerals_ores_crystals",
       "intendedLocation": "minerals ores crystals",
       "queryUsed": "mineral specimen",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 8290528
     },
     {
       "assetId": "sf_t_minerals_ore_0189",
@@ -10141,10 +10258,11 @@
       "category": "minerals_ores_crystals",
       "intendedLocation": "minerals ores crystals",
       "queryUsed": "mineral specimen",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6228052
     },
     {
       "assetId": "sf_t_gold_diamond_0190",
@@ -10158,10 +10276,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "treasure chest",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6361592
     },
     {
       "assetId": "sf_t_gold_diamond_0191",
@@ -10175,10 +10294,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "treasure chest",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6894500
     },
     {
       "assetId": "sf_t_gold_diamond_0192",
@@ -10192,10 +10312,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "treasure chest",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6894500
     },
     {
       "assetId": "sf_t_gold_diamond_0193",
@@ -10209,10 +10330,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "treasure chest",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6894500
     },
     {
       "assetId": "sf_t_gold_diamond_0194",
@@ -10226,10 +10348,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "treasure chest",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6894500
     },
     {
       "assetId": "sf_t_gold_diamond_0195",
@@ -10243,10 +10366,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "treasure chest",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6145756
     },
     {
       "assetId": "sf_t_gold_diamond_0196",
@@ -10260,10 +10384,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "treasure chest",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6216976
     },
     {
       "assetId": "sf_t_gold_diamond_0197",
@@ -10277,10 +10402,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "treasure chest",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6894492
     },
     {
       "assetId": "sf_t_gold_diamond_0198",
@@ -10294,10 +10420,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "treasure chest",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 6408344
     },
     {
       "assetId": "sf_t_gold_diamond_0199",
@@ -10311,10 +10438,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "treasure chest",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 152488
     },
     {
       "assetId": "sf_t_vehicles_tra_0200",
@@ -10328,10 +10456,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "train locomotive",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 6
+      "batchNumber": 6,
+      "extractedBytes": 4094576
     },
     {
       "assetId": "sf_t_vehicles_tra_0201",
@@ -10345,10 +10474,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "train locomotive",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 16812876
     },
     {
       "assetId": "sf_t_vehicles_tra_0202",
@@ -10362,10 +10492,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "train locomotive",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 17896548
     },
     {
       "assetId": "sf_t_tools_advent_0203",
@@ -10379,10 +10510,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "shovel",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 28268632
     },
     {
       "assetId": "sf_t_tools_advent_0204",
@@ -10396,10 +10528,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "shovel",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 29088
     },
     {
       "assetId": "sf_t_trees_plants_0205",
@@ -10413,10 +10546,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "wheat",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 24450176
     },
     {
       "assetId": "sf_t_trees_plants_0206",
@@ -10430,10 +10564,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "wheat",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 14302556
     },
     {
       "assetId": "sf_t_trees_plants_0207",
@@ -10447,10 +10582,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "wheat",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 33375296
     },
     {
       "assetId": "sf_t_rocks_mounta_0208",
@@ -10464,10 +10600,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "volcanic rock",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 6758720
     },
     {
       "assetId": "sf_t_rocks_mounta_0209",
@@ -10481,10 +10618,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "volcanic rock",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 12469864
     },
     {
       "assetId": "sf_t_rocks_mounta_0210",
@@ -10498,10 +10636,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "volcanic rock",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 10399964
     },
     {
       "assetId": "sf_t_rocks_mounta_0211",
@@ -10515,10 +10654,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "volcanic rock",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 7518528
     },
     {
       "assetId": "sf_t_rocks_mounta_0212",
@@ -10532,10 +10672,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "volcanic rock",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 9696580
     },
     {
       "assetId": "sf_t_rocks_mounta_0213",
@@ -10549,10 +10690,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "volcanic rock",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 1934368
     },
     {
       "assetId": "sf_t_moon_lunar_t_0214",
@@ -10566,10 +10708,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "meteorite",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 2247356
     },
     {
       "assetId": "sf_t_moon_lunar_t_0215",
@@ -10583,10 +10726,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "meteorite",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 8325424
     },
     {
       "assetId": "sf_t_moon_lunar_t_0216",
@@ -10600,10 +10744,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "meteorite",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 2069584
     },
     {
       "assetId": "sf_t_moon_lunar_t_0217",
@@ -10617,10 +10762,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "meteorite",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_moon_lunar_t_0218",
@@ -10634,10 +10780,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "meteorite",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 4322052
     },
     {
       "assetId": "sf_t_moon_lunar_t_0219",
@@ -10651,10 +10798,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "meteorite",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 3498460
     },
     {
       "assetId": "sf_t_moon_lunar_t_0220",
@@ -10668,10 +10816,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "meteorite",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 3823368
     },
     {
       "assetId": "sf_t_moon_lunar_t_0221",
@@ -10685,10 +10834,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "meteorite",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 5519260
     },
     {
       "assetId": "sf_t_moon_lunar_t_0222",
@@ -10702,10 +10852,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "meteorite",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 3615840
     },
     {
       "assetId": "sf_t_moon_lunar_t_0223",
@@ -10719,10 +10870,11 @@
       "category": "moon_lunar_terrain_craters",
       "intendedLocation": "moon lunar terrain craters",
       "queryUsed": "meteorite",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 7366428
     },
     {
       "assetId": "sf_t_gold_diamond_0224",
@@ -10736,10 +10888,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "gemstone",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 65716600
     },
     {
       "assetId": "sf_t_gold_diamond_0225",
@@ -10753,10 +10906,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "gemstone",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 12398672
     },
     {
       "assetId": "sf_t_gold_diamond_0226",
@@ -10770,10 +10924,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "gemstone",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 11304872
     },
     {
       "assetId": "sf_t_gold_diamond_0227",
@@ -10787,10 +10942,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "gemstone",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 9512524
     },
     {
       "assetId": "sf_t_gold_diamond_0228",
@@ -10804,10 +10960,11 @@
       "category": "gold_diamonds_collectibles",
       "intendedLocation": "gold diamonds collectibles",
       "queryUsed": "gemstone",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 9213192
     },
     {
       "assetId": "sf_t_alien_creatu_0229",
@@ -10821,10 +10978,11 @@
       "category": "alien_creatures_extraterrestrial",
       "intendedLocation": "alien creatures extraterrestrial",
       "queryUsed": "space creature",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 7886028
     },
     {
       "assetId": "sf_t_animals_wild_0230",
@@ -10838,10 +10996,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "horse",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 7985256
     },
     {
       "assetId": "sf_t_animals_wild_0231",
@@ -10855,10 +11014,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "horse",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 9979896
     },
     {
       "assetId": "sf_t_animals_wild_0232",
@@ -10872,10 +11032,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "horse",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 13361072
     },
     {
       "assetId": "sf_t_animals_wild_0233",
@@ -10889,10 +11050,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "horse",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 2061644
     },
     {
       "assetId": "sf_t_animals_wild_0234",
@@ -10906,10 +11068,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "horse",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 16072068
     },
     {
       "assetId": "sf_t_animals_wild_0235",
@@ -10923,10 +11086,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "horse",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 14947456
     },
     {
       "assetId": "sf_t_animals_wild_0236",
@@ -10940,10 +11104,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "horse",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 8555928
     },
     {
       "assetId": "sf_t_animals_wild_0237",
@@ -10957,10 +11122,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "horse",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 5091020
     },
     {
       "assetId": "sf_t_animals_wild_0238",
@@ -10974,10 +11140,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "horse",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 18037180
     },
     {
       "assetId": "sf_t_animals_wild_0239",
@@ -10991,10 +11158,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "horse",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 16064148
     },
     {
       "assetId": "sf_t_animals_wild_0240",
@@ -11008,10 +11176,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "horse",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 21904972
     },
     {
       "assetId": "sf_t_animals_wild_0241",
@@ -11025,10 +11194,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "horse",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 5516224
     },
     {
       "assetId": "sf_t_vehicles_tra_0242",
@@ -11042,10 +11212,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "helicopter",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 6699200
     },
     {
       "assetId": "sf_t_vehicles_tra_0243",
@@ -11059,10 +11230,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "helicopter",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 9242980
     },
     {
       "assetId": "sf_t_vehicles_tra_0244",
@@ -11076,10 +11248,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "helicopter",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 9557420
     },
     {
       "assetId": "sf_t_vehicles_tra_0245",
@@ -11093,10 +11266,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "helicopter",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 6797276
     },
     {
       "assetId": "sf_t_vehicles_tra_0246",
@@ -11110,10 +11284,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "helicopter",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 8337432
     },
     {
       "assetId": "sf_t_vehicles_tra_0247",
@@ -11127,10 +11302,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "helicopter",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 8138800
     },
     {
       "assetId": "sf_t_vehicles_tra_0248",
@@ -11144,10 +11320,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "helicopter",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 9642616
     },
     {
       "assetId": "sf_t_vehicles_tra_0249",
@@ -11161,10 +11338,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "helicopter",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 11616328
     },
     {
       "assetId": "sf_t_vehicles_tra_0250",
@@ -11178,10 +11356,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "helicopter",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 5619552
     },
     {
       "assetId": "sf_t_vehicles_tra_0251",
@@ -11195,10 +11374,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "helicopter",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 8463880
     },
     {
       "assetId": "sf_t_vehicles_tra_0252",
@@ -11212,10 +11392,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "helicopter",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 7163784
     },
     {
       "assetId": "sf_t_vehicles_tra_0253",
@@ -11229,10 +11410,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "helicopter",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 7960692
     },
     {
       "assetId": "sf_t_industrial_m_0254",
@@ -11246,10 +11428,11 @@
       "category": "industrial_machinery",
       "intendedLocation": "industrial machinery",
       "queryUsed": "industrial pipe",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 6548044
     },
     {
       "assetId": "sf_t_industrial_m_0255",
@@ -11263,10 +11446,11 @@
       "category": "industrial_machinery",
       "intendedLocation": "industrial machinery",
       "queryUsed": "industrial pipe",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 11330848
     },
     {
       "assetId": "sf_t_industrial_m_0256",
@@ -11280,10 +11464,11 @@
       "category": "industrial_machinery",
       "intendedLocation": "industrial machinery",
       "queryUsed": "industrial pipe",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 11330836
     },
     {
       "assetId": "sf_t_food_fruit_v_0257",
@@ -11297,10 +11482,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "onion",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 35432
     },
     {
       "assetId": "sf_t_tools_advent_0258",
@@ -11314,10 +11500,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "compass",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 24577164
     },
     {
       "assetId": "sf_t_tools_advent_0259",
@@ -11331,10 +11518,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "compass",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 2126192
     },
     {
       "assetId": "sf_t_tools_advent_0260",
@@ -11348,10 +11536,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "compass",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 4810100
     },
     {
       "assetId": "sf_t_tools_advent_0261",
@@ -11365,10 +11554,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "compass",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 6757364
     },
     {
       "assetId": "sf_t_tools_advent_0262",
@@ -11382,10 +11572,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "compass",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 6186072
     },
     {
       "assetId": "sf_t_tools_advent_0263",
@@ -11399,10 +11590,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "compass",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 5466624
     },
     {
       "assetId": "sf_t_tools_advent_0264",
@@ -11416,10 +11608,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "compass",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 30008604
     },
     {
       "assetId": "sf_t_tools_advent_0265",
@@ -11433,10 +11626,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "compass",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 4590440
     },
     {
       "assetId": "sf_t_tools_advent_0266",
@@ -11450,10 +11644,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "compass",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 3835692
     },
     {
       "assetId": "sf_t_tools_advent_0267",
@@ -11467,10 +11662,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "compass",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_environmenta_0268",
@@ -11484,10 +11680,11 @@
       "category": "environmental_misc_props",
       "intendedLocation": "environmental misc props",
       "queryUsed": "signpost",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 19320
     },
     {
       "assetId": "sf_t_indian_archi_0269",
@@ -11501,10 +11698,11 @@
       "category": "indian_architecture_buildings",
       "intendedLocation": "indian architecture buildings",
       "queryUsed": "stupa",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 13184996
     },
     {
       "assetId": "sf_t_indian_archi_0270",
@@ -11518,10 +11716,11 @@
       "category": "indian_architecture_buildings",
       "intendedLocation": "indian architecture buildings",
       "queryUsed": "stupa",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 2919016
     },
     {
       "assetId": "sf_t_indian_archi_0271",
@@ -11535,10 +11734,11 @@
       "category": "indian_architecture_buildings",
       "intendedLocation": "indian architecture buildings",
       "queryUsed": "stupa",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 31490140
     },
     {
       "assetId": "sf_t_indian_archi_0272",
@@ -11552,10 +11752,11 @@
       "category": "indian_architecture_buildings",
       "intendedLocation": "indian architecture buildings",
       "queryUsed": "stupa",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 40739268
     },
     {
       "assetId": "sf_t_indian_archi_0273",
@@ -11569,10 +11770,11 @@
       "category": "indian_architecture_buildings",
       "intendedLocation": "indian architecture buildings",
       "queryUsed": "stupa",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 58444792
     },
     {
       "assetId": "sf_t_residential__0274",
@@ -11586,10 +11788,11 @@
       "category": "residential_houses_apartments",
       "intendedLocation": "residential houses apartments",
       "queryUsed": "wooden cabin",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 4463040
     },
     {
       "assetId": "sf_t_roads_bridge_0275",
@@ -11603,10 +11806,11 @@
       "category": "roads_bridges_street_infra",
       "intendedLocation": "roads bridges street infra",
       "queryUsed": "fire hydrant",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 6839372
     },
     {
       "assetId": "sf_t_roads_bridge_0276",
@@ -11620,10 +11824,11 @@
       "category": "roads_bridges_street_infra",
       "intendedLocation": "roads bridges street infra",
       "queryUsed": "fire hydrant",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 6425328
     },
     {
       "assetId": "sf_t_trees_plants_0277",
@@ -11637,10 +11842,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "bamboo",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 47909252
     },
     {
       "assetId": "sf_t_trees_plants_0278",
@@ -11654,10 +11860,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "bamboo",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 13666424
     },
     {
       "assetId": "sf_t_trees_plants_0279",
@@ -11671,10 +11878,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "bamboo",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 59704932
     },
     {
       "assetId": "sf_t_trees_plants_0280",
@@ -11688,10 +11896,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "bamboo",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 7751780
     },
     {
       "assetId": "sf_t_trees_plants_0281",
@@ -11705,10 +11914,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "bamboo",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 91943928
     },
     {
       "assetId": "sf_t_trees_plants_0282",
@@ -11722,10 +11932,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "bamboo",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 15031216
     },
     {
       "assetId": "sf_t_trees_plants_0283",
@@ -11739,10 +11950,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "bamboo",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 2302384
     },
     {
       "assetId": "sf_t_trees_plants_0284",
@@ -11756,10 +11968,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "bamboo",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 35204208
     },
     {
       "assetId": "sf_t_trees_plants_0285",
@@ -11773,10 +11986,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "bamboo",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 81373596
     },
     {
       "assetId": "sf_t_trees_plants_0286",
@@ -11790,10 +12004,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "bamboo",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 9393592
     },
     {
       "assetId": "sf_t_trees_plants_0287",
@@ -11807,10 +12022,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "bamboo",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 5381712
     },
     {
       "assetId": "sf_t_trees_plants_0288",
@@ -11824,10 +12040,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "bamboo",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 34375748
     },
     {
       "assetId": "sf_t_spacecraft_r_0289",
@@ -11841,10 +12058,11 @@
       "category": "spacecraft_rockets_parts",
       "intendedLocation": "spacecraft rockets parts",
       "queryUsed": "saturn v",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 42244188
     },
     {
       "assetId": "sf_t_animals_wild_0290",
@@ -11858,10 +12076,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "owl",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 11336992
     },
     {
       "assetId": "sf_t_animals_wild_0291",
@@ -11875,10 +12094,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "owl",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 43225496
     },
     {
       "assetId": "sf_t_animals_wild_0292",
@@ -11892,10 +12112,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "owl",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 6987776
     },
     {
       "assetId": "sf_t_animals_wild_0293",
@@ -11909,10 +12130,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "owl",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 5097324
     },
     {
       "assetId": "sf_t_animals_wild_0294",
@@ -11926,10 +12148,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "owl",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 2402212
     },
     {
       "assetId": "sf_t_animals_wild_0295",
@@ -11943,10 +12166,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "owl",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 18033180
     },
     {
       "assetId": "sf_t_animals_wild_0296",
@@ -11960,10 +12184,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "owl",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 5704596
     },
     {
       "assetId": "sf_t_animals_wild_0297",
@@ -11977,10 +12202,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "owl",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 4687380
     },
     {
       "assetId": "sf_t_animals_wild_0298",
@@ -11994,10 +12220,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "owl",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 4676244
     },
     {
       "assetId": "sf_t_animals_wild_0299",
@@ -12011,10 +12238,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "owl",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 31614696
     },
     {
       "assetId": "sf_t_food_fruit_v_0300",
@@ -12028,10 +12256,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "potato",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 7
+      "batchNumber": 7,
+      "extractedBytes": 116834668
     },
     {
       "assetId": "sf_t_food_fruit_v_0301",
@@ -12045,10 +12274,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "potato",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 84023036
     },
     {
       "assetId": "sf_t_food_fruit_v_0302",
@@ -12062,10 +12292,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "potato",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 43820920
     },
     {
       "assetId": "sf_t_food_fruit_v_0303",
@@ -12079,10 +12310,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "potato",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 30451000
     },
     {
       "assetId": "sf_t_food_fruit_v_0304",
@@ -12096,10 +12328,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "potato",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 46586108
     },
     {
       "assetId": "sf_t_food_fruit_v_0305",
@@ -12113,10 +12346,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "potato",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 24744728
     },
     {
       "assetId": "sf_t_food_fruit_v_0306",
@@ -12130,10 +12364,11 @@
       "category": "food_fruit_vegetables",
       "intendedLocation": "food fruit vegetables",
       "queryUsed": "potato",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 58340692
     },
     {
       "assetId": "sf_t_trees_plants_0307",
@@ -12147,10 +12382,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "sunflower",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 90793712
     },
     {
       "assetId": "sf_t_trees_plants_0308",
@@ -12164,10 +12400,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "sunflower",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 7474344
     },
     {
       "assetId": "sf_t_rocks_mounta_0309",
@@ -12181,10 +12418,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "stone arch",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 17019440
     },
     {
       "assetId": "sf_t_rocks_mounta_0310",
@@ -12198,10 +12436,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "stone arch",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 22900632
     },
     {
       "assetId": "sf_t_rocks_mounta_0311",
@@ -12215,10 +12454,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "stone arch",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 22200424
     },
     {
       "assetId": "sf_t_rocks_mounta_0312",
@@ -12232,10 +12472,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "stone arch",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 17516180
     },
     {
       "assetId": "sf_t_rocks_mounta_0313",
@@ -12249,10 +12490,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "stone arch",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 17699896
     },
     {
       "assetId": "sf_t_rocks_mounta_0314",
@@ -12266,10 +12508,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "stone arch",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 33572672
     },
     {
       "assetId": "sf_t_rocks_mounta_0315",
@@ -12283,10 +12526,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "stone arch",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 16652336
     },
     {
       "assetId": "sf_t_rocks_mounta_0316",
@@ -12300,10 +12544,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "stone arch",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 17541004
     },
     {
       "assetId": "sf_t_rocks_mounta_0317",
@@ -12317,10 +12562,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "stone arch",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 17847208
     },
     {
       "assetId": "sf_t_rocks_mounta_0318",
@@ -12334,10 +12580,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "stone arch",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 18402728
     },
     {
       "assetId": "sf_t_rocks_mounta_0319",
@@ -12351,10 +12598,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "stone arch",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 19692340
     },
     {
       "assetId": "sf_t_rocks_mounta_0320",
@@ -12368,10 +12616,11 @@
       "category": "rocks_mountains_cliffs",
       "intendedLocation": "rocks mountains cliffs",
       "queryUsed": "stone arch",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 17778608
     },
     {
       "assetId": "sf_t_minerals_ore_0321",
@@ -12385,10 +12634,11 @@
       "category": "minerals_ores_crystals",
       "intendedLocation": "minerals ores crystals",
       "queryUsed": "geode",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 8318912
     },
     {
       "assetId": "sf_t_animals_wild_0322",
@@ -12402,10 +12652,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "eagle",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 16868148
     },
     {
       "assetId": "sf_t_animals_wild_0323",
@@ -12419,10 +12670,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "eagle",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 31348016
     },
     {
       "assetId": "sf_t_animals_wild_0324",
@@ -12436,10 +12688,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "eagle",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 12946112
     },
     {
       "assetId": "sf_t_animals_wild_0325",
@@ -12453,10 +12706,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "eagle",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 11624104
     },
     {
       "assetId": "sf_t_animals_wild_0326",
@@ -12470,10 +12724,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "eagle",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 11497180
     },
     {
       "assetId": "sf_t_animals_wild_0327",
@@ -12487,10 +12742,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "eagle",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 20730896
     },
     {
       "assetId": "sf_t_animals_wild_0328",
@@ -12504,10 +12760,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "eagle",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 31620712
     },
     {
       "assetId": "sf_t_animals_wild_0329",
@@ -12521,10 +12778,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "eagle",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 16763800
     },
     {
       "assetId": "sf_t_animals_wild_0330",
@@ -12538,10 +12796,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "eagle",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 25957560
     },
     {
       "assetId": "sf_t_animals_wild_0331",
@@ -12555,10 +12814,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "eagle",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 26047632
     },
     {
       "assetId": "sf_t_animals_wild_0332",
@@ -12572,10 +12832,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "eagle",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 14096472
     },
     {
       "assetId": "sf_t_animals_wild_0333",
@@ -12589,10 +12850,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "eagle",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 6044316
     },
     {
       "assetId": "sf_t_industrial_m_0334",
@@ -12606,10 +12868,11 @@
       "category": "industrial_machinery",
       "intendedLocation": "industrial machinery",
       "queryUsed": "turbine",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 5032420
     },
     {
       "assetId": "sf_t_industrial_m_0335",
@@ -12623,10 +12886,11 @@
       "category": "industrial_machinery",
       "intendedLocation": "industrial machinery",
       "queryUsed": "turbine",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 5032396
     },
     {
       "assetId": "sf_t_industrial_m_0336",
@@ -12640,10 +12904,11 @@
       "category": "industrial_machinery",
       "intendedLocation": "industrial machinery",
       "queryUsed": "turbine",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 23404
     },
     {
       "assetId": "sf_t_industrial_m_0337",
@@ -12657,10 +12922,11 @@
       "category": "industrial_machinery",
       "intendedLocation": "industrial machinery",
       "queryUsed": "turbine",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 5121676
     },
     {
       "assetId": "sf_t_furniture_in_0338",
@@ -12674,10 +12940,11 @@
       "category": "furniture_interior_props",
       "intendedLocation": "furniture interior props",
       "queryUsed": "cabinet",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 11385036
     },
     {
       "assetId": "sf_t_furniture_in_0339",
@@ -12691,10 +12958,11 @@
       "category": "furniture_interior_props",
       "intendedLocation": "furniture interior props",
       "queryUsed": "cabinet",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 24529644
     },
     {
       "assetId": "sf_t_furniture_in_0340",
@@ -12708,10 +12976,11 @@
       "category": "furniture_interior_props",
       "intendedLocation": "furniture interior props",
       "queryUsed": "cabinet",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 53135216
     },
     {
       "assetId": "sf_t_furniture_in_0341",
@@ -12725,10 +12994,11 @@
       "category": "furniture_interior_props",
       "intendedLocation": "furniture interior props",
       "queryUsed": "cabinet",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 3830276
     },
     {
       "assetId": "sf_t_furniture_in_0342",
@@ -12742,10 +13012,11 @@
       "category": "furniture_interior_props",
       "intendedLocation": "furniture interior props",
       "queryUsed": "cabinet",
-      "downloadStatus": "pending",
+      "downloadStatus": "downloaded",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "extractedBytes": 4295324
     },
     {
       "assetId": "sf_t_furniture_in_0343",
@@ -12759,10 +13030,11 @@
       "category": "furniture_interior_props",
       "intendedLocation": "furniture interior props",
       "queryUsed": "cabinet",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_tools_advent_0344",
@@ -12776,10 +13048,11 @@
       "category": "tools_adventure_equipment",
       "intendedLocation": "tools adventure equipment",
       "queryUsed": "flashlight",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_indian_archi_0345",
@@ -12793,10 +13066,11 @@
       "category": "indian_architecture_buildings",
       "intendedLocation": "indian architecture buildings",
       "queryUsed": "fort wall",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_trees_plants_0346",
@@ -12810,10 +13084,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "grass tuft",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_trees_plants_0347",
@@ -12827,10 +13102,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "grass tuft",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_trees_plants_0348",
@@ -12844,10 +13120,11 @@
       "category": "trees_plants_crops_veg",
       "intendedLocation": "trees plants crops veg",
       "queryUsed": "grass tuft",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_animals_wild_0349",
@@ -12861,10 +13138,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "fox",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_animals_wild_0350",
@@ -12878,10 +13156,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "fox",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_animals_wild_0351",
@@ -12895,10 +13174,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "fox",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_animals_wild_0352",
@@ -12912,10 +13192,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "fox",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_animals_wild_0353",
@@ -12929,10 +13210,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "fox",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_animals_wild_0354",
@@ -12946,10 +13228,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "fox",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_animals_wild_0355",
@@ -12963,10 +13246,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "fox",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_animals_wild_0356",
@@ -12980,10 +13264,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "fox",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_animals_wild_0357",
@@ -12997,10 +13282,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "fox",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_animals_wild_0358",
@@ -13014,10 +13300,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "fox",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_animals_wild_0359",
@@ -13031,10 +13318,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "fox",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_animals_wild_0360",
@@ -13048,10 +13336,11 @@
       "category": "animals_wildlife",
       "intendedLocation": "animals wildlife",
       "queryUsed": "fox",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_vehicles_tra_0361",
@@ -13065,10 +13354,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "van",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_vehicles_tra_0362",
@@ -13082,10 +13372,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "van",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_vehicles_tra_0363",
@@ -13099,10 +13390,11 @@
       "category": "vehicles_transport",
       "intendedLocation": "vehicles transport",
       "queryUsed": "van",
-      "downloadStatus": "pending",
+      "downloadStatus": "failed",
       "optimisationStatus": "pending",
       "integrationStatus": "pending",
-      "batchNumber": 8
+      "batchNumber": 8,
+      "lastError": "RATE_LIMITED"
     },
     {
       "assetId": "sf_t_vehicles_tra_0364",

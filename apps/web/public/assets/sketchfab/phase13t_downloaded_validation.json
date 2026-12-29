@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-29T16:37:27.478Z",
-  "totalFiles": 363,
-  "valid": 363,
+  "generatedAt": "2026-12-29T17:07:23.642Z",
+  "totalFiles": 600,
+  "valid": 600,
   "invalid": 0,
   "dupHashes": 0,
-  "over5MB": 231,
-  "totalMB": 4946.4,
-  "totalAnims": 10,
+  "over5MB": 411,
+  "totalMB": 8538.61,
+  "totalAnims": 24,
   "bad": [],
   "top10": [
     {
@@ -19,6 +19,12 @@
       "file": "sf_industrial_mining_003.glb",
       "mb": 178.96,
       "meshes": 122,
+      "anims": 0
+    },
+    {
+      "file": "sf_t_food_fruit_v_0155.glb",
+      "mb": 139.47,
+      "meshes": 54,
       "anims": 0
     },
     {
@@ -46,6 +52,12 @@
       "anims": 0
     },
     {
+      "file": "sf_t_food_fruit_v_0300.glb",
+      "mb": 111.42,
+      "meshes": 41,
+      "anims": 0
+    },
+    {
       "file": "sf_industrial_mining_004.glb",
       "mb": 106.07,
       "meshes": 38,
@@ -56,18 +68,6 @@
       "mb": 89.3,
       "meshes": 29,
       "anims": 0
-    },
-    {
-      "file": "sf_research_labs_011.glb",
-      "mb": 87.43,
-      "meshes": 25,
-      "anims": 0
-    },
-    {
-      "file": "sf_geological_rocks_004.glb",
-      "mb": 74.76,
-      "meshes": 33,
-      "anims": 1
     }
   ]
 }
