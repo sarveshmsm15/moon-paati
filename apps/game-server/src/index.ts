@@ -25,6 +25,7 @@ import {
   type CitySyncRuntime,
   type CoopRoleId,
 } from "@moon-paati/game-core";
+import { CityActivityStore } from "./persistence";
 
 interface ConnectedClient {
   ws: WebSocket;
@@ -68,10 +69,14 @@ function createInitialWorld(): SharedWorldState {
   };
 }
 
-export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4001)) {
+export function createGameServer(
+  port = Number(process.env.GAME_SERVER_PORT || 4001),
+  options?: { storePath?: string }
+) {
   const wss = new WebSocketServer({ port, maxPayload: 8192 });
   const rooms = new Map<string, Room>();
   const clientMap = new Map<WebSocket, ConnectedClient>();
+  const activityStore = new CityActivityStore(options?.storePath);
 
   function send(ws: WebSocket, msg: ServerToClientMessage) {
     if (ws.readyState === WebSocket.OPEN) {
@@ -458,6 +463,9 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
           send(ws, { type: "city_action_result", ok: false, action: "city_order_collect", code: res.errorCode, message: res.error });
           return;
         }
+        if (res.order) {
+          activityStore.recordCollectedOrder(client.playerId, res.order.orderId, res.order.itemId, res.order.quantity);
+        }
         send(ws, { type: "city_action_result", ok: true, action: "city_order_collect", orderId: res.order?.orderId, message: `Collected ${res.order?.itemName}!` });
         broadcast(room, { type: "city_state", city: toCitySyncSnapshot(room.city) });
         return;
@@ -503,7 +511,9 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
       }
 
       if (msg.type === "city_bus_exit") {
+        const wasOnBus = room.city.bus.passengers.some((p) => p.playerId === client.playerId);
         const res = exitCityBus(room.city.bus, client.playerId);
+        if (wasOnBus) activityStore.recordBusTrip(client.playerId);
         send(ws, { type: "city_action_result", ok: true, action: "city_bus_exit", message: `Exited at ${res.stopName}.` });
         broadcast(room, { type: "city_state", city: toCitySyncSnapshot(room.city) });
         return;
@@ -517,7 +527,8 @@ export function createGameServer(port = Number(process.env.GAME_SERVER_PORT || 4
           return;
         }
         const claimKey = `${activityId}:${client.playerId}`;
-        if (room.city.claimedActivityRewards.has(claimKey)) {
+        if (room.city.claimedActivityRewards.has(claimKey) || !activityStore.recordRewardClaim(client.playerId, activityId)) {
+          room.city.claimedActivityRewards.add(claimKey);
           send(ws, { type: "city_action_result", ok: false, action: "city_activity_claim", code: "ALREADY_CLAIMED", message: "Reward already claimed." });
           return;
         }

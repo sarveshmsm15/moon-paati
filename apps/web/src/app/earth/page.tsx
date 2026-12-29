@@ -60,7 +60,10 @@ import {
   type WorldClockState,
 } from "@moon-paati/game-core";
 import { cityAmbience } from "@/lib/cityAmbience";
-import { Award, ArrowRight, Bus, Coffee, Globe2, Heart, MapPin, Rocket, Sparkles, Users, Volume2, VolumeX, X } from "lucide-react";
+import { CityMultiplayerClient, type MpConnectionState } from "@/lib/cityMultiplayerClient";
+import type { CitySyncSnapshot } from "@moon-paati/game-core";
+import type { RemotePlayerState } from "@moon-paati/shared-types";
+import { Award, ArrowRight, Bus, Coffee, Globe2, Heart, MapPin, Rocket, Sparkles, Users, Volume2, VolumeX, Wifi, WifiOff, X } from "lucide-react";
 
 const EarthWorldScene = dynamic(() => import("@/components/earth/EarthWorldScene"), {
   ssr: false,
@@ -107,6 +110,19 @@ export default function EarthStoryPage() {
   const processedReqRef = React.useRef<Set<string>>(new Set());
   const SOLO_PLAYER_ID = "solo_rex";
 
+  // Phase 13G: Live Online Multiplayer Client & Remote Players (falls back cleanly to Solo when offline)
+  const mpClientRef = React.useRef<CityMultiplayerClient | null>(null);
+  const [mpState, setMpState] = useState<MpConnectionState>("offline");
+  const [mpRoomCode, setMpRoomCode] = useState<string | null>(null);
+  const [mpJoinInput, setMpJoinInput] = useState("");
+  const [mpPlayers, setMpPlayers] = useState<RemotePlayerState[]>([]);
+  const [mpNotice, setMpNotice] = useState<string | null>(null);
+  const [showMpModal, setShowMpModal] = useState(false);
+  const localPlayerIdRef = React.useRef<string>(`rex_${Math.random().toString(36).slice(2, 8)}`);
+  const isLocalAboardBus = soloBus.passengers.some(
+    (p) => p.playerId === SOLO_PLAYER_ID || p.playerId === localPlayerIdRef.current
+  );
+
   const openBusinessesCount = useMemo(
     () => CHENNAI_BUSINESSES.filter((b) => getBusinessState(b, simClock.hour).isOpen).length,
     [simClock.hour]
@@ -120,6 +136,81 @@ export default function EarthStoryPage() {
       ),
     [completedDynMissions, simClock.hour, simWeather.rainIntensity]
   );
+
+  // Phase 13G: Initialize reusable CityMultiplayerClient once & clean up listeners on unmount
+  useEffect(() => {
+    const client = new CityMultiplayerClient();
+    mpClientRef.current = client;
+    const unsubState = client.onStateChange((st, detail) => {
+      setMpState(st);
+      if (detail) setMpNotice(detail);
+      if (st === "in_room" && detail) setMpRoomCode(detail);
+      if (st === "disconnected" || st === "connected") {
+        setMpRoomCode(null);
+        setMpPlayers([]);
+      }
+    });
+    const unsubMsg = client.onMessage((msg) => {
+      if (msg.type === "room_joined") {
+        setMpRoomCode(msg.roomCode);
+        setMpPlayers(msg.players.filter((p) => p.playerId !== localPlayerIdRef.current));
+        const snap = msg.city as CitySyncSnapshot | undefined;
+        if (snap) {
+          setSimClock(snap.clock);
+          setSoloBus(snap.bus);
+          setCityOrders(snap.orders);
+          setFoodSeats(snap.foodCourtSeats);
+        }
+      } else if (msg.type === "player_joined") {
+        setMpPlayers((prev) =>
+          msg.player.playerId === localPlayerIdRef.current
+            ? prev
+            : [...prev.filter((p) => p.playerId !== msg.player.playerId), msg.player]
+        );
+        setMpNotice(`${msg.player.displayName} joined the room.`);
+      } else if (msg.type === "player_left") {
+        setMpPlayers((prev) => prev.filter((p) => p.playerId !== msg.playerId));
+      } else if (msg.type === "player_state") {
+        if (msg.player.playerId === localPlayerIdRef.current) return;
+        setMpPlayers((prev) => [...prev.filter((p) => p.playerId !== msg.player.playerId), msg.player]);
+      } else if (msg.type === "city_state") {
+        const snap = msg.city as CitySyncSnapshot | undefined;
+        if (snap) {
+          setSimClock(snap.clock);
+          setSimWeather((w) => ({
+            ...w,
+            current: snap.weather.current,
+            target: snap.weather.target,
+            rainIntensity: snap.weather.rainIntensity,
+            cloudCover: snap.weather.cloudCover,
+            roadWetness: snap.weather.roadWetness,
+          }));
+          setSoloBus(snap.bus);
+          setCityOrders(snap.orders);
+          setFoodSeats(snap.foodCourtSeats);
+        }
+      } else if (msg.type === "city_action_result" && msg.message) {
+        setMpNotice(msg.message);
+      }
+    });
+    return () => {
+      unsubState();
+      unsubMsg();
+      client.disconnect();
+    };
+  }, []);
+
+  // Broadcast local Rex movement when in an online multiplayer room (throttled ~15Hz)
+  useEffect(() => {
+    if (mpState !== "in_room" || !mpClientRef.current) return;
+    mpClientRef.current.sendMovement({
+      x: pos.x,
+      y: 0,
+      z: pos.z,
+      rotationY: 0,
+      animation: "idle",
+    });
+  }, [pos.x, pos.z, mpState]);
 
   // Phase 13E & 13F: 1 Hz simulation tick (zero per-frame React re-renders)
   useEffect(() => {
@@ -446,6 +537,9 @@ export default function EarthStoryPage() {
         puddleAlpha={simWeather.puddleAlpha}
         lightningFlash={simWeather.lightningFlash}
         weatherQuality={simWeather.quality}
+        remotePlayers={mpPlayers}
+        syncedBus={mpState === "in_room" ? soloBus : null}
+        aboardBus={isLocalAboardBus}
         initialPos={savedOutdoorPos}
         insideBuilding={insideBuilding}
         onExitInterior={() => setInsideBuilding(null)}
@@ -573,6 +667,14 @@ export default function EarthStoryPage() {
                 className="px-2 py-0.5 rounded-full bg-cyan-500/25 hover:bg-cyan-500/40 text-cyan-200 border border-cyan-400/35 flex items-center gap-1 cursor-pointer"
               >
                 <Bus className="w-3 h-3" /> City Bus
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowMpModal(true)}
+                className={`px-2 py-0.5 rounded-full border flex items-center gap-1 cursor-pointer ${mpState === "in_room" ? "bg-emerald-500/25 text-emerald-200 border-emerald-400/40" : "bg-white/10 text-white/80 border-white/20 hover:bg-white/20"}`}
+              >
+                {mpState === "in_room" ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
+                {mpState === "in_room" ? `Online (${mpPlayers.length + 1})` : "Multiplayer"}
               </button>
             </div>
             {eligibleMissions.length > 0 && activeRegionId === "tn" && (
@@ -1335,6 +1437,93 @@ export default function EarthStoryPage() {
                 </button>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Phase 13G: Online Multiplayer Connection & Room Management Panel */}
+      {showMpModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-3">
+          <div className="w-full max-w-md rounded-3xl border border-emerald-400/40 bg-[#071422] p-5 text-white shadow-2xl space-y-3.5">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-extrabold text-emerald-300">Online Multiplayer</h2>
+                <p className="text-[11px] text-white/70">Status: <span className="font-mono uppercase text-white">{mpState}</span></p>
+              </div>
+              <button type="button" onClick={() => setShowMpModal(false)} className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {mpNotice && (
+              <div className="rounded-xl bg-white/10 px-3 py-2 text-[11px] text-sky-100">{mpNotice}</div>
+            )}
+
+            {mpState !== "in_room" ? (
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ok = mpClientRef.current?.connect(localPlayerIdRef.current, "Rex");
+                    if (ok) {
+                      setTimeout(() => mpClientRef.current?.createRoom(), 350);
+                    }
+                  }}
+                  className="w-full py-2 rounded-full bg-emerald-400 hover:bg-emerald-300 text-black text-xs font-extrabold cursor-pointer"
+                >
+                  Connect & Create Room
+                </button>
+                <div className="flex gap-2">
+                  <input
+                    value={mpJoinInput}
+                    onChange={(e) => setMpJoinInput(e.target.value.toUpperCase())}
+                    placeholder="Room Code (MP-XXXXXX)"
+                    className="flex-1 rounded-full bg-white/10 border border-white/20 px-3 py-1.5 text-xs font-mono text-white placeholder:text-white/40"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const ok = mpClientRef.current?.connect(localPlayerIdRef.current, "Rex");
+                      if (ok && mpJoinInput.trim()) {
+                        setTimeout(() => mpClientRef.current?.joinRoom(mpJoinInput), 350);
+                      }
+                    }}
+                    className="px-4 py-1.5 rounded-full bg-sky-500 hover:bg-sky-400 text-black text-xs font-extrabold cursor-pointer"
+                  >
+                    Join
+                  </button>
+                </div>
+                <p className="text-[10px] text-white/55">
+                  Requires <code>NEXT_PUBLIC_GAME_SERVER_URL</code> (ws/wss). When offline, Chennai runs cleanly in Solo mode.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="rounded-2xl bg-white/5 p-3 text-xs flex items-center justify-between">
+                  <span>Room Code</span>
+                  <span className="font-mono font-extrabold text-emerald-300">{mpRoomCode}</span>
+                </div>
+                <div className="space-y-1">
+                  <div className="text-[10px] uppercase font-bold text-white/60">Players in City ({mpPlayers.length + 1})</div>
+                  <div className="rounded-xl bg-white/5 px-3 py-1.5 text-xs font-bold text-amber-200">Rex (You)</div>
+                  {mpPlayers.map((p) => (
+                    <div key={p.playerId} className="rounded-xl bg-white/5 px-3 py-1.5 text-xs flex justify-between">
+                      <span>{p.displayName}</span>
+                      <span className="font-mono text-[10px] text-white/60">
+                        {p.position.x.toFixed(0)}, {p.position.z.toFixed(0)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => mpClientRef.current?.leaveRoom()}
+                  className="w-full py-2 rounded-full bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold cursor-pointer"
+                >
+                  Leave Room (Return to Solo)
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

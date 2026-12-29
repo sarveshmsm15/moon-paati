@@ -7,6 +7,7 @@ import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js
 import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
 import { getAssetPath } from "@/lib/assetPath";
+import type { RemotePlayerState } from "@moon-paati/shared-types";
 import {
   ANNA_SALAI_BUS_STOPS,
   CHENNAI_RAIN_PUDDLES,
@@ -1198,11 +1199,85 @@ function NightStarfield({ opacity }: { opacity: number }) {
   );
 }
 
+function RemotePlayerAvatar({ player }: { player: RemotePlayerState }) {
+  const gltf = useGLTF(getAssetPath("/models/ec3_lp_man.glb"));
+  const clone = useMemo(() => {
+    const c = cloneSkinned(gltf.scene);
+    c.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        (obj as THREE.Mesh).castShadow = false;
+      }
+    });
+    return c;
+  }, [gltf.scene]);
+
+  const groupRef = useRef<THREE.Group>(null);
+  const targetPos = useRef(new THREE.Vector3(player.position.x, player.position.y, player.position.z));
+  targetPos.current.set(player.position.x, player.position.y, player.position.z);
+
+  const labelTex = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 64;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = "rgba(7, 11, 20, 0.78)";
+      ctx.roundRect(8, 12, 240, 40, 20);
+      ctx.fill();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 22px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(player.displayName.slice(0, 18), 128, 33);
+    }
+    const t = new THREE.CanvasTexture(canvas);
+    t.needsUpdate = true;
+    return t;
+  }, [player.displayName]);
+
+  useFrame((_, delta) => {
+    if (!groupRef.current) return;
+    const alpha = 1 - Math.exp(-10 * Math.min(delta, 0.05));
+    groupRef.current.position.lerp(targetPos.current, alpha);
+    groupRef.current.rotation.y = player.rotationY;
+  });
+
+  return (
+    <group ref={groupRef} position={[player.position.x, player.position.y, player.position.z]}>
+      <primitive object={clone} />
+      <sprite position={[0, 2.35, 0]} scale={[2.4, 0.6, 1]}>
+        <spriteMaterial map={labelTex} transparent depthTest={false} />
+      </sprite>
+    </group>
+  );
+}
+
+function RemotePlayersGroup({ players }: { players: RemotePlayerState[] }) {
+  if (!players || players.length === 0) return null;
+  return (
+    <group>
+      {players.map((p) => (
+        <Suspense key={p.playerId} fallback={null}>
+          <RemotePlayerAvatar player={p} />
+        </Suspense>
+      ))}
+    </group>
+  );
+}
+
 function CityBusRunner({
   gridRef,
+  syncedBus,
+  aboardLocal,
 }: {
   gridRef: React.MutableRefObject<SpatialColliderGrid>;
+  syncedBus?: { z: number; dir: 1 | -1; speed: number; currentStopName?: string | null } | null;
+  aboardLocal?: boolean;
 }) {
+  const { camera } = useThree();
   const ref = useRef<THREE.Group>(null);
   const stateRef = useRef<BusRouteState>({
     z: ANNA_SALAI_BUS_STOPS[0].z,
@@ -1213,12 +1288,25 @@ function CityBusRunner({
   });
 
   useFrame((_, delta) => {
-    const next = stepBusRoute(stateRef.current, delta, 9.2);
-    stateRef.current = next;
+    if (syncedBus) {
+      stateRef.current.z = syncedBus.z;
+      stateRef.current.dir = syncedBus.dir;
+      stateRef.current.speed = syncedBus.speed;
+      stateRef.current.currentStopName = syncedBus.currentStopName ?? null;
+    } else {
+      stateRef.current = stepBusRoute(stateRef.current, delta, 9.2);
+    }
+    const next = stateRef.current;
     const laneX = next.dir === -1 ? -5.8 : 5.8;
     if (ref.current) {
       ref.current.position.set(laneX, 0, next.z);
       ref.current.rotation.y = next.dir === -1 ? Math.PI : 0;
+    }
+    // Passenger camera smoothly rides with the moving bus when boarded!
+    if (aboardLocal) {
+      const targetCam = new THREE.Vector3(laneX + 6.5, 4.2, next.z - next.dir * 8.5);
+      camera.position.lerp(targetCam, 1 - Math.exp(-6 * Math.min(delta, 0.05)));
+      camera.lookAt(laneX, 1.5, next.z + next.dir * 4.0);
     }
     gridRef.current.updateDynamic({
       id: "dyn_city_bus",
@@ -1329,6 +1417,9 @@ function EarthCityWorld({
   puddleAlpha = 0,
   lightningFlash = 0,
   weatherQuality = "high",
+  remotePlayers = [],
+  syncedBus = null,
+  aboardBus = false,
   initialPos,
   onPosUpdate,
   onNearBuilding,
@@ -1350,6 +1441,9 @@ function EarthCityWorld({
   puddleAlpha?: number;
   lightningFlash?: number;
   weatherQuality?: EffectQuality;
+  remotePlayers?: RemotePlayerState[];
+  syncedBus?: { z: number; dir: 1 | -1; speed: number; currentStopName?: string | null } | null;
+  aboardBus?: boolean;
   initialPos: [number, number];
   onPosUpdate: (x: number, z: number) => void;
   onNearBuilding: (b: EarthBuildingDef | null) => void;
@@ -1944,8 +2038,9 @@ function EarthCityWorld({
       <MovingTrafficCar id="dyn_scifi" file="ec_scifi_car.glb" axis="z" laneCoord={4.2} startPos={-140} dir={1} minBound={-360} maxBound={160} maxSpeed={13.0} gridRef={gridRef} />
       <MovingTrafficCar id="dyn_tesla" file="ec4_tesla.glb" axis="x" laneCoord={-63.5} startPos={-140} dir={1} minBound={-240} maxBound={200} maxSpeed={11.5} gridRef={gridRef} />
       <MovingTrafficCar id="dyn_conv" file="ec5_convertible.glb" axis="x" laneCoord={-176.5} startPos={120} dir={-1} minBound={-240} maxBound={200} maxSpeed={11.0} gridRef={gridRef} />
-      {/* Active Phase 13E Anna Salai City Bus Route (stops at 4 bus stops) */}
-      <CityBusRunner gridRef={gridRef} />
+      {/* Active Phase 13E/13G Anna Salai City Bus Route + Shared Passenger Camera */}
+      <CityBusRunner gridRef={gridRef} syncedBus={syncedBus} aboardLocal={aboardBus} />
+      <RemotePlayersGroup players={remotePlayers} />
 
       {/* District-streamed Outdoor Living Pedestrians with safe signal crossing */}
       {OUTDOOR_PEDESTRIANS.filter(
@@ -2184,6 +2279,9 @@ export default function EarthWorldScene(props: {
   puddleAlpha?: number;
   lightningFlash?: number;
   weatherQuality?: EffectQuality;
+  remotePlayers?: RemotePlayerState[];
+  syncedBus?: { z: number; dir: 1 | -1; speed: number; currentStopName?: string | null } | null;
+  aboardBus?: boolean;
   initialPos?: [number, number];
   insideBuilding?: EarthBuildingDef | null;
   onExitInterior?: () => void;
@@ -2236,6 +2334,9 @@ export default function EarthWorldScene(props: {
           puddleAlpha={props.puddleAlpha}
           lightningFlash={props.lightningFlash}
           weatherQuality={props.weatherQuality}
+          remotePlayers={props.remotePlayers}
+          syncedBus={props.syncedBus}
+          aboardBus={props.aboardBus}
           initialPos={props.initialPos ?? [16, 108]}
           onPosUpdate={props.onPosUpdate}
           onNearBuilding={props.onNearBuilding ?? (() => { })}
