@@ -37,6 +37,7 @@ export default function OrbitPage() {
   const [resolvedCondIds, setResolvedCondIds] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
   const [rcsOffset, setRcsOffset] = useState<{ x: number; y: number }>({ x: 24, y: -18 });
+  const [glyphPickIdx, setGlyphPickIdx] = useState<number>(0);
 
   useEffect(() => {
     try {
@@ -485,14 +486,51 @@ export default function OrbitPage() {
                     </div>
                   );
                 })}
-                {state.unlockedMysteryStep < MYSTERY_CLUES_11.length && (
-                  <button
-                    type="button"
-                    onClick={unlockNextMystery}
-                    className="w-full py-2 rounded-full bg-gradient-to-r from-[#facc15] to-[#f97316] text-black text-[10px] font-extrabold uppercase cursor-pointer"
+                {state.unlockedMysteryStep < MYSTERY_CLUES_11.length ? (
+                  <div className="p-3 rounded-xl bg-amber-500/12 border border-amber-400/45 space-y-2">
+                    <div className="flex items-center justify-between text-[10px] font-bold uppercase text-amber-300">
+                      <span>Ancient Glyph Frequency Decoder</span>
+                      <span>Step {state.unlockedMysteryStep + 1}/11</span>
+                    </div>
+                    <div className="text-[10px] text-white/75">
+                      Match the target glyph resonance to decrypt Clue #{state.unlockedMysteryStep + 1}:{" "}
+                      <strong className="text-amber-300">
+                        {["◈ Starlight", "✦ Spice", "⬡ Crystal", "☉ Orbit"][(state.unlockedMysteryStep * 3) % 4]}
+                      </strong>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {["◈ Starlight", "✦ Spice", "⬡ Crystal", "☉ Orbit"].map((glyph, idx) => (
+                        <button
+                          key={glyph}
+                          type="button"
+                          onClick={() => {
+                            const targetIdx = (state.unlockedMysteryStep * 3) % 4;
+                            setGlyphPickIdx(idx);
+                            if (idx === targetIdx) {
+                              unlockNextMystery();
+                            } else {
+                              playSfx("error");
+                              notify("Resonance mismatch — check the target glyph!");
+                            }
+                          }}
+                          className={`py-1.5 px-2 rounded-lg border text-[10px] font-bold cursor-pointer ${
+                            glyphPickIdx === idx
+                              ? "bg-amber-400/25 border-amber-300 text-amber-200"
+                              : "bg-black/40 border-white/15 text-white/80 hover:bg-white/10"
+                          }`}
+                        >
+                          {glyph}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <Link
+                    href="/play?mode=solo"
+                    className="block w-full text-center py-2.5 rounded-full bg-gradient-to-r from-[#facc15] to-[#22c55e] text-black text-[10px] font-extrabold uppercase"
                   >
-                    Decode Next Clue
-                  </button>
+                    🚀 Future Destinations Unlocked • Enter Moon Shuttle →
+                  </Link>
                 )}
               </div>
             )}

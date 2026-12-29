@@ -47,6 +47,14 @@ export function BotVipeAndPlanetsModal({
   const [botMessage, setBotMessage] = useState("Ready to scan your surroundings! Choose a quick command below.");
   const [activePlanet, setActivePlanet] = useState<PlanetaryDestinationDef | null>(null);
   const [surveyPct, setSurveyPct] = useState(0);
+  const mysteryStep = (() => {
+    try {
+      const raw = typeof window !== "undefined" ? localStorage.getItem("moonpaati_space_exp_v1") : null;
+      return raw ? Number((JSON.parse(raw) as { unlockedMysteryStep?: number }).unlockedMysteryStep ?? 1) : 1;
+    } catch {
+      return 1;
+    }
+  })();
 
   const currentZone = getZoneAtPosition(playerPos.x, playerPos.z);
 
@@ -88,7 +96,7 @@ export function BotVipeAndPlanetsModal({
               Bot Vipe Companion &amp; Planetary Shuttle
             </h2>
             <p className="text-[11px] text-[#CBD5E1]">
-              Scripted on-device assistant • 🪐 {exploredPlanets.length}/{PLANETARY_DESTINATIONS.length} Worlds Surveyed
+              Scripted on-device assistant • 🪐 {exploredPlanets.length}/{PLANETARY_DESTINATIONS.length} Worlds Surveyed • 🔮 Mystery {mysteryStep}/11
             </p>
           </div>
           <button
