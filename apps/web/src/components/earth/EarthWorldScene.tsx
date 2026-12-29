@@ -21,6 +21,8 @@ import {
   MALL_NPCS,
   OUTDOOR_PEDESTRIANS,
   REGIONAL_ENVIRONMENT_PROFILES_36,
+  REGIONAL_EXPEDITIONS_36,
+  REGIONAL_WORLD_CATALOG_36,
   SCHOOL_EXIT_POS,
   SCHOOL_FURNITURE_PROPS,
   SCHOOL_LOSH_MEETING_POS,
@@ -2121,12 +2123,24 @@ function EarthCityWorld({
 
       {streamedSet.has("research") && (
         <group position={[0, 0, -320]}>
-          {/* DISTRICT 7: WILDARION RESEARCH PARK (Z=-320, X=0 — Dr. Mitu & Lady Doctors!) */}
+          {/* DISTRICT 7: WILDARION SPACE HEADQUARTERS (Z=-320, X=0 — Dr. Mitu's Office, Gautham's PA Workstation & Assembly Hangar!) */}
           <mesh position={[-6, 4.5, 0]}><boxGeometry args={[1.4, 9, 1.4]} /><meshStandardMaterial color="#cbd5e1" metalness={0.7} /></mesh>
           <mesh position={[6, 4.5, 0]}><boxGeometry args={[1.4, 9, 1.4]} /><meshStandardMaterial color="#cbd5e1" metalness={0.7} /></mesh>
           <mesh position={[0, 9, 0]}><boxGeometry args={[14, 1.4, 1.6]} /><meshStandardMaterial color="#facc15" emissive="#f59e0b" emissiveIntensity={0.5} /></mesh>
+          {/* Hangar Backdrop & Comms Array */}
+          <group position={[0, 0, -38]} rotation={[0, Math.PI, 0]}><Suspense fallback={null}><GlbModel file="ws_space_hangar.glb" scale={0.9} /></Suspense></group>
           <group position={[22, 0, -18]} rotation={[0, -0.6, 0]}><Suspense fallback={null}><GlbModel file="ec2_radar_dish.glb" scale={1} /></Suspense></group>
+          <group position={[28, 0, -6]} rotation={[0, -0.4, 0]}><Suspense fallback={null}><GlbModel file="ws_satellite_dish.glb" scale={0.95} /></Suspense></group>
           <group position={[-22, 0, -18]}><Suspense fallback={null}><GlbModel file="ec2_scifi_console.glb" scale={1} /></Suspense></group>
+          {/* Dr. Mitu's Office Hologram Console & Gautham's PA Workstation Pad */}
+          <group position={[-8, 0, -12]}><Suspense fallback={null}><GlbModel file="ws_hologram_console.glb" scale={0.95} /></Suspense></group>
+          <mesh position={[0, 0.04, -10]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[2.1, 2.5, 24]} />
+            <meshBasicMaterial color="#38bdf8" side={THREE.DoubleSide} />
+          </mesh>
+          <group position={[14, 0, -6]}><Suspense fallback={null}><GlbModel file="ws_floodlight.glb" scale={0.9} /></Suspense></group>
+          <group position={[-14, 0, -6]}><Suspense fallback={null}><GlbModel file="ws_floodlight.glb" scale={0.9} /></Suspense></group>
+          {/* Dr. Mitu (Rex's sister), Gautham (PA to Dr. Mitu) & Research Team */}
           <WalkingGlbNpc file="ec5_dr_mitu_sci.glb" startPos={[-5, 0, -10]} rotY={0.35} />
           <WalkingGlbNpc file="ec2_craftsman.glb" startPos={[0, 0, -8]} rotY={0.0} patrolRadius={3.2} speed={0.7} />
           <WalkingGlbNpc file="ec5_dr_scp.glb" startPos={[5, 0, -10]} rotY={-0.35} />
@@ -2265,16 +2279,24 @@ function RegionalIndiaScene({
   const [animJumping, setAnimJumping] = React.useState(false);
 
   const envProfile = REGIONAL_ENVIRONMENT_PROFILES_36[regionId];
-  const archetype = envProfile?.archetype ?? "plateau";
+  const worldCfg = REGIONAL_WORLD_CATALOG_36[regionId];
+  const regExp = REGIONAL_EXPEDITIONS_36.find((e) => e.regionId === regionId);
+  const archetype = worldCfg?.archetype ?? envProfile?.archetype ?? "plateau";
   const isDesert = archetype === "desert";
   const isHimalaya = archetype === "mountain" || archetype === "high_altitude";
   const isBackwater = archetype === "backwater" || archetype === "coastal" || archetype === "island";
+  const isIsland = archetype === "island";
   const isTeaHills = archetype === "tea_hills";
+  const isPlateau = archetype === "plateau";
+  const isRiverPlains = archetype === "river_plains";
 
-  const groundColor = envProfile?.groundColor ?? "#2d5a27";
-  const skyColor = envProfile?.skyColor ?? "#38bdf8";
-  const fogColor = envProfile?.fogColor ?? skyColor;
-  const accentColor = envProfile?.accentColor ?? "#0284c7";
+  const groundColor = worldCfg?.groundColor ?? envProfile?.groundColor ?? "#2d5a27";
+  const skyColor = worldCfg?.skyColor ?? envProfile?.skyColor ?? "#38bdf8";
+  const fogColor = worldCfg?.fogColor ?? envProfile?.fogColor ?? skyColor;
+  const roadColor = worldCfg?.roadColor ?? "#334155";
+  const accentColor = worldCfg?.accentColor ?? envProfile?.accentColor ?? "#0284c7";
+  const roadWidth = worldCfg?.roadStyle === "highway_grid" ? 16 : worldCfg?.roadStyle === "village_lane" ? 10 : 12.5;
+  const npcFile = worldCfg ? worldCfg.npcProfile.modelPath.replace(/^\/models\//, "") : "ec5_dr_scp.glb";
 
   useEffect(() => {
     posRef.current.set(0, 0, 24);
@@ -2371,44 +2393,114 @@ function RegionalIndiaScene({
       <color attach="background" args={[skyColor]} />
       <fog attach="fog" args={[fogColor, 140, 360]} />
       <ambientLight intensity={0.85} color="#fffbeb" />
-      <directionalLight position={[65, 95, 55]} intensity={2.0} color="#fff7ed" castShadow />
+      <directionalLight position={[65, 95, 55]} intensity={worldCfg?.lightingIntensity ?? 2.0} color="#fff7ed" castShadow />
 
+      {/* Ground Base */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[520, 520]} />
         <meshStandardMaterial color={groundColor} roughness={0.92} />
       </mesh>
+      {/* Region-styled main & cross roads */}
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[14, 340]} />
-        <meshStandardMaterial color="#334155" roughness={0.85} />
+        <planeGeometry args={[roadWidth, 340]} />
+        <meshStandardMaterial color={roadColor} roughness={0.85} />
       </mesh>
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[340, 14]} />
-        <meshStandardMaterial color="#475569" roughness={0.85} />
+        <planeGeometry args={[340, roadWidth]} />
+        <meshStandardMaterial color={roadColor} roughness={0.85} />
       </mesh>
+      {/* Raised centre lane divider */}
+      <mesh position={[0, 0.035, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.35, 320]} />
+        <meshBasicMaterial color={isDesert ? "#fde68a" : "#facc15"} />
+      </mesh>
+
+      {/* Archetype Terrain Elevation & Water Features */}
       {isBackwater && (
         <mesh position={[120, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[70, 360]} />
+          <planeGeometry args={[76, 360]} />
           <meshStandardMaterial color={accentColor} roughness={0.22} metalness={0.2} />
+        </mesh>
+      )}
+      {isIsland && (
+        <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[128, 250, 48]} />
+          <meshStandardMaterial color="#0284c7" roughness={0.18} metalness={0.25} />
+        </mesh>
+      )}
+      {isRiverPlains && (
+        <mesh position={[-115, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[42, 360]} />
+          <meshStandardMaterial color="#0ea5e9" roughness={0.22} metalness={0.18} />
         </mesh>
       )}
       {isHimalaya && (
         <>
-          <mesh position={[-85, 16, -90]}><coneGeometry args={[34, 36, 6]} /><meshStandardMaterial color={accentColor} roughness={0.9} /></mesh>
-          <mesh position={[92, 14, -95]}><coneGeometry args={[30, 30, 6]} /><meshStandardMaterial color={accentColor} roughness={0.9} /></mesh>
+          <mesh position={[-85, 18, -90]}><coneGeometry args={[36, 40, 6]} /><meshStandardMaterial color={accentColor} roughness={0.9} /></mesh>
+          <mesh position={[92, 16, -95]}><coneGeometry args={[32, 34, 6]} /><meshStandardMaterial color={accentColor} roughness={0.9} /></mesh>
+          <mesh position={[0, 22, -135]}><coneGeometry args={[44, 48, 7]} /><meshStandardMaterial color="#cbd5e1" roughness={0.85} /></mesh>
         </>
       )}
       {isDesert && (
         <>
-          <mesh position={[-82, 4, -85]} rotation={[0, 0.3, 0]}><boxGeometry args={[28, 8, 12]} /><meshStandardMaterial color={accentColor} roughness={0.95} /></mesh>
-          <mesh position={[82, 3.5, -75]} rotation={[0, -0.4, 0]}><boxGeometry args={[24, 7, 14]} /><meshStandardMaterial color={accentColor} roughness={0.95} /></mesh>
+          <mesh position={[-82, 4.5, -85]} rotation={[0, 0.3, 0]}><boxGeometry args={[28, 9, 12]} /><meshStandardMaterial color={accentColor} roughness={0.95} /></mesh>
+          <mesh position={[82, 3.8, -75]} rotation={[0, -0.4, 0]}><boxGeometry args={[24, 7.6, 14]} /><meshStandardMaterial color={accentColor} roughness={0.95} /></mesh>
+          <mesh position={[0, 2.5, -118]}><sphereGeometry args={[26, 14, 10]} scale={[1.6, 0.25, 0.9]} /><meshStandardMaterial color="#d4a373" roughness={0.96} /></mesh>
         </>
       )}
       {isTeaHills && (
         <>
           <mesh position={[-75, 2.2, -70]}><cylinderGeometry args={[22, 26, 4.4, 16]} /><meshStandardMaterial color={accentColor} roughness={0.95} /></mesh>
           <mesh position={[78, 2.6, -78]}><cylinderGeometry args={[20, 25, 5.2, 16]} /><meshStandardMaterial color={accentColor} roughness={0.95} /></mesh>
+          <mesh position={[0, 3.2, -115]}><cylinderGeometry args={[28, 34, 6.4, 16]} /><meshStandardMaterial color="#15803d" roughness={0.95} /></mesh>
         </>
       )}
+      {isPlateau && (
+        <>
+          <mesh position={[-80, 4, -85]}><dodecahedronGeometry args={[14, 0]} /><meshStandardMaterial color={accentColor} roughness={0.92} /></mesh>
+          <mesh position={[85, 5, -90]}><dodecahedronGeometry args={[16, 0]} /><meshStandardMaterial color="#64748b" roughness={0.92} /></mesh>
+        </>
+      )}
+
+      {/* 3 Exploration Destination Markers */}
+      {worldCfg?.destinations.map((dest) => (
+        <group key={dest.id} position={dest.position}>
+          <mesh position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[2.2, 2.8, 24]} />
+            <meshBasicMaterial color={dest.kind === "research" ? "#38bdf8" : dest.kind === "landmark" ? "#facc15" : "#22c55e"} side={THREE.DoubleSide} />
+          </mesh>
+          <mesh position={[0, 4.2, 0]}>
+            <octahedronGeometry args={[0.55, 0]} />
+            <meshStandardMaterial color={dest.kind === "research" ? "#38bdf8" : "#facc15"} emissive={dest.kind === "research" ? "#0284c7" : "#f59e0b"} emissiveIntensity={1.1} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* 2 Physical Resource Collection Site Compounds (depot pad + stacked crates + beacon) */}
+      {regExp?.sites.map((site, si) => (
+        <group key={site.id} position={[si === 0 ? -24 : 26, 0, si === 0 ? 4 : -4]}>
+          <mesh position={[0, 0.05, 0]} receiveShadow>
+            <boxGeometry args={[9, 0.1, 7]} />
+            <meshStandardMaterial color="#334155" roughness={0.8} metalness={0.25} />
+          </mesh>
+          <mesh position={[0, 0.11, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[3.4, 3.8, 24]} />
+            <meshBasicMaterial color="#f59e0b" side={THREE.DoubleSide} />
+          </mesh>
+          <mesh position={[-2.2, 0.65, -1.2]}>
+            <boxGeometry args={[1.3, 1.1, 1.3]} />
+            <meshStandardMaterial color="#d97706" roughness={0.5} metalness={0.3} />
+          </mesh>
+          <mesh position={[-0.7, 0.55, -1.4]}>
+            <boxGeometry args={[1.1, 0.9, 1.1]} />
+            <meshStandardMaterial color="#0284c7" roughness={0.45} metalness={0.35} />
+          </mesh>
+          <mesh position={[2.2, 0.75, 1.2]}>
+            <cylinderGeometry args={[0.5, 0.55, 1.3, 10]} />
+            <meshStandardMaterial color="#475569" metalness={0.7} roughness={0.3} />
+          </mesh>
+        </group>
+      ))}
 
       <group ref={playerRef} position={[0, 0, 24]}>
         <Suspense fallback={null}>
@@ -2422,18 +2514,21 @@ function RegionalIndiaScene({
         </Suspense>
       </group>
 
-      {/* State-specific regional architecture & vegetation */}
-      <group position={[-28, 0, -24]}><Suspense fallback={null}><GlbModel file={isDesert ? "ec5_museum.glb" : isHimalaya ? "ec3_autumn_house.glb" : "ec4_villa.glb"} scale={1} /></Suspense></group>
-      <group position={[32, 0, -28]}><Suspense fallback={null}><GlbModel file={isBackwater ? "ec5_waterfall.glb" : "ec4_shopping_center.glb"} scale={1} /></Suspense></group>
-      <group position={[28, 0, 24]}><Suspense fallback={null}><GlbModel file={isHimalaya ? "ec3_hospital.glb" : "ec2_coffee_shop.glb"} scale={1} /></Suspense></group>
-      <group position={[-32, 0, 26]}><Suspense fallback={null}><GlbModel file="ec5_clock_tower.glb" scale={1} /></Suspense></group>
-      <group position={[0, 0, -68]}><Suspense fallback={null}><GlbModel file="ec_fountain.glb" scale={1} /></Suspense></group>
+      {/* Region-specific NPC Field Officer */}
+      <WalkingGlbNpc file={npcFile} startPos={worldCfg?.npcProfile.position ?? [-14, 0, -14]} patrolRadius={3.4} speed={0.75} />
+
+      {/* Region-specific unique architecture, landmark, props & vegetation */}
+      <group position={[-34, 0, -24]}><Suspense fallback={null}><GlbModel file={worldCfg?.secondaryBuildingFile ?? "ec4_villa.glb"} scale={1} /></Suspense></group>
+      <group position={[36, 0, -28]}><Suspense fallback={null}><GlbModel file={worldCfg?.tertiaryBuildingFile ?? "ec4_shopping_center.glb"} scale={1} /></Suspense></group>
+      <group position={[28, 0, 24]}><Suspense fallback={null}><GlbModel file={worldCfg?.accentPropFile ?? "ec2_coffee_shop.glb"} scale={1} /></Suspense></group>
+      <group position={[-32, 0, 26]}><Suspense fallback={null}><GlbModel file={worldCfg?.landmarkFile ?? "ec5_clock_tower.glb"} scale={1} /></Suspense></group>
+      <group position={[0, 0, -68]}><Suspense fallback={null}><GlbModel file={worldCfg?.landmarkFile ?? "ec_fountain.glb"} scale={1} /></Suspense></group>
       <MovingTrafficCar id="reg_taxi" file="ec3_taxi.glb" axis="z" laneCoord={-4.0} startPos={-60} dir={1} minBound={-120} maxBound={120} maxSpeed={10} intersections={[]} />
       <MovingTrafficCar id="reg_bus" file="ec2_city_bus.glb" axis="x" laneCoord={3.8} startPos={40} dir={-1} minBound={-120} maxBound={120} maxSpeed={9} intersections={[]} />
-      {[[-14, -14], [14, -14], [-14, 14], [14, 14], [-44, -44], [44, -44]].map(([x, z], i) => (
+      {[[-14, -14], [14, -14], [-14, 14], [14, 14], [-48, -44], [48, -44], [-58, 12], [58, -12]].map(([x, z], i) => (
         <group key={`rt_${i}`} position={[x, 0, z]}>
           <Suspense fallback={null}>
-            <GlbModel file={isHimalaya ? "ec4_maple_tree.glb" : isDesert ? "ec_bamboo.glb" : "ec_palm_tree.glb"} scale={1} />
+            <GlbModel file={worldCfg?.vegetationFile ?? "ec_palm_tree.glb"} scale={1} />
           </Suspense>
         </group>
       ))}

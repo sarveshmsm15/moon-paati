@@ -65,6 +65,33 @@ function ProgressiveSpacecraftModel({ completedStages }: { completedStages: numb
         </group>
       </group>
 
+      {/* Hangar Component Storage Rack & Engineering Workstation */}
+      <group position={[3.35, -1.5, -0.7]}>
+        <mesh position={[0, 0.35, 0]}>
+          <boxGeometry args={[0.9, 0.7, 0.9]} />
+          <meshStandardMaterial color="#d97706" roughness={0.5} metalness={0.3} />
+        </mesh>
+        <mesh position={[0.05, 0.95, 0]}>
+          <boxGeometry args={[0.68, 0.5, 0.68]} />
+          <meshStandardMaterial color="#0284c7" roughness={0.45} metalness={0.35} />
+        </mesh>
+      </group>
+      <group position={[-3.3, -1.5, -1.5]}>
+        <mesh position={[0, 0.5, 0]}>
+          <boxGeometry args={[0.7, 1.0, 0.45]} />
+          <meshStandardMaterial color="#1e293b" metalness={0.65} roughness={0.35} />
+        </mesh>
+        <mesh position={[0, 0.78, 0.24]}>
+          <planeGeometry args={[0.5, 0.3]} />
+          <meshBasicMaterial color="#38bdf8" />
+        </mesh>
+      </group>
+      {/* Floor safety caution ring */}
+      <mesh position={[0, -1.64, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[3.7, 3.92, 48]} />
+        <meshBasicMaterial color="#f59e0b" side={THREE.DoubleSide} />
+      </mesh>
+
       {/* Pad Status Beacon Pylons */}
       {[[-2.5, -2.0], [2.5, -2.0], [2.5, 2.0]].map(([px, pz], idx) => (
         <group key={`pylon_${idx}`} position={[px, -1.5, pz]}>

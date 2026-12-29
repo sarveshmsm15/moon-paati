@@ -24,6 +24,7 @@ import {
   COLLECTION_METHODS_12,
   DEFAULT_AUDIO_PREFERENCES,
   DEFAULT_EXTENDED_CAMERA_PREFS,
+  DR_MITU_GAUTHAM_DIALOGUES,
   DYNAMIC_CITY_MISSIONS,
   EXPEDITION_STORAGE_KEY,
   FOOD_COURT_SEATS,
@@ -43,6 +44,7 @@ import {
   MISSION_TARGET_COORDS,
   PHASE13O_STORY_CHAPTERS,
   REGIONAL_EXPEDITIONS_36,
+  REGIONAL_WORLD_CATALOG_36,
   REX_LOSH_COMMANDS,
   SPACECRAFT_ASSEMBLY_STAGES,
   SPACECRAFT_COMPONENTS_12,
@@ -70,6 +72,7 @@ import {
   getAchievementProgress,
   getActiveStoryMission,
   getBusinessState,
+  getGauthamScheduleEntry,
   getMissionStatus,
   getTotalAccountedComponents,
   getTrafficDensityMultiplier,
@@ -195,6 +198,12 @@ export default function EarthStoryPage() {
   const [expNotice, setExpNotice] = useState<string | null>(null);
   const totalCollected500 = useMemo(() => getTotalAccountedComponents(expedition), [expedition]);
   const gauthamBriefing = useMemo(() => buildGauthamBriefing(expedition), [expedition]);
+  const gauthamSchedule = useMemo(() => getGauthamScheduleEntry(simClock.hour), [simClock.hour]);
+  const activeMituGauthamDialogue = useMemo(() => {
+    if (expedition.spacecraftCompleted) return DR_MITU_GAUTHAM_DIALOGUES[2];
+    if (gauthamBriefing.remainingToCollect === 0) return DR_MITU_GAUTHAM_DIALOGUES[1];
+    return DR_MITU_GAUTHAM_DIALOGUES[0];
+  }, [expedition.spacecraftCompleted, gauthamBriefing.remainingToCollect]);
 
   useEffect(() => {
     try {
@@ -2052,13 +2061,23 @@ export default function EarthStoryPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[55vh] overflow-y-auto pr-1">
                 {REGIONAL_EXPEDITIONS_36.map((exp) => {
                   const done = expedition.completedRegionIds.includes(exp.regionId);
+                  const worldCfg = REGIONAL_WORLD_CATALOG_36[exp.regionId];
                   return (
                     <div key={exp.missionId} className={`rounded-2xl border p-3 space-y-2 ${done ? "border-emerald-400/45 bg-emerald-500/10" : "border-white/10 bg-white/5"}`}>
                       <div className="flex items-center justify-between gap-2 text-xs font-bold">
                         <span className="truncate">{exp.title}</span>
                         <span className="font-mono text-[10px] text-amber-300 shrink-0">{exp.totalQuota} u</span>
                       </div>
-                      <div className="text-[10px] text-white/65">{exp.npcName} • {exp.biomeLabel}</div>
+                      <div className="text-[10px] text-white/65">
+                        {exp.npcName} ({worldCfg?.npcProfile.role ?? exp.npcRole}) • {exp.biomeLabel}
+                      </div>
+                      {worldCfg && (
+                        <div className="text-[9px] text-sky-200/80 bg-sky-500/10 border border-sky-400/20 rounded-lg px-2 py-1 space-y-0.5">
+                          <div><strong>Landmark:</strong> {worldCfg.landmarkTitle} • <span className="capitalize">{worldCfg.roadStyle.replace("_", " ")}</span></div>
+                          <div className="text-white/70 truncate">&ldquo;{worldCfg.npcProfile.greeting}&rdquo;</div>
+                          <div className="text-white/60 truncate">Destinations: {worldCfg.destinations.map((d) => d.name).join(" • ")}</div>
+                        </div>
+                      )}
                       <div className="space-y-1">
                         {exp.sites.map((site) => {
                           const collected = expedition.collectedSiteIds.includes(site.id);
@@ -2138,6 +2157,17 @@ export default function EarthStoryPage() {
                   </div>
                   <p className="text-xs text-white/90">&ldquo;{gauthamBriefing.headline}&rdquo;</p>
                   <p className="text-[11px] text-sky-200/85">{gauthamBriefing.drMituStatus}</p>
+                  <div className="text-[10px] text-emerald-200/90 bg-emerald-500/10 border border-emerald-400/25 rounded-xl px-2.5 py-1.5">
+                    <strong>Current Routine ({gauthamSchedule.location}):</strong> {gauthamSchedule.activity}
+                  </div>
+                  <div className="rounded-xl bg-black/35 border border-white/10 p-2.5 space-y-1">
+                    <div className="text-[9px] font-bold text-amber-300 uppercase tracking-wider">HQ Conversation — Dr. Mitu &amp; Gautham</div>
+                    {activeMituGauthamDialogue.lines.map((ln, idx) => (
+                      <div key={idx} className="text-[10px] text-white/85">
+                        <span className={`font-bold ${ln.speaker === "DR. MITU" ? "text-sky-300" : "text-amber-200"}`}>{ln.speaker}:</span> &ldquo;{ln.text}&rdquo;
+                      </div>
+                    ))}
+                  </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 font-mono text-[10px]">
                     <div className="rounded-xl bg-black/35 p-2 text-center"><div className="text-amber-300 font-bold text-sm">{gauthamBriefing.remainingToCollect}</div><div>Remaining</div></div>
                     <div className="rounded-xl bg-black/35 p-2 text-center"><div className="text-sky-300 font-bold text-sm">{gauthamBriefing.carriedCount}</div><div>Carried</div></div>
