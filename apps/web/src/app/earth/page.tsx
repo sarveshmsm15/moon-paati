@@ -3,7 +3,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { EARTH_STORY_OBJECTIVES } from "@/components/earth/EarthWorldScene";
+import { useRouter } from "next/navigation";
+import { EARTH_STORY_OBJECTIVES, type EarthBuildingDef } from "@/components/earth/EarthWorldScene";
 import {
   CHENNAI_DISTRICTS_12,
   INDIA_FESTIVALS,
@@ -19,6 +20,7 @@ const EarthWorldScene = dynamic(() => import("@/components/earth/EarthWorldScene
 });
 
 export default function EarthStoryPage() {
+  const router = useRouter();
   const [loadingPct, setLoadingPct] = useState(0);
   const [ready, setReady] = useState(false);
   const [step, setStep] = useState(1);
@@ -26,6 +28,12 @@ export default function EarthStoryPage() {
   const [pos, setPos] = useState({ x: 16, z: 108 });
   const [touchMove, setTouchMove] = useState({ x: 0, z: 0 });
   const [touchJump, setTouchJump] = useState(false);
+  const [crawlActive, setCrawlActive] = useState(false);
+  const [rideActive, setRideActive] = useState(false);
+  const [climbTrigger, setClimbTrigger] = useState(0);
+  const [nearBuilding, setNearBuilding] = useState<EarthBuildingDef | null>(null);
+  const [insideBuilding, setInsideBuilding] = useState<EarthBuildingDef | null>(null);
+  const [launcherCountdown, setLauncherCountdown] = useState<number | null>(null);
 
   // Morning Routine at Rex's Adyar Home
   const [morningDone, setMorningDone] = useState<{ phone: boolean; breakfast: boolean }>({
@@ -87,6 +95,28 @@ export default function EarthStoryPage() {
     return () => clearInterval(timer);
   }, []);
 
+  // Keyboard shortcuts for Crawl (C) and Ride Auto-Rickshaw (V)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      if (k === "c") setCrawlActive((c) => !c);
+      if (k === "v") setRideActive((r) => !r);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // In-scene Wildarion Launcher auto-redirect directly to /campaign after completing all Earth tasks
+  useEffect(() => {
+    if (launcherCountdown === null) return;
+    if (launcherCountdown <= 0) {
+      router.push("/campaign");
+      return;
+    }
+    const t = setTimeout(() => setLauncherCountdown((c) => (c !== null ? c - 1 : null)), 1000);
+    return () => clearTimeout(t);
+  }, [launcherCountdown, router]);
+
   const currentObj = EARTH_STORY_OBJECTIVES[Math.min(step - 1, EARTH_STORY_OBJECTIVES.length - 1)];
   const dist = Math.round(Math.hypot(pos.x - currentObj.pos[0], pos.z - currentObj.pos[2]));
   const district =
@@ -131,7 +161,10 @@ export default function EarthStoryPage() {
     const nextStep = Math.min(EARTH_STORY_OBJECTIVES.length, step + 1);
     const earned = reachedStep >= EARTH_STORY_OBJECTIVES.length;
     setStep(nextStep);
-    if (earned) setCertEarned(true);
+    if (earned) {
+      setCertEarned(true);
+      setLauncherCountdown(3);
+    }
     persistProgress(nextStep, earned || certEarned);
   };
 
@@ -196,7 +229,11 @@ export default function EarthStoryPage() {
         activeStep={step}
         loshFollowing={loshFollowing}
         activeRegionId={activeRegionId}
+        crawlActive={crawlActive}
+        rideActive={rideActive}
+        climbTrigger={climbTrigger}
         onPosUpdate={(x, z) => setPos({ x, z })}
+        onNearBuilding={setNearBuilding}
         onReachObjective={handleReach}
       />
 
@@ -381,26 +418,80 @@ export default function EarthStoryPage() {
         </div>
       )}
 
-      {/* Full-Screen Cinematic Bottom Story Dialogue Overlay (World Stays 100% Visible!) */}
+      {/* Center-Screen Video-Game Story & Challenge Modal with OK Button */}
       {dialogue && (
-        <div className="fixed inset-x-0 bottom-0 z-40 p-4 sm:p-6 bg-gradient-to-t from-[#040714] via-[#040714]/90 to-transparent pointer-events-auto">
-          <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
-            <div className="space-y-1.5 text-white">
-              <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-sky-500/25 border border-sky-400/50 text-[10px] font-extrabold uppercase tracking-widest text-sky-200">
-                {dialogue.speaker} {dialogue.stepNum > 0 ? `• Chapter ${dialogue.stepNum}/8` : "• Chennai Opening"}
-              </div>
-              <h2 className="text-base sm:text-xl font-black uppercase tracking-tight">{dialogue.title}</h2>
-              <p className="text-xs sm:text-sm text-white/90 leading-relaxed max-w-2xl">
-                &ldquo;{dialogue.text}&rdquo;
-              </p>
+        <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-3xl border-2 border-sky-400/75 bg-[#070b14]/95 p-6 text-white shadow-[0_24px_80px_rgba(56,189,248,0.38)] space-y-3.5 text-center">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/50 text-[10px] font-extrabold uppercase tracking-widest text-sky-200">
+              {dialogue.speaker} {dialogue.stepNum > 0 ? `• Chapter ${dialogue.stepNum}/8` : "• Chennai Opening"}
             </div>
+            <h2 className="text-lg sm:text-2xl font-black uppercase tracking-tight">{dialogue.title}</h2>
+            <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
+              &ldquo;{dialogue.text}&rdquo;
+            </p>
             <button
               type="button"
               onClick={() => setDialogue(null)}
-              className="px-7 py-2.5 rounded-full bg-gradient-to-r from-sky-500 to-pink-500 text-white text-xs font-extrabold uppercase tracking-wider cursor-pointer hover:brightness-110 transition shrink-0"
+              className="mt-1 px-10 py-2.5 rounded-full bg-gradient-to-r from-sky-500 to-pink-500 text-white text-xs font-extrabold uppercase tracking-widest cursor-pointer hover:brightness-110 transition"
             >
-              Continue Adventure →
+              OK
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Center-Screen Enterable Building Interior Explorer (Together with LOSH or Alone) */}
+      {insideBuilding && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/65 backdrop-blur-md">
+          <div className="w-full max-w-lg rounded-3xl border-2 border-amber-400/70 bg-[#070b14]/95 p-6 text-white shadow-2xl space-y-4 text-center">
+            <div className="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">
+              Inside Building • {step >= 3 && loshFollowing ? "Rex & LOSH Together" : "Rex Solo"}
+            </div>
+            <h2 className="text-xl font-black uppercase">{insideBuilding.name}</h2>
+            <p className="text-xs text-white/80">{insideBuilding.interiorSummary}</p>
+            <div className="grid grid-cols-1 gap-2">
+              {insideBuilding.activities.map((act) => (
+                <button
+                  key={act}
+                  type="button"
+                  onClick={() => {
+                    setInsideBuilding(null);
+                    setDialogue({
+                      speaker: step >= 3 && loshFollowing ? "REX & LOSH" : "REX",
+                      title: insideBuilding.name,
+                      text: `Completed: ${act}!`,
+                      stepNum: step,
+                    });
+                  }}
+                  className="py-2 px-4 rounded-xl bg-white/10 hover:bg-amber-500/25 border border-white/15 text-xs font-bold cursor-pointer"
+                >
+                  {act}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setInsideBuilding(null)}
+              className="px-9 py-2 rounded-full bg-gradient-to-r from-amber-400 to-sky-500 text-black text-xs font-extrabold uppercase cursor-pointer"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* In-Scene Wildarion Launcher Auto-Transition (No Extra Screen or Button Needed!) */}
+      {launcherCountdown !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+          <div className="w-full max-w-md rounded-3xl border-2 border-emerald-400 bg-[#040812]/95 p-6 text-center text-white space-y-3 shadow-[0_0_80px_rgba(34,197,94,0.45)]">
+            <div className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-emerald-300">
+              WILDARION LAUNCHER • AUTO-BOARDING
+            </div>
+            <h2 className="text-2xl font-black uppercase">Earth Tasks Complete!</h2>
+            <p className="text-xs text-white/80">
+              Launching directly to Wildarion Spaces Camp in{" "}
+              <span className="text-amber-300 font-black text-base">{launcherCountdown}s</span>...
+            </p>
           </div>
         </div>
       )}
@@ -561,14 +652,53 @@ export default function EarthStoryPage() {
         </div>
         <button type="button" onPointerDown={() => setTouchMove({ x: 1, z: 0 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} className="w-10 h-10 rounded-full bg-black/60 text-white font-bold">▶</button>
       </div>
-      <button
-        type="button"
-        onPointerDown={() => setTouchJump(true)}
-        onPointerUp={() => setTouchJump(false)}
-        className="fixed bottom-5 right-4 z-20 sm:hidden px-4 py-3 rounded-full bg-sky-500 text-white text-xs font-extrabold uppercase shadow-xl"
-      >
-        Jump
-      </button>
+      {/* Action Controls Bar (Crawl, Ride Auto-Rickshaw, Climb Shop & Enter Building) */}
+      <div className="fixed bottom-4 right-4 z-20 flex flex-wrap items-center justify-end gap-2">
+        {nearBuilding && (
+          <>
+            <button
+              type="button"
+              onClick={() => setInsideBuilding(nearBuilding)}
+              className="px-3.5 py-2 rounded-full bg-amber-400 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer"
+            >
+              Enter {nearBuilding.name}
+            </button>
+            <button
+              type="button"
+              onClick={() => setClimbTrigger((c) => c + 1)}
+              className="px-3.5 py-2 rounded-full bg-emerald-500 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer"
+            >
+              Climb Roof (E)
+            </button>
+          </>
+        )}
+        <button
+          type="button"
+          onClick={() => setCrawlActive((c) => !c)}
+          className={`px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${
+            crawlActive ? "bg-amber-400 text-black border-amber-300" : "bg-black/70 text-white border-white/25"
+          }`}
+        >
+          {crawlActive ? "Crawling (C)" : "Crawl (C)"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setRideActive((r) => !r)}
+          className={`px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${
+            rideActive ? "bg-emerald-400 text-black border-emerald-300" : "bg-black/70 text-white border-white/25"
+          }`}
+        >
+          {rideActive ? "Riding Auto (V)" : "Ride Auto (V)"}
+        </button>
+        <button
+          type="button"
+          onPointerDown={() => setTouchJump(true)}
+          onPointerUp={() => setTouchJump(false)}
+          className="sm:hidden px-4 py-2 rounded-full bg-sky-500 text-white text-[10px] font-extrabold uppercase shadow-xl"
+        >
+          Jump
+        </button>
+      </div>
     </div>
   );
 }

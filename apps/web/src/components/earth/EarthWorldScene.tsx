@@ -16,6 +16,66 @@ export interface EarthStoryObjective {
   pos: [number, number, number];
 }
 
+export interface EarthBuildingDef {
+  id: string;
+  name: string;
+  pos: [number, number, number];
+  roofHeight: number;
+  interiorSummary: string;
+  activities: string[];
+}
+
+export const EARTH_BUILDINGS: EarthBuildingDef[] = [
+  {
+    id: "home",
+    name: "Rex's Adyar Home",
+    pos: [26, 0, 110],
+    roofHeight: 5.5,
+    interiorSummary: "Rex's bedroom, study desk, and family dining room in Adyar, Chennai.",
+    activities: ["Check Smartphone Messages", "Eat Idli & Filter Coffee Breakfast", "Pack School Bag"],
+  },
+  {
+    id: "school",
+    name: "Chennai City School",
+    pos: [-118, 0, -34],
+    roofHeight: 6.5,
+    interiorSummary: "Classrooms, Science Lab, Library, and School Canteen where Rex meets LOSH.",
+    activities: ["Attend Aerospace Science Class", "Visit Library with LOSH", "Canteen Chai Break"],
+  },
+  {
+    id: "mall",
+    name: "T. Nagar Shopping Complex",
+    pos: [156, 0, -32],
+    roofHeight: 7.0,
+    interiorSummary: "Bustling multi-floor Chennai bazaar with clothing, electronics, and snack counters.",
+    activities: ["Browse Bookshop", "Buy Gift for LOSH", "Climb to Rooftop Terrace"],
+  },
+  {
+    id: "chai",
+    name: "Adyar Chai Corner",
+    pos: [-18, 0, 56],
+    roofHeight: 3.4,
+    interiorSummary: "Warm roadside tea stall serving masala chai, samosas, and filter coffee.",
+    activities: ["Order Masala Chai", "Chat with Neighborhood Friends"],
+  },
+  {
+    id: "hospital",
+    name: "Egmore Civic Hospital",
+    pos: [-158, 0, -150],
+    roofHeight: 7.5,
+    interiorSummary: "Medical checkup wing and astronaut fitness screening clinic.",
+    activities: ["Check Fitness & Vitals", "Speak with Medical Staff"],
+  },
+  {
+    id: "research",
+    name: "Wildarion Research Park",
+    pos: [0, 0, -330],
+    roofHeight: 6.0,
+    interiorSummary: "Dr. Mitu's bio-lab, robotics bay, and Wildarion Launcher preparation deck.",
+    activities: ["Bio-Lab Screening with Dr. Mitu", "Inspect Telemetry Console"],
+  },
+];
+
 export const EARTH_STORY_OBJECTIVES: EarthStoryObjective[] = [
   {
     step: 1,
@@ -79,10 +139,14 @@ function RexHumanController({
   isMoving,
   isSprinting,
   isJumping,
+  isCrawling,
+  isRiding,
 }: {
   isMoving: boolean;
   isSprinting: boolean;
   isJumping: boolean;
+  isCrawling: boolean;
+  isRiding: boolean;
 }) {
   const url = getAssetPath("/models/ec3_lp_man.glb");
   const { scene, animations } = useGLTF(url);
@@ -176,8 +240,21 @@ function RexHumanController({
   });
 
   return (
-    <group ref={wrapperRef} scale={1.55}>
-      <primitive object={cloned} />
+    <group>
+      <group
+        ref={wrapperRef}
+        scale={isCrawling ? [1.55, 0.85, 1.55] : 1.55}
+        position={[0, isRiding ? 0.45 : 0, 0]}
+      >
+        <primitive object={cloned} />
+      </group>
+      {isRiding && (
+        <group position={[0, 0, 0]}>
+          <Suspense fallback={null}>
+            <GlbModel file="in_auto_rickshaw.glb" scale={1.15} />
+          </Suspense>
+        </group>
+      )}
     </group>
   );
 }
@@ -402,14 +479,22 @@ function EarthCityWorld({
   touchJump,
   activeStep,
   loshFollowing,
+  crawlActive,
+  rideActive,
+  climbTrigger,
   onPosUpdate,
+  onNearBuilding,
   onReachObjective,
 }: {
   touchMove: { x: number; z: number };
   touchJump: boolean;
   activeStep: number;
   loshFollowing: boolean;
+  crawlActive: boolean;
+  rideActive: boolean;
+  climbTrigger: number;
   onPosUpdate: (x: number, z: number) => void;
+  onNearBuilding: (b: EarthBuildingDef | null) => void;
   onReachObjective: (step: number) => void;
 }) {
   const { camera } = useThree();
@@ -433,6 +518,8 @@ function EarthCityWorld({
   const [animMoving, setAnimMoving] = React.useState(false);
   const [animSprinting, setAnimSprinting] = React.useState(false);
   const [animJumping, setAnimJumping] = React.useState(false);
+  const roofFloorY = useRef(0);
+  const lastNearId = useRef<string | null>(null);
   const pinchStartZoom = useRef(9.2);
 
   const grassTex = useMemo(() => {
@@ -553,7 +640,7 @@ function EarthCityWorld({
     if (k["d"] || k["arrowright"]) mx += 1;
 
     const moving = Math.abs(mx) > 0.05 || Math.abs(mz) > 0.05;
-    const sprinting = Boolean(k["shift"]);
+    const sprinting = Boolean(k["shift"]) && !crawlActive;
     if (moving !== isMovingRef.current) {
       isMovingRef.current = moving;
       setAnimMoving(moving);
@@ -562,7 +649,7 @@ function EarthCityWorld({
       isSprintingRef.current = sprinting;
       setAnimSprinting(sprinting);
     }
-    const speed = sprinting ? 18.0 : 10.5;
+    const speed = rideActive ? 26.0 : crawlActive ? 4.8 : sprinting ? 18.0 : 10.5;
     if (moving) {
       const v = new THREE.Vector3(mx, 0, mz).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw.current);
       posRef.current.x = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -340, 340);
@@ -574,14 +661,36 @@ function EarthCityWorld({
       rotYRef.current += diff * (1 - Math.exp(-14 * dt));
     }
 
-    // TRUE EARTH 1G GRAVITY (grounded walking/running & crisp jump — NO floating!)
-    if ((k[" "] || touchJump) && posRef.current.y <= 0.02) {
-      velYRef.current = 5.6;
+    // Detect nearby enterable/climbable building
+    let nearB: EarthBuildingDef | null = null;
+    for (const b of EARTH_BUILDINGS) {
+      if (Math.hypot(posRef.current.x - b.pos[0], posRef.current.z - b.pos[2]) < 16) {
+        nearB = b;
+        break;
+      }
     }
-    if (posRef.current.y > 0 || velYRef.current > 0) {
+    const nearId = nearB?.id ?? null;
+    if (nearId !== lastNearId.current) {
+      lastNearId.current = nearId;
+      onNearBuilding(nearB);
+    }
+    if (nearB && (k["e"] || climbTrigger > 0)) {
+      roofFloorY.current = nearB.roofHeight;
+    } else if (!nearB && roofFloorY.current > 0) {
+      roofFloorY.current = 0;
+    }
+
+    // TRUE EARTH 1G GRAVITY (grounded walking/climbing/jumping)
+    const floorY = roofFloorY.current;
+    if ((k[" "] || touchJump) && posRef.current.y <= floorY + 0.05) {
+      velYRef.current = 5.8;
+    }
+    if (posRef.current.y > floorY || velYRef.current > 0) {
       velYRef.current -= 16.5 * dt;
-      posRef.current.y = Math.max(0, posRef.current.y + velYRef.current * dt);
-      if (posRef.current.y === 0 && velYRef.current < 0) velYRef.current = 0;
+      posRef.current.y = Math.max(floorY, posRef.current.y + velYRef.current * dt);
+      if (posRef.current.y === floorY && velYRef.current < 0) velYRef.current = 0;
+    } else if (posRef.current.y < floorY) {
+      posRef.current.y = THREE.MathUtils.lerp(posRef.current.y, floorY, 1 - Math.exp(-10 * dt));
     }
     const jumpingNow = posRef.current.y > 0.06;
     if (jumpingNow !== isJumpingRef.current) {
@@ -674,10 +783,16 @@ function EarthCityWorld({
         <meshStandardMaterial color="#334155" roughness={0.85} />
       </mesh>
 
-      {/* Main Playable Protagonist: REX (Starts alone at Residential Villa) */}
+      {/* Main Playable Protagonist: REX (Walk, Crawl, Ride Auto-Rickshaw & Climb Shops) */}
       <group ref={playerRef} position={[16, 0, 108]}>
         <Suspense fallback={null}>
-          <RexHumanController isMoving={animMoving} isSprinting={animSprinting} isJumping={animJumping} />
+          <RexHumanController
+            isMoving={animMoving}
+            isSprinting={animSprinting}
+            isJumping={animJumping}
+            isCrawling={crawlActive}
+            isRiding={rideActive}
+          />
         </Suspense>
       </group>
 
@@ -987,7 +1102,13 @@ function RegionalIndiaScene({
 
       <group ref={playerRef} position={[0, 0, 24]}>
         <Suspense fallback={null}>
-          <RexHumanController isMoving={animMoving} isSprinting={animSprinting} isJumping={animJumping} />
+          <RexHumanController
+            isMoving={animMoving}
+            isSprinting={animSprinting}
+            isJumping={animJumping}
+            isCrawling={false}
+            isRiding={false}
+          />
         </Suspense>
       </group>
 
@@ -1016,14 +1137,29 @@ export default function EarthWorldScene(props: {
   activeStep: number;
   loshFollowing: boolean;
   activeRegionId?: string;
+  crawlActive?: boolean;
+  rideActive?: boolean;
+  climbTrigger?: number;
   onPosUpdate: (x: number, z: number) => void;
+  onNearBuilding?: (b: EarthBuildingDef | null) => void;
   onReachObjective: (step: number) => void;
 }) {
   const isChennai = !props.activeRegionId || props.activeRegionId === "tn";
   return (
     <Canvas shadows camera={{ position: [16, 4.6, 117.2], fov: 54, near: 0.2, far: 650 }} dpr={[1, 1.5]}>
       {isChennai ? (
-        <EarthCityWorld {...props} />
+        <EarthCityWorld
+          touchMove={props.touchMove}
+          touchJump={props.touchJump}
+          activeStep={props.activeStep}
+          loshFollowing={props.loshFollowing}
+          crawlActive={Boolean(props.crawlActive)}
+          rideActive={Boolean(props.rideActive)}
+          climbTrigger={props.climbTrigger ?? 0}
+          onPosUpdate={props.onPosUpdate}
+          onNearBuilding={props.onNearBuilding ?? (() => {})}
+          onReachObjective={props.onReachObjective}
+        />
       ) : (
         <RegionalIndiaScene
           regionId={props.activeRegionId!}
