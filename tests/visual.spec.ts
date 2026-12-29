@@ -21,6 +21,8 @@ for (const vp of VIEWPORTS) {
 
     await page.goto("/earth", { waitUntil: "domcontentloaded" });
     await expect(page.getByText(/REX/i).first()).toBeVisible({ timeout: 10_000 });
+    // Ensure /earth loading screen actually reaches 100% and enables START EARTH STORY
+    await expect(page.getByRole("button", { name: /START EARTH STORY/i })).toBeEnabled({ timeout: 5_000 });
     expect(errors, `runtime errors at ${vp.name}`).toEqual([]);
   });
 }

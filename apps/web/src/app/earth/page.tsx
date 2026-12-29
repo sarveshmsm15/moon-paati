@@ -544,22 +544,22 @@ export default function EarthStoryPage() {
     window.addEventListener("pointerdown", onGesture, { once: true });
     window.addEventListener("keydown", onGesture, { once: true });
     window.addEventListener("keydown", onDebugKey);
-    return () => {
-      window.removeEventListener("pointerdown", onGesture);
-      window.removeEventListener("keydown", onGesture);
-      window.removeEventListener("keydown", onDebugKey);
-      cityAmbience.dispose();
-    };
     const timer = setInterval(() => {
       setLoadingPct((p) => {
         if (p >= 100) {
           clearInterval(timer);
           return 100;
         }
-        return p + 14;
+        return Math.min(100, p + 14);
       });
     }, 80);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("pointerdown", onGesture);
+      window.removeEventListener("keydown", onGesture);
+      window.removeEventListener("keydown", onDebugKey);
+      cityAmbience.dispose();
+    };
   }, []);
 
   // Keyboard shortcuts for Crawl (C), Ride Auto-Rickshaw (V), and Collider Debug (B)
