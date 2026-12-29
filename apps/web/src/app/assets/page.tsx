@@ -3,8 +3,10 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  PROCEDURAL_ASSET_LIBRARY,
   SKETCHFAB_ASSET_REGISTRY,
   SKETCHFAB_CATEGORY_TARGETS,
+  getProceduralAssetCountsByDomain,
   type SketchfabAssetCategory,
 } from "@moon-paati/game-core";
 import { AlertTriangle, ArrowLeft, Box, CheckCircle2, Search } from "lucide-react";
@@ -12,6 +14,8 @@ import { AlertTriangle, ArrowLeft, Box, CheckCircle2, Search } from "lucide-reac
 export default function AssetGalleryPage() {
   const [category, setCategory] = useState<"all" | SketchfabAssetCategory>("all");
   const [query, setQuery] = useState("");
+  const procCounts = useMemo(() => getProceduralAssetCountsByDomain(), []);
+  const totalUniqueUsable = 823 + PROCEDURAL_ASSET_LIBRARY.length;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -42,15 +46,42 @@ export default function AssetGalleryPage() {
             </p>
           </div>
           <div className="text-right font-mono text-[11px] text-white/70">
-            <div>300-Target Sketchfab Manifest</div>
-            <div className="text-amber-300">Active Registry: {SKETCHFAB_ASSET_REGISTRY.length} integrated</div>
+            <div>Total Unique Usable: <strong className="text-emerald-300">{totalUniqueUsable.toLocaleString()}</strong></div>
+            <div className="text-amber-300">823 Local GLBs + {PROCEDURAL_ASSET_LIBRARY.length.toLocaleString()} Procedural Defs</div>
           </div>
         </header>
+
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center font-mono">
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
+            <div className="text-lg font-extrabold text-emerald-300">823</div>
+            <div className="text-[10px] text-white/65">Validated Local GLBs</div>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
+            <div className="text-lg font-extrabold text-sky-300">{PROCEDURAL_ASSET_LIBRARY.length}</div>
+            <div className="text-[10px] text-white/65">Procedural Three.js Defs</div>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
+            <div className="text-lg font-extrabold text-amber-300">0 / 400</div>
+            <div className="text-[10px] text-white/65">New Sketchfab Downloaded</div>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
+            <div className="text-lg font-extrabold text-indigo-300">{totalUniqueUsable}</div>
+            <div className="text-[10px] text-white/65">Total Unique Usable</div>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-white/10 bg-white/5 p-3 flex flex-wrap gap-2 text-[10px]">
+          {Object.entries(procCounts).map(([dom, cnt]) => (
+            <span key={dom} className="px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/25 text-sky-200 font-mono">
+              {dom.replace(/_/g, " ")}: {cnt}
+            </span>
+          ))}
+        </section>
 
         <div className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-3.5 text-xs text-amber-100 flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" />
           <div>
-            <strong>Batch Download Blocked (Safe Guard Active):</strong> New Sketchfab downloads require <code>SKETCHFAB_API_TOKEN</code> and freeing disk space above 500 MB (current host free space: <strong>1.0 GiB / 100% capacity</strong>). Run <code>node scripts/sketchfab-batch-downloader.mjs --dry-run</code> after authenticating.
+            <strong>Disk Ready (44 GiB Free) • Token Required:</strong> Set <code>SKETCHFAB_API_TOKEN</code> and run <code>node scripts/sketchfab-batch-downloader.mjs --batch=1</code> (batches 1–4, 5 GB safety floor) to download the 400 curated CC0/CC-BY Sketchfab UIDs.
           </div>
         </div>
 

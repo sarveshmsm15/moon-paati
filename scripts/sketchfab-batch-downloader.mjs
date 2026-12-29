@@ -20,14 +20,16 @@ import { execSync } from "node:child_process";
 const ROOT = process.cwd();
 const MANIFEST_PATH = path.join(ROOT, "apps/web/public/assets/sketchfab/sketchfab_asset_manifest.json");
 const OUT_DIR = path.join(ROOT, "apps/web/public/models/sketchfab");
-const MIN_FREE_BYTES = 500 * 1024 * 1024; // 500 MB safety floor
+const MIN_FREE_BYTES = 5 * 1024 * 1024 * 1024; // 5 GB safety floor (Phase 13R)
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const concurrencyArg = args.find((a) => a.startsWith("--concurrency="));
 const limitArg = args.find((a) => a.startsWith("--limit="));
+const batchArg = args.find((a) => a.startsWith("--batch="));
 const concurrency = Math.max(1, Math.min(4, Number(concurrencyArg?.split("=")[1] ?? 2)));
 const limit = limitArg ? Number(limitArg.split("=")[1]) : Infinity;
+const batchNum = batchArg ? Number(batchArg.split("=")[1]) : null;
 
 function getFreeBytes() {
   try {
@@ -114,7 +116,10 @@ async function main() {
   const freeBytes = getFreeBytes();
   const token = process.env.SKETCHFAB_API_TOKEN || "";
   const pending = entries.filter(
-    (e) => e.sketchfabUid && e.downloadStatus === "pending"
+    (e) =>
+      e.sketchfabUid &&
+      e.downloadStatus === "pending" &&
+      (batchNum === null || e.batchNumber === batchNum)
   ).slice(0, limit);
 
   console.log(JSON.stringify({
@@ -136,7 +141,7 @@ async function main() {
     process.exit(2);
   }
   if (freeBytes < MIN_FREE_BYTES) {
-    console.error(`Free disk space too low (${Math.round(freeBytes / 1024 / 1024)} MB < 500 MB safety floor). Free space first.`);
+    console.error(`Free disk space too low (${Math.round(freeBytes / 1024 / 1024)} MB < 5 GB safety floor). Free space first.`);
     process.exit(3);
   }
 

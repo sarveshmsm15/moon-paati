@@ -6,6 +6,7 @@ import { useGLTF } from "@react-three/drei";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
+import ProceduralRegionalProps from "@/components/earth/ProceduralRegionalProps";
 import { getAssetPath } from "@/lib/assetPath";
 import type { RemotePlayerState } from "@moon-paati/shared-types";
 import {
@@ -2591,6 +2592,7 @@ function RegionalIndiaScene({
       {/* Region-specific NPC Field Officer & Lightweight Ambient Wildlife */}
       <WalkingGlbNpc file={npcFile} startPos={worldCfg?.npcProfile.position ?? [-14, 0, -14]} patrolRadius={3.4} speed={0.75} />
       <RegionalWildlifeGroup archetype={archetype} playerPosRef={posRef} />
+      <ProceduralRegionalProps archetype={archetype} accentColor={accentColor} />
 
       {/* Region-specific unique architecture, landmark, props & vegetation */}
       <group position={[-34, 0, -24]}><Suspense fallback={null}><GlbModel file={worldCfg?.secondaryBuildingFile ?? "ec4_villa.glb"} scale={1} /></Suspense></group>
