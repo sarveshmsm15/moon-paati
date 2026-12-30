@@ -193,8 +193,13 @@
 | 178 | Community Exploration Challenges | VERIFIED | Offline-compatible sector/atlas contribution tracking (`contributeToChallenge`) |
 | 179 | Global Discovery Milestones | VERIFIED | Local milestone recording ready for future online sync (`claimGlobalMilestone`) |
 | 180 | Science Events | VERIFIED | Special eclipse/proton experiments & 3D science beacon (`completeScienceEvent`) |
+| 181 | Rover Racing Competitions | VERIFIED | Repeatable track records & 3D timing arch (`recordRoverLap`) |
+| 182 | Spacecraft Flight Challenges | VERIFIED | Docking, landing & navigation mastery trials (`completeFlightChallenge`) |
+| 183 | Expedition Photography | VERIFIED | Camera zoom/exposure/grid & 3D tripod (`captureExpeditionPhoto`) |
+| 184 | Photography Gallery | VERIFIED | Personal photo gallery, favorites & management (`toggleFavoritePhoto`) |
+| 185 | Discovery Boards | VERIFIED | Location evidence pinning & 3D holographic board (`pinDiscoveryEvidence`) |
 
-## PARTS H–K (PHASES 181–260)
+## PARTS H–K (PHASES 186–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

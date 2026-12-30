@@ -411,6 +411,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await commModal.getByRole("button", { name: "Run Event", exact: true }).first().click();
     await expect(commModal.getByText("Completed ✓").first()).toBeVisible();
     await commModal.getByRole("button", { name: "Close Community & Science", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Race & Photo", exact: true }).click();
+    const photoModal = page.getByTestId("moon-racing-photo-modal");
+    await expect(photoModal).toBeVisible();
+    await photoModal.getByRole("button", { name: "Run Lap", exact: true }).first().click();
+    await photoModal.getByRole("button", { name: "Camera", exact: true }).click();
+    await photoModal.getByRole("button", { name: "Capture Photo", exact: true }).click();
+    await photoModal.getByRole("button", { name: "Board", exact: true }).click();
+    await photoModal.getByRole("button", { name: "Pin", exact: true }).first().click();
+    await expect(photoModal.getByText("Pinned ✓").nth(1)).toBeVisible();
+    await photoModal.getByRole("button", { name: "Close Racing & Gallery", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

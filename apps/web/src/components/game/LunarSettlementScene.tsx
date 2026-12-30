@@ -126,6 +126,7 @@ import { MoonExpansionBatch33_3D } from "./MoonExpansionBatch33_3D";
 import { MoonExpansionBatch34_3D } from "./MoonExpansionBatch34_3D";
 import { MoonExpansionBatch35_3D } from "./MoonExpansionBatch35_3D";
 import { MoonExpansionBatch36_3D } from "./MoonExpansionBatch36_3D";
+import { MoonExpansionBatch37_3D } from "./MoonExpansionBatch37_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -377,6 +378,9 @@ interface LunarSettlementSceneProps {
   expeditionCount?: number;
   bossEngagedCount?: number;
   scienceEventCount?: number;
+  roverRacesRecorded?: number;
+  photoCount?: number;
+  pinnedEvidenceCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -604,6 +608,9 @@ function LunarSettlementSceneInner({
   expeditionCount = 0,
   bossEngagedCount = 0,
   scienceEventCount = 0,
+  roverRacesRecorded = 0,
+  photoCount = 1,
+  pinnedEvidenceCount = 1,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1384,6 +1391,12 @@ function LunarSettlementSceneInner({
         expeditionCount={expeditionCount}
         bossEngagedCount={bossEngagedCount}
         scienceEventCount={scienceEventCount}
+      />
+      {/* Phases 181–185: Rover Timing Arch, Camera Tripod & Discovery Board */}
+      <MoonExpansionBatch37_3D
+        roverRacesRecorded={roverRacesRecorded}
+        photoCount={photoCount}
+        pinnedEvidenceCount={pinnedEvidenceCount}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
