@@ -244,6 +244,15 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await locModal.getByRole("button", { name: /Tamil/i }).click();
     await expect(locModal.getByText("Lang: TA")).toBeVisible();
     await locModal.getByRole("button", { name: "Close Subtitles & Audio" }).click();
+
+    // Verify Phases 111-115 Radio Network & NPC Routines modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Radio & NPC" }).click();
+    const radModal = page.getByTestId("moon-radio-routines-modal");
+    await expect(radModal).toBeVisible();
+    await radModal.getByRole("button", { name: "Play", exact: true }).first().click();
+    await expect(radModal.getByText("Played ✓")).toBeVisible();
+    await radModal.getByRole("button", { name: "Close Radio & Routines" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

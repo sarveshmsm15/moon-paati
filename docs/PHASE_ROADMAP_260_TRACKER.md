@@ -123,8 +123,13 @@
 | 108 | Dialogue Lip Sync | VERIFIED | Procedural viseme cadence + 3D lip-sync indicator (`computeLipSyncWeight`) |
 | 109 | Contextual Rex Reactions | VERIFIED | Cooldown-guarded reactions for Danger, Discovery, Dust Storm & Progress (`triggerContextualReaction`) |
 | 110 | Breathing and Effort Audio | VERIFIED | Exertion-responsive spacesuit respiration telemetry (`Resting`, `Jogging`, `Low-O2 Exertion`) |
+| 111 | Combat Voice Reactions | VERIFIED | Combat warning, damage & recovery voice cues (`COMBAT_VOICE_CUES`, `triggerCombatVoice`) |
+| 112 | Dr. Mitu Radio Communication | VERIFIED | Signal-strength & static-aware Dr. Mitu radio (`MITU_RADIO_TRANSMISSIONS`, `tuneMituRadio`) |
+| 113 | Emergency Broadcast Network | VERIFIED | Sector distress & seismic EBN alerts + 3D Radio Mast (`EMERGENCY_BROADCASTS`, `broadcastEmergencyAlert`) |
+| 114 | Dynamic NPC Conversations | VERIFIED | Location & time-of-day reactive NPC dialogue (`getDynamicNpcLine`) |
+| 115 | NPC Daily Routines | VERIFIED | Morning/Afternoon/Night NPC schedules (`NPC_DAILY_SCHEDULES`) |
 
-## PARTS E–K (PHASES 111–260)
+## PARTS E–K (PHASES 116–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

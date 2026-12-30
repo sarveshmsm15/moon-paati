@@ -111,6 +111,7 @@ interface PlayCanvasWrapperProps {
   activeSpeakerId?: "rex" | "mitu" | "gautham" | "losh" | "npc" | null;
   lipSyncActive?: boolean;
   exertionLevel?: import("@moon-paati/game-core").ExertionLevel;
+  activeBroadcastId?: string | null;
 }
 
 function AdaptiveQualityMonitor({
