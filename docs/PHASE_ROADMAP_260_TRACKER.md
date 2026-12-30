@@ -93,8 +93,13 @@
 | 078 | Rex's Astronaut Training | VERIFIED | Progressive EVA/rover/survival training + 3D EVA gates (`ASTRONAUT_TRAINING_MODULES`, `completeTrainingModule`) |
 | 079 | Dr. Mitu's Scientific Journey | VERIFIED | Dr. Mitu lunar isotope & bio-dome projects (`MITU_RESEARCH_PROJECTS`, `completeMituProject`) |
 | 080 | Gautham's Operations Campaign | VERIFIED | Gautham HQ supply manifest & polar dispatch (`GAUTHAM_OPS_TASKS`, `completeGauthamOpsTask`) |
+| 081 | LOSH Relationship Story | VERIFIED | Gradual wholesome LOSH arc starting at City School + 3D Starlight Gazebo (`LOSH_RELATIONSHIP_CHAPTERS`, `advanceLoshChapter`) |
+| 082 | Character Memory System | VERIFIED | Dr. Mitu, Gautham & LOSH event memory triggers (`CHARACTER_MEMORY_TRIGGERS`, `recordCharacterMemory`) |
+| 083 | Hidden Story Chapters | VERIFIED | Unlockable optional chapters (`HIDDEN_STORY_CHAPTERS`, `unlockHiddenChapter`) |
+| 084 | Multi-Part Investigations | VERIFIED | 3-step evidence/analysis/conclusion investigation (`MULTI_PART_INVESTIGATION`, `advanceInvestigation`) |
+| 085 | Long-Running Mysteries | VERIFIED | Cross-world Earth/Moon/Deep-Space mystery clues + 3D Holotable (`LONG_RUNNING_MYSTERY_CLUES`, `discoverMysteryClue`) |
 
-## PARTS D–K (PHASES 081–260)
+## PARTS D–K (PHASES 086–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

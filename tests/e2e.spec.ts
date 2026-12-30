@@ -177,6 +177,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await storyModal.getByRole("button", { name: "Complete", exact: true }).first().click();
     await expect(storyModal.getByText("Complete ✓")).toBeVisible();
     await storyModal.getByRole("button", { name: "Close Story & Campaigns" }).click();
+
+    // Verify Phases 081-085 LOSH Story, Memory, Hidden Chapters & Mysteries modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "LOSH & Lore" }).click();
+    const mysModal = page.getByTestId("moon-mystery-modal");
+    await expect(mysModal).toBeVisible();
+    await mysModal.getByRole("button", { name: /Continue Wholesome Chapter/i }).click();
+    await expect(mysModal.getByText("LOSH Stage 2/3")).toBeVisible();
+    await mysModal.getByRole("button", { name: "Mysteries", exact: true }).click();
+    await mysModal.getByRole("button", { name: "Log Clue", exact: true }).first().click();
+    await expect(mysModal.getByText("Logged ✓")).toBeVisible();
+    await mysModal.getByRole("button", { name: "Close Narrative & Mysteries" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

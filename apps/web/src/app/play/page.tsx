@@ -86,6 +86,12 @@ import {
   completeTrainingModule,
   completeMituProject,
   completeGauthamOpsTask,
+  createInitialMoonBatch17State,
+  advanceLoshChapter,
+  recordCharacterMemory,
+  unlockHiddenChapter,
+  advanceInvestigation,
+  discoverMysteryClue,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -98,6 +104,7 @@ import {
   type MoonBatch14State,
   type MoonBatch15State,
   type MoonBatch16State,
+  type MoonBatch17State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -131,6 +138,7 @@ import { MoonXenobiologyModal } from "@/components/game/MoonXenobiologyModal";
 import { MoonTacticalOpsModal } from "@/components/game/MoonTacticalOpsModal";
 import { MoonResearchSurvivalModal } from "@/components/game/MoonResearchSurvivalModal";
 import { MoonStoryCampaignModal } from "@/components/game/MoonStoryCampaignModal";
+import { MoonMysteryNarrativeModal } from "@/components/game/MoonMysteryNarrativeModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -266,6 +274,7 @@ export default function PlayPage() {
   const [showTacticalModal, setShowTacticalModal] = useState(false);
   const [showResearchSurvivalModal, setShowResearchSurvivalModal] = useState(false);
   const [showStoryCampaignModal, setShowStoryCampaignModal] = useState(false);
+  const [showMysteryModal, setShowMysteryModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -277,6 +286,7 @@ export default function PlayPage() {
   const [moonBatch14, setMoonBatch14] = useState<MoonBatch14State>(() => createInitialMoonBatch14State());
   const [moonBatch15, setMoonBatch15] = useState<MoonBatch15State>(() => createInitialMoonBatch15State());
   const [moonBatch16, setMoonBatch16] = useState<MoonBatch16State>(() => createInitialMoonBatch16State());
+  const [moonBatch17, setMoonBatch17] = useState<MoonBatch17State>(() => createInitialMoonBatch17State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1738,6 +1748,8 @@ export default function PlayPage() {
         completedO2MissionIds={moonBatch15.completedO2MissionIds}
         ecosystemState={moonBatch15.ecosystemState}
         completedTrainingCount={moonBatch16.completedTrainingIds.length}
+        loshStage={moonBatch17.loshStage}
+        discoveredClueCount={moonBatch17.discoveredMysteryClueIds.length}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -1949,6 +1961,7 @@ export default function PlayPage() {
                   { label: "Tactical Ops", color: "from-[#0284c7] to-[#1d4ed8]", onClick: () => setShowTacticalModal(true) },
                   { label: "Eco & Lore", color: "from-[#10b981] to-[#047857]", onClick: () => setShowResearchSurvivalModal(true) },
                   { label: "Story Ops", color: "from-[#ec4899] to-[#be185d]", onClick: () => setShowStoryCampaignModal(true) },
+                  { label: "LOSH & Lore", color: "from-[#f472b6] to-[#9333ea]", onClick: () => setShowMysteryModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3296,6 +3309,48 @@ export default function PlayPage() {
           }
         }}
         onClose={() => setShowStoryCampaignModal(false)}
+      />
+
+      {/* PHASES 081–085: LOSH RELATIONSHIP, MEMORY, HIDDEN CHAPTERS, INVESTIGATIONS & MYSTERIES */}
+      <MoonMysteryNarrativeModal
+        open={showMysteryModal}
+        state={moonBatch17}
+        onAdvanceLosh={() => {
+          const res = advanceLoshChapter(moonBatch17);
+          if (res.ok) {
+            setMoonBatch17(res.next);
+            showToast(`LOSH Chapter ${res.next.loshStage} Unlocked!`);
+          }
+        }}
+        onRecordMemory={(id) => {
+          const res = recordCharacterMemory(moonBatch17, id);
+          if (res.ok && res.memory) {
+            setMoonBatch17(res.next);
+            showToast(`${res.memory.character} Memory Synced!`);
+          }
+        }}
+        onUnlockHidden={(id) => {
+          const res = unlockHiddenChapter(moonBatch17, id);
+          if (res.ok && res.chapter) {
+            setMoonBatch17(res.next);
+            showToast(`Hidden Chapter Unlocked: ${res.chapter.title}`);
+          }
+        }}
+        onAdvanceInvestigation={() => {
+          const res = advanceInvestigation(moonBatch17);
+          if (res.ok) {
+            setMoonBatch17(res.next);
+            showToast(res.solved ? "Investigation Case Concluded!" : `Investigation Step ${res.next.investigationStep}/3`);
+          }
+        }}
+        onDiscoverClue={(id) => {
+          const res = discoverMysteryClue(moonBatch17, id);
+          if (res.ok && res.clue) {
+            setMoonBatch17(res.next);
+            showToast(`Logged Cross-World Clue: ${res.clue.clueTitle}`);
+          }
+        }}
+        onClose={() => setShowMysteryModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

@@ -106,6 +106,7 @@ import { MoonExpansionBatch13_3D } from "./MoonExpansionBatch13_3D";
 import { MoonExpansionBatch14_3D } from "./MoonExpansionBatch14_3D";
 import { MoonExpansionBatch15_3D } from "./MoonExpansionBatch15_3D";
 import { MoonExpansionBatch16_3D } from "./MoonExpansionBatch16_3D";
+import { MoonExpansionBatch17_3D } from "./MoonExpansionBatch17_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -317,6 +318,8 @@ interface LunarSettlementSceneProps {
   completedO2MissionIds?: string[];
   ecosystemState?: import("@moon-paati/game-core").EcosystemBalanceState;
   completedTrainingCount?: number;
+  loshStage?: number;
+  discoveredClueCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -504,6 +507,8 @@ function LunarSettlementSceneInner({
   completedO2MissionIds = [],
   ecosystemState = "Balanced",
   completedTrainingCount = 0,
+  loshStage = 1,
+  discoveredClueCount = 0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1211,6 +1216,11 @@ function LunarSettlementSceneInner({
       />
       {/* Phases 076–080: Holographic Story Command Table & EVA Training Gates */}
       <MoonExpansionBatch16_3D completedTrainingCount={completedTrainingCount} />
+      {/* Phases 081–085: LOSH Starlight Gazebo & Cross-World Mystery Holotable */}
+      <MoonExpansionBatch17_3D
+        loshStage={loshStage}
+        discoveredClueCount={discoveredClueCount}
+      />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
       <DistanceCull center={[-290, 0, -280]} maxDist={230}>
