@@ -76,6 +76,46 @@ class Phase13ZAudioEngine {
     this.ambGain = gain;
   }
 
+  private lastStepAt = 0;
+
+  playFootstep(env: "earth" | "moon" = "earth", sprinting = false) {
+    if (this.muted || !this.ctx || !this.masterGain) return;
+    const nowMs = performance.now();
+    const minGap = env === "moon" ? 540 : sprinting ? 250 : 380;
+    if (nowMs - this.lastStepAt < minGap) return;
+    this.lastStepAt = nowMs;
+
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = "triangle";
+    const base = env === "moon" ? 68 : sprinting ? 132 : 108;
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.exponentialRampToValueAtTime(42, now + 0.08);
+    g.gain.setValueAtTime(env === "moon" ? 0.09 : 0.12, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(g);
+    g.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
+  playLanding(env: "earth" | "moon" = "earth") {
+    if (this.muted || !this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(env === "moon" ? 58 : 96, now);
+    osc.frequency.exponentialRampToValueAtTime(28, now + 0.16);
+    g.gain.setValueAtTime(env === "moon" ? 0.14 : 0.2, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    osc.connect(g);
+    g.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.2);
+  }
+
   playCue(kind: "collect" | "scan" | "ignition" | "ui") {
     if (this.muted || !this.ctx || !this.masterGain) return;
     const now = this.ctx.currentTime;

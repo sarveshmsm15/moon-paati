@@ -13,6 +13,7 @@ import {
 } from "@moon-paati/game-core";
 import { getAssetPath } from "@/lib/assetPath";
 import { DistanceCull } from "@/components/game/DistanceCull";
+import { buildStaticBatchedClone } from "@/components/graphics/mergeStaticGlb";
 
 export interface RuntimePlacementEntry {
   placementId: string;
@@ -108,6 +109,24 @@ function StreamedPlacementMesh({
   }, [url]);
 
   const cloned = useMemo(() => {
+    const batched = buildStaticBatchedClone(scene, animations?.length ?? 0, 5);
+    if (batched) {
+      batched.object.traverse((obj) => {
+        if ((obj as THREE.Mesh).isMesh) {
+          const mesh = obj as THREE.Mesh;
+          mesh.castShadow = false;
+          mesh.receiveShadow = false;
+          mesh.frustumCulled = true;
+          if (mesh.material && !Array.isArray(mesh.material) && !streamPatchedMats.has(mesh.material)) {
+            const mat = mesh.material as THREE.MeshStandardMaterial;
+            if ("envMapIntensity" in mat) mat.envMapIntensity = 1.05;
+            streamPatchedMats.add(mesh.material);
+          }
+        }
+      });
+      return batched.object;
+    }
+
     let hasSkinned = false;
     scene.traverse((obj) => {
       if ((obj as THREE.SkinnedMesh).isSkinnedMesh) hasSkinned = true;
@@ -127,7 +146,7 @@ function StreamedPlacementMesh({
       }
     });
     return copy;
-  }, [scene]);
+  }, [scene, animations]);
 
   useEffect(() => {
     if (!animations || animations.length === 0) return;

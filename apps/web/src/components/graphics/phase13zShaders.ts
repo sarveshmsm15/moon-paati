@@ -197,8 +197,8 @@ export function createBiomeTerrainMaterial(params: {
         vec3 h = normalize(l + v + vec3(1e-5));
         float spec = pow(max(0.0001, max(dot(n, h), 0.0)), mix(10.0, 46.0, wet)) * wet * 0.32;
 
-        float amb = uIsLunar > 0.5 ? 0.24 : 0.44;
-        float lit = amb + ndl * (uIsLunar > 0.5 ? 0.82 : 0.62);
+        float amb = uIsLunar > 0.5 ? 0.24 : 0.62;
+        float lit = amb + ndl * (uIsLunar > 0.5 ? 0.82 : 0.56);
         vec3 finalCol = col * lit + vec3(0.85, 0.92, 1.0) * spec;
 
         // Gentle distance fade toward cool neutral horizon so edges blend smoothly

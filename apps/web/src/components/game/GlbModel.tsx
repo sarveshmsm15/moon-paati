@@ -5,6 +5,7 @@ import { useGLTF } from "@react-three/drei";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as THREE from "three";
 import { getAssetPath } from "@/lib/assetPath";
+import { buildStaticBatchedClone } from "@/components/graphics/mergeStaticGlb";
 
 // Lightweight ref-counted LRU tracker for safe GPU VRAM eviction across 197 GLBs
 const modelRefCounts = new Map<string, number>();
@@ -87,7 +88,7 @@ function GlbModelInner({
   castShadow?: boolean;
 }) {
   const url = getModelUrl(file);
-  const { scene } = useGLTF(url);
+  const { scene, animations } = useGLTF(url);
 
   useEffect(() => {
     modelRefCounts.set(url, (modelRefCounts.get(url) ?? 0) + 1);
@@ -101,6 +102,24 @@ function GlbModelInner({
   }, [url]);
 
   const cloned = useMemo(() => {
+    const batched = buildStaticBatchedClone(scene, animations?.length ?? 0, 6);
+    if (batched) {
+      batched.object.traverse((obj) => {
+        if ((obj as THREE.Mesh).isMesh) {
+          const mesh = obj as THREE.Mesh;
+          mesh.castShadow = castShadow;
+          mesh.receiveShadow = false;
+          mesh.frustumCulled = true;
+          if (mesh.material && !Array.isArray(mesh.material) && !patchedMaterials.has(mesh.material)) {
+            const mat = mesh.material as THREE.MeshStandardMaterial;
+            if ("envMapIntensity" in mat) mat.envMapIntensity = 1.1;
+            patchedMaterials.add(mesh.material);
+          }
+        }
+      });
+      return batched.object;
+    }
+
     let hasSkinned = false;
     scene.traverse((obj) => {
       if ((obj as THREE.SkinnedMesh).isSkinnedMesh) {
@@ -124,7 +143,7 @@ function GlbModelInner({
       }
     });
     return copy;
-  }, [scene, castShadow]);
+  }, [scene, animations, castShadow]);
 
   return (
     <primitive

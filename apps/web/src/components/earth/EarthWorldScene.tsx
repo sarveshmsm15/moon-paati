@@ -19,6 +19,10 @@ import {
   Phase13ZWaterSurface,
 } from "@/components/graphics/Phase13ZEnvironment";
 import { getAsphaltPbrSet } from "@/components/graphics/phase13zTextures";
+import {
+  ChennaiAdyarStreetDetails,
+  RegionalRoadsideDetails,
+} from "@/components/earth/ChennaiStreetDetails";
 import ProceduralRegionalProps from "@/components/earth/ProceduralRegionalProps";
 import { getAssetPath } from "@/lib/assetPath";
 import type { RemotePlayerState } from "@moon-paati/shared-types";
@@ -2035,11 +2039,8 @@ function EarthCityWorld({
           <meshStandardMaterial color="#94a3b8" roughness={0.92} />
         </mesh>
       ))}
-      {/* 5.5m Wide Adyar Residential Lane (X=16, Z=75..124) connecting Rex's Home to South Ring Road */}
-      <mesh position={[16, 0.022, 100]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[5.5, 48]} />
-        <meshStandardMaterial color="#334155" roughness={0.86} />
-      </mesh>
+      {/* Realistic Phase 13AA Adyar Residential Lane (PBR asphalt, kerbs, drains, speed breakers, poles & sagging cables) */}
+      <ChennaiAdyarStreetDetails roadWetness={roadWetness} streetlightsOn={lighting.streetlightsOn} />
       {/* Live Signal-Controlled Traffic Lights at Anna Salai Intersections */}
       {CHENNAI_TRAFFIC_INTERSECTIONS.map((intr) => (
         <TrafficSignalPole key={intr.id} def={intr} />
@@ -2578,6 +2579,7 @@ function RegionalIndiaScene({
         <planeGeometry args={[0.35, 320]} />
         <meshBasicMaterial color={isDesert ? "#fde68a" : "#facc15"} />
       </mesh>
+      <RegionalRoadsideDetails archetype={archetype} roadWidth={roadWidth} />
 
       {/* Archetype Terrain Elevation & Animated Fresnel Water Features */}
       {isBackwater && (

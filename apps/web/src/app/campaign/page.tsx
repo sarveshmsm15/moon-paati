@@ -28,6 +28,7 @@ import {
 } from "@moon-paati/game-core";
 import { getAssetPath } from "@/lib/assetPath";
 import { playSfx } from "@/lib/audio";
+import { PHASE13Z_AUDIO } from "@/components/graphics/phase13zAudio";
 import {
   AlertTriangle,
   ArrowRight,
@@ -154,6 +155,27 @@ export default function WildarionCampaignPage() {
   );
 
   const launchGate = useMemo(() => canAuthorizeLaunch(career), [career]);
+
+  useEffect(() => {
+    const onUnlock = () => {
+      PHASE13Z_AUDIO.unlock();
+      PHASE13Z_AUDIO.startAmbience("launch");
+    };
+    window.addEventListener("pointerdown", onUnlock, { once: true });
+    window.addEventListener("keydown", onUnlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", onUnlock);
+      window.removeEventListener("keydown", onUnlock);
+      PHASE13Z_AUDIO.startAmbience("silent");
+    };
+  }, []);
+
+  useEffect(() => {
+    const step = LAUNCH_STAGES_20[launchStepIdx]?.step ?? 0;
+    if (tab === "launch" && step >= 10) {
+      PHASE13Z_AUDIO.playCue("ignition");
+    }
+  }, [tab, launchStepIdx]);
 
   // Auto-advance launch sequence when autoLaunch is enabled
   useEffect(() => {

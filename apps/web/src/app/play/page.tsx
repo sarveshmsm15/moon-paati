@@ -63,6 +63,7 @@ import { LUNAR_SHOPS } from "@/components/game/LunarShops3D";
 import { MALLY_MARKET_WORLD_POS, SUPERMARKET_ITEMS } from "@/components/game/VipMoonCity3D";
 import { Minimap } from "@/components/game/Minimap";
 import AssetStreamHud from "@/components/game/AssetStreamHud";
+import { PHASE13Z_AUDIO } from "@/components/graphics/phase13zAudio";
 import { VirtualJoystick } from "@/components/game/VirtualJoystick";
 import { ButtonDnd } from "@/components/ui/ButtonDnd";
 import { PurpleWarpCanvas } from "@/components/PurpleWarpCanvas";
@@ -356,6 +357,20 @@ export default function PlayPage() {
   const [touchSprint, setTouchSprint] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [hudSettings, setHudSettings] = useState<HudSettings>(DEFAULT_HUD_SETTINGS);
+
+  useEffect(() => {
+    const onUnlock = () => {
+      PHASE13Z_AUDIO.unlock();
+      PHASE13Z_AUDIO.startAmbience("lunar");
+    };
+    window.addEventListener("pointerdown", onUnlock, { once: true });
+    window.addEventListener("keydown", onUnlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", onUnlock);
+      window.removeEventListener("keydown", onUnlock);
+      PHASE13Z_AUDIO.startAmbience("silent");
+    };
+  }, []);
   const [draftSettings, setDraftSettings] = useState<HudSettings>(DEFAULT_HUD_SETTINGS);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
 

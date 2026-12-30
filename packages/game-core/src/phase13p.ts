@@ -174,7 +174,7 @@ const REGIONAL_NPC_MODELS = [
   "ec2_city_girl_3.glb",
   "ec3_lp_man.glb",
   "ec4_jane_walk.glb",
-  "ec2_city_girl_2.glb",
+  "ec_city_girl_2.glb",
 ];
 
 function buildRegionalWorldCatalog36(): Record<string, RegionalWorldConfig> {

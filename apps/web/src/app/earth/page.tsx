@@ -119,6 +119,7 @@ import {
   type WorldClockState,
 } from "@moon-paati/game-core";
 import { playSfx } from "@/lib/audio";
+import { PHASE13Z_AUDIO } from "@/components/graphics/phase13zAudio";
 import { cityAmbience } from "@/lib/cityAmbience";
 import { CityMultiplayerClient, type MpConnectionState } from "@/lib/cityMultiplayerClient";
 import type { CitySyncSnapshot } from "@moon-paati/game-core";
@@ -510,6 +511,45 @@ export default function EarthStoryPage() {
   const [selectedRegion, setSelectedRegion] = useState<IndiaRegionDef>(
     INDIA_REGIONS_36.find((r) => r.id === "tn") ?? INDIA_REGIONS_36[0]
   );
+
+  // Support direct ?region=<id> deep links into any of the 36 State/UT worlds
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const req = new URLSearchParams(window.location.search).get("region");
+    if (req) {
+      const hit = INDIA_REGIONS_36.find((r) => r.id === req);
+      if (hit) {
+        setActiveRegionId(hit.id);
+        setSelectedRegion(hit);
+      }
+    }
+  }, []);
+
+  // Wire Phase 13Z procedural ambient audio (gesture unlock, mute sync, biome/HQ zone switch)
+  useEffect(() => {
+    const onUnlock = () => {
+      PHASE13Z_AUDIO.unlock();
+      PHASE13Z_AUDIO.setMuted(audioPrefs.muted);
+    };
+    window.addEventListener("pointerdown", onUnlock, { once: true });
+    window.addEventListener("keydown", onUnlock, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", onUnlock);
+      window.removeEventListener("keydown", onUnlock);
+      PHASE13Z_AUDIO.startAmbience("silent");
+    };
+  }, [audioPrefs.muted]);
+
+  useEffect(() => {
+    PHASE13Z_AUDIO.setMuted(audioPrefs.muted);
+    if (activeRegionId === "tn" && pos.z < -265) {
+      PHASE13Z_AUDIO.startAmbience("hq");
+    } else if (/coastal|island|backwater/i.test(INDIA_REGIONS_36.find((r) => r.id === activeRegionId)?.biome ?? "")) {
+      PHASE13Z_AUDIO.startAmbience("coastal");
+    } else {
+      PHASE13Z_AUDIO.startAmbience("earth");
+    }
+  }, [activeRegionId, pos.z, audioPrefs.muted]);
   const activeRegion = useMemo(
     () => INDIA_REGIONS_36.find((r) => r.id === activeRegionId) ?? INDIA_REGIONS_36[0],
     [activeRegionId]
@@ -2336,6 +2376,7 @@ export default function EarthStoryPage() {
             if (res.ok && res.awarded) {
               setExpedition(res.next);
               playSfx("collect");
+              PHASE13Z_AUDIO.playCue("collect");
               setExpNotice(`Extracted ${res.awarded.quantity}× ${res.awarded.componentId} from ${activeExtractSite.name}!`);
             } else if (!passed) {
               setExpNotice(res.error ?? "Extraction failed — zero components awarded.");
