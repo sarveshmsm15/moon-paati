@@ -14,11 +14,11 @@
 | 003 | Autonomous Electric Taxis | VERIFIED | Hailable self-driving EV taxi (`ec4_tesla.glb`) with destination selection, live ride & arrival |
 | 004 | Futuristic City Buses | VERIFIED | Functional Anna Salai bus stops, boarding, seating, route loop & live ETA (`getCityBusScheduleSummary`) |
 | 005 | Futuristic Metro System | VERIFIED | Elevated Chennai Metro viaduct, animated 2-car train, 4 sky-stations, boarding & minimap/radar integration |
-| 006 | International Airport | NOT STARTED | Next batch |
-| 007 | Chennai Port Operations | NOT STARTED | |
-| 008 | Smart Buildings | NOT STARTED | |
-| 009 | Holographic Advertisements | NOT STARTED | |
-| 010 | City Service Robots | NOT STARTED | |
+| 006 | International Airport | VERIFIED | Chennai Airport terminal, runway, animated takeoff jet & regional flight dispatch (`EarthCityOpsModal`) |
+| 007 | Chennai Port Operations | VERIFIED | Marina cargo dock, animated gantry crane, containers & cargo dispatch missions (`PORT_CARGO_MANIFESTS`) |
+| 008 | Smart Buildings | VERIFIED | Interactive elevator floors, access cards & eco/bright/night lighting per building (`updateSmartBuilding`) |
+| 009 | Holographic Advertisements | VERIFIED | Animated glowing fictional Chennai/Wildarion holo-screens (`HolographicAdBoards3D`) |
+| 010 | City Service Robots | VERIFIED | 4 autonomous 3D patrolling cleaning, delivery, security & maintenance robots (`CityServiceRobots3D`) |
 | 011 | Futuristic Hospital | NOT STARTED | |
 | 012 | Advanced Research Laboratories | NOT STARTED | |
 | 013 | Underground Research Facilities | NOT STARTED | |

@@ -140,6 +140,19 @@ test.describe("Phase 13AF — Earth World Moon-Parity QA", () => {
     await transitModal.getByRole("button", { name: "Metro" }).click();
     await transitModal.getByRole("button", { name: /Wildarion Spaceport Metro/i }).click();
     await expect(transitModal).toBeHidden();
+
+    // Phases 006–010: City Operations (Airport, Port, Smart Buildings, Robots)
+    await page.getByTestId("earth-hud-menu-btn").click();
+    await page.getByRole("button", { name: "City Ops" }).click();
+    const cityOps = page.getByTestId("earth-cityops-modal");
+    await expect(cityOps).toBeVisible();
+    await cityOps.getByRole("button", { name: "Port", exact: true }).click();
+    await cityOps.getByRole("button", { name: /Load \(\+₹150\)/i }).click();
+    await expect(cityOps.getByText("Dispatched ✓")).toBeVisible();
+    await cityOps.getByRole("button", { name: "Robots" }).click();
+    await expect(cityOps.getByText("SWACHH-01")).toBeVisible();
+    await cityOps.getByRole("button", { name: "Close City Operations" }).click();
+    await expect(cityOps).toBeHidden();
   });
 
   for (const vp of PARITY_VIEWPORTS) {

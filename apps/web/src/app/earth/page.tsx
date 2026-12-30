@@ -9,6 +9,7 @@ import { EarthMinimap } from "@/components/earth/EarthMinimap";
 import { EarthSettingsModal } from "@/components/earth/EarthSettingsModal";
 import { EarthPauseModal } from "@/components/earth/EarthPauseModal";
 import { EarthTransitModal } from "@/components/earth/EarthTransitModal";
+import { EarthCityOpsModal } from "@/components/earth/EarthCityOpsModal";
 import {
   DEFAULT_EARTH_HUD_SETTINGS,
   loadEarthHudSettings,
@@ -77,6 +78,7 @@ import {
   buildGauthamBriefing,
   canRunAssemblyStage,
   canStartLaunch,
+  checkInAirportFlight,
   checkProximityDiscoveries,
   claimSeat,
   collectCityFoodOrder,
@@ -84,9 +86,13 @@ import {
   completeResourceExtraction,
   computeCompassBearing,
   createCityFoodOrder,
+  createInitialAirportState,
+  createInitialPortState,
+  createInitialSmartBuildings,
   createInitialSyncedBus,
   depositCarriedAtHQ,
   detectQualityProfile,
+  dispatchPortCargo,
   evaluateMissionEligibility,
   evaluateUnlockedAchievements,
   exitCityBus,
@@ -117,7 +123,11 @@ import {
   stepWeatherState,
   stepWorldClock,
   sumCounts,
+  updateSmartBuilding,
+  type AirportCheckInState,
   type AudioPreferences,
+  type PortOperationsState,
+  type SmartBuildingState,
   type CameraFollowMode,
   type CameraSmoothingPreset,
   type EffectQuality,
@@ -235,6 +245,10 @@ export default function EarthStoryPage() {
   const [showPauseModal, setShowPauseModal] = useState(false);
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [showTransitModal, setShowTransitModal] = useState(false);
+  const [showCityOpsModal, setShowCityOpsModal] = useState(false);
+  const [airportState, setAirportState] = useState<AirportCheckInState>(() => createInitialAirportState());
+  const [portState, setPortState] = useState<PortOperationsState>(() => createInitialPortState());
+  const [smartBuildings, setSmartBuildings] = useState<Record<string, SmartBuildingState>>(() => createInitialSmartBuildings());
   const [taxiState, setTaxiState] = useState<AutonomousTaxiState>(() => createInitialAutonomousTaxi());
   const [teleportTarget, setTeleportTarget] = useState<{ pos: [number, number]; seq: number } | null>(null);
   const [trackerCollapsed, setTrackerCollapsed] = useState(false);
@@ -1025,7 +1039,7 @@ export default function EarthStoryPage() {
 
       {/* TOP-RIGHT: MOON-PARITY TELEMETRY PILL BAR, MENU DROPDOWN, PAUSE, SETTINGS, EXIT & MISSION TRACKER */}
       <div className="pointer-events-none fixed top-2 lg:top-3 right-2 lg:right-3 flex flex-col items-end gap-1.5 lg:gap-2 z-30">
-        <div className="pointer-events-auto flex items-center gap-1 lg:gap-2 bg-[#000015]/90 border border-white/15 px-1.5 lg:px-2.5 py-1 lg:py-1.5 rounded-full backdrop-blur-md shadow-xl">
+        <div className="relative z-40 pointer-events-auto flex items-center gap-1 lg:gap-2 bg-[#000015]/90 border border-white/15 px-1.5 lg:px-2.5 py-1 lg:py-1.5 rounded-full backdrop-blur-md shadow-xl">
           <button
             type="button"
             onClick={() => { setShowExpedition(true); setExpNotice(null); }}
@@ -1058,6 +1072,7 @@ export default function EarthStoryPage() {
               <div className="absolute right-0 top-full mt-2 w-60 sm:w-72 rounded-2xl bg-[#070b18]/95 border border-white/20 backdrop-blur-xl shadow-2xl p-2.5 grid grid-cols-2 gap-1.5 z-50">
                 {[
                   { label: "Transit Hub", color: "from-[#22c55e] to-[#0ea5e9]", onClick: () => setShowTransitModal(true) },
+                  { label: "City Ops", color: "from-[#0284c7] to-[#38bdf8]", onClick: () => setShowCityOpsModal(true) },
                   { label: "India Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowIndiaMap(true) },
                   { label: "500 Parts", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => { setShowExpedition(true); setExpNotice(null); } },
                   { label: "Chai & Food", color: "from-[#ca8a04] to-[#facc15]", onClick: () => { setShowFoodModal(true); setFoodNotice(null); } },
@@ -2451,6 +2466,37 @@ export default function EarthStoryPage() {
         }}
         onOpenBusModal={() => { setShowBusModal(true); setBusNotice(null); }}
         onClose={() => setShowTransitModal(false)}
+      />
+
+      {/* Phases 006–010: Chennai City Operations (Airport, Port, Smart Buildings, Robots) */}
+      <EarthCityOpsModal
+        open={showCityOpsModal}
+        airportState={airportState}
+        portState={portState}
+        smartBuildings={smartBuildings}
+        onBoardFlight={(flightId) => {
+          const res = checkInAirportFlight(airportState, flightId);
+          if (!res.ok || !res.route) return;
+          setAirportState(res.next);
+          const reg = INDIA_REGIONS_36.find((r) => r.id === res.route!.regionId);
+          if (reg) {
+            setSelectedRegion(reg);
+            setActiveRegionId(reg.id);
+            setDiscoveryToast(`Flight ${res.route.flightCode} landed in ${res.route.destinationCity}!`);
+            window.setTimeout(() => setDiscoveryToast(null), 3500);
+          }
+        }}
+        onDispatchCargo={(cargoId) => {
+          const res = dispatchPortCargo(portState, cargoId);
+          if (!res.ok || !res.cargo) return;
+          setPortState(res.next);
+          setDiscoveryToast(`Port Crane ${res.cargo.craneId}: Dispatched ${res.cargo.cargoTitle} (+₹${res.cargo.rewardCredits})`);
+          window.setTimeout(() => setDiscoveryToast(null), 3500);
+        }}
+        onUpdateBuilding={(bId, patch) => {
+          setSmartBuildings((prev) => updateSmartBuilding(prev, bId, patch));
+        }}
+        onClose={() => setShowCityOpsModal(false)}
       />
 
       {/* Unified Moon-Parity Earth Pause Menu */}

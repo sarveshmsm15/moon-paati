@@ -83,8 +83,12 @@ import {
   stepChennaiMetroTrain,
   stepInteriorNpc,
   stepVerticalPhysics,
+  CHENNAI_AIRPORT_POS,
   CHENNAI_METRO_STATIONS,
+  CHENNAI_PORT_POS,
+  CITY_SERVICE_ROBOTS,
   FUTURISTIC_CHENNAI_DISTRICTS,
+  HOLOGRAPHIC_ADS,
   createInitialChennaiMetroTrain,
   type AutonomousTaxiState,
   type BusRouteState,
@@ -1599,6 +1603,167 @@ function FuturisticDistrictBeacons3D() {
   );
 }
 
+function ChennaiAirportAndPort3D() {
+  const planeRef = useRef<THREE.Group>(null);
+  const craneRef = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    if (planeRef.current) {
+      const cycle = (t * 0.12) % 1;
+      const z = -90 + cycle * 220;
+      const lift = cycle > 0.65 ? Math.pow((cycle - 0.65) / 0.35, 1.6) * 26 : 0;
+      planeRef.current.position.set(CHENNAI_AIRPORT_POS[0] - 18, 1.4 + lift, CHENNAI_AIRPORT_POS[2] + z);
+      planeRef.current.rotation.x = cycle > 0.65 ? -0.18 : 0;
+    }
+    if (craneRef.current) {
+      craneRef.current.rotation.y = Math.sin(t * 0.45) * 0.35;
+    }
+  });
+
+  return (
+    <group>
+      {/* Phase 006: Chennai International Airport Terminal & Runway */}
+      <group position={CHENNAI_AIRPORT_POS}>
+        <mesh position={[0, 4.5, 0]} castShadow receiveShadow>
+          <boxGeometry args={[28, 9, 18]} />
+          <meshStandardMaterial color="#e2e8f0" roughness={0.35} metalness={0.4} />
+        </mesh>
+        <mesh position={[0, 5.2, 9.1]}>
+          <boxGeometry args={[24, 5.5, 0.25]} />
+          <meshStandardMaterial color="#38bdf8" transparent opacity={0.55} metalness={0.75} roughness={0.1} />
+        </mesh>
+        {/* Runway */}
+        <mesh position={[-18, 0.04, 15]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[14, 180]} />
+          <meshStandardMaterial color="#1e293b" roughness={0.85} />
+        </mesh>
+        <mesh position={[-18, 0.06, 15]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.5, 165]} />
+          <meshStandardMaterial color="#facc15" emissive="#facc15" emissiveIntensity={0.6} />
+        </mesh>
+      </group>
+      {/* Animated Takeoff Jet */}
+      <group ref={planeRef} position={[CHENNAI_AIRPORT_POS[0] - 18, 1.4, CHENNAI_AIRPORT_POS[2]]}>
+        <mesh castShadow>
+          <cylinderGeometry args={[1.1, 1.1, 11, 12]} />
+          <meshStandardMaterial color="#f8fafc" metalness={0.6} roughness={0.25} />
+        </mesh>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <boxGeometry args={[10.5, 0.22, 2.2]} />
+          <meshStandardMaterial color="#0284c7" metalness={0.5} roughness={0.3} />
+        </mesh>
+      </group>
+
+      {/* Phase 007: Chennai Cargo Port, Gantry Crane & Containers */}
+      <group position={CHENNAI_PORT_POS}>
+        <mesh position={[0, 0.3, 0]} receiveShadow>
+          <boxGeometry args={[32, 0.6, 56]} />
+          <meshStandardMaterial color="#475569" roughness={0.8} />
+        </mesh>
+        {/* Shipping Containers */}
+        {[
+          [-6, 1.6, -12, "#0ea5e9"],
+          [-6, 1.6, -4, "#f59e0b"],
+          [-2, 1.6, -8, "#22c55e"],
+          [-6, 4.0, -8, "#ef4444"],
+        ].map(([cx, cy, cz, col], i) => (
+          <mesh key={`cnt_${i}`} position={[cx as number, cy as number, cz as number]} castShadow>
+            <boxGeometry args={[3.2, 2.4, 6.8]} />
+            <meshStandardMaterial color={col as string} roughness={0.5} metalness={0.3} />
+          </mesh>
+        ))}
+        {/* Animated Gantry Crane */}
+        <group ref={craneRef} position={[4, 0, 6]}>
+          <mesh position={[0, 7, 0]} castShadow>
+            <boxGeometry args={[1.6, 14, 1.6]} />
+            <meshStandardMaterial color="#eab308" roughness={0.45} metalness={0.4} />
+          </mesh>
+          <mesh position={[4, 13.5, 0]} castShadow>
+            <boxGeometry args={[12, 1.1, 1.4]} />
+            <meshStandardMaterial color="#facc15" roughness={0.45} metalness={0.4} />
+          </mesh>
+        </group>
+      </group>
+    </group>
+  );
+}
+
+function HolographicAdBoards3D() {
+  const groupRef = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!groupRef.current) return;
+    const pulse = 1.15 + Math.sin(clock.getElapsedTime() * 2.4) * 0.35;
+    groupRef.current.children.forEach((child) => {
+      const screen = child.getObjectByName("holo_screen") as THREE.Mesh | undefined;
+      if (screen && screen.material instanceof THREE.MeshStandardMaterial) {
+        screen.material.emissiveIntensity = pulse;
+      }
+    });
+  });
+
+  return (
+    <group ref={groupRef}>
+      {HOLOGRAPHIC_ADS.map((ad) => (
+        <group key={ad.id} position={ad.pos} rotation={[0, ad.rotY, 0]}>
+          <mesh position={[0, -3.6, 0]}>
+            <cylinderGeometry args={[0.22, 0.28, 7.2, 8]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.6} roughness={0.3} />
+          </mesh>
+          <mesh name="holo_screen">
+            <boxGeometry args={[6.4, 2.8, 0.16]} />
+            <meshStandardMaterial
+              color={ad.colorHex}
+              emissive={ad.colorHex}
+              emissiveIntensity={1.2}
+              transparent
+              opacity={0.78}
+            />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function CityServiceRobots3D() {
+  const refs = useRef<Array<THREE.Group | null>>([]);
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    CITY_SERVICE_ROBOTS.forEach((bot, idx) => {
+      const g = refs.current[idx];
+      if (!g) return;
+      const angle = t * bot.speed * 0.22 + idx * 1.4;
+      const x = bot.patrolCenter[0] + Math.cos(angle) * bot.patrolRadius;
+      const z = bot.patrolCenter[1] + Math.sin(angle) * bot.patrolRadius;
+      g.position.set(x, 0.55 + Math.sin(t * 4 + idx) * 0.04, z);
+      g.rotation.y = -angle;
+    });
+  });
+
+  return (
+    <group>
+      {CITY_SERVICE_ROBOTS.map((bot, idx) => (
+        <group
+          key={bot.id}
+          ref={(el) => {
+            refs.current[idx] = el;
+          }}
+          position={[bot.patrolCenter[0], 0.55, bot.patrolCenter[1]]}
+        >
+          <mesh castShadow>
+            <cylinderGeometry args={[0.42, 0.48, 0.85, 12]} />
+            <meshStandardMaterial color="#e2e8f0" metalness={0.6} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, 0.52, 0]}>
+            <sphereGeometry args={[0.32, 12, 10]} />
+            <meshStandardMaterial color={bot.colorHex} emissive={bot.colorHex} emissiveIntensity={1.3} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
 function AutonomousTaxi3D({ taxi }: { taxi: AutonomousTaxiState | null | undefined }) {
   const { camera } = useThree();
   const posVec = useRef(new THREE.Vector3(16, 0, 96));
@@ -2541,9 +2706,12 @@ function EarthCityWorld({
       <MovingTrafficCar id="dyn_conv" file="ec5_convertible.glb" axis="x" laneCoord={-176.5} startPos={120} dir={-1} minBound={-240} maxBound={200} maxSpeed={11.0} gridRef={gridRef} />
       {/* Active Phase 13E/13G Anna Salai City Bus Route + Shared Passenger Camera */}
       <CityBusRunner gridRef={gridRef} syncedBus={syncedBus} aboardLocal={aboardBus} />
-      {/* Phase 001 / 003 / 005: Futuristic District Beacons, Autonomous EV Taxi & Elevated Chennai Metro */}
+      {/* Phase 001 / 003 / 005 / 006 / 007 / 009 / 010: Districts, Metro, EV Taxi, Airport, Port, Holograms & Robots */}
       <FuturisticDistrictBeacons3D />
       <ChennaiMetroSystem3D />
+      <ChennaiAirportAndPort3D />
+      <HolographicAdBoards3D />
+      <CityServiceRobots3D />
       <AutonomousTaxi3D taxi={taxiState} />
       <RemotePlayersGroup players={remotePlayers} />
       <ActiveObjectiveBeacon3D target={activeBeacon} />
