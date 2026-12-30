@@ -167,6 +167,19 @@ test.describe("Phase 13AF — Earth World Moon-Parity QA", () => {
     await expect(sciModal.getByText(/Sub-Level B3/i).first()).toBeVisible();
     await sciModal.getByRole("button", { name: "Close Science & Mall" }).click();
     await expect(sciModal).toBeHidden();
+
+    // Phases 016–020: Drainage, Power Grid, Smart Home & Vertical Farms
+    await page.getByTestId("earth-hud-menu-btn").click();
+    await page.getByRole("button", { name: "Grid & Home" }).click();
+    const infraModal = page.getByTestId("earth-infra-modal");
+    await expect(infraModal).toBeVisible();
+    await infraModal.getByRole("button", { name: "Clear Pump" }).first().click();
+    await expect(infraModal.getByText("Cleared ✓").first()).toBeVisible();
+    await infraModal.getByRole("button", { name: "Farms" }).click();
+    await infraModal.getByRole("button", { name: /Irrigate \(\+6\)/i }).click();
+    await expect(infraModal.getByText("6 units")).toBeVisible();
+    await infraModal.getByRole("button", { name: "Close Infra & Home" }).click();
+    await expect(infraModal).toBeHidden();
   });
 
   for (const vp of PARITY_VIEWPORTS) {

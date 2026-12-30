@@ -24,11 +24,11 @@
 | 013 | Underground Research Facilities | VERIFIED | Hidden Sub-Level B3 Vault 3D hatch & security code puzzle (`solveUndergroundPuzzle`) |
 | 014 | Futuristic Shopping Mall | VERIFIED | Walkable T. Nagar Mall + Smart Mall store catalog (`MALL_SMART_ITEMS`) |
 | 015 | Dynamic Monsoon and Weather | VERIFIED | Weather engine + weather-gated field missions (`MONSOON_WEATHER_MISSIONS`) |
-| 016 | Water and Flood Simulation | NOT STARTED | Rain puddles exist (`CHENNAI_RAIN_PUDDLES`) |
-| 017 | Dynamic Day and Night | IMPLEMENTED | `phase13e` world clock + lighting |
-| 018 | City Electricity Network | NOT STARTED | |
-| 019 | Futuristic Smart Homes | NOT STARTED | |
-| 020 | Rooftop Vertical Farms | NOT STARTED | |
+| 016 | Water and Flood Simulation | VERIFIED | Rain-driven 3D flood planes + drainage pump clearance (`computeFloodWaterLevel`, `clearStormDrain`) |
+| 017 | Dynamic Day and Night | VERIFIED | Period summary, streetlamp illumination & solar output (`getDayNightPhaseSummary`) |
+| 018 | City Electricity Network | VERIFIED | 3D power substations + interactive outage repair (`CITY_POWER_SUBSTATIONS`, `repairSubstationOutage`) |
+| 019 | Futuristic Smart Homes | VERIFIED | Rex's Adyar Smart Home appliances, climate, security & lights (`toggleSmartHomeAppliance`) |
+| 020 | Rooftop Vertical Farms | VERIFIED | 3D hydroponic rooftop bio-domes + irrigation & crop harvest (`ROOFTOP_VERTICAL_FARMS`, `irrigateAndHarvestFarm`) |
 | 021 | Futuristic Schools | IMPLEMENTED | `CitySchoolInteriorScene` + LOSH canon |
 | 022 | Emergency Response System | NOT STARTED | |
 | 023 | Evolving Construction Sites | NOT STARTED | |

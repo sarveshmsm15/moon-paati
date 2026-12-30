@@ -11,6 +11,7 @@ import { EarthPauseModal } from "@/components/earth/EarthPauseModal";
 import { EarthTransitModal } from "@/components/earth/EarthTransitModal";
 import { EarthCityOpsModal } from "@/components/earth/EarthCityOpsModal";
 import { EarthScienceMallModal } from "@/components/earth/EarthScienceMallModal";
+import { EarthInfraHomeModal } from "@/components/earth/EarthInfraHomeModal";
 import {
   DEFAULT_EARTH_HUD_SETTINGS,
   loadEarthHudSettings,
@@ -82,6 +83,7 @@ import {
   checkInAirportFlight,
   checkProximityDiscoveries,
   claimSeat,
+  clearStormDrain,
   collectCityFoodOrder,
   completeAssemblyStage,
   completeHospitalMission,
@@ -91,6 +93,7 @@ import {
   computeCompassBearing,
   createCityFoodOrder,
   createInitialAirportState,
+  createInitialCityInfraState,
   createInitialCityScienceState,
   createInitialPortState,
   createInitialSmartBuildings,
@@ -113,6 +116,7 @@ import {
   getMissionStatus,
   getTotalAccountedComponents,
   getTrafficDensityMultiplier,
+  irrigateAndHarvestFarm,
   isMultiplayerEnabled,
   migrateExtendedCameraPrefs,
   migratePersistedCityActivities,
@@ -122,6 +126,7 @@ import {
   processMissionEvent,
   purchaseMallItem,
   releasePlayerSeats,
+  repairSubstationOutage,
   resolveAmbienceZone,
   setCityBusDestination,
   setWeatherTarget,
@@ -130,9 +135,11 @@ import {
   stepWeatherState,
   stepWorldClock,
   sumCounts,
+  toggleSmartHomeAppliance,
   updateSmartBuilding,
   type AirportCheckInState,
   type AudioPreferences,
+  type CityInfraAndHomeState,
   type CityScienceAndLifeState,
   type PortOperationsState,
   type SmartBuildingState,
@@ -255,7 +262,9 @@ export default function EarthStoryPage() {
   const [showTransitModal, setShowTransitModal] = useState(false);
   const [showCityOpsModal, setShowCityOpsModal] = useState(false);
   const [showScienceModal, setShowScienceModal] = useState(false);
+  const [showInfraModal, setShowInfraModal] = useState(false);
   const [scienceState, setScienceState] = useState<CityScienceAndLifeState>(() => createInitialCityScienceState());
+  const [infraState, setInfraState] = useState<CityInfraAndHomeState>(() => createInitialCityInfraState());
   const [airportState, setAirportState] = useState<AirportCheckInState>(() => createInitialAirportState());
   const [portState, setPortState] = useState<PortOperationsState>(() => createInitialPortState());
   const [smartBuildings, setSmartBuildings] = useState<Record<string, SmartBuildingState>>(() => createInitialSmartBuildings());
@@ -1084,6 +1093,7 @@ export default function EarthStoryPage() {
                   { label: "Transit Hub", color: "from-[#22c55e] to-[#0ea5e9]", onClick: () => setShowTransitModal(true) },
                   { label: "City Ops", color: "from-[#0284c7] to-[#38bdf8]", onClick: () => setShowCityOpsModal(true) },
                   { label: "Labs & Mall", color: "from-[#7c3aed] to-[#ec4899]", onClick: () => setShowScienceModal(true) },
+                  { label: "Grid & Home", color: "from-[#059669] to-[#10b981]", onClick: () => setShowInfraModal(true) },
                   { label: "India Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowIndiaMap(true) },
                   { label: "500 Parts", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => { setShowExpedition(true); setExpNotice(null); } },
                   { label: "Chai & Food", color: "from-[#ca8a04] to-[#facc15]", onClick: () => { setShowFoodModal(true); setFoodNotice(null); } },
@@ -2553,6 +2563,36 @@ export default function EarthStoryPage() {
           return null;
         }}
         onClose={() => setShowScienceModal(false)}
+      />
+
+      {/* Phases 016–020: Flood Drainage, Day/Night Grid, Smart Home & Vertical Farms */}
+      <EarthInfraHomeModal
+        open={showInfraModal}
+        infraState={infraState}
+        rainIntensity={simWeather.rainIntensity}
+        simHour={simClock.hour}
+        onClearDrain={(id) => {
+          const res = clearStormDrain(infraState, id);
+          if (res.ok) setInfraState(res.next);
+        }}
+        onRepairSubstation={(id) => {
+          const res = repairSubstationOutage(infraState, id);
+          if (res.ok) {
+            setInfraState(res.next);
+            setDiscoveryToast("Substation Repaired & Online!");
+            window.setTimeout(() => setDiscoveryToast(null), 3000);
+          }
+        }}
+        onToggleAppliance={(id) => setInfraState((prev) => toggleSmartHomeAppliance(prev, id))}
+        onHarvestFarm={(id) => {
+          const res = irrigateAndHarvestFarm(infraState, id);
+          if (res.ok) {
+            setInfraState(res.next);
+            setDiscoveryToast(`Harvested ${res.harvested} hydro-crop units!`);
+            window.setTimeout(() => setDiscoveryToast(null), 3000);
+          }
+        }}
+        onClose={() => setShowInfraModal(false)}
       />
 
       {/* Unified Moon-Parity Earth Pause Menu */}

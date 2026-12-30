@@ -87,9 +87,12 @@ import {
   CHENNAI_HOSPITAL_POS,
   CHENNAI_METRO_STATIONS,
   CHENNAI_PORT_POS,
+  CITY_POWER_SUBSTATIONS,
   CITY_SERVICE_ROBOTS,
+  FLOOD_DRAINAGE_ZONES,
   FUTURISTIC_CHENNAI_DISTRICTS,
   HOLOGRAPHIC_ADS,
+  ROOFTOP_VERTICAL_FARMS,
   UNDERGROUND_VAULT_POS,
   createInitialChennaiMetroTrain,
   type AutonomousTaxiState,
@@ -1727,6 +1730,49 @@ function HolographicAdBoards3D() {
   );
 }
 
+function CityInfraAndFarms3D({ rainIntensity }: { rainIntensity: number }) {
+  return (
+    <group>
+      {/* Phase 016: Rain-driven local flood water planes */}
+      {rainIntensity > 0.15 &&
+        FLOOD_DRAINAGE_ZONES.map((z) => (
+          <mesh key={z.id} position={[z.pos[0], 0.05 + rainIntensity * 0.16, z.pos[2]]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[z.radiusM, 20]} />
+            <meshStandardMaterial color="#0284c7" transparent opacity={0.48} roughness={0.1} metalness={0.6} />
+          </mesh>
+        ))}
+
+      {/* Phase 018: City Electricity Substations */}
+      {CITY_POWER_SUBSTATIONS.map((sub) => (
+        <group key={sub.id} position={sub.pos}>
+          <mesh position={[0, 1.8, 0]} castShadow>
+            <boxGeometry args={[5.5, 3.6, 5.5]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.6} roughness={0.35} />
+          </mesh>
+          <mesh position={[0, 4.1, 0]}>
+            <cylinderGeometry args={[0.35, 0.35, 1.2, 10]} />
+            <meshStandardMaterial color="#facc15" emissive="#facc15" emissiveIntensity={1.6} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Phase 020: Rooftop Vertical Farms */}
+      {ROOFTOP_VERTICAL_FARMS.map((farm) => (
+        <group key={farm.id} position={farm.pos}>
+          <mesh position={[0, 0.25, 0]}>
+            <boxGeometry args={[5.8, 0.45, 4.2]} />
+            <meshStandardMaterial color="#15803d" roughness={0.75} />
+          </mesh>
+          <mesh position={[0, 1.1, 0]}>
+            <boxGeometry args={[6.0, 1.5, 4.4]} />
+            <meshStandardMaterial color="#38bdf8" transparent opacity={0.28} roughness={0.1} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
 function HospitalAndVaultBeacons3D() {
   return (
     <group>
@@ -2748,6 +2794,7 @@ function EarthCityWorld({
       <ChennaiAirportAndPort3D />
       <HolographicAdBoards3D />
       <HospitalAndVaultBeacons3D />
+      <CityInfraAndFarms3D rainIntensity={rainIntensity} />
       <CityServiceRobots3D />
       <AutonomousTaxi3D taxi={taxiState} />
       <RemotePlayersGroup players={remotePlayers} />
