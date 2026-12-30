@@ -156,6 +156,9 @@ export default function EarthStoryPage() {
   const [playerRotY, setPlayerRotY] = useState(Math.PI);
   const [touchMove, setTouchMove] = useState({ x: 0, z: 0 });
   const [touchJump, setTouchJump] = useState(false);
+  const [touchSprint, setTouchSprint] = useState(false);
+  const [isMobilePortrait, setIsMobilePortrait] = useState(false);
+  const [portraitDismissed, setPortraitDismissed] = useState(false);
   const [crawlActive, setCrawlActive] = useState(false);
   const [rideActive, setRideActive] = useState(false);
   const [climbTrigger, setClimbTrigger] = useState(0);
@@ -666,9 +669,11 @@ export default function EarthStoryPage() {
     const checkTouch = () => {
       const coarse = window.matchMedia?.("(pointer: coarse)")?.matches ?? false;
       setIsTouchDevice(coarse || window.innerWidth < 1024 || "ontouchstart" in window);
+      setIsMobilePortrait(window.innerWidth < 900 && window.innerHeight > window.innerWidth);
     };
     checkTouch();
     window.addEventListener("resize", checkTouch);
+    window.addEventListener("orientationchange", checkTouch);
     const onEsc = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (showIndiaMap) { setShowIndiaMap(false); return; }
@@ -678,6 +683,7 @@ export default function EarthStoryPage() {
     window.addEventListener("keydown", onEsc);
     return () => {
       window.removeEventListener("resize", checkTouch);
+      window.removeEventListener("orientationchange", checkTouch);
       window.removeEventListener("keydown", onEsc);
     };
   }, [showIndiaMap, showSettingsModal]);
@@ -839,6 +845,7 @@ export default function EarthStoryPage() {
       <EarthWorldScene
         touchMove={touchMove}
         touchJump={touchJump}
+        touchSprint={touchSprint}
         activeStep={step}
         loshFollowing={loshFollowing}
         loshMet={schoolFlags.loshFirstMeetingCompleted}
@@ -1272,6 +1279,45 @@ export default function EarthStoryPage() {
         </div>
       )}
 
+      {/* MOBILE & TABLET PORTRAIT -> LANDSCAPE ROTATION PROMPT (Matches Moon World) */}
+      {isMobilePortrait && !portraitDismissed && (
+        <div
+          data-testid="earth-landscape-prompt"
+          className="fixed inset-0 z-[80] bg-[#050811]/95 flex flex-col items-center justify-center p-6 text-center gap-4"
+        >
+          <div className="w-16 h-10 rounded-lg border-4 border-[#FFD400] animate-bounce flex items-center justify-center">
+            <span className="text-[10px] font-display font-bold text-[#FFD400]">PLAY</span>
+          </div>
+          <h2 className="font-display text-2xl font-bold uppercase text-[#FFD400]">
+            Rotate to Landscape
+          </h2>
+          <p className="text-sm text-white/80 max-w-xs">
+            Earth World 3D plays smoothest in widescreen landscape mode on mobile &amp; tablet for full 360° camera and thumb controls!
+          </p>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await document.documentElement.requestFullscreen?.();
+                await (screen.orientation as unknown as { lock?: (o: string) => Promise<void> })?.lock?.("landscape");
+              } catch {
+                // fallback: user rotates device manually
+              }
+            }}
+            className="px-6 py-3 rounded-full bg-[#FFD400] text-[#212121] font-display font-bold uppercase text-sm border-2 border-[#212121] shadow-xl active:scale-95 cursor-pointer"
+          >
+            Enter Landscape Mode
+          </button>
+          <button
+            type="button"
+            onClick={() => setPortraitDismissed(true)}
+            className="text-xs text-white/60 hover:text-white underline cursor-pointer"
+          >
+            Continue in Portrait
+          </button>
+        </div>
+      )}
+
       {/* MOBILE & TABLET SINGLE-CIRCLE VIRTUAL JOYSTICK & ACTION BUTTONS (Matches Moon World) */}
       {showTouchControls && (
         <>
@@ -1293,18 +1339,12 @@ export default function EarthStoryPage() {
               hudSettings.joystickSide === "right" ? "right-3" : "left-3"
             }`}
           >
-            <VirtualJoystick onMove={setTouchMove} size={108} />
+            <VirtualJoystick onMove={setTouchMove} size={104} />
           </div>
 
-          <button
-            type="button"
-            aria-label="Jump"
-            onPointerDown={() => setTouchJump(true)}
-            onPointerUp={() => setTouchJump(false)}
-            onPointerCancel={() => setTouchJump(false)}
-            onPointerLeave={() => setTouchJump(false)}
+          <div
             style={{
-              bottom: "calc(env(safe-area-inset-bottom) + 0.95rem)",
+              bottom: "calc(env(safe-area-inset-bottom) + 0.85rem)",
               transform: `scale(${
                 ((hudSettings.controlScale === "compact"
                   ? 0.85
@@ -1317,18 +1357,44 @@ export default function EarthStoryPage() {
               transformOrigin:
                 hudSettings.joystickSide === "right" ? "bottom left" : "bottom right",
             }}
-            className={`fixed z-20 w-14 h-14 rounded-full bg-gradient-to-br from-[#38BDF8] to-[#0284C7] border-2 border-white/60 text-white text-[10px] font-display font-extrabold uppercase shadow-xl active:scale-95 ${
+            className={`fixed z-20 flex items-center gap-2 ${
               hudSettings.joystickSide === "right" ? "left-3" : "right-3"
             }`}
           >
-            Jump
-          </button>
+            <button
+              type="button"
+              aria-label="Sprint"
+              onTouchStart={(e) => {
+                e.preventDefault();
+                setTouchSprint(true);
+              }}
+              onTouchEnd={() => setTouchSprint(false)}
+              onTouchCancel={() => setTouchSprint(false)}
+              onPointerDown={() => setTouchSprint(true)}
+              onPointerUp={() => setTouchSprint(false)}
+              onPointerCancel={() => setTouchSprint(false)}
+              className="px-3 py-2 rounded-full bg-[#111726]/85 border border-[#DE8435]/75 text-[10px] font-display font-bold uppercase text-[#DE8435] shadow-lg active:scale-95"
+            >
+              Sprint
+            </button>
+            <button
+              type="button"
+              aria-label="Jump"
+              onPointerDown={() => setTouchJump(true)}
+              onPointerUp={() => setTouchJump(false)}
+              onPointerCancel={() => setTouchJump(false)}
+              onPointerLeave={() => setTouchJump(false)}
+              className="w-14 h-14 rounded-full bg-gradient-to-br from-[#38BDF8] to-[#0284C7] border-2 border-white/60 text-white text-[10px] font-display font-extrabold uppercase shadow-xl active:scale-95"
+            >
+              Jump
+            </button>
+          </div>
         </>
       )}
 
-      {/* Action Controls Strip: lifted cleanly above thumb controls on mobile (< sm), bottom-right on desktop */}
+      {/* Action Controls Strip: bottom-center in landscape, lifted above thumb controls on portrait, bottom-right on desktop */}
       <div
-        className="fixed z-20 left-3 right-3 sm:left-auto sm:right-4 bottom-[calc(env(safe-area-inset-bottom)+7.6rem)] sm:bottom-4 flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible items-center justify-start sm:justify-end gap-2 pb-1 sm:pb-0 [scrollbar-width:none]"
+        className="fixed z-20 left-3 right-3 [@media(max-height:540px)]:left-32 [@media(max-height:540px)]:right-36 [@media(max-height:540px)]:bottom-3 [@media(max-height:540px)]:justify-center sm:left-auto sm:right-4 bottom-[calc(env(safe-area-inset-bottom)+7.6rem)] sm:bottom-4 flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible items-center justify-start sm:justify-end gap-2 pb-1 sm:pb-0 [scrollbar-width:none]"
         style={{ paddingRight: "env(safe-area-inset-right)" }}
       >
         {nearBuilding && !insideBuilding && (

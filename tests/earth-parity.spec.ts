@@ -27,6 +27,11 @@ async function enterEarthWorld(page: Page, query = "") {
     { timeout: 12_000 }
   );
   await page.waitForTimeout(550);
+  // Dismiss portrait-to-landscape prompt if testing a portrait viewport
+  const continuePortrait = page.getByRole("button", { name: /Continue in Portrait/i });
+  if (await continuePortrait.isVisible().catch(() => false)) {
+    await continuePortrait.click();
+  }
   // Dismiss cookie notice if visible (now that CinematicIntro z-[100] is closed)
   const cookieAccept = page.getByRole("button", { name: /ACCEPT ALL/i });
   if (await cookieAccept.isVisible().catch(() => false)) {

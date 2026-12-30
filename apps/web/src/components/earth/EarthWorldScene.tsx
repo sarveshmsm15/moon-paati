@@ -1568,9 +1568,53 @@ function OutdoorPedestrianRunner({
   );
 }
 
+const _earthMoveVec = new THREE.Vector3();
+const _earthUpAxis = new THREE.Vector3(0, 1, 0);
+const _earthCamTarget = new THREE.Vector3();
+
+function EarthAdaptiveQualityMonitor({
+  minDpr,
+  maxDpr,
+  isCompact,
+}: {
+  minDpr: number;
+  maxDpr: number;
+  isCompact: boolean;
+}) {
+  const { gl } = useThree();
+  const samplesRef = useRef<number[]>([]);
+  const dprRef = useRef(maxDpr);
+  const accRef = useRef(0);
+
+  useFrame((_, delta) => {
+    const ms = Math.min(delta * 1000, 250);
+    samplesRef.current.push(ms);
+    if (samplesRef.current.length > 45) samplesRef.current.shift();
+    accRef.current += delta;
+    if (accRef.current < 1.0 || samplesRef.current.length < 15) return;
+    accRef.current = 0;
+
+    const sum = samplesRef.current.reduce((a, b) => a + b, 0);
+    const avgMs = sum / samplesRef.current.length;
+    const fps = avgMs > 0 ? Math.min(120, Math.round(1000 / avgMs)) : 60;
+    const lowTarget = isCompact ? 32 : 46;
+    const highTarget = isCompact ? 50 : 56;
+    if (fps < lowTarget && dprRef.current > minDpr) {
+      dprRef.current = Math.max(minDpr, +(dprRef.current - 0.1).toFixed(2));
+      gl.setPixelRatio(dprRef.current);
+    } else if (fps > highTarget && dprRef.current < maxDpr) {
+      dprRef.current = Math.min(maxDpr, +(dprRef.current + 0.05).toFixed(2));
+      gl.setPixelRatio(dprRef.current);
+    }
+  });
+
+  return null;
+}
+
 function EarthCityWorld({
   touchMove,
   touchJump,
+  touchSprint = false,
   activeStep,
   loshFollowing,
   crawlActive,
@@ -1600,6 +1644,7 @@ function EarthCityWorld({
 }: {
   touchMove: { x: number; z: number };
   touchJump: boolean;
+  touchSprint?: boolean;
   activeStep: number;
   loshFollowing: boolean;
   crawlActive: boolean;
@@ -1825,7 +1870,7 @@ function EarthCityWorld({
     if (k["d"] || k["arrowright"]) mx += 1;
 
     const moving = Math.abs(mx) > 0.05 || Math.abs(mz) > 0.05;
-    const sprinting = Boolean(k["shift"]) && !crawlActive;
+    const sprinting = (Boolean(k["shift"]) || touchSprint) && !crawlActive;
     if (moving !== isMovingRef.current) {
       isMovingRef.current = moving;
       setAnimMoving(moving);
@@ -1836,9 +1881,9 @@ function EarthCityWorld({
     }
     const speed = (rideActive ? 26.0 : crawlActive ? 4.8 : sprinting ? 18.0 : 10.5) * walkMultRef.current;
     if (moving) {
-      const v = new THREE.Vector3(mx, 0, mz).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw.current);
-      const rawX = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -340, 340);
-      const rawZ = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -480, 200);
+      _earthMoveVec.set(mx, 0, mz).normalize().applyAxisAngle(_earthUpAxis, camYaw.current);
+      const rawX = THREE.MathUtils.clamp(posRef.current.x + _earthMoveVec.x * speed * dt, -340, 340);
+      const rawZ = THREE.MathUtils.clamp(posRef.current.z + _earthMoveVec.z * speed * dt, -480, 200);
       const resolved = resolveAxisSeparatedCollision(
         posRef.current.x,
         posRef.current.z,
@@ -1849,7 +1894,7 @@ function EarthCityWorld({
       );
       posRef.current.x = resolved.x;
       posRef.current.z = resolved.z;
-      const targetRot = Math.atan2(v.x, v.z);
+      const targetRot = Math.atan2(_earthMoveVec.x, _earthMoveVec.z);
       let diff = targetRot - rotYRef.current;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
@@ -1945,7 +1990,8 @@ function EarthCityWorld({
         obstructed = res.obstructed;
       }
       const dampRate = obstructed ? 15 : getSmoothingRate(cp.smoothing, cp.followMode);
-      camera.position.lerp(new THREE.Vector3(finalX, finalY, finalZ), 1 - Math.exp(-dampRate * dt));
+      _earthCamTarget.set(finalX, finalY, finalZ);
+      camera.position.lerp(_earthCamTarget, 1 - Math.exp(-dampRate * dt));
       camera.lookAt(posRef.current.x, posRef.current.y + 1.35, posRef.current.z);
       if (
         Math.abs(lastCamDatasetRef.current.yaw - camYaw.current) > 0.015 ||
@@ -2482,6 +2528,7 @@ function RegionalIndiaScene({
   regionId,
   touchMove,
   touchJump,
+  touchSprint = false,
   cameraPrefs = DEFAULT_EXTENDED_CAMERA_PREFS,
   cameraResetTick = 0,
   walkSpeedMult = 1.0,
@@ -2491,6 +2538,7 @@ function RegionalIndiaScene({
   regionId: string;
   touchMove: { x: number; z: number };
   touchJump: boolean;
+  touchSprint?: boolean;
   cameraPrefs?: ExtendedCameraPrefs;
   cameraResetTick?: number;
   walkSpeedMult?: number;
@@ -2653,18 +2701,18 @@ function RegionalIndiaScene({
     if (k["d"] || k["arrowright"]) mx += 1;
 
     const moving = Math.abs(mx) > 0.05 || Math.abs(mz) > 0.05;
-    const sprinting = Boolean(k["shift"]);
+    const sprinting = Boolean(k["shift"]) || touchSprint;
     if (moving !== isMovingRef.current) { isMovingRef.current = moving; setAnimMoving(moving); }
     if (sprinting !== isSprintingRef.current) { isSprintingRef.current = sprinting; setAnimSprinting(sprinting); }
     const speed = (sprinting ? 18.0 : 10.5) * walkMultRef.current;
     if (moving) {
-      const v = new THREE.Vector3(mx, 0, mz).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw.current);
-      const nx = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -180, 180);
-      const nz = THREE.MathUtils.clamp(posRef.current.z + v.z * speed * dt, -180, 180);
+      _earthMoveVec.set(mx, 0, mz).normalize().applyAxisAngle(_earthUpAxis, camYaw.current);
+      const nx = THREE.MathUtils.clamp(posRef.current.x + _earthMoveVec.x * speed * dt, -180, 180);
+      const nz = THREE.MathUtils.clamp(posRef.current.z + _earthMoveVec.z * speed * dt, -180, 180);
       const resolved = resolveAxisSeparatedCollision(posRef.current.x, posRef.current.z, nx, nz, 0.55, regionalGrid);
       posRef.current.x = resolved.x;
       posRef.current.z = resolved.z;
-      const targetRot = Math.atan2(v.x, v.z);
+      const targetRot = Math.atan2(_earthMoveVec.x, _earthMoveVec.z);
       let diff = targetRot - rotYRef.current;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
@@ -2729,7 +2777,8 @@ function RegionalIndiaScene({
       obstructed = res.obstructed;
     }
     const dampRate = obstructed ? 15 : getSmoothingRate(cp.smoothing, cp.followMode);
-    camera.position.lerp(new THREE.Vector3(finalX, finalY, finalZ), 1 - Math.exp(-dampRate * dt));
+    _earthCamTarget.set(finalX, finalY, finalZ);
+    camera.position.lerp(_earthCamTarget, 1 - Math.exp(-dampRate * dt));
     camera.lookAt(posRef.current.x, posRef.current.y + 1.35, posRef.current.z);
     if (
       Math.abs(lastCamDatasetRef.current.yaw - camYaw.current) > 0.015 ||
@@ -2882,6 +2931,7 @@ function RegionalIndiaScene({
 export default function EarthWorldScene(props: {
   touchMove: { x: number; z: number };
   touchJump: boolean;
+  touchSprint?: boolean;
   activeStep: number;
   loshFollowing: boolean;
   loshMet?: boolean;
@@ -2916,15 +2966,36 @@ export default function EarthWorldScene(props: {
   onReachObjective: (step: number) => void;
 }) {
   const isChennai = !props.activeRegionId || props.activeRegionId === "tn";
-  const dprMax = props.weatherQuality === "low" ? 1.0 : props.weatherQuality === "medium" ? 1.25 : 1.5;
+  const [isCompactDevice, setIsCompactDevice] = React.useState(false);
+  useEffect(() => {
+    const check = () => {
+      const coarse = window.matchMedia?.("(pointer: coarse)")?.matches ?? false;
+      setIsCompactDevice(coarse || window.innerWidth < 1024 || window.innerHeight < 540);
+    };
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+  const minDpr = isCompactDevice ? 0.75 : 0.9;
+  const maxDpr = isCompactDevice
+    ? props.weatherQuality === "low" ? 0.9 : 1.15
+    : props.weatherQuality === "low" ? 1.0 : props.weatherQuality === "medium" ? 1.25 : 1.5;
+  const enableShadows = !isCompactDevice && props.weatherQuality !== "low";
   return (
     <Canvas
       data-testid="earth-world-canvas"
-      shadows={props.weatherQuality !== "low"}
-      camera={{ position: [16, 4.6, 117.2], fov: 54, near: 0.2, far: 650 }}
-      dpr={[1, dprMax]}
-      gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.04 }}
+      shadows={enableShadows}
+      camera={{ position: [16, 4.6, 117.2], fov: 54, near: 0.2, far: isCompactDevice ? 420 : 650 }}
+      dpr={[minDpr, maxDpr]}
+      gl={{
+        powerPreference: "high-performance",
+        antialias: !isCompactDevice && props.weatherQuality !== "low",
+        stencil: false,
+        toneMapping: THREE.ACESFilmicToneMapping,
+        toneMappingExposure: 1.04,
+      }}
     >
+      <EarthAdaptiveQualityMonitor minDpr={minDpr} maxDpr={maxDpr} isCompact={isCompactDevice} />
       {props.insideBuilding?.id === "school" ? (
         <CitySchoolInteriorScene
           touchMove={props.touchMove}
@@ -2951,6 +3022,7 @@ export default function EarthWorldScene(props: {
         <EarthCityWorld
           touchMove={props.touchMove}
           touchJump={props.touchJump}
+          touchSprint={props.touchSprint}
           activeStep={props.activeStep}
           loshFollowing={props.loshFollowing}
           crawlActive={Boolean(props.crawlActive)}
@@ -2983,6 +3055,7 @@ export default function EarthWorldScene(props: {
           regionId={props.activeRegionId!}
           touchMove={props.touchMove}
           touchJump={props.touchJump}
+          touchSprint={props.touchSprint}
           cameraPrefs={props.cameraPrefs}
           cameraResetTick={props.cameraResetTick}
           walkSpeedMult={props.walkSpeedMult}
