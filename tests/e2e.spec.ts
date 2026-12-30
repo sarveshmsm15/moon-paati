@@ -434,6 +434,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await speedModal.getByRole("button", { name: "Speedrun", exact: true }).click();
     await speedModal.getByRole("button", { name: "Log Run", exact: true }).first().click();
     await speedModal.getByRole("button", { name: "Close Shared Ops & Speedrun", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Profile & Stats", exact: true }).click();
+    const profModal = page.getByTestId("moon-profile-stats-modal");
+    await expect(profModal).toBeVisible();
+    await profModal.getByRole("button", { name: "Complete", exact: true }).first().click();
+    await expect(profModal.getByText("Completed ✓").first()).toBeVisible();
+    await profModal.getByRole("button", { name: "Badges", exact: true }).click();
+    await profModal.getByRole("button", { name: "Unlock", exact: true }).first().click();
+    await profModal.getByRole("button", { name: "Stats", exact: true }).click();
+    await profModal.getByRole("button", { name: "Log +2.5 km Patrol", exact: true }).click();
+    await profModal.getByRole("button", { name: "Close Profile & Stats", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

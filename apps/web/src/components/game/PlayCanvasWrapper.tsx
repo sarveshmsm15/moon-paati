@@ -146,6 +146,9 @@ interface PlayCanvasWrapperProps {
   pinnedEvidenceCount?: number;
   coopBuildStagesTotal?: number;
   speedrunClearedCount?: number;
+  profileEmblemHex?: string;
+  unlockedBadgeCount?: number;
+  seasonalReplayedCount?: number;
 }
 
 function AdaptiveQualityMonitor({

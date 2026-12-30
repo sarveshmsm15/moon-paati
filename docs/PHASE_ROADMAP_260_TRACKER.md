@@ -203,8 +203,13 @@
 | 188 | Team Rescue Missions | VERIFIED | Solo-ready rescue templates with AI wingman (`completeTeamRescue`) |
 | 189 | Leaderboards | VERIFIED | Skill-only verified records without paid advantages (`leaderboardRecords`) |
 | 190 | Speedrun Challenges | VERIFIED | Fixed-start timed runs & 3D chronometer gate (`recordSpeedrunAttempt`) |
+| 191 | Weekly Exploration Challenges | VERIFIED | No-FOMO rotating exploration objectives (`completeWeeklyChallenge`) |
+| 192 | Seasonal Events | VERIFIED | Replayable archived seasonal events & 3D beacon (`replaySeasonalEvent`) |
+| 193 | Player Profiles | VERIFIED | Customisable callsign, emblem finish & 3D holo-totem (`updatePlayerProfileCard`) |
+| 194 | Achievement Badges | VERIFIED | Exploration, research, mastery & campaign badges (`unlockAchievementBadge`) |
+| 195 | Expedition Statistics | VERIFIED | Distance, discoveries, missions, rover & flight logbook (`recordExpeditionStat`) |
 
-## PARTS H–K (PHASES 191–260)
+## PARTS H–K (PHASES 196–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

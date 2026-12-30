@@ -128,6 +128,7 @@ import { MoonExpansionBatch35_3D } from "./MoonExpansionBatch35_3D";
 import { MoonExpansionBatch36_3D } from "./MoonExpansionBatch36_3D";
 import { MoonExpansionBatch37_3D } from "./MoonExpansionBatch37_3D";
 import { MoonExpansionBatch38_3D } from "./MoonExpansionBatch38_3D";
+import { MoonExpansionBatch39_3D } from "./MoonExpansionBatch39_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -384,6 +385,9 @@ interface LunarSettlementSceneProps {
   pinnedEvidenceCount?: number;
   coopBuildStagesTotal?: number;
   speedrunClearedCount?: number;
+  profileEmblemHex?: string;
+  unlockedBadgeCount?: number;
+  seasonalReplayedCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -616,6 +620,9 @@ function LunarSettlementSceneInner({
   pinnedEvidenceCount = 1,
   coopBuildStagesTotal = 1,
   speedrunClearedCount = 0,
+  profileEmblemHex = "#F59E0B",
+  unlockedBadgeCount = 1,
+  seasonalReplayedCount = 0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1407,6 +1414,12 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch38_3D
         coopBuildStagesTotal={coopBuildStagesTotal}
         speedrunClearedCount={speedrunClearedCount}
+      />
+      {/* Phases 191–195: Profile Holo-Totem & Seasonal Archive Beacon */}
+      <MoonExpansionBatch39_3D
+        profileEmblemHex={profileEmblemHex}
+        unlockedBadgeCount={unlockedBadgeCount}
+        seasonalReplayedCount={seasonalReplayedCount}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
