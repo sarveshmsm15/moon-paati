@@ -2,7 +2,10 @@
 
 import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import type { RegionalTerrainArchetype } from "@moon-paati/game-core";
+import {
+  getRegionalLandmarkProfile,
+  type RegionalTerrainArchetype,
+} from "@moon-paati/game-core";
 
 function hashStr(s: string): number {
   let h = 2166136261 >>> 0;
@@ -287,6 +290,357 @@ export function RegionalMountainRanges({
       <mesh geometry={rearRange} position={[0, -0.6, -162]}>
         <meshStandardMaterial vertexColors roughness={0.95} metalness={0.01} />
       </mesh>
+    </group>
+  );
+}
+
+/**
+ * PHASE 13AE-D — Sculpted Regional Terrain Relief (Desert Dunes, Tea-Hill Terraces, Deccan Plateau Mesas)
+ * Replaces boxy primitive placeholders with smooth, vertex-colored terrain ridges.
+ */
+export function RegionalTerrainRelief({
+  regionId,
+  archetype,
+}: {
+  regionId: string;
+  archetype: RegionalTerrainArchetype;
+}) {
+  const seed = useMemo(() => (hashStr(regionId) % 773) + 11, [regionId]);
+
+  const config = useMemo(() => {
+    if (archetype === "desert") {
+      return { base: "#9a6b3f", mid: "#c28b56", peak: "#ddb88c", snowLine: 0.72, hL: 11, hR: 13, hB: 16 };
+    }
+    if (archetype === "tea_hills") {
+      return { base: "#1d4d2c", mid: "#2e7d32", peak: "#65a30d", snowLine: 0.7, hL: 14, hR: 15, hB: 20 };
+    }
+    return { base: "#4b5548", mid: "#78716c", peak: "#a8a29e", snowLine: 0.75, hL: 14, hR: 16, hB: 22 };
+  }, [archetype]);
+
+  const leftRidge = useMemo(
+    () =>
+      buildRidgeGeometry({
+        width: 110,
+        depth: 54,
+        segX: 30,
+        segZ: 12,
+        maxHeight: config.hL,
+        seed,
+        baseHex: config.base,
+        midHex: config.mid,
+        peakHex: config.peak,
+        snowLine: config.snowLine,
+      }),
+    [config, seed]
+  );
+
+  const rightRidge = useMemo(
+    () =>
+      buildRidgeGeometry({
+        width: 116,
+        depth: 56,
+        segX: 30,
+        segZ: 12,
+        maxHeight: config.hR,
+        seed: seed + 53,
+        baseHex: config.base,
+        midHex: config.mid,
+        peakHex: config.peak,
+        snowLine: config.snowLine,
+      }),
+    [config, seed]
+  );
+
+  const backRidge = useMemo(
+    () =>
+      buildRidgeGeometry({
+        width: 240,
+        depth: 64,
+        segX: 44,
+        segZ: 14,
+        maxHeight: config.hB,
+        seed: seed + 127,
+        baseHex: config.base,
+        midHex: config.mid,
+        peakHex: config.peak,
+        snowLine: config.snowLine,
+      }),
+    [config, seed]
+  );
+
+  useEffect(() => {
+    return () => {
+      leftRidge.dispose();
+      rightRidge.dispose();
+      backRidge.dispose();
+    };
+  }, [leftRidge, rightRidge, backRidge]);
+
+  return (
+    <group name={`terrain_relief_${regionId}`}>
+      <mesh geometry={leftRidge} position={[-84, -0.35, -86]} rotation={[0, 0.28, 0]}>
+        <meshStandardMaterial vertexColors roughness={0.94} metalness={0.02} />
+      </mesh>
+      <mesh geometry={rightRidge} position={[86, -0.35, -82]} rotation={[0, -0.32, 0]}>
+        <meshStandardMaterial vertexColors roughness={0.94} metalness={0.02} />
+      </mesh>
+      <mesh geometry={backRidge} position={[0, -0.45, -138]}>
+        <meshStandardMaterial vertexColors roughness={0.95} metalness={0.01} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * PHASE 13AE-C — Data-Driven Regional Architectural Landmark Component
+ * Replaces repeated generic temple templates with culturally distinct Indian landmarks.
+ */
+export function RegionalLandmark({
+  regionId,
+  position = [0, 0, -68],
+}: {
+  regionId: string;
+  position?: [number, number, number];
+}) {
+  const profile = useMemo(() => getRegionalLandmarkProfile(regionId), [regionId]);
+  const { kind, primaryHex, secondaryHex, accentHex } = profile;
+
+  if (kind === "india_gate") {
+    return <DelhiIndiaGateMonument position={position} />;
+  }
+
+  return (
+    <group name={`regional_landmark_${regionId}_${kind}`} position={position}>
+      {/* Grounded Ceremonial Stone Plinth */}
+      <mesh position={[0, 0.12, 0]} receiveShadow>
+        <cylinderGeometry args={[17.5, 19.0, 0.24, 32]} />
+        <meshStandardMaterial color={secondaryHex} roughness={0.9} />
+      </mesh>
+      <mesh position={[0, 0.42, 0]} receiveShadow>
+        <boxGeometry args={[19, 0.4, 13]} />
+        <meshStandardMaterial color={primaryHex} roughness={0.86} />
+      </mesh>
+
+      {/* 1. Stupa & Carved Torana (Bihar Nalanda / Madhya Pradesh Sanchi) */}
+      {(kind === "nalanda_stupa_arch" || kind === "sanchi_torana_stupa") && (
+        <group position={[0, 0.6, 0]}>
+          <mesh position={[0, 1.4, -1.5]} castShadow receiveShadow>
+            <cylinderGeometry args={[8.5, 9.2, 2.8, 28]} />
+            <meshStandardMaterial color={primaryHex} roughness={0.88} />
+          </mesh>
+          <mesh position={[0, 4.6, -1.5]} castShadow receiveShadow>
+            <sphereGeometry args={[7.4, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+            <meshStandardMaterial color={primaryHex} roughness={0.85} />
+          </mesh>
+          <mesh position={[0, 12.2, -1.5]}>
+            <boxGeometry args={[2.2, 1.1, 2.2]} />
+            <meshStandardMaterial color={secondaryHex} roughness={0.86} />
+          </mesh>
+          <mesh position={[0, 13.8, -1.5]}>
+            <cylinderGeometry args={[1.6, 0.35, 2.1, 14]} />
+            <meshStandardMaterial color={accentHex} metalness={0.35} roughness={0.45} />
+          </mesh>
+          {/* Front Torana Gateway Pillars + Crossbeams */}
+          {[-3.4, 3.4].map((x, i) => (
+            <mesh key={`tor_p_${i}`} position={[x, 4.2, 6.2]} castShadow>
+              <boxGeometry args={[0.95, 8.4, 0.95]} />
+              <meshStandardMaterial color={secondaryHex} roughness={0.86} />
+            </mesh>
+          ))}
+          {[6.6, 8.0].map((y, i) => (
+            <mesh key={`tor_b_${i}`} position={[0, y, 6.2]} castShadow>
+              <boxGeometry args={[9.6, 0.65, 0.85]} />
+              <meshStandardMaterial color={primaryHex} roughness={0.84} />
+            </mesh>
+          ))}
+        </group>
+      )}
+
+      {/* 2. Rajputana / Gujarat Sandstone Fort Gate & Twin Chhatris */}
+      {kind === "sandstone_fort_gate" && (
+        <group position={[0, 0.6, 0]}>
+          {[-5.5, 5.5].map((x, i) => (
+            <group key={`bastion_${i}`} position={[x, 0, 0]}>
+              <mesh position={[0, 6.2, 0]} castShadow receiveShadow>
+                <cylinderGeometry args={[3.4, 4.0, 12.4, 16]} />
+                <meshStandardMaterial color={primaryHex} roughness={0.88} />
+              </mesh>
+              <mesh position={[0, 13.6, 0]}>
+                <cylinderGeometry args={[2.1, 2.1, 2.4, 12]} />
+                <meshStandardMaterial color={secondaryHex} roughness={0.86} />
+              </mesh>
+              <mesh position={[0, 15.6, 0]}>
+                <sphereGeometry args={[2.1, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+                <meshStandardMaterial color={accentHex} metalness={0.28} roughness={0.5} />
+              </mesh>
+            </group>
+          ))}
+          <mesh position={[0, 9.6, 0]} castShadow>
+            <boxGeometry args={[9.8, 4.8, 5.4]} />
+            <meshStandardMaterial color={primaryHex} roughness={0.87} />
+          </mesh>
+          <mesh position={[0, 12.3, 0]}>
+            <boxGeometry args={[10.8, 0.7, 6.0]} />
+            <meshStandardMaterial color={secondaryHex} roughness={0.88} />
+          </mesh>
+        </group>
+      )}
+
+      {/* 3. White-Marble Rotunda (West Bengal Victoria) & Golden Sarovar Pavilion (PB/HR/CH) */}
+      {(kind === "victoria_marble_rotunda" || kind === "golden_sarovar_pavilion") && (
+        <group position={[0, 0.6, 0]}>
+          <mesh position={[0, 4.2, 0]} castShadow receiveShadow>
+            <boxGeometry args={[14.5, 8.4, 10.5]} />
+            <meshStandardMaterial color={primaryHex} roughness={0.68} metalness={0.08} />
+          </mesh>
+          {[-5.5, -2.5, 2.5, 5.5].map((x, i) => (
+            <mesh key={`col_${i}`} position={[x, 4.2, 5.6]}>
+              <cylinderGeometry args={[0.42, 0.48, 8.2, 12]} />
+              <meshStandardMaterial color={primaryHex} roughness={0.62} />
+            </mesh>
+          ))}
+          <mesh position={[0, 9.8, 0]}>
+            <cylinderGeometry args={[4.4, 4.8, 3.2, 20]} />
+            <meshStandardMaterial color={primaryHex} roughness={0.68} />
+          </mesh>
+          <mesh position={[0, 11.4, 0]}>
+            <sphereGeometry args={[4.3, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+            <meshStandardMaterial
+              color={kind === "golden_sarovar_pavilion" ? "#eab308" : secondaryHex}
+              metalness={kind === "golden_sarovar_pavilion" ? 0.65 : 0.15}
+              roughness={kind === "golden_sarovar_pavilion" ? 0.32 : 0.55}
+            />
+          </mesh>
+          <mesh position={[0, 16.4, 0]}>
+            <coneGeometry args={[0.45, 2.2, 10]} />
+            <meshStandardMaterial color={accentHex} metalness={0.5} roughness={0.35} />
+          </mesh>
+        </group>
+      )}
+
+      {/* 4. Basalt Harbour Arch (Maharashtra) / Mughal Redstone Arch (UP) / Charminar (TG) / Indo-Saracenic (KA) */}
+      {(kind === "gateway_basalt_arch" ||
+        kind === "mughal_redstone_arch" ||
+        kind === "charminar_arch" ||
+        kind === "indo_saracenic_palace") && (
+        <group position={[0, 0.6, 0]}>
+          {[-5.2, 5.2].map((x, i) => (
+            <group key={`arch_p_${i}`} position={[x, 0, 0]}>
+              <mesh position={[0, 6.8, 0]} castShadow>
+                <boxGeometry args={[3.8, 13.6, 4.8]} />
+                <meshStandardMaterial color={primaryHex} roughness={0.84} />
+              </mesh>
+              <mesh position={[0, 14.6, 0]}>
+                <sphereGeometry args={[1.9, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+                <meshStandardMaterial color={secondaryHex} roughness={0.78} />
+              </mesh>
+              {kind === "charminar_arch" && (
+                <mesh position={[0, 16.8, 0]}>
+                  <cylinderGeometry args={[0.55, 0.75, 4.4, 12]} />
+                  <meshStandardMaterial color={primaryHex} roughness={0.82} />
+                </mesh>
+              )}
+            </group>
+          ))}
+          <mesh position={[0, 11.4, 0]} castShadow>
+            <boxGeometry args={[14.2, 3.6, 4.6]} />
+            <meshStandardMaterial color={primaryHex} roughness={0.84} />
+          </mesh>
+          <mesh position={[0, 13.8, 0]}>
+            <sphereGeometry args={[3.2, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+            <meshStandardMaterial color={secondaryHex} roughness={0.76} />
+          </mesh>
+        </group>
+      )}
+
+      {/* 5. Coastal Sloped Pavilion (KL / GA / PY) & Assam Sloped Timber Hall (AS / TR / ML / MN / MZ / NL) */}
+      {(kind === "coastal_pavilion" || kind === "assam_sloped_hall" || kind === "deccan_laterite_pavilion") && (
+        <group position={[0, 0.6, 0]}>
+          <mesh position={[0, 2.8, 0]} castShadow receiveShadow>
+            <boxGeometry args={[13.6, 5.2, 9.2]} />
+            <meshStandardMaterial color={primaryHex} roughness={0.86} />
+          </mesh>
+          {[-5.6, -1.9, 1.9, 5.6].map((x, i) => (
+            <mesh key={`ver_${i}`} position={[x, 2.8, 5.2]}>
+              <cylinderGeometry args={[0.32, 0.36, 5.4, 10]} />
+              <meshStandardMaterial color={secondaryHex} roughness={0.82} />
+            </mesh>
+          ))}
+          {/* Two-tier traditional sloped terracotta/slate roof */}
+          <mesh position={[0, 7.0, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[11.2, 3.6, 4]} />
+            <meshStandardMaterial color={secondaryHex} roughness={0.82} />
+          </mesh>
+          <mesh position={[0, 9.6, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[6.6, 2.8, 4]} />
+            <meshStandardMaterial color={secondaryHex} roughness={0.8} />
+          </mesh>
+          <mesh position={[0, 11.4, 0]}>
+            <cylinderGeometry args={[0.18, 0.35, 1.5, 10]} />
+            <meshStandardMaterial color={accentHex} metalness={0.45} roughness={0.4} />
+          </mesh>
+        </group>
+      )}
+
+      {/* 6. Himalayan Monastery & White Chorten (SK / AR / LA / HP / UK / JK) */}
+      {kind === "himalayan_monastery_chorten" && (
+        <group position={[0, 0.6, 0]}>
+          <mesh position={[0, 3.8, 0]} castShadow receiveShadow>
+            <boxGeometry args={[13.2, 7.6, 9.0]} />
+            <meshStandardMaterial color={primaryHex} roughness={0.88} />
+          </mesh>
+          <mesh position={[0, 7.2, 0]}>
+            <boxGeometry args={[13.6, 1.1, 9.4]} />
+            <meshStandardMaterial color={secondaryHex} roughness={0.85} />
+          </mesh>
+          <mesh position={[0, 9.6, 0]} rotation={[0, Math.PI / 4, 0]}>
+            <coneGeometry args={[7.2, 3.4, 4]} />
+            <meshStandardMaterial color={accentHex} metalness={0.45} roughness={0.4} />
+          </mesh>
+          {/* Flanking White Chorten */}
+          <group position={[-9.5, 0, 2.2]}>
+            <mesh position={[0, 1.4, 0]}><boxGeometry args={[2.8, 2.8, 2.8]} /><meshStandardMaterial color={primaryHex} roughness={0.88} /></mesh>
+            <mesh position={[0, 3.8, 0]}><cylinderGeometry args={[0.9, 1.3, 2.2, 14]} /><meshStandardMaterial color={primaryHex} roughness={0.86} /></mesh>
+            <mesh position={[0, 5.6, 0]}><coneGeometry args={[0.6, 1.8, 12]} /><meshStandardMaterial color={accentHex} metalness={0.5} roughness={0.35} /></mesh>
+          </group>
+        </group>
+      )}
+
+      {/* 7. Maritime Coral Sea Lighthouse (AN / LD / DD) */}
+      {kind === "maritime_coral_lighthouse" && (
+        <group position={[0, 0.6, 0]}>
+          {[0, 1, 2, 3].map((tier) => (
+            <mesh key={`lh_${tier}`} position={[0, 2.0 + tier * 3.8, 0]} castShadow>
+              <cylinderGeometry args={[2.6 - tier * 0.25, 2.85 - tier * 0.25, 3.8, 18]} />
+              <meshStandardMaterial color={tier % 2 === 0 ? primaryHex : secondaryHex} roughness={0.78} />
+            </mesh>
+          ))}
+          <mesh position={[0, 16.0, 0]}>
+            <cylinderGeometry args={[2.0, 2.0, 1.8, 16]} />
+            <meshStandardMaterial color="#facc15" emissive="#f59e0b" emissiveIntensity={1.2} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, 17.6, 0]}>
+            <coneGeometry args={[2.2, 1.6, 16]} />
+            <meshStandardMaterial color={secondaryHex} roughness={0.65} />
+          </mesh>
+        </group>
+      )}
+
+      {/* 8. Kalinga Stepped Sandstone Spire (Odisha) & Dravidian Gopuram (TN / AP) */}
+      {(kind === "kalinga_sandstone_spire" || kind === "dravidian_gopuram") && (
+        <group position={[0, 0.6, 0]}>
+          {[0, 1, 2, 3, 4].map((tier) => (
+            <mesh key={`sp_${tier}`} position={[0, 1.5 + tier * 2.8, 0]} castShadow>
+              <boxGeometry args={[10.8 - tier * 1.6, 2.7, 7.6 - tier * 1.0]} />
+              <meshStandardMaterial color={tier % 2 === 0 ? primaryHex : secondaryHex} roughness={0.86} />
+            </mesh>
+          ))}
+          <mesh position={[0, 15.6, 0]}>
+            <cylinderGeometry args={[1.9, 2.3, 1.4, 16]} />
+            <meshStandardMaterial color={accentHex} metalness={0.4} roughness={0.42} />
+          </mesh>
+        </group>
+      )}
     </group>
   );
 }

@@ -87,12 +87,16 @@ class StreamErrorBoundary extends Component<
   }
 }
 
+const CLEAN_STREAM_OVERRIDES: Record<string, string> = {
+  "/models/sketchfab_opt/sf_t_trees_plants_0018.glb": "/models/optimized/sf_t_trees_plants_0018_clean.glb",
+};
+
 function StreamedPlacementMesh({
   entry,
 }: {
   entry: RuntimePlacementEntry;
 }) {
-  const url = getAssetPath(entry.runtimeUrl);
+  const url = getAssetPath(CLEAN_STREAM_OVERRIDES[entry.runtimeUrl] ?? entry.runtimeUrl);
   const { scene, animations } = useGLTF(url);
   const mixerRef = useRef<THREE.AnimationMixer | null>(null);
 
@@ -186,15 +190,25 @@ function StreamedPlacementMesh({
     if (mixerRef.current) mixerRef.current.update(Math.min(delta, 0.05));
   });
 
-  const finalScale = useMemo(
-    () => computeSafeModelScale(entry.dimsGltf, entry.semanticType, entry.scale),
-    [entry.dimsGltf, entry.semanticType, entry.scale]
-  );
+  const { finalScale, groundOffsetY } = useMemo(() => {
+    const box = new THREE.Box3().setFromObject(cloned);
+    let dims = entry.dimsGltf;
+    if (!box.isEmpty()) {
+      const sz = new THREE.Vector3();
+      box.getSize(sz);
+      if (Math.max(sz.x, sz.y, sz.z) > 0.001) {
+        dims = [sz.x, sz.y, sz.z];
+      }
+    }
+    const s = computeSafeModelScale(dims, entry.semanticType, entry.scale);
+    const minY = box.isEmpty() ? 0 : box.min.y * s;
+    return { finalScale: s, groundOffsetY: -minY };
+  }, [cloned, entry.dimsGltf, entry.semanticType, entry.scale]);
 
   return (
     <primitive
       object={cloned}
-      position={entry.position}
+      position={[entry.position[0], entry.position[1] + groundOffsetY, entry.position[2]]}
       rotation={[0, entry.rotationY, 0]}
       scale={finalScale}
     />

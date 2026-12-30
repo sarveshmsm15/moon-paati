@@ -114,11 +114,11 @@ const ARCHETYPE_ASSETS: Record<RegionalTerrainArchetype, {
     landmark: ["ec5_museum.glb", "ec5_clock_tower.glb"],
     secondary: ["in_house_old.glb", "ec4_villa.glb"],
     tertiary: ["ec4_shopping_center.glb", "ec2_coffee_shop.glb"],
-    vegetation: ["ec_bamboo.glb", "ec3_tree.glb"],
+    vegetation: ["ec5_palm_2.glb", "ec3_tree.glb"],
     prop: ["ws_satellite_dish.glb", "in_chai_corner.glb"],
   },
   backwater: {
-    landmark: ["ec5_waterfall.glb", "in_temple.glb"],
+    landmark: ["ec5_waterfall.glb", "ec_fountain.glb"],
     secondary: ["in_house_old.glb", "ec4_villa.glb"],
     tertiary: ["in_chai_corner.glb", "ec2_coffee_shop.glb"],
     vegetation: ["in_palm_tree.glb", "ec5_palm_2.glb"],
@@ -132,21 +132,21 @@ const ARCHETYPE_ASSETS: Record<RegionalTerrainArchetype, {
     prop: ["ec2_radar_dish.glb", "ec_bench.glb"],
   },
   high_altitude: {
-    landmark: ["ec2_radar_dish.glb", "ec5_museum.glb"],
+    landmark: ["ec5_museum.glb", "ec2_radar_dish.glb"],
     secondary: ["ec3_autumn_house.glb", "ec3_hospital.glb"],
     tertiary: ["ec2_scifi_console.glb", "ec5_fire_station.glb"],
-    vegetation: ["ec4_maple_tree.glb", "ec_bamboo.glb"],
+    vegetation: ["ec4_maple_tree.glb", "ec3_tree.glb"],
     prop: ["ws_satellite_dish.glb", "ws_floodlight.glb"],
   },
   plateau: {
-    landmark: ["in_temple.glb", "ec5_museum.glb", "ec5_clock_tower.glb"],
+    landmark: ["ec5_museum.glb", "ec5_clock_tower.glb", "ec_fountain.glb"],
     secondary: ["ec3_apartments.glb", "ec4_shopping_center.glb"],
     tertiary: ["optimized/in_railway_station_atlas.glb", "ec4_gas_station.glb"],
     vegetation: ["optimized/in_banyan_tree_lod.glb", "ec3_tree.glb"],
     prop: ["in_bus_stop.glb", "ec3_street_props.glb"],
   },
   river_plains: {
-    landmark: ["in_temple.glb", "ec_fountain.glb", "ec5_clock_tower.glb"],
+    landmark: ["ec_fountain.glb", "ec5_clock_tower.glb", "ec5_museum.glb"],
     secondary: ["in_house_old.glb", "ec3_apartments.glb"],
     tertiary: ["ec5_school.glb", "in_chai_corner.glb"],
     vegetation: ["optimized/in_banyan_tree_lod.glb", "ec3_tree.glb"],
@@ -160,7 +160,7 @@ const ARCHETYPE_ASSETS: Record<RegionalTerrainArchetype, {
     prop: ["ec2_helipad.glb", "ec_bench.glb"],
   },
   urban_heritage: {
-    landmark: ["ec5_clock_tower.glb", "in_temple.glb", "ec5_ferris_wheel.glb"],
+    landmark: ["ec5_clock_tower.glb", "ec5_museum.glb", "ec5_ferris_wheel.glb"],
     secondary: ["ec3_apartments.glb", "ec4_shopping_center.glb"],
     tertiary: ["ec5_school.glb", "ec3_hospital.glb"],
     vegetation: ["optimized/in_banyan_tree_lod.glb", "ec_palm_tree.glb"],
@@ -269,6 +269,88 @@ function buildRegionalWorldCatalog36(): Record<string, RegionalWorldConfig> {
 
 export const REGIONAL_WORLD_CATALOG_36: Record<string, RegionalWorldConfig> =
   buildRegionalWorldCatalog36();
+
+// ============================================================================
+// PHASE 13AE-C — REGIONAL ARCHITECTURAL & LANDMARK DIFFERENTIATION (36 REGIONS)
+// ============================================================================
+
+export type RegionalLandmarkKind =
+  | "india_gate"
+  | "dravidian_gopuram"
+  | "indo_saracenic_palace"
+  | "charminar_arch"
+  | "sandstone_fort_gate"
+  | "coastal_pavilion"
+  | "victoria_marble_rotunda"
+  | "nalanda_stupa_arch"
+  | "kalinga_sandstone_spire"
+  | "gateway_basalt_arch"
+  | "sanchi_torana_stupa"
+  | "deccan_laterite_pavilion"
+  | "assam_sloped_hall"
+  | "himalayan_monastery_chorten"
+  | "mughal_redstone_arch"
+  | "golden_sarovar_pavilion"
+  | "maritime_coral_lighthouse";
+
+export interface RegionalLandmarkProfile {
+  regionId: string;
+  kind: RegionalLandmarkKind;
+  title: string;
+  primaryHex: string;
+  secondaryHex: string;
+  accentHex: string;
+}
+
+const REGION_LANDMARK_MAP: Record<string, Omit<RegionalLandmarkProfile, "regionId">> = {
+  dl: { kind: "india_gate", title: "Kartavya Path Triumphal Arch", primaryHex: "#d9b382", secondaryHex: "#b55939", accentHex: "#fb923c" },
+  tn: { kind: "dravidian_gopuram", title: "Dravidian Heritage Gopuram", primaryHex: "#d97706", secondaryHex: "#991b1b", accentHex: "#facc15" },
+  ap: { kind: "dravidian_gopuram", title: "Tirumala-Style Granite Gopuram", primaryHex: "#d4a373", secondaryHex: "#7c2d12", accentHex: "#f59e0b" },
+  py: { kind: "coastal_pavilion", title: "Puducherry Promenade Pavilion", primaryHex: "#fef3c7", secondaryHex: "#d97706", accentHex: "#0284c7" },
+  ka: { kind: "indo_saracenic_palace", title: "Mysore-Inspired Palace Archway", primaryHex: "#e7d3b0", secondaryHex: "#9f1239", accentHex: "#f59e0b" },
+  tg: { kind: "charminar_arch", title: "Deccan Four-Minaret Gateway", primaryHex: "#e5d5b7", secondaryHex: "#78716c", accentHex: "#f59e0b" },
+  rj: { kind: "sandstone_fort_gate", title: "Rajputana Amber Fort Gate", primaryHex: "#d99b66", secondaryHex: "#9a3412", accentHex: "#facc15" },
+  gj: { kind: "sandstone_fort_gate", title: "Kutch Sandstone Citadel Gate", primaryHex: "#e6ccb2", secondaryHex: "#b45309", accentHex: "#0ea5e9" },
+  kl: { kind: "coastal_pavilion", title: "Malabar Laterite & Teak Pavilion", primaryHex: "#9a3412", secondaryHex: "#fef3c7", accentHex: "#15803d" },
+  ga: { kind: "coastal_pavilion", title: "Mandovi Coastal Heritage Pavilion", primaryHex: "#f8fafc", secondaryHex: "#b45309", accentHex: "#0284c7" },
+  wb: { kind: "victoria_marble_rotunda", title: "Kolkata White-Marble Rotunda", primaryHex: "#f1f5f9", secondaryHex: "#cbd5e1", accentHex: "#0ea5e9" },
+  br: { kind: "nalanda_stupa_arch", title: "Nalanda Brick Stupa & Torana", primaryHex: "#b45309", secondaryHex: "#7c2d12", accentHex: "#facc15" },
+  od: { kind: "kalinga_sandstone_spire", title: "Kalinga Carved Sandstone Spire", primaryHex: "#c2855c", secondaryHex: "#78350f", accentHex: "#f59e0b" },
+  mh: { kind: "gateway_basalt_arch", title: "Mumbai Basalt Harbour Arch", primaryHex: "#c4a47c", secondaryHex: "#57534e", accentHex: "#f59e0b" },
+  mp: { kind: "sanchi_torana_stupa", title: "Sanchi-Style Stupa & Carved Torana", primaryHex: "#d6b48a", secondaryHex: "#9a3412", accentHex: "#facc15" },
+  cg: { kind: "deccan_laterite_pavilion", title: "Bastar Stone & Timber Mandapa", primaryHex: "#a16207", secondaryHex: "#78350f", accentHex: "#22c55e" },
+  jh: { kind: "deccan_laterite_pavilion", title: "Chota Nagpur Laterite & Sal Hall", primaryHex: "#9a3412", secondaryHex: "#57534e", accentHex: "#16a34a" },
+  as: { kind: "assam_sloped_hall", title: "Brahmaputra Sloped Heritage Hall", primaryHex: "#fef3c7", secondaryHex: "#78350f", accentHex: "#15803d" },
+  tr: { kind: "assam_sloped_hall", title: "Agartala Terracotta & Bamboo Pavilion", primaryHex: "#fde68a", secondaryHex: "#9a3412", accentHex: "#16a34a" },
+  ml: { kind: "assam_sloped_hall", title: "Khasi Hills Timber & Slate Hall", primaryHex: "#e2e8f0", secondaryHex: "#475569", accentHex: "#10b981" },
+  mn: { kind: "assam_sloped_hall", title: "Loktak Sloped Heritage Gate", primaryHex: "#fef3c7", secondaryHex: "#854d0e", accentHex: "#0ea5e9" },
+  mz: { kind: "assam_sloped_hall", title: "Lushai Hills Ridge Pavilion", primaryHex: "#f1f5f9", secondaryHex: "#4d7c0f", accentHex: "#22c55e" },
+  nl: { kind: "assam_sloped_hall", title: "Kohima Carved Timber Morung", primaryHex: "#78350f", secondaryHex: "#991b1b", accentHex: "#facc15" },
+  sk: { kind: "himalayan_monastery_chorten", title: "Sikkim Himalayan Monastery & Chorten", primaryHex: "#f8fafc", secondaryHex: "#b91c1c", accentHex: "#facc15" },
+  ar: { kind: "himalayan_monastery_chorten", title: "Tawang Mountain Monastery Gate", primaryHex: "#f8fafc", secondaryHex: "#991b1b", accentHex: "#f59e0b" },
+  la: { kind: "himalayan_monastery_chorten", title: "Ladakh Whitewashed Gompa & Chorten", primaryHex: "#f8fafc", secondaryHex: "#7c2d12", accentHex: "#eab308" },
+  hp: { kind: "himalayan_monastery_chorten", title: "Himachal Slate & Deodar Pagoda", primaryHex: "#cbd5e1", secondaryHex: "#78350f", accentHex: "#15803d" },
+  uk: { kind: "himalayan_monastery_chorten", title: "Garhwal Stone & Timber Shrine", primaryHex: "#d6d3d1", secondaryHex: "#78350f", accentHex: "#f59e0b" },
+  jk: { kind: "himalayan_monastery_chorten", title: "Kashmir Deodar & Stone Pavilion", primaryHex: "#e7e5e4", secondaryHex: "#7c2d12", accentHex: "#0284c7" },
+  up: { kind: "mughal_redstone_arch", title: "Avadh Redstone & Marble Arch", primaryHex: "#b4533a", secondaryHex: "#f8fafc", accentHex: "#f59e0b" },
+  pb: { kind: "golden_sarovar_pavilion", title: "Punjab Marble & Gilded Dome", primaryHex: "#f8fafc", secondaryHex: "#eab308", accentHex: "#0ea5e9" },
+  hr: { kind: "golden_sarovar_pavilion", title: "Kurukshetra Sandstone Colonnade", primaryHex: "#f1f5f9", secondaryHex: "#d97706", accentHex: "#0284c7" },
+  ch: { kind: "golden_sarovar_pavilion", title: "Chandigarh Open-Hand Concrete Monument", primaryHex: "#cbd5e1", secondaryHex: "#475569", accentHex: "#0ea5e9" },
+  an: { kind: "maritime_coral_lighthouse", title: "Andaman Coral Sea Lighthouse", primaryHex: "#f8fafc", secondaryHex: "#dc2626", accentHex: "#0284c7" },
+  ld: { kind: "maritime_coral_lighthouse", title: "Kavaratti Atoll Beacon & Jetty", primaryHex: "#f8fafc", secondaryHex: "#0284c7", accentHex: "#facc15" },
+  dd: { kind: "maritime_coral_lighthouse", title: "Daman Coastal Fort & Beacon", primaryHex: "#e7d3b0", secondaryHex: "#b45309", accentHex: "#0ea5e9" },
+};
+
+export function getRegionalLandmarkProfile(regionId: string): RegionalLandmarkProfile {
+  const entry = REGION_LANDMARK_MAP[regionId] ?? {
+    kind: "coastal_pavilion" as RegionalLandmarkKind,
+    title: "Regional Heritage Pavilion",
+    primaryHex: "#e2e8f0",
+    secondaryHex: "#9a3412",
+    accentHex: "#f59e0b",
+  };
+  return { regionId, ...entry };
+}
 
 // ============================================================================
 // GAUTHAM'S OFFICE SCHEDULE & DR. MITU ↔ GAUTHAM PROFESSIONAL INTERACTIONS

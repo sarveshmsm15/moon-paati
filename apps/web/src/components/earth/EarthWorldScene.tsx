@@ -25,7 +25,9 @@ import {
 } from "@/components/earth/ChennaiStreetDetails";
 import {
   DelhiIndiaGateMonument,
+  RegionalLandmark,
   RegionalMountainRanges,
+  RegionalTerrainRelief,
 } from "@/components/earth/RegionalLandmarksAndPeaks";
 import { PHASE13Z_AUDIO } from "@/components/graphics/phase13zAudio";
 import ProceduralRegionalProps from "@/components/earth/ProceduralRegionalProps";
@@ -2424,6 +2426,31 @@ function RegionalWildlifeGroup({
   );
 }
 
+function SwayingTreeGroup({
+  position,
+  seed,
+  rotationY = 0,
+  children,
+}: {
+  position: [number, number, number];
+  seed: number;
+  rotationY?: number;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const t = clock.getElapsedTime();
+    ref.current.rotation.z = Math.sin(t * 1.15 + seed * 0.37) * 0.022;
+    ref.current.rotation.x = Math.cos(t * 0.9 + seed * 0.21) * 0.015;
+  });
+  return (
+    <group ref={ref} position={position} rotation={[0, rotationY, 0]}>
+      {children}
+    </group>
+  );
+}
+
 function RegionalIndiaScene({
   regionId,
   touchMove,
@@ -2646,25 +2673,8 @@ function RegionalIndiaScene({
           accentColor={accentColor}
         />
       )}
-      {isDesert && (
-        <>
-          <mesh position={[-82, 4.5, -85]} rotation={[0, 0.3, 0]}><boxGeometry args={[28, 9, 12]} /><meshStandardMaterial color={accentColor} roughness={0.95} /></mesh>
-          <mesh position={[82, 3.8, -75]} rotation={[0, -0.4, 0]}><boxGeometry args={[24, 7.6, 14]} /><meshStandardMaterial color={accentColor} roughness={0.95} /></mesh>
-          <mesh position={[0, 2.5, -118]}><sphereGeometry args={[26, 14, 10]} scale={[1.6, 0.25, 0.9]} /><meshStandardMaterial color="#d4a373" roughness={0.96} /></mesh>
-        </>
-      )}
-      {isTeaHills && (
-        <>
-          <mesh position={[-75, 2.2, -70]}><cylinderGeometry args={[22, 26, 4.4, 16]} /><meshStandardMaterial color={accentColor} roughness={0.95} /></mesh>
-          <mesh position={[78, 2.6, -78]}><cylinderGeometry args={[20, 25, 5.2, 16]} /><meshStandardMaterial color={accentColor} roughness={0.95} /></mesh>
-          <mesh position={[0, 3.2, -115]}><cylinderGeometry args={[28, 34, 6.4, 16]} /><meshStandardMaterial color="#15803d" roughness={0.95} /></mesh>
-        </>
-      )}
-      {isPlateau && (
-        <>
-          <mesh position={[-80, 4, -85]}><dodecahedronGeometry args={[14, 0]} /><meshStandardMaterial color={accentColor} roughness={0.92} /></mesh>
-          <mesh position={[85, 5, -90]}><dodecahedronGeometry args={[16, 0]} /><meshStandardMaterial color="#64748b" roughness={0.92} /></mesh>
-        </>
+      {(isDesert || isTeaHills || isPlateau) && (
+        <RegionalTerrainRelief regionId={regionId} archetype={archetype} />
       )}
 
       {/* 3 Exploration Destination Markers */}
@@ -2729,23 +2739,19 @@ function RegionalIndiaScene({
       <Phase13YAssetCluster environment="earth" zoneId={regionId} maxItems={22} />
 
       {/* Region-specific unique architecture, landmark, props & vegetation */}
-      <group position={[-34, 0, -24]}><Suspense fallback={null}><GlbModel file={worldCfg?.secondaryBuildingFile ?? "ec4_villa.glb"} scale={1} /></Suspense></group>
-      <group position={[36, 0, -28]}><Suspense fallback={null}><GlbModel file={worldCfg?.tertiaryBuildingFile ?? "ec4_shopping_center.glb"} scale={1} /></Suspense></group>
-      <group position={[28, 0, 24]}><Suspense fallback={null}><GlbModel file={worldCfg?.accentPropFile ?? "ec2_coffee_shop.glb"} scale={1} /></Suspense></group>
-      <group position={[-32, 0, 26]}><Suspense fallback={null}><GlbModel file={regionId === "dl" ? "ec5_museum.glb" : (worldCfg?.landmarkFile ?? "ec5_clock_tower.glb")} scale={1} /></Suspense></group>
-      {regionId === "dl" ? (
-        <DelhiIndiaGateMonument position={[0, 0, -68]} />
-      ) : (
-        <group position={[0, 0, -68]}><Suspense fallback={null}><GlbModel file={worldCfg?.landmarkFile ?? "ec_fountain.glb"} scale={1} /></Suspense></group>
-      )}
+      <group position={[-34, 0, -24]}><Suspense fallback={null}><GlbModel file={worldCfg?.secondaryBuildingFile ?? "ec4_villa.glb"} scale={1} autoFitMaxDim={16} groundToZero /></Suspense></group>
+      <group position={[36, 0, -28]}><Suspense fallback={null}><GlbModel file={worldCfg?.tertiaryBuildingFile ?? "ec4_shopping_center.glb"} scale={1} autoFitMaxDim={16} groundToZero /></Suspense></group>
+      <group position={[28, 0, 24]}><Suspense fallback={null}><GlbModel file={worldCfg?.accentPropFile ?? "ec2_coffee_shop.glb"} scale={1} autoFitMaxDim={6.5} groundToZero /></Suspense></group>
+      <group position={[-32, 0, 26]}><Suspense fallback={null}><GlbModel file="ec5_museum.glb" scale={1} autoFitMaxDim={15} groundToZero /></Suspense></group>
+      <RegionalLandmark regionId={regionId} position={[0, 0, -68]} />
       <MovingTrafficCar id="reg_taxi" file="ec3_taxi.glb" axis="z" laneCoord={-4.0} startPos={-60} dir={1} minBound={-120} maxBound={120} maxSpeed={10} intersections={[]} />
       <MovingTrafficCar id="reg_bus" file="ec2_city_bus.glb" axis="x" laneCoord={3.8} startPos={40} dir={-1} minBound={-120} maxBound={120} maxSpeed={9} intersections={[]} />
       {[[-14, -14], [14, -14], [-14, 14], [14, 14], [-48, -44], [48, -44], [-58, 12], [58, -12]].map(([x, z], i) => (
-        <group key={`rt_${i}`} position={[x, 0, z]}>
+        <SwayingTreeGroup key={`rt_${i}`} position={[x, 0, z]} seed={regionSeed + i * 17} rotationY={(i * 1.17) % (Math.PI * 2)}>
           <Suspense fallback={null}>
-            <GlbModel file={worldCfg?.vegetationFile ?? "ec_palm_tree.glb"} scale={1} />
+            <GlbModel file={worldCfg?.vegetationFile ?? "ec_palm_tree.glb"} scale={1} autoFitMaxDim={9.5} groundToZero />
           </Suspense>
-        </group>
+        </SwayingTreeGroup>
       ))}
     </group>
   );

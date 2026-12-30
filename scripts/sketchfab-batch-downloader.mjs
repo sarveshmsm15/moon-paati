@@ -46,28 +46,13 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-function readEnvToken() {
-  if (process.env.SKETCHFAB_API_TOKEN) return process.env.SKETCHFAB_API_TOKEN;
-  try {
-    const envPath = path.join(ROOT, "apps/web/.env");
-    if (!fs.existsSync(envPath)) return "";
-    const line = fs.readFileSync(envPath, "utf8").split(/\r?\n/).find((l) => l.startsWith("SKETCHFAB_API_TOKEN="));
-    if (!line) return "";
-    return line.slice("SKETCHFAB_API_TOKEN=".length).trim().replace(/^["']|["']$/g, "");
-  } catch {
-    return "";
-  }
-}
-
 async function fetchDownloadUrl(uid, token) {
   const res = await fetch(`https://api.sketchfab.com/v3/models/${uid}/download`, {
     headers: { Authorization: `Token ${token}` },
   });
   if (res.status === 429) {
-    const retryAfter = Number(res.headers.get("retry-after") || 0);
     const err = new Error("RATE_LIMITED");
     err.code = 429;
-    err.retryAfter = Number.isFinite(retryAfter) ? retryAfter : 0;
     throw err;
   }
   if (!res.ok) {
@@ -78,20 +63,13 @@ async function fetchDownloadUrl(uid, token) {
 }
 
 async function downloadWithRetry(entry, token) {
-  const outPath = path.join(OUT_DIR, `${entry.assetId}.glb`);
-  if (fs.existsSync(outPath)) {
-    const stat = fs.statSync(outPath);
-    if (stat.size >= 12) {
-      return { ok: true, status: "downloaded", bytes: stat.size, outPath, skippedExisting: true };
-    }
-  }
   let attempt = 0;
-  while (attempt < 2) {
+  while (attempt < 3) {
     attempt++;
     try {
       const free = getFreeBytes();
       if (free < MIN_FREE_BYTES) {
-        return { ok: false, status: "skipped_low_disk", reason: `Free disk ${(free / 1e6).toFixed(0)}MB < 5GB` };
+        return { ok: false, status: "skipped_low_disk", reason: `Free disk ${(free / 1e6).toFixed(0)}MB < 500MB` };
       }
       const url = await fetchDownloadUrl(entry.sketchfabUid, token);
       if (!url) {
@@ -106,15 +84,11 @@ async function downloadWithRetry(entry, token) {
         return { ok: false, status: "failed", reason: "Downloaded payload is not a valid binary GLB" };
       }
       fs.mkdirSync(OUT_DIR, { recursive: true });
-      const tmpPath = `${outPath}.tmp`;
-      fs.writeFileSync(tmpPath, buf);
-      fs.renameSync(tmpPath, outPath);
+      const outPath = path.join(OUT_DIR, `${entry.assetId}.glb`);
+      fs.writeFileSync(outPath, buf);
       return { ok: true, status: "downloaded", bytes: buf.length, outPath };
     } catch (err) {
-      if (err.code === 429) {
-        return { ok: false, status: "failed", reason: "RATE_LIMITED", rateLimited: true, retryAfter: err.retryAfter || 0 };
-      }
-      if (attempt >= 2) {
+      if (attempt >= 3) {
         return { ok: false, status: "failed", reason: String(err.message || err) };
       }
       await sleep(1000 * 2 ** attempt);
@@ -141,7 +115,7 @@ async function main() {
   }
 
   const freeBytes = getFreeBytes();
-  const token = readEnvToken();
+  const token = process.env.SKETCHFAB_API_TOKEN || "";
   const pending = entries.filter(
     (e) =>
       e.sketchfabUid &&
@@ -173,36 +147,23 @@ async function main() {
   }
 
   let idx = 0;
-  let consecutive429 = 0;
-  let stoppedForRateLimit = false;
   async function worker() {
-    while (idx < pending.length && !stoppedForRateLimit) {
+    while (idx < pending.length) {
       const current = pending[idx++];
       const res = await downloadWithRetry(current, token);
       current.downloadStatus = res.status;
       if (res.ok) {
-        consecutive429 = 0;
         current.extractedBytes = res.bytes;
-        delete current.lastError;
       } else {
         current.lastError = res.reason;
-        if (res.rateLimited) {
-          consecutive429++;
-          if (consecutive429 >= 3) {
-            stoppedForRateLimit = true;
-            console.log(`Paused gracefully after 3 consecutive HTTP 429 rate-limit responses (Retry-After: ${res.retryAfter}s).`);
-          }
-        } else {
-          consecutive429 = 0;
-        }
       }
       fs.writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2));
-      console.log(`[${idx}/${pending.length}] ${current.assetId} -> ${res.status}${res.reason ? ` (${res.reason})` : ""}`);
+      console.log(`[${idx}/${pending.length}] ${current.assetId} -> ${res.status}`);
     }
   }
 
   await Promise.all(Array.from({ length: concurrency }, () => worker()));
-  console.log(stoppedForRateLimit ? "Batch paused due to HTTP 429 rate limit." : "Batch run finished.");
+  console.log("Batch run finished.");
 }
 
 main().catch((err) => {

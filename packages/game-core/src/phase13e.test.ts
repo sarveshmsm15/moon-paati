@@ -99,7 +99,7 @@ describe("Phase 13E — Pedestrians, Traffic & City Bus Route", () => {
 
   it("stops the Anna Salai bus smoothly at designated bus stops", () => {
     const stopZ = ANNA_SALAI_BUS_STOPS[1].z;
-    let bus = { z: stopZ + 0.5, speed: 9.0, dir: -1 as const, dwellTimer: 0, currentStopName: null as string | null };
+    let bus: ReturnType<typeof stepBusRoute> = { z: stopZ + 0.5, speed: 9.0, dir: -1, dwellTimer: 0, currentStopName: null };
     bus = stepBusRoute(bus, 0.05, 9.2);
     bus = stepBusRoute(bus, 0.05, 9.2);
     expect(bus.dwellTimer).toBeGreaterThan(0);

@@ -3368,7 +3368,7 @@
       "assetId": "sf_houses_shops_village_018",
       "environment": "earth",
       "zoneId": "hr",
-      "runtimeUrl": "/models/promoted/sf_houses_shops_village_018.glb",
+      "runtimeUrl": "/models/optimized/sf_houses_shops_village_018_warm.glb",
       "semanticType": "structure",
       "dimsGltf": [
         22085.467,
@@ -6618,7 +6618,7 @@
       "assetId": "sf_t_trees_plants_0672",
       "environment": "earth",
       "zoneId": "ml",
-      "runtimeUrl": "/models/promoted/sf_t_trees_plants_0672.glb",
+      "runtimeUrl": "/models/optimized/sf_t_trees_plants_0672_clean.glb",
       "semanticType": "flora",
       "dimsGltf": [
         8,

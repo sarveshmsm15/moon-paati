@@ -45,8 +45,14 @@ function evictUnusedModelsIfNeeded() {
   }
 }
 
+const CLEAN_MODEL_OVERRIDES: Record<string, string> = {
+  "promoted/sf_t_trees_plants_0672.glb": "optimized/sf_t_trees_plants_0672_clean.glb",
+  "promoted/sf_houses_shops_village_018.glb": "optimized/sf_houses_shops_village_018_warm.glb",
+};
+
 function getModelUrl(file: string): string {
-  return getAssetPath(`/models/${file}`);
+  const resolved = CLEAN_MODEL_OVERRIDES[file] ?? file;
+  return getAssetPath(`/models/${resolved}`);
 }
 
 export class ModelErrorBoundary extends Component<
