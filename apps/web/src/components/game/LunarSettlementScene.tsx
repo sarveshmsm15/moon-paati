@@ -97,6 +97,7 @@ import { FarSpacePlanets3D } from "./FarSpacePlanets3D";
 import { MoonBaseModules3D } from "./MoonBaseModules3D";
 import { MoonExpansionBatch6_3D } from "./MoonExpansionBatch6_3D";
 import { MoonExpansionBatch7_3D } from "./MoonExpansionBatch7_3D";
+import { MoonExpansionBatch8_3D } from "./MoonExpansionBatch8_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -282,6 +283,7 @@ interface LunarSettlementSceneProps {
   onCameraZoomChange?: (zoom: number) => void;
   isCompact?: boolean;
   dustStorm?: import("@moon-paati/game-core").LunarDustStormLevel;
+  meteorShowerActive?: boolean;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -443,6 +445,7 @@ function LunarSettlementSceneInner({
   onCameraZoomChange,
   isCompact = false,
   dustStorm = "clear",
+  meteorShowerActive = false,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1101,6 +1104,8 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch6_3D />
       {/* Phases 031–035: Lunar Lava Tubes, Dust Storms, O2 Refill Stations & Radiation Zones */}
       <MoonExpansionBatch7_3D dustStorm={dustStorm} />
+      {/* Phases 036–040: Lunar Rover, Mining Rigs, Rare Crystals, Water Ice & Meteor Showers */}
+      <MoonExpansionBatch8_3D meteorShowerActive={meteorShowerActive} />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
       <DistanceCull center={[-290, 0, -280]} maxDist={230}>

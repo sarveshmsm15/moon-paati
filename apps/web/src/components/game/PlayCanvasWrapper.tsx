@@ -75,6 +75,7 @@ interface PlayCanvasWrapperProps {
   activeChallengePos?: [number, number, number] | null;
   builtBaseModules?: Record<string, number>;
   dustStorm?: LunarDustStormLevel;
+  meteorShowerActive?: boolean;
 }
 
 function AdaptiveQualityMonitor({

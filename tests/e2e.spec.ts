@@ -69,6 +69,19 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await surv.getByRole("button", { name: "Survey" }).first().click();
     await expect(surv.getByText("Surveyed ✓")).toBeVisible();
     await surv.getByRole("button", { name: "Close Lunar Survival" }).click();
+
+    // Verify Phases 036-040 Rover, Mining, Crystals & Ice modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Rover & Mine" }).click();
+    const mineModal = page.getByTestId("moon-mining-modal");
+    await expect(mineModal).toBeVisible();
+    await mineModal.getByRole("button", { name: "Mining", exact: true }).click();
+    await mineModal.getByRole("button", { name: "Mine", exact: true }).first().click();
+    await expect(mineModal.getByText("Mined ✓")).toBeVisible();
+    await mineModal.getByRole("button", { name: "Crystals & Ice" }).click();
+    await mineModal.getByRole("button", { name: "Collect" }).first().click();
+    await expect(mineModal.getByText("Collected ✓")).toBeVisible();
+    await mineModal.getByRole("button", { name: "Close Rover & Mining" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

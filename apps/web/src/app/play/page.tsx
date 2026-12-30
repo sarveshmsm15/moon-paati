@@ -33,9 +33,15 @@ import {
   stepOxygenAndRadiation,
   surveyGiantCrater,
   surveyLavaTube,
+  createInitialMoonBatch8State,
+  runMiningOperation,
+  collectRareCrystal,
+  extractWaterIce,
+  recoverMeteorImpact,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
+  type MoonBatch8State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -60,6 +66,7 @@ import { World100kModal } from "@/components/game/World100kModal";
 import { CraftAndSocialModal } from "@/components/game/CraftAndSocialModal";
 import { MoonExplorationModal } from "@/components/game/MoonExplorationModal";
 import { MoonSurvivalModal } from "@/components/game/MoonSurvivalModal";
+import { MoonMiningRoverModal } from "@/components/game/MoonMiningRoverModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -186,8 +193,10 @@ export default function PlayPage() {
   const [showCraftModal, setShowCraftModal] = useState(false);
   const [showDeepMoonModal, setShowDeepMoonModal] = useState(false);
   const [showSurvivalModal, setShowSurvivalModal] = useState(false);
+  const [showMiningRoverModal, setShowMiningRoverModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
+  const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1623,6 +1632,7 @@ export default function PlayPage() {
         activeChallengePos={activeChallenge100?.pos ?? null}
         builtBaseModules={builtBaseModules}
         dustStorm={moonBatch7.dustStorm}
+        meteorShowerActive={moonBatch8.meteorShowerActive}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -1825,6 +1835,7 @@ export default function PlayPage() {
                   { label: "Craft", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => setShowCraftModal(true) },
                   { label: "Deep Moon", color: "from-[#06b6d4] to-[#3b82f6]", onClick: () => setShowDeepMoonModal(true) },
                   { label: "O2 & Tubes", color: "from-[#f97316] to-[#eab308]", onClick: () => setShowSurvivalModal(true) },
+                  { label: "Rover & Mine", color: "from-[#f59e0b] to-[#d97706]", onClick: () => setShowMiningRoverModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -2800,6 +2811,50 @@ export default function PlayPage() {
           showToast("Gold-Foil Radiation Shield Equipped!");
         }}
         onClose={() => setShowSurvivalModal(false)}
+      />
+
+      {/* PHASES 036–040: LUNAR ROVER, MINING RIGS, RARE CRYSTALS, WATER ICE & METEORS */}
+      <MoonMiningRoverModal
+        open={showMiningRoverModal}
+        state={moonBatch8}
+        onSelectRover={(roverId) => {
+          setMoonBatch8((s) => ({ ...s, activeRoverId: roverId }));
+          showToast("Lunar Rover Deployed!");
+        }}
+        onToggleHeadlights={() => setMoonBatch8((s) => ({ ...s, headlightsOn: !s.headlightsOn }))}
+        onRunMining={(siteId) => {
+          const res = runMiningOperation(moonBatch8, siteId);
+          if (res.ok && res.site) {
+            setMoonBatch8(res.next);
+            showToast(`Mined ${res.site.yieldUnits}u ${res.site.oreType}`);
+          }
+        }}
+        onCollectCrystal={(crystalId) => {
+          const res = collectRareCrystal(moonBatch8, crystalId);
+          if (res.ok && res.crystal) {
+            setMoonBatch8(res.next);
+            showToast(`Collected ${res.crystal.name} (+${res.crystal.scienceValue} Science)`);
+          }
+        }}
+        onExtractIce={(iceId) => {
+          const res = extractWaterIce(moonBatch8, iceId);
+          if (res.ok && res.deposit) {
+            setMoonBatch8(res.next);
+            showToast(`Extracted ${res.deposit.litersYield}L Water Ice!`);
+          }
+        }}
+        onToggleMeteorShower={() =>
+          setMoonBatch8((s) => {
+            const next = !s.meteorShowerActive;
+            showToast(next ? "Meteor Shower Active!" : "Meteor Shower Paused");
+            return { ...s, meteorShowerActive: next };
+          })
+        }
+        onRecoverMeteorImpact={() => {
+          setMoonBatch8((s) => recoverMeteorImpact(s));
+          showToast("Recovered Meteor Chondrite (+4 Ore)");
+        }}
+        onClose={() => setShowMiningRoverModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

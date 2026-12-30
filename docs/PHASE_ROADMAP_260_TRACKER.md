@@ -48,8 +48,13 @@
 | 033 | Advanced Low-Gravity Physics | VERIFIED | 0.165G lunar momentum preservation (`computeLunarMomentumVector`, `LOW_G_TUNING`) |
 | 034 | Oxygen Management | VERIFIED | 3D O2 refill airlock pylons + tank drain & emergency refill (`OXYGEN_REFILL_STATIONS`, `refillOxygenTank`) |
 | 035 | Radiation Protection | VERIFIED | 3D amber radiation hazard rings + gold-foil suit shielding (`RADIATION_ZONES`, `equipRadiationShielding`) |
+| 036 | Lunar Rover Exploration | VERIFIED | 3D PBR Wildarion Scout Mk-II rover + headlights & battery (`LUNAR_ROVER_SPECS`) |
+| 037 | Moon Mining Operations | VERIFIED | Animated 3D drill rigs + ore extraction (`MOON_MINING_SITES`, `runMiningOperation`) |
+| 038 | Rare Crystal Discoveries | VERIFIED | Clearcoat `MeshPhysicalMaterial` crystal clusters (`RARE_LUNAR_CRYSTALS`, `collectRareCrystal`) |
+| 039 | Underground Water Ice | VERIFIED | Translucent cryo-ice veins + extraction (`WATER_ICE_DEPOSITS`, `extractWaterIce`) |
+| 040 | Meteor Shower Events | VERIFIED | `InstancedMesh` falling meteor streaks + impact recovery (`recoverMeteorImpact`) |
 
-## PARTS C–K (PHASES 036–260)
+## PARTS C–K (PHASES 041–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).
