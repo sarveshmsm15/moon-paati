@@ -108,6 +108,7 @@ import { MoonExpansionBatch15_3D } from "./MoonExpansionBatch15_3D";
 import { MoonExpansionBatch16_3D } from "./MoonExpansionBatch16_3D";
 import { MoonExpansionBatch17_3D } from "./MoonExpansionBatch17_3D";
 import { MoonExpansionBatch18_3D } from "./MoonExpansionBatch18_3D";
+import { MoonExpansionBatch19_3D } from "./MoonExpansionBatch19_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -323,6 +324,8 @@ interface LunarSettlementSceneProps {
   discoveredClueCount?: number;
   recoveredAstronautIds?: string[];
   multiRegionCompletedCount?: number;
+  expeditionComplete?: boolean;
+  legendaryCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -514,6 +517,8 @@ function LunarSettlementSceneInner({
   discoveredClueCount = 0,
   recoveredAstronautIds = [],
   multiRegionCompletedCount = 0,
+  expeditionComplete = false,
+  legendaryCount = 0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1230,6 +1235,11 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch18_3D
         recoveredAstronautIds={recoveredAstronautIds}
         multiRegionCompletedCount={multiRegionCompletedCount}
+      />
+      {/* Phases 091–095: Extraction Beacon Pad & Legendary Relic Shrine */}
+      <MoonExpansionBatch19_3D
+        expeditionComplete={expeditionComplete}
+        legendaryCount={legendaryCount}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

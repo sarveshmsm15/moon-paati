@@ -105,6 +105,8 @@ interface PlayCanvasWrapperProps {
   discoveredClueCount?: number;
   recoveredAstronautIds?: string[];
   multiRegionCompletedCount?: number;
+  expeditionComplete?: boolean;
+  legendaryCount?: number;
 }
 
 function AdaptiveQualityMonitor({

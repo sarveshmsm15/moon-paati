@@ -201,6 +201,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await arcModal.getByRole("button", { name: "Dispatch", exact: true }).first().click();
     await expect(arcModal.getByText("Completed ✓")).toBeVisible();
     await arcModal.getByRole("button", { name: "Close Campaign Arcs" }).click();
+
+    // Verify Phases 091-095 Expedition, Difficulty, Legendary & Trust modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Trust & Exp" }).click();
+    const expTrustModal = page.getByTestId("moon-expedition-trust-modal");
+    await expect(expTrustModal).toBeVisible();
+    await expTrustModal.getByRole("button", { name: "Complete Stage", exact: true }).click();
+    await expect(expTrustModal.getByText("Equipment Selection")).toBeVisible();
+    await expTrustModal.getByRole("button", { name: "Crew Trust", exact: true }).click();
+    await expTrustModal.getByRole("button", { name: "Bond (+10)" }).first().click();
+    await expect(expTrustModal.getByText("75/100")).toBeVisible();
+    await expTrustModal.getByRole("button", { name: "Close Expedition & Trust" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

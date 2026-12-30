@@ -103,8 +103,13 @@
 | 088 | Ancient Alien Investigation | VERIFIED | Monolith/glyph/astrolabe story synthesis (`ANCIENT_INVESTIGATION_ARCS`, `synthesizeAlienArc`) |
 | 089 | Time-Sensitive Missions | VERIFIED | Optional zero-penalty timed sprints (`TIMED_OPTIONAL_CHALLENGES`, `completeTimedChallenge`) |
 | 090 | Multi-Region Campaigns | VERIFIED | Multi-State Indian corridor campaigns + 3D Orbital Relay Arch (`MULTI_REGION_CAMPAIGNS`, `completeMultiRegionCampaign`) |
+| 091 | Expedition Campaigns | VERIFIED | 6-stage Preparation-to-Extraction campaign + 3D Extraction Beacon Pad (`EXPEDITION_CAMPAIGN_STAGES`, `advanceExpeditionCampaign`) |
+| 092 | Mission Difficulty System | VERIFIED | Balanced AI/O2 difficulty tiers without HP sponge (`MISSION_DIFFICULTY_PROFILES`, `setMissionDifficulty`) |
+| 093 | Legendary Optional Missions | VERIFIED | Legendary optional missions + 3D Relic Shrine (`LEGENDARY_OPTIONAL_MISSIONS`, `completeLegendaryMission`) |
+| 094 | Mission Outcome Variations | VERIFIED | Decision/evidence-driven mission outcome variants (`MISSION_OUTCOME_VARIANTS`, `resolveMissionOutcome`) |
+| 095 | Character Trust Progression | VERIFIED | Crew trust progression for Dr. Mitu, Gautham & LOSH (`boostCharacterTrust`) |
 
-## PARTS D–K (PHASES 091–260)
+## PARTS D–K (PHASES 096–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).
