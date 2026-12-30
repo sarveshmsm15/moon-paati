@@ -123,6 +123,9 @@ import {
   ENV_VOICE_REACTIONS,
   createInitialMoonBatch24State,
   completeFriendshipMission,
+  createInitialMoonBatch25State,
+  queryOptionalAiNpc,
+  resolveDialoguePlayback,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -143,6 +146,7 @@ import {
   type MoonBatch22State,
   type MoonBatch23State,
   type MoonBatch24State,
+  type MoonBatch25State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -184,6 +188,7 @@ import { MoonVoiceCommsModal } from "@/components/game/MoonVoiceCommsModal";
 import { MoonLocalizationAudioModal } from "@/components/game/MoonLocalizationAudioModal";
 import { MoonRadioRoutinesModal } from "@/components/game/MoonRadioRoutinesModal";
 import { MoonCompanionBondModal } from "@/components/game/MoonCompanionBondModal";
+import { MoonAiAssistantModal } from "@/components/game/MoonAiAssistantModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -327,6 +332,7 @@ export default function PlayPage() {
   const [showLocalizationModal, setShowLocalizationModal] = useState(false);
   const [showRadioRoutinesModal, setShowRadioRoutinesModal] = useState(false);
   const [showCompanionBondModal, setShowCompanionBondModal] = useState(false);
+  const [showAiAssistantModal, setShowAiAssistantModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -346,6 +352,7 @@ export default function PlayPage() {
   const [moonBatch22, setMoonBatch22] = useState<MoonBatch22State>(() => createInitialMoonBatch22State());
   const [moonBatch23, setMoonBatch23] = useState<MoonBatch23State>(() => createInitialMoonBatch23State());
   const [moonBatch24, setMoonBatch24] = useState<MoonBatch24State>(() => createInitialMoonBatch24State());
+  const [moonBatch25, setMoonBatch25] = useState<MoonBatch25State>(() => createInitialMoonBatch25State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1819,6 +1826,7 @@ export default function PlayPage() {
         exertionLevel={moonBatch22.exertionLevel}
         activeBroadcastId={moonBatch23.activeBroadcastId}
         activeCompanionId={moonBatch24.activeCompanionId}
+        lastAlienAudioId={moonBatch25.lastAlienAudioId}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2038,6 +2046,7 @@ export default function PlayPage() {
                   { label: "Subtitles & Lang", color: "from-[#14b8a6] to-[#0f766e]", onClick: () => setShowLocalizationModal(true) },
                   { label: "Radio & NPC", color: "from-[#f59e0b] to-[#d97706]", onClick: () => setShowRadioRoutinesModal(true) },
                   { label: "Companions", color: "from-[#a78bfa] to-[#7c3aed]", onClick: () => setShowCompanionBondModal(true) },
+                  { label: "AI & Audio DB", color: "from-[#c084fc] to-[#9333ea]", onClick: () => setShowAiAssistantModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3662,6 +3671,36 @@ export default function PlayPage() {
           }
         }}
         onClose={() => setShowCompanionBondModal(false)}
+      />
+
+      {/* PHASES 121–125: ALIEN AUDIO, VEHICLE VOICE, AI NPC, ASSISTANT & DIALOGUE DB */}
+      <MoonAiAssistantModal
+        open={showAiAssistantModal}
+        state={moonBatch25}
+        onPlayAlienAudio={(id) => {
+          setMoonBatch25((s) => ({ ...s, lastAlienAudioId: id }));
+          showToast("Emitted Alien Harmonic Audio Pattern");
+        }}
+        onPlayVehicleAlert={(id) => {
+          setMoonBatch25((s) => ({ ...s, lastVehicleAlertId: id }));
+          showToast("Vehicle Cockpit Voice Alert Dispatched");
+        }}
+        onQueryAiNpc={(topic) => {
+          setMoonBatch25((s) => queryOptionalAiNpc(s, topic));
+          showToast(`Queried Optional AI Archivist (${topic})`);
+        }}
+        onSelectAssistantTip={(id) => {
+          setMoonBatch25((s) => ({ ...s, activeAssistantTipId: id }));
+          showToast("Mission Assistant Tip Updated");
+        }}
+        onResolveDbRecord={(id) => {
+          const res = resolveDialoguePlayback(moonBatch25, id);
+          if (res.ok) {
+            setMoonBatch25(res.next);
+            showToast(`DB Playback: "${res.text}"`);
+          }
+        }}
+        onClose={() => setShowAiAssistantModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

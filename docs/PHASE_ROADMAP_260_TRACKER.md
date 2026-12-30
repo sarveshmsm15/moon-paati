@@ -133,8 +133,13 @@
 | 118 | Friendship Missions | VERIFIED | Optional crew & City School friendship stories (`FRIENDSHIP_MISSIONS`, `completeFriendshipMission`) |
 | 119 | Facial Expression System | VERIFIED | 5 expressive facial presets for conversations (`FACIAL_EXPRESSION_PRESETS`) |
 | 120 | Environmental Voice Reactions | VERIFIED | Weather/hazard/ruin environmental voice reactions (`ENV_VOICE_REACTIONS`) |
+| 121 | Alien Audio Language | VERIFIED | Distinct alien vocalisation carrier frequencies + 3D Acoustic Crystal (`ALIEN_AUDIO_PATTERNS`) |
+| 122 | Vehicle Voice System | VERIFIED | Rover nav, cockpit slope & engine/dock voice alerts (`VEHICLE_VOICE_ALERTS`) |
+| 123 | Interactive AI NPC Dialogue | VERIFIED | Canon-safe optional AI Archivist Q&A (`queryOptionalAiNpc`) |
+| 124 | Mission Assistant | VERIFIED | Non-intrusive mission/O2/component guidance (`MISSION_ASSISTANT_TIPS`) |
+| 125 | Voice and Dialogue Management | VERIFIED | Central priority/cache/fallback dialogue DB (`CENTRAL_DIALOGUE_DB`, `resolveDialoguePlayback`) |
 
-## PARTS E–K (PHASES 121–260)
+## PARTS F–K (PHASES 126–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

@@ -113,6 +113,7 @@ interface PlayCanvasWrapperProps {
   exertionLevel?: import("@moon-paati/game-core").ExertionLevel;
   activeBroadcastId?: string | null;
   activeCompanionId?: string;
+  lastAlienAudioId?: string | null;
 }
 
 function AdaptiveQualityMonitor({

@@ -265,6 +265,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await compModal.getByRole("button", { name: "Begin", exact: true }).first().click();
     await expect(compModal.getByText("Bonded ✓")).toBeVisible();
     await compModal.getByRole("button", { name: "Close Companions & Bonds" }).click();
+
+    // Verify Phases 121-125 Alien Audio, Vehicle Voice, AI NPC & Dialogue DB modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "AI & Audio DB" }).click();
+    const aiModal = page.getByTestId("moon-ai-assistant-modal");
+    await expect(aiModal).toBeVisible();
+    await aiModal.getByRole("button", { name: "Emit", exact: true }).first().click();
+    await expect(aiModal.getByText("Played ✓")).toBeVisible();
+    await aiModal.getByRole("button", { name: "Dialogue DB", exact: true }).click();
+    await aiModal.getByRole("button", { name: "Dispatch", exact: true }).first().click();
+    await expect(aiModal.getByText("DB Playbacks: 1")).toBeVisible();
+    await aiModal.getByRole("button", { name: "Close AI & Dialogue DB" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {
