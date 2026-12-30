@@ -102,6 +102,7 @@ import { MoonExpansionBatch9_3D } from "./MoonExpansionBatch9_3D";
 import { MoonExpansionBatch10_3D } from "./MoonExpansionBatch10_3D";
 import { MoonExpansionBatch11_3D } from "./MoonExpansionBatch11_3D";
 import { MoonExpansionBatch12_3D } from "./MoonExpansionBatch12_3D";
+import { MoonExpansionBatch13_3D } from "./MoonExpansionBatch13_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -301,6 +302,10 @@ interface LunarSettlementSceneProps {
   reinforcedDefenseIds?: string[];
   rescuedResearcherIds?: string[];
   invasionActive?: boolean;
+  investigatedNestIds?: string[];
+  decodedGlyphIds?: string[];
+  collectedTechIds?: string[];
+  enemyAwareness?: import("@moon-paati/game-core").EnemyAwarenessLevel;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -476,6 +481,10 @@ function LunarSettlementSceneInner({
   reinforcedDefenseIds = [],
   rescuedResearcherIds = [],
   invasionActive = false,
+  investigatedNestIds = [],
+  decodedGlyphIds = [],
+  collectedTechIds = [],
+  enemyAwareness = "Unaware",
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1160,6 +1169,13 @@ function LunarSettlementSceneInner({
         reinforcedDefenseIds={reinforcedDefenseIds}
         rescuedResearcherIds={rescuedResearcherIds}
         invasionActive={invasionActive}
+      />
+      {/* Phases 061–065: Alien Nests, Peaceful Species, Glyphs, Tech & AI Intel */}
+      <MoonExpansionBatch13_3D
+        investigatedNestIds={investigatedNestIds}
+        decodedGlyphIds={decodedGlyphIds}
+        collectedTechIds={collectedTechIds}
+        enemyAwareness={enemyAwareness}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

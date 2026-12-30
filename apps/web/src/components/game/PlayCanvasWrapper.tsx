@@ -89,6 +89,10 @@ interface PlayCanvasWrapperProps {
   reinforcedDefenseIds?: string[];
   rescuedResearcherIds?: string[];
   invasionActive?: boolean;
+  investigatedNestIds?: string[];
+  decodedGlyphIds?: string[];
+  collectedTechIds?: string[];
+  enemyAwareness?: import("@moon-paati/game-core").EnemyAwarenessLevel;
 }
 
 function AdaptiveQualityMonitor({

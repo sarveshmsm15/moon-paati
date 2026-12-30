@@ -73,8 +73,13 @@
 | 058 | Base Defence Missions | VERIFIED | Automated twin-barrel pulse turrets & shield pylons (`BASE_DEFENSE_EMPLACEMENTS`, `reinforceBaseDefense`) |
 | 059 | Research Team Rescue | VERIFIED | Emergency researcher rescue pods & distress beacons (`RESEARCHER_RESCUES`, `rescueResearcher`) |
 | 060 | Temporary Alien Invasion Events | VERIFIED | Rotating crimson invasion rift + wave repel (`repelInvasionWave`) |
+| 061 | Alien Nest Investigation | VERIFIED | Organic ribbed nest domes + `MeshPhysicalMaterial` spore sacs (`ALIEN_NEST_SITES`, `investigateAlienNest`) |
+| 062 | Non-Hostile Alien Research | VERIFIED | Peaceful bioluminescent jelly floaters & grazers (`PEACEFUL_ALIEN_SPECIES`, `studyPeacefulAlien`) |
+| 063 | Alien Language Decoding | VERIFIED | Ancient basalt glyph tablets + progressive translation (`ALIEN_GLYPH_TABLETS`, `decodeAlienGlyph`) |
+| 064 | Alien Technology Collection | VERIFIED | Rotating crystalline alien artifacts + suit upgrades (`ALIEN_TECH_ARTIFACTS`, `collectAlienTech`) |
+| 065 | Enemy Intelligence System | VERIFIED | 4-state tactical AI awareness telemetry (`ENEMY_AWARENESS_LEVELS`, `setEnemyAwareness`) |
 
-## PARTS C–K (PHASES 061–260)
+## PARTS C–K (PHASES 066–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

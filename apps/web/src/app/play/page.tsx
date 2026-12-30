@@ -62,6 +62,12 @@ import {
   reinforceBaseDefense,
   rescueResearcher,
   repelInvasionWave,
+  createInitialMoonBatch13State,
+  investigateAlienNest,
+  studyPeacefulAlien,
+  decodeAlienGlyph,
+  collectAlienTech,
+  setEnemyAwareness,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -70,6 +76,7 @@ import {
   type MoonBatch10State,
   type MoonBatch11State,
   type MoonBatch12State,
+  type MoonBatch13State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -99,6 +106,7 @@ import { MoonObservatoryCommsModal } from "@/components/game/MoonObservatoryComm
 import { MoonPolarBaseModal } from "@/components/game/MoonPolarBaseModal";
 import { MoonAlienCombatModal } from "@/components/game/MoonAlienCombatModal";
 import { MoonDefenseRescueModal } from "@/components/game/MoonDefenseRescueModal";
+import { MoonXenobiologyModal } from "@/components/game/MoonXenobiologyModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -230,6 +238,7 @@ export default function PlayPage() {
   const [showPolarBaseModal, setShowPolarBaseModal] = useState(false);
   const [showAlienCombatModal, setShowAlienCombatModal] = useState(false);
   const [showDefenseModal, setShowDefenseModal] = useState(false);
+  const [showXenoModal, setShowXenoModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -237,6 +246,7 @@ export default function PlayPage() {
   const [moonBatch10, setMoonBatch10] = useState<MoonBatch10State>(() => createInitialMoonBatch10State());
   const [moonBatch11, setMoonBatch11] = useState<MoonBatch11State>(() => createInitialMoonBatch11State());
   const [moonBatch12, setMoonBatch12] = useState<MoonBatch12State>(() => createInitialMoonBatch12State());
+  const [moonBatch13, setMoonBatch13] = useState<MoonBatch13State>(() => createInitialMoonBatch13State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1686,6 +1696,10 @@ export default function PlayPage() {
         reinforcedDefenseIds={moonBatch12.reinforcedDefenseIds}
         rescuedResearcherIds={moonBatch12.rescuedResearcherIds}
         invasionActive={moonBatch12.invasionActive}
+        investigatedNestIds={moonBatch13.investigatedNestIds}
+        decodedGlyphIds={moonBatch13.decodedGlyphIds}
+        collectedTechIds={moonBatch13.collectedTechIds}
+        enemyAwareness={moonBatch13.enemyAwareness}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -1893,6 +1907,7 @@ export default function PlayPage() {
                   { label: "Polar Base", color: "from-[#14b8a6] to-[#0d9488]", onClick: () => setShowPolarBaseModal(true) },
                   { label: "Alien Ops", color: "from-[#ef4444] to-[#b91c1c]", onClick: () => setShowAlienCombatModal(true) },
                   { label: "Base Defense", color: "from-[#f59e0b] to-[#b45309]", onClick: () => setShowDefenseModal(true) },
+                  { label: "Xenobiology", color: "from-[#a855f7] to-[#7e22ce]", onClick: () => setShowXenoModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3081,6 +3096,45 @@ export default function PlayPage() {
           showToast("Invasion Wave Repelled! Sector Restored (+300 Score)");
         }}
         onClose={() => setShowDefenseModal(false)}
+      />
+
+      {/* PHASES 061–065: ALIEN NESTS, PEACEFUL SPECIES, GLYPHS, TECH & AI INTEL */}
+      <MoonXenobiologyModal
+        open={showXenoModal}
+        state={moonBatch13}
+        onInvestigateNest={(id) => {
+          const res = investigateAlienNest(moonBatch13, id);
+          if (res.ok && res.nest) {
+            setMoonBatch13(res.next);
+            showToast(`Investigated ${res.nest.name} (Sample: ${res.nest.sampleName})`);
+          }
+        }}
+        onStudyPeaceful={(id) => {
+          const res = studyPeacefulAlien(moonBatch13, id);
+          if (res.ok && res.species) {
+            setMoonBatch13(res.next);
+            showToast(`Observed ${res.species.name}`);
+          }
+        }}
+        onDecodeGlyph={(id) => {
+          const res = decodeAlienGlyph(moonBatch13, id);
+          if (res.ok && res.glyph) {
+            setMoonBatch13(res.next);
+            showToast(`Decoded ${res.glyph.symbolName}: "${res.glyph.translatedWord}"`);
+          }
+        }}
+        onCollectTech={(id) => {
+          const res = collectAlienTech(moonBatch13, id);
+          if (res.ok && res.tech) {
+            setMoonBatch13(res.next);
+            showToast(`Installed ${res.tech.name}`);
+          }
+        }}
+        onSetAwareness={(lvl) => {
+          setMoonBatch13((s) => setEnemyAwareness(s, lvl));
+          showToast(`Enemy AI State: ${lvl}`);
+        }}
+        onClose={() => setShowXenoModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

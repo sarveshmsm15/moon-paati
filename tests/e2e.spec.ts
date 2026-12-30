@@ -130,6 +130,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await defModal.getByRole("button", { name: "Extract", exact: true }).first().click();
     await expect(defModal.getByText("Rescued ✓")).toBeVisible();
     await defModal.getByRole("button", { name: "Close Base Defense" }).click();
+
+    // Verify Phases 061-065 Xenobiology, Glyphs, Tech & AI Intel modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Xenobiology" }).click();
+    const xenoModal = page.getByTestId("moon-xenobiology-modal");
+    await expect(xenoModal).toBeVisible();
+    await xenoModal.getByRole("button", { name: "Investigate", exact: true }).first().click();
+    await expect(xenoModal.getByText("Sampled ✓")).toBeVisible();
+    await xenoModal.getByRole("button", { name: "Glyphs & Tech", exact: true }).click();
+    await xenoModal.getByRole("button", { name: "Decode", exact: true }).first().click();
+    await expect(xenoModal.getByText("Decoded ✓")).toBeVisible();
+    await xenoModal.getByRole("button", { name: "Close Xenobiology" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {
