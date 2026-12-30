@@ -94,6 +94,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await obsModal.getByRole("button", { name: "Scan", exact: true }).first().click();
     await expect(obsModal.getByText("Decoded ✓")).toBeVisible();
     await obsModal.getByRole("button", { name: "Close Observatory & Comms" }).click();
+
+    // Verify Phases 046-050 Polar Base, Ecosystems, Gravity, Alien City & Expeditions modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Polar Base" }).click();
+    const polarModal = page.getByTestId("moon-polar-modal");
+    await expect(polarModal).toBeVisible();
+    await polarModal.getByRole("button", { name: "Sample", exact: true }).first().click();
+    await expect(polarModal.getByText("Studied ✓")).toBeVisible();
+    await polarModal.getByRole("button", { name: "Polar Base", exact: true }).click();
+    await polarModal.getByRole("button", { name: "Upgrade", exact: true }).first().click();
+    await expect(polarModal.getByText("Lv.2")).toBeVisible();
+    await polarModal.getByRole("button", { name: "Close Polar Base" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

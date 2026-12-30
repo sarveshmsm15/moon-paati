@@ -58,8 +58,13 @@
 | 043 | Abandoned Spacecraft | VERIFIED | Scorched wreck fuselages + distress beacons + salvage (`ABANDONED_SPACECRAFT`, `salvageAbandonedSpacecraft`) |
 | 044 | Alien Transmission Network | VERIFIED | Obsidian monolith pylons + harmonic rings (`ALIEN_TRANSMISSIONS`, `triangulateAlienSignal`) |
 | 045 | Lunar Communication Missions | VERIFIED | Steerable deep-space parabolic relay towers (`LUNAR_COMM_TOWERS`, `alignCommTower`) |
+| 046 | Fictional Lunar Ecosystems | VERIFIED | Bioluminescent lunar flora/fauna with `MeshPhysicalMaterial` spore caps (`LUNAR_ECOSYSTEM_ORGANISMS`, `studyLunarOrganism`) |
+| 047 | Experimental Gravity Chambers | VERIFIED | Geodesic gravity domes with levitating/oscillating test cores (`GRAVITY_CHAMBERS`, `solveGravityChamber`) |
+| 048 | Underground Alien Cities | VERIFIED | Stepped obsidian gateway spires + glowing geometric runes (`ALIEN_CITY_DISTRICTS`, `exploreAlienCityDistrict`) |
+| 049 | Lunar Survival Expeditions | VERIFIED | Multi-resource O2/ration/energy expedition launches (`LUNAR_EXPEDITIONS`, `launchSurvivalExpedition`) |
+| 050 | Lunar Polar Research Base | VERIFIED | Interconnected geodesic bio-dome + Helium-3 fusion core + expandable facilities (`POLAR_BASE_FACILITIES`, `upgradePolarFacility`) |
 
-## PARTS C–K (PHASES 046–260)
+## PARTS C–K (PHASES 051–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

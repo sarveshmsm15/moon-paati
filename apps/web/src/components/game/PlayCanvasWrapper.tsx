@@ -78,6 +78,8 @@ interface PlayCanvasWrapperProps {
   meteorShowerActive?: boolean;
   alignedTowerIds?: string[];
   triangulatedSignalIds?: string[];
+  facilityLevels?: Record<string, number>;
+  solvedChamberIds?: string[];
 }
 
 function AdaptiveQualityMonitor({

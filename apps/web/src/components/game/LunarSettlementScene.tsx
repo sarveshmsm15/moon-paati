@@ -99,6 +99,7 @@ import { MoonExpansionBatch6_3D } from "./MoonExpansionBatch6_3D";
 import { MoonExpansionBatch7_3D } from "./MoonExpansionBatch7_3D";
 import { MoonExpansionBatch8_3D } from "./MoonExpansionBatch8_3D";
 import { MoonExpansionBatch9_3D } from "./MoonExpansionBatch9_3D";
+import { MoonExpansionBatch10_3D } from "./MoonExpansionBatch10_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -287,6 +288,8 @@ interface LunarSettlementSceneProps {
   meteorShowerActive?: boolean;
   alignedTowerIds?: string[];
   triangulatedSignalIds?: string[];
+  facilityLevels?: Record<string, number>;
+  solvedChamberIds?: string[];
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -451,6 +454,8 @@ function LunarSettlementSceneInner({
   meteorShowerActive = false,
   alignedTowerIds = [],
   triangulatedSignalIds = [],
+  facilityLevels,
+  solvedChamberIds = [],
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1115,6 +1120,11 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch9_3D
         alignedTowerIds={alignedTowerIds}
         triangulatedSignalIds={triangulatedSignalIds}
+      />
+      {/* Phases 046–050: Lunar Ecosystems, Gravity Chambers, Alien City, Expeditions & Polar Base */}
+      <MoonExpansionBatch10_3D
+        facilityLevels={facilityLevels}
+        solvedChamberIds={solvedChamberIds}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
