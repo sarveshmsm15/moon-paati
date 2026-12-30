@@ -20,6 +20,8 @@ import {
   alignAlienStructure,
   createInitialAliens,
   createInitialMoonBatch6State,
+  createInitialMoonBatch7State,
+  equipRadiationShielding,
   exploreLunarCave,
   generateExpeditionSites,
   generateInfiniteMission,
@@ -27,9 +29,13 @@ import {
   INITIAL_HUNT_PROGRESS,
   LUNAR_100_CHALLENGES,
   recoverStationLog,
+  refillOxygenTank,
+  stepOxygenAndRadiation,
   surveyGiantCrater,
+  surveyLavaTube,
   type HuntProgressState,
   type MoonExplorationBatch6State,
+  type MoonSurvivalBatch7State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -53,6 +59,7 @@ import { IngredientHuntModal } from "@/components/game/IngredientHuntModal";
 import { World100kModal } from "@/components/game/World100kModal";
 import { CraftAndSocialModal } from "@/components/game/CraftAndSocialModal";
 import { MoonExplorationModal } from "@/components/game/MoonExplorationModal";
+import { MoonSurvivalModal } from "@/components/game/MoonSurvivalModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -178,7 +185,9 @@ export default function PlayPage() {
   const [showWorld100kModal, setShowWorld100kModal] = useState(false);
   const [showCraftModal, setShowCraftModal] = useState(false);
   const [showDeepMoonModal, setShowDeepMoonModal] = useState(false);
+  const [showSurvivalModal, setShowSurvivalModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
+  const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1613,6 +1622,7 @@ export default function PlayPage() {
         teleportTarget={teleportTarget}
         activeChallengePos={activeChallenge100?.pos ?? null}
         builtBaseModules={builtBaseModules}
+        dustStorm={moonBatch7.dustStorm}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -1814,6 +1824,7 @@ export default function PlayPage() {
                 {[
                   { label: "Craft", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => setShowCraftModal(true) },
                   { label: "Deep Moon", color: "from-[#06b6d4] to-[#3b82f6]", onClick: () => setShowDeepMoonModal(true) },
+                  { label: "O2 & Tubes", color: "from-[#f97316] to-[#eab308]", onClick: () => setShowSurvivalModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -2763,6 +2774,32 @@ export default function PlayPage() {
           showToast(`Waypoint set: ${label}`);
         }}
         onClose={() => setShowDeepMoonModal(false)}
+      />
+
+      {/* PHASES 031–035: LUNAR LAVA TUBES, DUST STORMS, O2 & RADIATION */}
+      <MoonSurvivalModal
+        open={showSurvivalModal}
+        state={moonBatch7}
+        onChangeDustStorm={(lvl) => {
+          setMoonBatch7((s) => ({ ...s, dustStorm: lvl }));
+          showToast(`Lunar Dust Storm: ${lvl.replace("_", " ")}`);
+        }}
+        onSurveyTube={(id) => {
+          const res = surveyLavaTube(moonBatch7, id);
+          if (res.ok && res.tube) {
+            setMoonBatch7(res.next);
+            showToast(`Surveyed Lava Tube: ${res.tube.name}`);
+          }
+        }}
+        onRefillO2={() => {
+          setMoonBatch7((s) => refillOxygenTank(s));
+          showToast("Suit Oxygen Tank Refilled (100%)");
+        }}
+        onEquipShield={() => {
+          setMoonBatch7((s) => equipRadiationShielding(s));
+          showToast("Gold-Foil Radiation Shield Equipped!");
+        }}
+        onClose={() => setShowSurvivalModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

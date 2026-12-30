@@ -96,6 +96,7 @@ import { LocationNameBoards3D } from "./LocationNameBoards3D";
 import { FarSpacePlanets3D } from "./FarSpacePlanets3D";
 import { MoonBaseModules3D } from "./MoonBaseModules3D";
 import { MoonExpansionBatch6_3D } from "./MoonExpansionBatch6_3D";
+import { MoonExpansionBatch7_3D } from "./MoonExpansionBatch7_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -280,6 +281,7 @@ interface LunarSettlementSceneProps {
   cameraZoom?: number;
   onCameraZoomChange?: (zoom: number) => void;
   isCompact?: boolean;
+  dustStorm?: import("@moon-paati/game-core").LunarDustStormLevel;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -440,6 +442,7 @@ function LunarSettlementSceneInner({
   cameraZoom = 7.6,
   onCameraZoomChange,
   isCompact = false,
+  dustStorm = "clear",
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1096,6 +1099,8 @@ function LunarSettlementSceneInner({
 
       {/* Phases 026–030: Lunar Biomes, Deep Caves, Giant Craters, Abandoned Stations & Buried Alien Structures */}
       <MoonExpansionBatch6_3D />
+      {/* Phases 031–035: Lunar Lava Tubes, Dust Storms, O2 Refill Stations & Radiation Zones */}
+      <MoonExpansionBatch7_3D dustStorm={dustStorm} />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
       <DistanceCull center={[-290, 0, -280]} maxDist={230}>

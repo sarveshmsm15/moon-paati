@@ -58,6 +58,17 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await moonExp.getByRole("button", { name: "Align" }).click();
     await expect(moonExp.getByText(/Ancient lunar beacon calibrated/i)).toBeVisible();
     await moonExp.getByRole("button", { name: "Close Lunar Exploration" }).click();
+
+    // Phases 031–035: Lunar Lava Tubes, Dust Storms, O2 & Radiation Shield
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "O2 & Tubes" }).click();
+    const surv = page.getByTestId("moon-survival-modal");
+    await expect(surv).toBeVisible();
+    await surv.getByRole("button", { name: "Equip Rad-Shield" }).click();
+    await expect(surv.getByText("Shielded ✓")).toBeVisible();
+    await surv.getByRole("button", { name: "Survey" }).first().click();
+    await expect(surv.getByText("Surveyed ✓")).toBeVisible();
+    await surv.getByRole("button", { name: "Close Lunar Survival" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

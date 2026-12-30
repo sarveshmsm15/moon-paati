@@ -43,8 +43,13 @@
 | 028 | Giant Lunar Craters | VERIFIED | Sculpted 3D Tycho-Prime & Copernicus ejecta rims + mineral survey (`surveyGiantCrater`) |
 | 029 | Abandoned Research Stations | VERIFIED | 3D damaged Outpost Selene-4 & Surveyor Relay Alpha domes + log recovery (`recoverStationLog`) |
 | 030 | Buried Alien Structures | VERIFIED | Iridescent PBR `MeshPhysicalMaterial` Obsidian Obelisk Vault + rune alignment (`alignAlienStructure`) |
+| 031 | Lunar Lava Tubes | VERIFIED | 3D basaltic lava-tube arches + magma thermal vents (`LUNAR_LAVA_TUBES`, `surveyLavaTube`) |
+| 032 | Lunar Dust Storms | VERIFIED | `InstancedMesh` swirling lunar dust particles + storm visibility/O2 drain presets (`LUNAR_DUST_STORM_PRESETS`) |
+| 033 | Advanced Low-Gravity Physics | VERIFIED | 0.165G lunar momentum preservation (`computeLunarMomentumVector`, `LOW_G_TUNING`) |
+| 034 | Oxygen Management | VERIFIED | 3D O2 refill airlock pylons + tank drain & emergency refill (`OXYGEN_REFILL_STATIONS`, `refillOxygenTank`) |
+| 035 | Radiation Protection | VERIFIED | 3D amber radiation hazard rings + gold-foil suit shielding (`RADIATION_ZONES`, `equipRadiationShielding`) |
 
-## PARTS C–K (PHASES 031–260)
+## PARTS C–K (PHASES 036–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

@@ -13,6 +13,7 @@ import type {
 } from "@moon-paati/shared-types";
 import type {
   ExpeditionSiteDef,
+  LunarDustStormLevel,
   OwnedPet,
   PlacedFurniture,
 } from "@moon-paati/game-core";
@@ -73,6 +74,7 @@ interface PlayCanvasWrapperProps {
   teleportTarget?: { pos: [number, number, number]; seq: number } | null;
   activeChallengePos?: [number, number, number] | null;
   builtBaseModules?: Record<string, number>;
+  dustStorm?: LunarDustStormLevel;
 }
 
 function AdaptiveQualityMonitor({
