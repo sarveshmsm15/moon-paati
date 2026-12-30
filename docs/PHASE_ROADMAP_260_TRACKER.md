@@ -198,8 +198,13 @@
 | 183 | Expedition Photography | VERIFIED | Camera zoom/exposure/grid & 3D tripod (`captureExpeditionPhoto`) |
 | 184 | Photography Gallery | VERIFIED | Personal photo gallery, favorites & management (`toggleFavoritePhoto`) |
 | 185 | Discovery Boards | VERIFIED | Location evidence pinning & 3D holographic board (`pinDiscoveryEvidence`) |
+| 186 | Shared Research Projects | VERIFIED | Offline-compatible research sample contributions (`contributeResearchProject`) |
+| 187 | Cooperative Base Construction | VERIFIED | Staged base blueprints & 3D structural truss (`buildCoopBaseStage`) |
+| 188 | Team Rescue Missions | VERIFIED | Solo-ready rescue templates with AI wingman (`completeTeamRescue`) |
+| 189 | Leaderboards | VERIFIED | Skill-only verified records without paid advantages (`leaderboardRecords`) |
+| 190 | Speedrun Challenges | VERIFIED | Fixed-start timed runs & 3D chronometer gate (`recordSpeedrunAttempt`) |
 
-## PARTS H–K (PHASES 186–260)
+## PARTS H–K (PHASES 191–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

@@ -423,6 +423,17 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await photoModal.getByRole("button", { name: "Pin", exact: true }).first().click();
     await expect(photoModal.getByText("Pinned ✓").nth(1)).toBeVisible();
     await photoModal.getByRole("button", { name: "Close Racing & Gallery", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Shared & Speed", exact: true }).click();
+    const speedModal = page.getByTestId("moon-coop-speedrun-modal");
+    await expect(speedModal).toBeVisible();
+    await speedModal.getByRole("button", { name: "Log +5", exact: true }).first().click();
+    await speedModal.getByRole("button", { name: "Co-op Build", exact: true }).click();
+    await speedModal.getByRole("button", { name: "Build Stage", exact: true }).first().click();
+    await speedModal.getByRole("button", { name: "Speedrun", exact: true }).click();
+    await speedModal.getByRole("button", { name: "Log Run", exact: true }).first().click();
+    await speedModal.getByRole("button", { name: "Close Shared Ops & Speedrun", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

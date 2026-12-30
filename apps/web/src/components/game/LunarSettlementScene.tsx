@@ -127,6 +127,7 @@ import { MoonExpansionBatch34_3D } from "./MoonExpansionBatch34_3D";
 import { MoonExpansionBatch35_3D } from "./MoonExpansionBatch35_3D";
 import { MoonExpansionBatch36_3D } from "./MoonExpansionBatch36_3D";
 import { MoonExpansionBatch37_3D } from "./MoonExpansionBatch37_3D";
+import { MoonExpansionBatch38_3D } from "./MoonExpansionBatch38_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -381,6 +382,8 @@ interface LunarSettlementSceneProps {
   roverRacesRecorded?: number;
   photoCount?: number;
   pinnedEvidenceCount?: number;
+  coopBuildStagesTotal?: number;
+  speedrunClearedCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -611,6 +614,8 @@ function LunarSettlementSceneInner({
   roverRacesRecorded = 0,
   photoCount = 1,
   pinnedEvidenceCount = 1,
+  coopBuildStagesTotal = 1,
+  speedrunClearedCount = 0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1397,6 +1402,11 @@ function LunarSettlementSceneInner({
         roverRacesRecorded={roverRacesRecorded}
         photoCount={photoCount}
         pinnedEvidenceCount={pinnedEvidenceCount}
+      />
+      {/* Phases 186–190: Cooperative Base Truss & Speedrun Chronometer Gate */}
+      <MoonExpansionBatch38_3D
+        coopBuildStagesTotal={coopBuildStagesTotal}
+        speedrunClearedCount={speedrunClearedCount}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

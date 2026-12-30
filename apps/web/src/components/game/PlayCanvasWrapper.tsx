@@ -144,6 +144,8 @@ interface PlayCanvasWrapperProps {
   roverRacesRecorded?: number;
   photoCount?: number;
   pinnedEvidenceCount?: number;
+  coopBuildStagesTotal?: number;
+  speedrunClearedCount?: number;
 }
 
 function AdaptiveQualityMonitor({
