@@ -118,8 +118,13 @@
 | 103 | Gautham Voice System | VERIFIED | Gautham operations/scheduling voice identity (`VOICE_IDENTITY_PROFILES.gautham`) |
 | 104 | LOSH Voice System | VERIFIED | LOSH Starlight voice identity & story cues (`VOICE_IDENTITY_PROFILES.losh`) |
 | 105 | NPC Voice Library | VERIFIED | Reusable NPC voice library + 3D Acoustic Comms Beacon (`NPC_VOICE_LIBRARY`) |
+| 106 | Regional Language Support | VERIFIED | English, Tamil (`ta`) & Hindi (`hi`) dialogue localisation (`LOCALIZED_DIALOGUE_BANK`, `getLocalizedText`) |
+| 107 | Subtitle System | VERIFIED | Synchronised subtitles with speaker names & accessibility presets (`Standard`, `Large`, `High Contrast`) |
+| 108 | Dialogue Lip Sync | VERIFIED | Procedural viseme cadence + 3D lip-sync indicator (`computeLipSyncWeight`) |
+| 109 | Contextual Rex Reactions | VERIFIED | Cooldown-guarded reactions for Danger, Discovery, Dust Storm & Progress (`triggerContextualReaction`) |
+| 110 | Breathing and Effort Audio | VERIFIED | Exertion-responsive spacesuit respiration telemetry (`Resting`, `Jogging`, `Low-O2 Exertion`) |
 
-## PARTS E–K (PHASES 106–260)
+## PARTS E–K (PHASES 111–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

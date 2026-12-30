@@ -114,6 +114,8 @@ import {
   createInitialMoonBatch21State,
   triggerVoiceCue,
   toggleVoiceMute,
+  createInitialMoonBatch22State,
+  triggerContextualReaction,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -131,6 +133,7 @@ import {
   type MoonBatch19State,
   type MoonBatch20State,
   type MoonBatch21State,
+  type MoonBatch22State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -169,6 +172,7 @@ import { MoonOperationsArcModal } from "@/components/game/MoonOperationsArcModal
 import { MoonExpeditionTrustModal } from "@/components/game/MoonExpeditionTrustModal";
 import { MoonEndgameArchiveModal } from "@/components/game/MoonEndgameArchiveModal";
 import { MoonVoiceCommsModal } from "@/components/game/MoonVoiceCommsModal";
+import { MoonLocalizationAudioModal } from "@/components/game/MoonLocalizationAudioModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -309,6 +313,7 @@ export default function PlayPage() {
   const [showExpTrustModal, setShowExpTrustModal] = useState(false);
   const [showEndgameModal, setShowEndgameModal] = useState(false);
   const [showVoiceCommsModal, setShowVoiceCommsModal] = useState(false);
+  const [showLocalizationModal, setShowLocalizationModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -325,6 +330,7 @@ export default function PlayPage() {
   const [moonBatch19, setMoonBatch19] = useState<MoonBatch19State>(() => createInitialMoonBatch19State());
   const [moonBatch20, setMoonBatch20] = useState<MoonBatch20State>(() => createInitialMoonBatch20State());
   const [moonBatch21, setMoonBatch21] = useState<MoonBatch21State>(() => createInitialMoonBatch21State());
+  const [moonBatch22, setMoonBatch22] = useState<MoonBatch22State>(() => createInitialMoonBatch22State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1794,6 +1800,8 @@ export default function PlayPage() {
         legendaryCount={moonBatch19.completedLegendaryIds.length}
         postCampaignCount={moonBatch20.completedPostCampaignIds.length}
         activeSpeakerId={moonBatch21.activeSpeakerId}
+        lipSyncActive={moonBatch22.lipSyncActive}
+        exertionLevel={moonBatch22.exertionLevel}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2010,6 +2018,7 @@ export default function PlayPage() {
                   { label: "Trust & Exp", color: "from-[#eab308] to-[#ca8a04]", onClick: () => setShowExpTrustModal(true) },
                   { label: "Post-Story", color: "from-[#38bdf8] to-[#6366f1]", onClick: () => setShowEndgameModal(true) },
                   { label: "Voice Comms", color: "from-[#06b6d4] to-[#0284c7]", onClick: () => setShowVoiceCommsModal(true) },
+                  { label: "Subtitles & Lang", color: "from-[#14b8a6] to-[#0f766e]", onClick: () => setShowLocalizationModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3542,6 +3551,33 @@ export default function PlayPage() {
         }}
         onToggleMute={() => setMoonBatch21((s) => toggleVoiceMute(s))}
         onClose={() => setShowVoiceCommsModal(false)}
+      />
+
+      {/* PHASES 106–110: REGIONAL LANGUAGE, SUBTITLES, LIP SYNC, REACTIONS & SUIT BREATHING */}
+      <MoonLocalizationAudioModal
+        open={showLocalizationModal}
+        state={moonBatch22}
+        onChangeLanguage={(lang) => {
+          setMoonBatch22((s) => ({ ...s, language: lang }));
+          showToast(`Dialogue Language: ${lang.toUpperCase()}`);
+        }}
+        onToggleSubtitles={() => setMoonBatch22((s) => ({ ...s, subtitlesEnabled: !s.subtitlesEnabled }))}
+        onChangeSubtitleSize={(sz) => setMoonBatch22((s) => ({ ...s, subtitleSize: sz }))}
+        onToggleLipSync={() => setMoonBatch22((s) => ({ ...s, lipSyncActive: !s.lipSyncActive }))}
+        onTriggerReaction={(tr) => {
+          const res = triggerContextualReaction(moonBatch22, tr);
+          if (res.ok && res.reaction) {
+            setMoonBatch22(res.next);
+            showToast(`Rex (${res.reaction.trigger}): "${res.reaction.line}"`);
+          } else {
+            showToast("Reaction on cooldown to avoid repetition.");
+          }
+        }}
+        onChangeExertion={(lvl) => {
+          setMoonBatch22((s) => ({ ...s, exertionLevel: lvl }));
+          showToast(`Spacesuit Respiration: ${lvl}`);
+        }}
+        onClose={() => setShowLocalizationModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

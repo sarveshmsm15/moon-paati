@@ -109,6 +109,8 @@ interface PlayCanvasWrapperProps {
   legendaryCount?: number;
   postCampaignCount?: number;
   activeSpeakerId?: "rex" | "mitu" | "gautham" | "losh" | "npc" | null;
+  lipSyncActive?: boolean;
+  exertionLevel?: import("@moon-paati/game-core").ExertionLevel;
 }
 
 function AdaptiveQualityMonitor({

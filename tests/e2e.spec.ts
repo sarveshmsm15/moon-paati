@@ -235,6 +235,15 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await voiceModal.getByRole("button", { name: "Speak", exact: true }).first().click();
     await expect(voiceModal.getByText("Replay ✓")).toBeVisible();
     await voiceModal.getByRole("button", { name: "Close Voice Comms" }).click();
+
+    // Verify Phases 106-110 Regional Language, Subtitles & Suit Audio modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Subtitles & Lang" }).click();
+    const locModal = page.getByTestId("moon-localization-modal");
+    await expect(locModal).toBeVisible();
+    await locModal.getByRole("button", { name: /Tamil/i }).click();
+    await expect(locModal.getByText("Lang: TA")).toBeVisible();
+    await locModal.getByRole("button", { name: "Close Subtitles & Audio" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {
