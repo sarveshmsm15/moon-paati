@@ -158,8 +158,13 @@
 | 143 | Space Navigation | VERIFIED | Celestial destination routing & hazard telemetry (`CELESTIAL_DESTINATIONS`) |
 | 144 | Fuel and Energy Management | VERIFIED | Balanced propellant/energy core refuel & recharge (`refuelAndRecharge`) |
 | 145 | Vehicle Damage and Repair | VERIFIED | Hull integrity status & 3D pad repair indicator (`repairVehicleHull`) |
+| 146 | Vehicle Customisation | VERIFIED | Clearcoat livery presets, underglow & 3D customisation bay (`VEHICLE_PAINT_PRESETS`) |
+| 147 | Vehicle Garages | VERIFIED | Garage upgrade bay & installation state (`installGarageUpgrade`) |
+| 148 | Earth Racing | VERIFIED | Marina Coastal Grand Prix time-trial checkpoint completion (`completeRacingEvent`) |
+| 149 | Lunar Rover Competitions | VERIFIED | Shackleton Crater Time Trial & 3D slalom gates (`completeRacingEvent`) |
+| 150 | Space Rescue Transportation | VERIFIED | Orbital & Polar rescue evacuations (`completeSpaceRescueOp`) |
 
-## PARTS F–K (PHASES 146–260)
+## PARTS G–K (PHASES 151–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

@@ -119,6 +119,7 @@ import { MoonExpansionBatch26_3D } from "./MoonExpansionBatch26_3D";
 import { MoonExpansionBatch27_3D } from "./MoonExpansionBatch27_3D";
 import { MoonExpansionBatch28_3D } from "./MoonExpansionBatch28_3D";
 import { MoonExpansionBatch29_3D } from "./MoonExpansionBatch29_3D";
+import { MoonExpansionBatch30_3D } from "./MoonExpansionBatch30_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -349,6 +350,8 @@ interface LunarSettlementSceneProps {
   personalInFlight?: boolean;
   hullIntegrityPct?: number;
   flightStageIndex?: number;
+  paintHex?: string;
+  underglowHex?: string;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -555,6 +558,8 @@ function LunarSettlementSceneInner({
   personalInFlight = false,
   hullIntegrityPct = 78,
   flightStageIndex = 0,
+  paintHex = "#38bdf8",
+  underglowHex = "#22d3ee",
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1297,6 +1302,8 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch28_3D droneDeployed={droneDeployed} personalInFlight={personalInFlight} />
       {/* Phases 141–145: Cockpit Telemetry & Launch Pad Ring */}
       <MoonExpansionBatch29_3D hullIntegrityPct={hullIntegrityPct} flightStageIndex={flightStageIndex} />
+      {/* Phases 146–150: Garage Customisation Bay & Slalom Gates */}
+      <MoonExpansionBatch30_3D paintHex={paintHex} underglowHex={underglowHex} />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
       <DistanceCull center={[-290, 0, -280]} maxDist={230}>

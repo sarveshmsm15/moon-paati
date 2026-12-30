@@ -145,6 +145,10 @@ import {
   advanceFlightSequence,
   refuelAndRecharge,
   repairVehicleHull,
+  createInitialMoonBatch30State,
+  installGarageUpgrade,
+  completeRacingEvent,
+  completeSpaceRescueOp,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -170,6 +174,7 @@ import {
   type MoonBatch27State,
   type MoonBatch28State,
   type MoonBatch29State,
+  type MoonBatch30State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -216,6 +221,7 @@ import { MoonVehiclesTransitModal } from "@/components/game/MoonVehiclesTransitM
 import { MoonSpecialVehiclesModal } from "@/components/game/MoonSpecialVehiclesModal";
 import { MoonSpacecraftModal } from "@/components/game/MoonSpacecraftModal";
 import { MoonCockpitFlightModal } from "@/components/game/MoonCockpitFlightModal";
+import { MoonGarageRacingModal } from "@/components/game/MoonGarageRacingModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -364,6 +370,7 @@ export default function PlayPage() {
   const [showSpecialVehiclesModal, setShowSpecialVehiclesModal] = useState(false);
   const [showSpacecraftModal, setShowSpacecraftModal] = useState(false);
   const [showCockpitFlightModal, setShowCockpitFlightModal] = useState(false);
+  const [showGarageModal, setShowGarageModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -388,6 +395,7 @@ export default function PlayPage() {
   const [moonBatch27, setMoonBatch27] = useState<MoonBatch27State>(() => createInitialMoonBatch27State());
   const [moonBatch28, setMoonBatch28] = useState<MoonBatch28State>(() => createInitialMoonBatch28State());
   const [moonBatch29, setMoonBatch29] = useState<MoonBatch29State>(() => createInitialMoonBatch29State());
+  const [moonBatch30, setMoonBatch30] = useState<MoonBatch30State>(() => createInitialMoonBatch30State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1868,6 +1876,8 @@ export default function PlayPage() {
         personalInFlight={moonBatch28.personalInFlight}
         hullIntegrityPct={moonBatch29.hullIntegrityPct}
         flightStageIndex={moonBatch29.flightStageIndex}
+        paintHex={moonBatch30.paintHex}
+        underglowHex={moonBatch30.underglowHex}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2092,6 +2102,7 @@ export default function PlayPage() {
                   { label: "Maglev & Rig", color: "from-[#f59e0b] to-[#d97706]", onClick: () => setShowSpecialVehiclesModal(true) },
                   { label: "Drones & Craft", color: "from-[#0284c7] to-[#2563eb]", onClick: () => setShowSpacecraftModal(true) },
                   { label: "Cockpit & Nav", color: "from-[#0ea5e9] to-[#4f46e5]", onClick: () => setShowCockpitFlightModal(true) },
+                  { label: "Garage & Race", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => setShowGarageModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3853,6 +3864,17 @@ export default function PlayPage() {
           showToast("Hull & Thermal Tiles Repaired (100%)!");
         }}
         onClose={() => setShowCockpitFlightModal(false)}
+      />
+
+      <MoonGarageRacingModal
+        open={showGarageModal}
+        state={moonBatch30}
+        onSelectPaint={(hex) => setMoonBatch30((prev) => ({ ...prev, paintHex: hex }))}
+        onSelectUnderglow={(hex) => setMoonBatch30((prev) => ({ ...prev, underglowHex: hex }))}
+        onInstallUpgrade={(id) => setMoonBatch30((prev) => installGarageUpgrade(prev, id))}
+        onCompleteRace={(id) => setMoonBatch30((prev) => completeRacingEvent(prev, id))}
+        onCompleteRescue={(id) => setMoonBatch30((prev) => completeSpaceRescueOp(prev, id))}
+        onClose={() => setShowGarageModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

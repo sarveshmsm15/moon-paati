@@ -120,6 +120,8 @@ interface PlayCanvasWrapperProps {
   personalInFlight?: boolean;
   hullIntegrityPct?: number;
   flightStageIndex?: number;
+  paintHex?: string;
+  underglowHex?: string;
 }
 
 function AdaptiveQualityMonitor({

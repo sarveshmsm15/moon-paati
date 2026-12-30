@@ -323,6 +323,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await cockpitModal.getByRole("button", { name: "Repair 100%" }).click();
     await expect(cockpitModal.getByText("Hull: 100%")).toBeVisible();
     await cockpitModal.getByRole("button", { name: "Close Cockpit & Flight" }).click();
+
+    await page.getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("button", { name: "Garage & Race" }).click();
+    const garageModal = page.getByTestId("moon-garage-modal");
+    await expect(garageModal).toBeVisible();
+    await garageModal.getByRole("button", { name: "Garage", exact: true }).click();
+    await garageModal.getByRole("button", { name: /Install/ }).first().click();
+    await expect(garageModal.getByText("Installed ✓").first()).toBeVisible();
+    await garageModal.getByRole("button", { name: "Space Rescue" }).click();
+    await garageModal.getByRole("button", { name: /Evacuate/ }).first().click();
+    await expect(garageModal.getByText("Rescued ✓").first()).toBeVisible();
+    await garageModal.getByRole("button", { name: "Close Garage & Racing" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {
