@@ -361,6 +361,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await craftTechModal.getByRole("button", { name: "Craft", exact: true }).first().click();
     await expect(craftTechModal.getByText("Crafted ✓").first()).toBeVisible();
     await craftTechModal.getByRole("button", { name: "Close Crafting & Tech", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Suit & Hab", exact: true }).click();
+    const habModal = page.getByTestId("moon-habitat-suit-modal");
+    await expect(habModal).toBeVisible();
+    await habModal.getByRole("button", { name: "Build", exact: true }).first().click();
+    await expect(habModal.getByText("Built ✓").first()).toBeVisible();
+    await habModal.getByRole("button", { name: "Habitats", exact: true }).click();
+    await habModal.getByRole("button", { name: "Construct", exact: true }).first().click();
+    await habModal.getByRole("button", { name: "O2 Grid", exact: true }).click();
+    await habModal.getByRole("button", { name: "Distribute O2", exact: true }).first().click();
+    await habModal.getByRole("button", { name: "Close Habitat & Suit", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

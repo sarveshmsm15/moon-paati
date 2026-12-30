@@ -129,6 +129,9 @@ interface PlayCanvasWrapperProps {
   extractorActiveCount?: number;
   unlockedTechCount?: number;
   completedExperimentCount?: number;
+  suitTrimHex?: string;
+  habitatCount?: number;
+  oxygenDistributionActive?: boolean;
 }
 
 function AdaptiveQualityMonitor({

@@ -122,6 +122,7 @@ import { MoonExpansionBatch29_3D } from "./MoonExpansionBatch29_3D";
 import { MoonExpansionBatch30_3D } from "./MoonExpansionBatch30_3D";
 import { MoonExpansionBatch31_3D } from "./MoonExpansionBatch31_3D";
 import { MoonExpansionBatch32_3D } from "./MoonExpansionBatch32_3D";
+import { MoonExpansionBatch33_3D } from "./MoonExpansionBatch33_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -361,6 +362,9 @@ interface LunarSettlementSceneProps {
   extractorActiveCount?: number;
   unlockedTechCount?: number;
   completedExperimentCount?: number;
+  suitTrimHex?: string;
+  habitatCount?: number;
+  oxygenDistributionActive?: boolean;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -576,6 +580,9 @@ function LunarSettlementSceneInner({
   extractorActiveCount = 1,
   unlockedTechCount = 0,
   completedExperimentCount = 0,
+  suitTrimHex = "#F59E0B",
+  habitatCount = 1,
+  oxygenDistributionActive = true,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1332,6 +1339,12 @@ function LunarSettlementSceneInner({
         extractorActiveCount={extractorActiveCount}
         unlockedTechCount={unlockedTechCount}
         completedExperimentCount={completedExperimentCount}
+      />
+      {/* Phases 161–165: Lunar Habitat Domes & Oxygen Electrolysis Manifold */}
+      <MoonExpansionBatch33_3D
+        suitTrimHex={suitTrimHex}
+        habitatCount={habitatCount}
+        oxygenDistributionActive={oxygenDistributionActive}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

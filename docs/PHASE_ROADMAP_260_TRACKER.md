@@ -173,8 +173,13 @@
 | 158 | Mineral Refining | VERIFIED | Rare mineral refining & 3D optical furnace (`refineRareMineral`) |
 | 159 | Technology Research Tree | VERIFIED | Multi-branch prerequisite tech tree & 3D holo-array (`unlockTechNode`) |
 | 160 | Laboratory Experiments | VERIFIED | Interactive spectroscopy/weld experiments & RP gain (`runLabExperiment`) |
+| 161 | Equipment Manufacturing | VERIFIED | Component-to-equipment fabrication (`manufactureGear`) |
+| 162 | Spacesuit Customisation | VERIFIED | Suit mod trade-offs, trim finish & 3D habitat trim (`equipSuitMod`) |
+| 163 | Inventory and Storage | VERIFIED | Categorised storage, filtering & equipment slots (`equipStorageSlot`) |
+| 164 | Lunar Habitat Construction | VERIFIED | Expandable 3D bio-dome/med-bay habitats & maintenance (`constructHabitatModule`) |
+| 165 | Oxygen Production | VERIFIED | Electrolysis/bioreactor O2 generation & 3D manifold (`runOxygenDistribution`) |
 
-## PARTS G–K (PHASES 161–260)
+## PARTS G–K (PHASES 166–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).
