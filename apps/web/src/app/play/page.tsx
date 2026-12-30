@@ -172,6 +172,13 @@ import {
   constructHabitatModule,
   maintainHabitatModule,
   runOxygenDistribution,
+  createInitialMoonBatch34State,
+  cleanSolarArray,
+  harvestSolarPower,
+  purifyLunarWater,
+  harvestGreenhouseCrop,
+  assignRobotRole,
+  analyzeResearchDataset,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -201,6 +208,7 @@ import {
   type MoonBatch31State,
   type MoonBatch32State,
   type MoonBatch33State,
+  type MoonBatch34State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -251,6 +259,7 @@ import { MoonGarageRacingModal } from "@/components/game/MoonGarageRacingModal";
 import { MoonBaseHqModal } from "@/components/game/MoonBaseHqModal";
 import { MoonCraftingTechModal } from "@/components/game/MoonCraftingTechModal";
 import { MoonHabitatSuitModal } from "@/components/game/MoonHabitatSuitModal";
+import { MoonUtilityColonyModal } from "@/components/game/MoonUtilityColonyModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -403,6 +412,7 @@ export default function PlayPage() {
   const [showHqModal, setShowHqModal] = useState(false);
   const [showCraftingTechModal, setShowCraftingTechModal] = useState(false);
   const [showHabitatSuitModal, setShowHabitatSuitModal] = useState(false);
+  const [showUtilityColonyModal, setShowUtilityColonyModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -431,6 +441,7 @@ export default function PlayPage() {
   const [moonBatch31, setMoonBatch31] = useState<MoonBatch31State>(() => createInitialMoonBatch31State());
   const [moonBatch32, setMoonBatch32] = useState<MoonBatch32State>(() => createInitialMoonBatch32State());
   const [moonBatch33, setMoonBatch33] = useState<MoonBatch33State>(() => createInitialMoonBatch33State());
+  const [moonBatch34, setMoonBatch34] = useState<MoonBatch34State>(() => createInitialMoonBatch34State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1923,6 +1934,8 @@ export default function PlayPage() {
         suitTrimHex={moonBatch33.suitTrimHex}
         habitatCount={moonBatch33.constructedHabitatIds.length}
         oxygenDistributionActive={moonBatch33.oxygenDistributionActive}
+        batteryKwh={moonBatch34.batteryKwh}
+        harvestedFoodUnits={moonBatch34.harvestedFoodUnits}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2151,6 +2164,7 @@ export default function PlayPage() {
                   { label: "Space HQ", color: "from-[#38bdf8] to-[#0284c7]", onClick: () => setShowHqModal(true) },
                   { label: "Craft & Tech", color: "from-[#10b981] to-[#059669]", onClick: () => setShowCraftingTechModal(true) },
                   { label: "Suit & Hab", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowHabitatSuitModal(true) },
+                  { label: "Solar & Bots", color: "from-[#eab308] to-[#ca8a04]", onClick: () => setShowUtilityColonyModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3961,6 +3975,18 @@ export default function PlayPage() {
         onMaintainHabitat={(id) => setMoonBatch33((prev) => maintainHabitatModule(prev, id))}
         onRunO2={(id) => setMoonBatch33((prev) => runOxygenDistribution(prev, id))}
         onClose={() => setShowHabitatSuitModal(false)}
+      />
+
+      <MoonUtilityColonyModal
+        open={showUtilityColonyModal}
+        state={moonBatch34}
+        onCleanSolar={() => setMoonBatch34((prev) => cleanSolarArray(prev))}
+        onHarvestSolar={(id) => setMoonBatch34((prev) => harvestSolarPower(prev, id))}
+        onPurifyWater={(liters) => setMoonBatch34((prev) => purifyLunarWater(prev, liters))}
+        onHarvestCrop={(id) => setMoonBatch34((prev) => harvestGreenhouseCrop(prev, id))}
+        onAssignRobot={(id, role) => setMoonBatch34((prev) => assignRobotRole(prev, id, role))}
+        onAnalyzeData={(id) => setMoonBatch34((prev) => analyzeResearchDataset(prev, id))}
+        onClose={() => setShowUtilityColonyModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

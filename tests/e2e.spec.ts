@@ -373,6 +373,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await habModal.getByRole("button", { name: "O2 Grid", exact: true }).click();
     await habModal.getByRole("button", { name: "Distribute O2", exact: true }).first().click();
     await habModal.getByRole("button", { name: "Close Habitat & Suit", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Solar & Bots", exact: true }).click();
+    const utilModal = page.getByTestId("moon-utility-colony-modal");
+    await expect(utilModal).toBeVisible();
+    await utilModal.getByRole("button", { name: "Charge Grid", exact: true }).first().click();
+    await utilModal.getByRole("button", { name: "Crops", exact: true }).click();
+    await utilModal.getByRole("button", { name: "Harvest Crop", exact: true }).first().click();
+    await utilModal.getByRole("button", { name: "Data Lab", exact: true }).click();
+    await utilModal.getByRole("button", { name: "Analyze", exact: true }).first().click();
+    await expect(utilModal.getByText("Analyzed ✓").first()).toBeVisible();
+    await utilModal.getByRole("button", { name: "Close Colony Utilities", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

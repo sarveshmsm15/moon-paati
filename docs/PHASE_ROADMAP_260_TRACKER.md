@@ -178,8 +178,13 @@
 | 163 | Inventory and Storage | VERIFIED | Categorised storage, filtering & equipment slots (`equipStorageSlot`) |
 | 164 | Lunar Habitat Construction | VERIFIED | Expandable 3D bio-dome/med-bay habitats & maintenance (`constructHabitatModule`) |
 | 165 | Oxygen Production | VERIFIED | Electrolysis/bioreactor O2 generation & 3D manifold (`runOxygenDistribution`) |
+| 166 | Solar Power Stations | VERIFIED | Tracking 3D PV wings, dust cleaning & grid charging (`harvestSolarPower`) |
+| 167 | Water Purification | VERIFIED | UV/RO water cistern & meltwater purification (`purifyLunarWater`) |
+| 168 | Food Greenhouses | VERIFIED | Bio-dome crop cycles, Starlight Rice harvest & 3D greenhouse (`harvestGreenhouseCrop`) |
+| 169 | Robotic Workers | VERIFIED | Patrolling 3D utility bot & role assignment (`assignRobotRole`) |
+| 170 | Research Data Analysis | VERIFIED | Sample telemetry database & scientific findings (`analyzeResearchDataset`) |
 
-## PARTS G–K (PHASES 166–260)
+## PARTS G–K (PHASES 171–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

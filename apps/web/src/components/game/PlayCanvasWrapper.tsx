@@ -132,6 +132,8 @@ interface PlayCanvasWrapperProps {
   suitTrimHex?: string;
   habitatCount?: number;
   oxygenDistributionActive?: boolean;
+  batteryKwh?: number;
+  harvestedFoodUnits?: number;
 }
 
 function AdaptiveQualityMonitor({

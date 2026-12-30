@@ -123,6 +123,7 @@ import { MoonExpansionBatch30_3D } from "./MoonExpansionBatch30_3D";
 import { MoonExpansionBatch31_3D } from "./MoonExpansionBatch31_3D";
 import { MoonExpansionBatch32_3D } from "./MoonExpansionBatch32_3D";
 import { MoonExpansionBatch33_3D } from "./MoonExpansionBatch33_3D";
+import { MoonExpansionBatch34_3D } from "./MoonExpansionBatch34_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -365,6 +366,8 @@ interface LunarSettlementSceneProps {
   suitTrimHex?: string;
   habitatCount?: number;
   oxygenDistributionActive?: boolean;
+  batteryKwh?: number;
+  harvestedFoodUnits?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -583,6 +586,8 @@ function LunarSettlementSceneInner({
   suitTrimHex = "#F59E0B",
   habitatCount = 1,
   oxygenDistributionActive = true,
+  batteryKwh = 120,
+  harvestedFoodUnits = 4,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1345,6 +1350,11 @@ function LunarSettlementSceneInner({
         suitTrimHex={suitTrimHex}
         habitatCount={habitatCount}
         oxygenDistributionActive={oxygenDistributionActive}
+      />
+      {/* Phases 166–170: Solar Power Station, Water Cistern, Greenhouse & Robot */}
+      <MoonExpansionBatch34_3D
+        batteryKwh={batteryKwh}
+        harvestedFoodUnits={harvestedFoodUnits}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
