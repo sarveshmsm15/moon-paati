@@ -313,6 +313,16 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await craftModal.getByRole("button", { name: "Enter", exact: true }).first().click();
     await expect(craftModal.getByText("Inspected ✓")).toBeVisible();
     await craftModal.getByRole("button", { name: "Close Spacecraft Fleet" }).click();
+
+    // Verify Phases 141-145 Interactive Cockpit, Space Nav & Repair modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Cockpit & Nav" }).click();
+    const cockpitModal = page.getByTestId("moon-cockpit-flight-modal");
+    await expect(cockpitModal).toBeVisible();
+    await cockpitModal.getByRole("button", { name: "Fuel & Repair", exact: true }).click();
+    await cockpitModal.getByRole("button", { name: "Repair 100%" }).click();
+    await expect(cockpitModal.getByText("Hull: 100%")).toBeVisible();
+    await cockpitModal.getByRole("button", { name: "Close Cockpit & Flight" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

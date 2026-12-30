@@ -140,6 +140,11 @@ import {
   loadCargoSpacecraft,
   calibrateInterplanetarySystem,
   inspectInteriorRoom,
+  createInitialMoonBatch29State,
+  toggleCockpitSwitch,
+  advanceFlightSequence,
+  refuelAndRecharge,
+  repairVehicleHull,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -164,6 +169,7 @@ import {
   type MoonBatch26State,
   type MoonBatch27State,
   type MoonBatch28State,
+  type MoonBatch29State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -209,6 +215,7 @@ import { MoonAiAssistantModal } from "@/components/game/MoonAiAssistantModal";
 import { MoonVehiclesTransitModal } from "@/components/game/MoonVehiclesTransitModal";
 import { MoonSpecialVehiclesModal } from "@/components/game/MoonSpecialVehiclesModal";
 import { MoonSpacecraftModal } from "@/components/game/MoonSpacecraftModal";
+import { MoonCockpitFlightModal } from "@/components/game/MoonCockpitFlightModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -356,6 +363,7 @@ export default function PlayPage() {
   const [showVehiclesTransitModal, setShowVehiclesTransitModal] = useState(false);
   const [showSpecialVehiclesModal, setShowSpecialVehiclesModal] = useState(false);
   const [showSpacecraftModal, setShowSpacecraftModal] = useState(false);
+  const [showCockpitFlightModal, setShowCockpitFlightModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -379,6 +387,7 @@ export default function PlayPage() {
   const [moonBatch26, setMoonBatch26] = useState<MoonBatch26State>(() => createInitialMoonBatch26State());
   const [moonBatch27, setMoonBatch27] = useState<MoonBatch27State>(() => createInitialMoonBatch27State());
   const [moonBatch28, setMoonBatch28] = useState<MoonBatch28State>(() => createInitialMoonBatch28State());
+  const [moonBatch29, setMoonBatch29] = useState<MoonBatch29State>(() => createInitialMoonBatch29State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1857,6 +1866,8 @@ export default function PlayPage() {
         hoverAltitudeM={moonBatch27.hoverAltitudeM}
         droneDeployed={moonBatch28.droneDeployed}
         personalInFlight={moonBatch28.personalInFlight}
+        hullIntegrityPct={moonBatch29.hullIntegrityPct}
+        flightStageIndex={moonBatch29.flightStageIndex}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2080,6 +2091,7 @@ export default function PlayPage() {
                   { label: "EV Fleet", color: "from-[#0ea5e9] to-[#0369a1]", onClick: () => setShowVehiclesTransitModal(true) },
                   { label: "Maglev & Rig", color: "from-[#f59e0b] to-[#d97706]", onClick: () => setShowSpecialVehiclesModal(true) },
                   { label: "Drones & Craft", color: "from-[#0284c7] to-[#2563eb]", onClick: () => setShowSpacecraftModal(true) },
+                  { label: "Cockpit & Nav", color: "from-[#0ea5e9] to-[#4f46e5]", onClick: () => setShowCockpitFlightModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3814,6 +3826,33 @@ export default function PlayPage() {
           showToast("Spacecraft Interior Deck Inspected!");
         }}
         onClose={() => setShowSpacecraftModal(false)}
+      />
+
+      {/* PHASES 141–145: INTERACTIVE COCKPIT, LAUNCH/LAND, SPACE NAV, FUEL & REPAIR */}
+      <MoonCockpitFlightModal
+        open={showCockpitFlightModal}
+        state={moonBatch29}
+        onToggleSwitch={(key) => {
+          setMoonBatch29((s) => toggleCockpitSwitch(s, key));
+          showToast(`Cockpit Switch Toggled: ${key}`);
+        }}
+        onAdvanceFlight={() => {
+          setMoonBatch29((s) => advanceFlightSequence(s));
+          showToast("Advanced Launch & Landing Sequence!");
+        }}
+        onSelectDestination={(id) => {
+          setMoonBatch29((s) => ({ ...s, selectedDestinationId: id }));
+          showToast("Space Navigation Course Plotted!");
+        }}
+        onRefuel={() => {
+          setMoonBatch29((s) => refuelAndRecharge(s));
+          showToast("Propellant & Energy Core at 100%!");
+        }}
+        onRepairHull={() => {
+          setMoonBatch29((s) => repairVehicleHull(s));
+          showToast("Hull & Thermal Tiles Repaired (100%)!");
+        }}
+        onClose={() => setShowCockpitFlightModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

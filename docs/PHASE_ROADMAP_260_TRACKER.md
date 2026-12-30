@@ -153,8 +153,13 @@
 | 138 | Large Cargo Spacecraft | VERIFIED | Cargo freighter dock & payload loading (`CARGO_SPACECRAFT_RUNS`, `loadCargoSpacecraft`) |
 | 139 | Interplanetary Spacecraft | VERIFIED | Ion-Plasma Drive & Cryo-Stasis calibration (`INTERPLANETARY_SYSTEMS`, `calibrateInterplanetarySystem`) |
 | 140 | Spacecraft Interior Exploration | VERIFIED | Crew, Engineering & Cargo interior deck inspection (`SPACECRAFT_INTERIOR_ROOMS`, `inspectInteriorRoom`) |
+| 141 | Interactive Cockpit | VERIFIED | Artificial horizon, gimbal & transponder switches (`toggleCockpitSwitch`) |
+| 142 | Launch and Landing | VERIFIED | 4-stage Pre-Flight Ignition to Touchdown & Dock sequence (`FLIGHT_SEQUENCE_STAGES`, `advanceFlightSequence`) |
+| 143 | Space Navigation | VERIFIED | Celestial destination routing & hazard telemetry (`CELESTIAL_DESTINATIONS`) |
+| 144 | Fuel and Energy Management | VERIFIED | Balanced propellant/energy core refuel & recharge (`refuelAndRecharge`) |
+| 145 | Vehicle Damage and Repair | VERIFIED | Hull integrity status & 3D pad repair indicator (`repairVehicleHull`) |
 
-## PARTS F–K (PHASES 141–260)
+## PARTS F–K (PHASES 146–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

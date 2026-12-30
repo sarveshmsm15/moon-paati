@@ -118,6 +118,8 @@ interface PlayCanvasWrapperProps {
   hoverAltitudeM?: number;
   droneDeployed?: boolean;
   personalInFlight?: boolean;
+  hullIntegrityPct?: number;
+  flightStageIndex?: number;
 }
 
 function AdaptiveQualityMonitor({
