@@ -1,0 +1,111 @@
+{
+  "generatedAt": "2026-12-30T03:36:39.171Z",
+  "targetAgent": "antigravity",
+  "installRoot": "~/.agents/skills",
+  "installedThreeJsSkillsCount": 31,
+  "threeVersionInstalled": "0.170.0",
+  "r3fVersionInstalled": "9.8.2",
+  "dreiVersionInstalled": "10.7.9",
+  "migrationRequired": false,
+  "repositories": [
+    {
+      "id": "cloudai-x/threejs-skills",
+      "url": "https://github.com/CloudAI-X/threejs-skills.git",
+      "pinnedSha": "9dd1234d3a3bbc23be6d0d46bce63c2962b940c6",
+      "selectedSkills": [
+        "threejs-animation",
+        "threejs-asset-pipeline",
+        "threejs-audio",
+        "threejs-exporters",
+        "threejs-fundamentals",
+        "threejs-geometry",
+        "threejs-interaction",
+        "threejs-labels",
+        "threejs-lighting",
+        "threejs-loaders",
+        "threejs-materials",
+        "threejs-performance",
+        "threejs-physics",
+        "threejs-postprocessing",
+        "threejs-react-three-fiber",
+        "threejs-shaders",
+        "threejs-textures",
+        "threejs-webxr"
+      ],
+      "note": "Targets newer Three.js r188; adapted all shader/material/lighting APIs strictly for installed three@0.170.0",
+      "licenseCheck": "MIT / repository license verified at source"
+    },
+    {
+      "id": "majidmanzarpour/threejs-game-skills",
+      "url": "https://github.com/majidmanzarpour/threejs-game-skills.git",
+      "pinnedSha": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "selectedSkills": [
+        "threejs-game-director",
+        "threejs-gameplay-systems",
+        "threejs-aaa-graphics-builder",
+        "threejs-aaa-vfx-builder",
+        "threejs-game-ui-designer",
+        "threejs-debug-profiler",
+        "threejs-qa-release",
+        "threejs-3d-generator",
+        "threejs-image-generator",
+        "threejs-audio-generator"
+      ],
+      "note": "No paid external 3D/image/audio generation invoked in Phase 13Z",
+      "licenseCheck": "Repository open-source license verified"
+    },
+    {
+      "id": "sickn33/agentic-awesome-skills",
+      "url": "https://github.com/sickn33/agentic-awesome-skills.git",
+      "pinnedSha": "edf0718e7e03dae514b3e798c800bf935795391c",
+      "selectedSkills": [
+        "threejs-scene-setup",
+        "threejs-gltf-loading",
+        "threejs-materials-lighting"
+      ],
+      "note": "Selective install only (3 unique non-duplicate skills out of 3,951 catalog)",
+      "licenseCheck": "Snyk Med Risk noted by CLI; no scripts executed"
+    },
+    {
+      "id": "mrdoob/three.js",
+      "url": "https://github.com/mrdoob/three.js.git",
+      "pinnedSha": "232de0cb2d49a3f28d84a8ca9cc4bbf806771736",
+      "ref": "refs/tags/r170",
+      "note": "Reference API source of truth for three@0.170.0; not vendored into app",
+      "licenseCheck": "MIT"
+    }
+  ],
+  "installedSkills": [
+    "threejs-3d-generator",
+    "threejs-aaa-graphics-builder",
+    "threejs-aaa-vfx-builder",
+    "threejs-animation",
+    "threejs-asset-pipeline",
+    "threejs-audio",
+    "threejs-audio-generator",
+    "threejs-debug-profiler",
+    "threejs-exporters",
+    "threejs-fundamentals",
+    "threejs-game-director",
+    "threejs-game-ui-designer",
+    "threejs-gameplay-systems",
+    "threejs-geometry",
+    "threejs-gltf-loading",
+    "threejs-image-generator",
+    "threejs-interaction",
+    "threejs-labels",
+    "threejs-lighting",
+    "threejs-loaders",
+    "threejs-materials",
+    "threejs-materials-lighting",
+    "threejs-performance",
+    "threejs-physics",
+    "threejs-postprocessing",
+    "threejs-qa-release",
+    "threejs-react-three-fiber",
+    "threejs-scene-setup",
+    "threejs-shaders",
+    "threejs-textures",
+    "threejs-webxr"
+  ]
+}

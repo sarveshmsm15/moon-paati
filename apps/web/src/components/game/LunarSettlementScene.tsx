@@ -11,6 +11,13 @@ import { SettlementCrewNpcs } from "./SettlementCrewNpcs";
 import { AlienEnemies } from "./AlienEnemies";
 import PromotedSketchfabCluster from "./PromotedSketchfabCluster";
 import Phase13YAssetCluster from "./Phase13YAssetCluster";
+import { Phase13ZIbl } from "@/components/graphics/Phase13ZIbl";
+import { Phase13ZDiagnostics } from "@/components/graphics/Phase13ZDiagnostics";
+import {
+  Phase13ZAmbientVfx,
+  Phase13ZBiomeTerrain,
+  Phase13ZHologramConsole,
+} from "@/components/graphics/Phase13ZEnvironment";
 import { GlbModel } from "./GlbModel";
 import { LunarTerrain3D, terrainHeight } from "./LunarTerrain3D";
 import { Ingredient3DModel, LunarCoin3D } from "./Ingredient3DModel";
@@ -1036,6 +1043,11 @@ function LunarSettlementSceneInner({
   return (
     <>
       <DynamicAtmosphere timeMode={timeMode} weather={weather} quality={quality} />
+      <Phase13ZIbl intensity={0.55} exposure={1.0} />
+      <Phase13ZDiagnostics sceneName="moon_settlement" />
+      <Phase13ZBiomeTerrain isLunar size={960} position={[0, -0.08, 0]} presetId="lunar_daylight" />
+      <Phase13ZAmbientVfx mode="lunar_dust" radius={95} height={12} color="#cbd5e1" />
+      <Phase13ZHologramConsole position={[8.5, 0, -4.5]} rotationY={-0.75} color="#38bdf8" scale={0.85} />
 
       {/* Full 360° Real 3D Space Starfield (from need-some-space.zip) */}
       <NeedSomeSpace3D compact={isCompact} />

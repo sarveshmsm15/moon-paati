@@ -7,6 +7,14 @@ import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
 import PromotedSketchfabCluster from "@/components/game/PromotedSketchfabCluster";
 import Phase13YAssetCluster from "@/components/game/Phase13YAssetCluster";
+import { Phase13ZIbl } from "@/components/graphics/Phase13ZIbl";
+import { Phase13ZDiagnostics } from "@/components/graphics/Phase13ZDiagnostics";
+import {
+  Phase13ZHologramConsole,
+  Phase13ZSkyDome,
+  Phase13ZThrusterPlume,
+} from "@/components/graphics/Phase13ZEnvironment";
+import { getConcretePadPbrSet } from "@/components/graphics/phase13zTextures";
 
 export type LaunchCamMode = "pad" | "tower" | "wide" | "follow" | "free";
 export type CampaignSceneId = "recruitment" | "training" | "engineering" | "control" | "launch" | "log";
@@ -416,13 +424,42 @@ function SceneCameraAndWorld({
         }}
       />
 
-      <ambientLight intensity={0.55} color="#dbeafe" />
-      <directionalLight position={[42, 68, 32]} intensity={2.2} color="#fff7ed" />
-      <directionalLight position={[-35, 22, -45]} intensity={0.8} color="#38bdf8" />
+      <ambientLight intensity={0.34} color="#dbeafe" />
+      <directionalLight position={[42, 68, 32]} intensity={1.72} color="#fff7ed" />
+      <directionalLight position={[-35, 22, -45]} intensity={0.85} color="#38bdf8" />
+      <Phase13ZIbl intensity={0.68} exposure={0.98} />
+      <Phase13ZSkyDome presetId="launch_twilight" cloudCover={0.28} radius={340} />
+      <Phase13ZDiagnostics sceneName="launch_complex" />
+      <Phase13ZHologramConsole position={[-10, 0, 12]} rotationY={0.65} color="#f59e0b" scale={0.95} />
+      <LaunchPadConcreteApron />
+      <Phase13ZThrusterPlume
+        position={[0, 2.2 + ascentRef.current, 0]}
+        throttle={Math.min(1, ignitionLevel)}
+        radius={1.4}
+        length={14}
+      />
       <PromotedSketchfabCluster zone="launch" position={[0, 0, 0]} offset={0} limit={6} scale={0.95} />
       <PromotedSketchfabCluster zone="launch" position={[0, 0, -28]} offset={6} limit={4} scale={0.95} />
       <Phase13YAssetCluster environment="launch" zoneId="launch_complex" maxItems={20} />
     </group>
+  );
+}
+
+function LaunchPadConcreteApron() {
+  const tex = React.useMemo(() => getConcretePadPbrSet(6, 6), []);
+  return (
+    <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <circleGeometry args={[48, 36]} />
+      <meshStandardMaterial
+        map={tex.map}
+        roughnessMap={tex.roughnessMap}
+        bumpMap={tex.bumpMap}
+        bumpScale={0.04}
+        color="#64748b"
+        roughness={0.82}
+        metalness={0.18}
+      />
+    </mesh>
   );
 }
 

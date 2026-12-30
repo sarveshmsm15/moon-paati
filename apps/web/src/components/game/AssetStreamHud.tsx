@@ -36,7 +36,7 @@ export default function AssetStreamHud({ label }: { label?: string }) {
 
   return (
     <div
-      className="pointer-events-none fixed top-14 left-1/2 -translate-x-1/2 z-40 rounded-full border border-sky-400/40 bg-slate-950/85 px-3 py-1 text-[10px] font-medium text-sky-100 backdrop-blur-md shadow-lg"
+      className="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 sm:bottom-auto sm:top-14 z-40 rounded-full border border-sky-400/40 bg-slate-950/85 px-3 py-1 text-[10px] font-medium text-sky-100 backdrop-blur-md shadow-lg whitespace-nowrap"
       role="status"
       aria-live="polite"
     >

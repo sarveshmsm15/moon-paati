@@ -8,6 +8,17 @@ import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
 import PromotedSketchfabCluster from "@/components/game/PromotedSketchfabCluster";
 import Phase13YAssetCluster from "@/components/game/Phase13YAssetCluster";
+import { Phase13ZIbl } from "@/components/graphics/Phase13ZIbl";
+import { Phase13ZDiagnostics } from "@/components/graphics/Phase13ZDiagnostics";
+import {
+  Phase13ZAmbientVfx,
+  Phase13ZBiomeTerrain,
+  Phase13ZHologramConsole,
+  Phase13ZInstancedGrass,
+  Phase13ZSkyDome,
+  Phase13ZWaterSurface,
+} from "@/components/graphics/Phase13ZEnvironment";
+import { getAsphaltPbrSet } from "@/components/graphics/phase13zTextures";
 import ProceduralRegionalProps from "@/components/earth/ProceduralRegionalProps";
 import { getAssetPath } from "@/lib/assetPath";
 import type { RemotePlayerState } from "@moon-paati/shared-types";
@@ -52,8 +63,10 @@ import {
   getSidewalkElevation,
   getSmoothingRate,
   getTrafficSignalState,
+  hashString13Y,
   resolveAxisSeparatedCollision,
   resolveCameraCollision,
+  resolveEarthLightingPreset,
   stepBusRoute,
   stepInteriorNpc,
   stepVerticalPhysics,
@@ -865,6 +878,9 @@ function CitySchoolInteriorScene({
       <ambientLight intensity={0.88} color="#fff7ed" />
       <hemisphereLight args={["#e0f2fe", "#475569", 0.55]} />
       <directionalLight position={[10, 18, 12]} intensity={1.0} color="#ffffff" />
+      <Phase13ZIbl intensity={0.85} exposure={1.02} />
+      <Phase13ZHologramConsole position={[10, 0, -6]} rotationY={-0.45} color="#38bdf8" scale={0.82} />
+      <Phase13ZDiagnostics sceneName="school_interior" />
       {/* Floor-aware Library beacon guiding Rex to LOSH before first meeting */}
       {!loshMet && (
         <ActiveObjectiveBeacon3D target={{ x: SCHOOL_LOSH_MEETING_POS[0], z: SCHOOL_LOSH_MEETING_POS[2], color: "#ec4899" }} />
@@ -1037,6 +1053,8 @@ function TNagarMallInteriorScene({
       <ambientLight intensity={0.92} color="#fffbeb" />
       <hemisphereLight args={["#fef3c7", "#334155", 0.55]} />
       <directionalLight position={[12, 22, 10]} intensity={1.05} color="#ffffff" />
+      <Phase13ZIbl intensity={0.92} exposure={1.04} />
+      <Phase13ZDiagnostics sceneName="mall_interior" />
       {/* Escalator guidance marker on Ground Floor leading upward to 1F/2F Food Court */}
       <ActiveObjectiveBeacon3D target={{ x: 13.9, z: 5.4, color: "#38bdf8" }} />
 
@@ -1905,13 +1923,19 @@ function EarthCityWorld({
     }
   });
 
+  const lightingPreset13z = useMemo(() => resolveEarthLightingPreset(simHour), [simHour]);
+  const asphaltPbr = useMemo(() => getAsphaltPbrSet(1, 36), []);
+
   return (
     <group>
-      {/* Dynamic Phase 13E Day/Night Sky, Fog, Sun/Moon Lighting & Night Stars */}
+      {/* Dynamic Phase 13E/13Z Atmospheric Sky Dome, IBL, Fog, Sun/Moon Lighting & Night Stars */}
       <color attach="background" args={[lighting.skyColor]} />
       <fog attach="fog" args={[lighting.fogColor, lighting.fogNear, lighting.fogFar]} />
+      <Phase13ZIbl intensity={lightingPreset13z.iblIntensity} exposure={lightingPreset13z.exposure} />
+      <Phase13ZSkyDome presetId={lightingPreset13z.id} cloudCover={cloudCover} radius={580} />
+      <Phase13ZDiagnostics sceneName="earth_chennai" />
       <ambientLight intensity={lighting.ambientIntensity} color={lighting.sunColor} />
-      <hemisphereLight args={[lighting.hemiSkyColor, lighting.hemiGroundColor, 0.45]} />
+      <hemisphereLight args={[lighting.hemiSkyColor, lighting.hemiGroundColor, 0.55]} />
       <directionalLight
         position={lighting.sunElevation >= 0 ? lighting.sunPos : lighting.moonPos}
         intensity={lighting.sunIntensity}
@@ -1920,12 +1944,22 @@ function EarthCityWorld({
       />
       <NightStarfield opacity={lighting.starOpacity} />
       <DynamicRainSystem playerPosRef={posRef} rainIntensity={rainIntensity} quality={weatherQuality} />
+      <Phase13ZAmbientVfx mode="earth_motes" radius={110} height={14} color="#fef9c3" />
 
-      {/* 1200m x 1200m Realistic Indian Urban Ground & Paved City-Block Compounds */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[1200, 1200]} />
-        <meshStandardMaterial map={grassTex} roughness={0.95} />
-      </mesh>
+      {/* 1200m x 1200m Multi-Layer Procedural Biome Ground Shader (replaces flat tiled plane!) */}
+      <Phase13ZBiomeTerrain
+        archetype="urban_heritage"
+        size={1200}
+        wetness={roadWetness}
+        presetId={lightingPreset13z.id}
+      />
+      <Phase13ZInstancedGrass
+        archetype="urban_heritage"
+        seed={404}
+        radius={165}
+        roadClearHalfWidth={12.5}
+        windStrength={0.18 + rainIntensity * 0.16}
+      />
       {/* Paved Concrete Compounds under Chennai Districts so buildings sit on real streets */}
       {[
         [24, 108, 42, 34],     // Adyar Home Compound
@@ -1951,7 +1985,15 @@ function EarthCityWorld({
       </mesh>
       <mesh position={[0, 0.02, -150]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[16, 660]} />
-        <meshStandardMaterial color={roadMat.colorHex} roughness={roadMat.roughness} metalness={roadMat.metalness} />
+        <meshStandardMaterial
+          map={asphaltPbr.map}
+          roughnessMap={asphaltPbr.roughnessMap}
+          bumpMap={asphaltPbr.bumpMap}
+          bumpScale={0.025}
+          color={roadMat.colorHex}
+          roughness={roadMat.roughness}
+          metalness={roadMat.metalness}
+        />
       </mesh>
       {/* Outdoor Rain Puddles (strictly on roads & plazas, never inside buildings) */}
       {puddleAlpha > 0.04 &&
@@ -2168,6 +2210,8 @@ function EarthCityWorld({
           <PromotedSketchfabCluster zone="hq" position={[0, 0, -28]} offset={6} limit={6} scale={0.85} />
           <PromotedSketchfabCluster zone="interiors" position={[-22, 0, -18]} offset={0} limit={6} scale={0.8} />
           <PromotedSketchfabCluster zone="interiors" position={[22, 0, -18]} offset={6} limit={8} scale={0.8} />
+          <Phase13ZHologramConsole position={[-11, 0, -9]} rotationY={0.45} color="#38bdf8" scale={1.0} />
+          <Phase13ZHologramConsole position={[11, 0, -9]} rotationY={-0.45} color="#f59e0b" scale={0.95} />
           <Phase13YAssetCluster environment="hq" zoneId="hq_district_7" maxItems={20} />
           <Phase13YAssetCluster environment="interiors" zoneId="hq_interiors" maxItems={12} />
           <WalkingGlbNpc file="ec5_dr_mitu_sci.glb" startPos={[-5, 0, -10]} rotY={0.35} />
@@ -2218,10 +2262,13 @@ function EarthCityWorld({
         <planeGeometry args={[55, 520]} />
         <meshStandardMaterial color="#eab308" roughness={0.92} />
       </mesh>
-      <mesh position={[315, 0.01, -80]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[120, 560]} />
-        <meshStandardMaterial color="#0284c7" roughness={0.25} metalness={0.2} />
-      </mesh>
+      <Phase13ZWaterSurface
+        archetype="coastal"
+        position={[315, 0.04, -80]}
+        width={128}
+        length={560}
+        presetId={lightingPreset13z.id}
+      />
       <group position={[210, 0, -85]}><Suspense fallback={null}><GlbModel file="in_food_cart.glb" scale={1} /></Suspense></group>
       {[[-10, -40], [-60, -90], [-120, -140]].map(([, z], i) => (
         <group key={`mpalm_${i}`} position={[208, 0, z]}><Suspense fallback={null}><GlbModel file="in_palm_tree.glb" scale={1} /></Suspense></group>
@@ -2499,18 +2546,24 @@ function RegionalIndiaScene({
     if (syncRef.current > 0.2) { syncRef.current = 0; onPosUpdate(posRef.current.x, posRef.current.z); }
   });
 
+  const regionSkyPreset = archetype === "desert" ? "earth_sunset" : archetype === "tea_hills" || archetype === "mountain" ? "earth_morning" : "earth_noon";
+  const regionSeed = useMemo(() => hashString13Y(regionId), [regionId]);
+
   return (
     <group>
       <color attach="background" args={[skyColor]} />
-      <fog attach="fog" args={[fogColor, 140, 360]} />
-      <ambientLight intensity={0.85} color="#fffbeb" />
-      <directionalLight position={[65, 95, 55]} intensity={worldCfg?.lightingIntensity ?? 2.0} color="#fff7ed" castShadow />
+      <fog attach="fog" args={[fogColor, 140, 380]} />
+      <Phase13ZIbl intensity={0.88} exposure={1.04} />
+      <Phase13ZSkyDome presetId={regionSkyPreset} cloudCover={archetype === "tea_hills" ? 0.55 : archetype === "desert" ? 0.15 : 0.35} radius={440} />
+      <Phase13ZDiagnostics sceneName={`earth_region_${regionId}`} />
+      <ambientLight intensity={0.36} color="#fffbeb" />
+      <hemisphereLight args={[skyColor, groundColor, 0.65]} />
+      <directionalLight position={[65, 95, 55]} intensity={worldCfg?.lightingIntensity ?? 2.2} color="#fff7ed" castShadow />
 
-      {/* Ground Base */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[520, 520]} />
-        <meshStandardMaterial color={groundColor} roughness={0.92} />
-      </mesh>
+      {/* Biome-Specific Procedural GLSL Terrain Shader + GPU Wind-Swaying Grass */}
+      <Phase13ZBiomeTerrain archetype={archetype} size={540} presetId={regionSkyPreset} />
+      <Phase13ZInstancedGrass archetype={archetype} seed={regionSeed} radius={105} roadClearHalfWidth={roadWidth * 0.6 + 2} />
+      <Phase13ZHologramConsole position={[20, 0, -14]} rotationY={-0.65} color="#38bdf8" scale={0.9} />
       {/* Region-styled main & cross roads */}
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[roadWidth, 340]} />
@@ -2526,24 +2579,15 @@ function RegionalIndiaScene({
         <meshBasicMaterial color={isDesert ? "#fde68a" : "#facc15"} />
       </mesh>
 
-      {/* Archetype Terrain Elevation & Water Features */}
+      {/* Archetype Terrain Elevation & Animated Fresnel Water Features */}
       {isBackwater && (
-        <mesh position={[120, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[76, 360]} />
-          <meshStandardMaterial color={accentColor} roughness={0.22} metalness={0.2} />
-        </mesh>
+        <Phase13ZWaterSurface archetype={archetype} position={[120, 0.04, 0]} width={78} length={360} presetId={regionSkyPreset} />
       )}
       {isIsland && (
-        <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[128, 250, 48]} />
-          <meshStandardMaterial color="#0284c7" roughness={0.18} metalness={0.25} />
-        </mesh>
+        <Phase13ZWaterSurface archetype="island" position={[0, -0.02, -195]} width={520} length={160} presetId={regionSkyPreset} />
       )}
       {isRiverPlains && (
-        <mesh position={[-115, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[42, 360]} />
-          <meshStandardMaterial color="#0ea5e9" roughness={0.22} metalness={0.18} />
-        </mesh>
+        <Phase13ZWaterSurface archetype="river_plains" position={[-115, 0.04, 0]} width={44} length={360} presetId={regionSkyPreset} />
       )}
       {isHimalaya && (
         <>

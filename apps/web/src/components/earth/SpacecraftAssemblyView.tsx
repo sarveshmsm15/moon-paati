@@ -1,8 +1,12 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { Phase13ZIbl } from "@/components/graphics/Phase13ZIbl";
+import { Phase13ZThrusterPlume } from "@/components/graphics/Phase13ZEnvironment";
+import { createHologramMaterial } from "@/components/graphics/phase13zShaders";
+import { getBrushedMetalPbrSet } from "@/components/graphics/phase13zTextures";
 
 function ProgressiveSpacecraftModel({ completedStages }: { completedStages: number[] }) {
   const groupRef = useRef<THREE.Group>(null);
@@ -13,10 +17,14 @@ function ProgressiveSpacecraftModel({ completedStages }: { completedStages: numb
   const has = (s: number) => completedStages.includes(s);
   const isComplete = completedStages.length >= 7;
   const activeWelding = completedStages.length > 0 && !isComplete;
+  const metalPbr = useMemo(() => getBrushedMetalPbrSet(2, 2), []);
+  const blueprintMat = useMemo(() => createHologramMaterial("#38bdf8"), []);
+  useEffect(() => () => blueprintMat.dispose(), [blueprintMat]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
+    blueprintMat.uniforms.uTime.value = t;
     if (groupRef.current) {
       groupRef.current.rotation.y += dt * 0.45;
     }
@@ -120,8 +128,8 @@ function ProgressiveSpacecraftModel({ completedStages }: { completedStages: numb
       {/* Holographic wireframe blueprint before Stage 1 */}
       {!has(1) && (
         <mesh position={[0, 0.3, 0]}>
-          <cylinderGeometry args={[0.95, 1.05, 3.4, 12, 1, true]} />
-          <meshBasicMaterial color="#38bdf8" wireframe transparent opacity={0.35} />
+          <cylinderGeometry args={[0.95, 1.05, 3.4, 24, 1, true]} />
+          <primitive object={blueprintMat} attach="material" />
         </mesh>
       )}
 
@@ -143,15 +151,31 @@ function ProgressiveSpacecraftModel({ completedStages }: { completedStages: numb
       {has(2) && (
         <group>
           <mesh position={[0, 0.3, 0]}>
-            <cylinderGeometry args={[0.98, 1.08, 3.1, 20]} />
-            <meshStandardMaterial color="#e2e8f0" metalness={0.45} roughness={0.35} />
+            <cylinderGeometry args={[0.98, 1.08, 3.1, 28]} />
+            <meshStandardMaterial
+              map={metalPbr.map}
+              roughnessMap={metalPbr.roughnessMap}
+              bumpMap={metalPbr.bumpMap}
+              bumpScale={0.025}
+              color="#e2e8f0"
+              metalness={0.58}
+              roughness={0.28}
+            />
           </mesh>
           <mesh position={[0, -1.2, 0]}>
-            <cylinderGeometry args={[1.08, 1.18, 0.35, 20]} />
-            <meshStandardMaterial color="#1e293b" metalness={0.35} roughness={0.65} />
+            <cylinderGeometry args={[1.08, 1.18, 0.35, 28]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.42} roughness={0.62} />
           </mesh>
         </group>
       )}
+
+      {/* Supersonic thruster plume preview once Propulsion (Stage 3) is installed */}
+      <Phase13ZThrusterPlume
+        position={[0, -1.65, 0]}
+        throttle={isComplete ? 0.65 : has(3) ? 0.28 : 0}
+        radius={0.42}
+        length={2.2}
+      />
 
       {/* Stage 3: Propulsion Section */}
       {has(3) && (
@@ -236,6 +260,7 @@ export default function SpacecraftAssemblyView({ completedStages }: { completedS
         <directionalLight position={[6, 9, 6]} intensity={1.35} color="#f8fafc" />
         <directionalLight position={[-5, 4, -4]} intensity={0.65} color="#38bdf8" />
         <pointLight position={[0, 4.2, 1.5]} intensity={1.2} distance={10} color="#fef3c7" />
+        <Phase13ZIbl intensity={1.15} exposure={1.06} />
         <ProgressiveSpacecraftModel completedStages={completedStages} />
       </Canvas>
     </div>
