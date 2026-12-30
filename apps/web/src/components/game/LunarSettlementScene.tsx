@@ -105,6 +105,7 @@ import { MoonExpansionBatch12_3D } from "./MoonExpansionBatch12_3D";
 import { MoonExpansionBatch13_3D } from "./MoonExpansionBatch13_3D";
 import { MoonExpansionBatch14_3D } from "./MoonExpansionBatch14_3D";
 import { MoonExpansionBatch15_3D } from "./MoonExpansionBatch15_3D";
+import { MoonExpansionBatch16_3D } from "./MoonExpansionBatch16_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -315,6 +316,7 @@ interface LunarSettlementSceneProps {
   capturedSpecimenIds?: string[];
   completedO2MissionIds?: string[];
   ecosystemState?: import("@moon-paati/game-core").EcosystemBalanceState;
+  completedTrainingCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -501,6 +503,7 @@ function LunarSettlementSceneInner({
   capturedSpecimenIds = [],
   completedO2MissionIds = [],
   ecosystemState = "Balanced",
+  completedTrainingCount = 0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1206,6 +1209,8 @@ function LunarSettlementSceneInner({
         completedO2MissionIds={completedO2MissionIds}
         ecosystemState={ecosystemState}
       />
+      {/* Phases 076–080: Holographic Story Command Table & EVA Training Gates */}
+      <MoonExpansionBatch16_3D completedTrainingCount={completedTrainingCount} />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
       <DistanceCull center={[-290, 0, -280]} maxDist={230}>

@@ -166,6 +166,17 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await ecoModal.getByRole("button", { name: "Analyze", exact: true }).first().click();
     await expect(ecoModal.getByText("Logged ✓")).toBeVisible();
     await ecoModal.getByRole("button", { name: "Close Research & Survival" }).click();
+
+    // Verify Phases 076-080 Story Decisions & Crew Campaigns modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Story Ops" }).click();
+    const storyModal = page.getByTestId("moon-story-modal");
+    await expect(storyModal).toBeVisible();
+    await storyModal.getByRole("button", { name: /Prioritize Dr. Mitu/i }).click();
+    await storyModal.getByRole("button", { name: "Campaigns", exact: true }).click();
+    await storyModal.getByRole("button", { name: "Complete", exact: true }).first().click();
+    await expect(storyModal.getByText("Complete ✓")).toBeVisible();
+    await storyModal.getByRole("button", { name: "Close Story & Campaigns" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

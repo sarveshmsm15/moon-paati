@@ -100,6 +100,7 @@ interface PlayCanvasWrapperProps {
   capturedSpecimenIds?: string[];
   completedO2MissionIds?: string[];
   ecosystemState?: import("@moon-paati/game-core").EcosystemBalanceState;
+  completedTrainingCount?: number;
 }
 
 function AdaptiveQualityMonitor({

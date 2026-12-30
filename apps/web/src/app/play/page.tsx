@@ -80,6 +80,12 @@ import {
   completeOxygenMission,
   archiveCivilisationRecord,
   setEcosystemBalance,
+  createInitialMoonBatch16State,
+  makeStoryDecision,
+  completeCharacterCampaign,
+  completeTrainingModule,
+  completeMituProject,
+  completeGauthamOpsTask,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -91,6 +97,7 @@ import {
   type MoonBatch13State,
   type MoonBatch14State,
   type MoonBatch15State,
+  type MoonBatch16State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -123,6 +130,7 @@ import { MoonDefenseRescueModal } from "@/components/game/MoonDefenseRescueModal
 import { MoonXenobiologyModal } from "@/components/game/MoonXenobiologyModal";
 import { MoonTacticalOpsModal } from "@/components/game/MoonTacticalOpsModal";
 import { MoonResearchSurvivalModal } from "@/components/game/MoonResearchSurvivalModal";
+import { MoonStoryCampaignModal } from "@/components/game/MoonStoryCampaignModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -257,6 +265,7 @@ export default function PlayPage() {
   const [showXenoModal, setShowXenoModal] = useState(false);
   const [showTacticalModal, setShowTacticalModal] = useState(false);
   const [showResearchSurvivalModal, setShowResearchSurvivalModal] = useState(false);
+  const [showStoryCampaignModal, setShowStoryCampaignModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -267,6 +276,7 @@ export default function PlayPage() {
   const [moonBatch13, setMoonBatch13] = useState<MoonBatch13State>(() => createInitialMoonBatch13State());
   const [moonBatch14, setMoonBatch14] = useState<MoonBatch14State>(() => createInitialMoonBatch14State());
   const [moonBatch15, setMoonBatch15] = useState<MoonBatch15State>(() => createInitialMoonBatch15State());
+  const [moonBatch16, setMoonBatch16] = useState<MoonBatch16State>(() => createInitialMoonBatch16State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1727,6 +1737,7 @@ export default function PlayPage() {
         capturedSpecimenIds={moonBatch15.capturedSpecimenIds}
         completedO2MissionIds={moonBatch15.completedO2MissionIds}
         ecosystemState={moonBatch15.ecosystemState}
+        completedTrainingCount={moonBatch16.completedTrainingIds.length}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -1937,6 +1948,7 @@ export default function PlayPage() {
                   { label: "Xenobiology", color: "from-[#a855f7] to-[#7e22ce]", onClick: () => setShowXenoModal(true) },
                   { label: "Tactical Ops", color: "from-[#0284c7] to-[#1d4ed8]", onClick: () => setShowTacticalModal(true) },
                   { label: "Eco & Lore", color: "from-[#10b981] to-[#047857]", onClick: () => setShowResearchSurvivalModal(true) },
+                  { label: "Story Ops", color: "from-[#ec4899] to-[#be185d]", onClick: () => setShowStoryCampaignModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3242,6 +3254,48 @@ export default function PlayPage() {
           showToast(`Ecosystem Simulation: ${b}`);
         }}
         onClose={() => setShowResearchSurvivalModal(false)}
+      />
+
+      {/* PHASES 076–080: STORY DECISIONS, CREW CAMPAIGNS, TRAINING, MITU & GAUTHAM */}
+      <MoonStoryCampaignModal
+        open={showStoryCampaignModal}
+        state={moonBatch16}
+        onDecide={(decId, choice) => {
+          const res = makeStoryDecision(moonBatch16, decId, choice);
+          if (res.ok && res.decision) {
+            setMoonBatch16(res.next);
+            showToast(`Decision Recorded: ${res.decision.title} (Option ${choice})`);
+          }
+        }}
+        onCompleteCampaign={(id) => {
+          const res = completeCharacterCampaign(moonBatch16, id);
+          if (res.ok && res.campaign) {
+            setMoonBatch16(res.next);
+            showToast(`Completed ${res.campaign.character} Campaign: ${res.campaign.title}`);
+          }
+        }}
+        onCompleteTraining={(id) => {
+          const res = completeTrainingModule(moonBatch16, id);
+          if (res.ok && res.module) {
+            setMoonBatch16(res.next);
+            showToast(`Training Certified: ${res.module.name}`);
+          }
+        }}
+        onCompleteMituProject={(id) => {
+          const res = completeMituProject(moonBatch16, id);
+          if (res.ok && res.project) {
+            setMoonBatch16(res.next);
+            showToast(`Dr. Mitu Research Published: ${res.project.name}`);
+          }
+        }}
+        onCompleteGauthamTask={(id) => {
+          const res = completeGauthamOpsTask(moonBatch16, id);
+          if (res.ok && res.task) {
+            setMoonBatch16(res.next);
+            showToast(`Gautham Ops Synced: ${res.task.name}`);
+          }
+        }}
+        onClose={() => setShowStoryCampaignModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}
