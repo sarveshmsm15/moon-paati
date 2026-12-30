@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { getAsphaltPbrSet, getConcretePadPbrSet } from "@/components/graphics/phase13zTextures";
 import type { RegionalTerrainArchetype } from "@moon-paati/game-core";
@@ -13,12 +14,23 @@ import type { RegionalTerrainArchetype } from "@moon-paati/game-core";
 export function ChennaiAdyarStreetDetails({
   roadWetness = 0,
   streetlightsOn = false,
+  windStrength = 0.25,
 }: {
   roadWetness?: number;
   streetlightsOn?: boolean;
+  windStrength?: number;
 }) {
   const asphalt = useMemo(() => getAsphaltPbrSet(1, 10), []);
   const concrete = useMemo(() => getConcretePadPbrSet(2, 10), []);
+  const cableRef1 = useRef<THREE.Mesh>(null);
+  const cableRef2 = useRef<THREE.Mesh>(null);
+
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    const amp = 0.018 + windStrength * 0.055;
+    if (cableRef1.current) cableRef1.current.position.x = Math.sin(t * 1.4) * amp;
+    if (cableRef2.current) cableRef2.current.position.x = Math.sin(t * 1.7 + 0.9) * amp * 0.85;
+  });
 
   // Sagging overhead electricity cables between poles along Adyar lane (X=12.6, Z=82..118)
   const cableGeo = useMemo(() => {
@@ -136,10 +148,10 @@ export function ChennaiAdyarStreetDetails({
           </mesh>
         </group>
       ))}
-      <mesh geometry={cableGeo}>
+      <mesh ref={cableRef1} geometry={cableGeo}>
         <meshBasicMaterial color="#0f172a" />
       </mesh>
-      <mesh geometry={cableGeo2}>
+      <mesh ref={cableRef2} geometry={cableGeo2}>
         <meshBasicMaterial color="#1e293b" />
       </mesh>
 

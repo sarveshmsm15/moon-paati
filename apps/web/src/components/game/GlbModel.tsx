@@ -80,12 +80,16 @@ function GlbModelInner({
   rotation = [0, 0, 0],
   position = [0, 0, 0],
   castShadow = false,
+  autoFitMaxDim,
+  groundToZero = false,
 }: {
   file: string;
   scale?: number;
   rotation?: [number, number, number];
   position?: [number, number, number];
   castShadow?: boolean;
+  autoFitMaxDim?: number;
+  groundToZero?: boolean;
 }) {
   const url = getModelUrl(file);
   const { scene, animations } = useGLTF(url);
@@ -145,12 +149,31 @@ function GlbModelInner({
     return copy;
   }, [scene, animations, castShadow]);
 
+  const { fitScale, fitOffsetY } = useMemo(() => {
+    if (!autoFitMaxDim && !groundToZero) return { fitScale: 1, fitOffsetY: 0 };
+    const box = new THREE.Box3().setFromObject(cloned);
+    if (box.isEmpty()) return { fitScale: 1, fitOffsetY: 0 };
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const maxSpan = Math.max(size.x, size.y, size.z, 0.001);
+    const s = autoFitMaxDim && maxSpan > autoFitMaxDim ? autoFitMaxDim / maxSpan : 1;
+    const offsetY = groundToZero ? -box.min.y * s * scale : 0;
+    return { fitScale: s, fitOffsetY: offsetY };
+  }, [cloned, autoFitMaxDim, groundToZero, scale]);
+
+  const finalScale = scale * fitScale;
+  const finalPos: [number, number, number] = [
+    position[0],
+    position[1] + fitOffsetY,
+    position[2],
+  ];
+
   return (
     <primitive
       object={cloned}
-      scale={scale}
+      scale={finalScale}
       rotation={rotation}
-      position={position}
+      position={finalPos}
     />
   );
 }
@@ -161,6 +184,8 @@ export function GlbModel(props: {
   rotation?: [number, number, number];
   position?: [number, number, number];
   castShadow?: boolean;
+  autoFitMaxDim?: number;
+  groundToZero?: boolean;
   fallback?: React.ReactNode;
 }) {
   return (

@@ -160,6 +160,9 @@ export default function EarthStoryPage() {
   const [simClock, setSimClock] = useState<WorldClockState>(INITIAL_WORLD_CLOCK);
   const [simWeather, setSimWeather] = useState<WeatherState>(INITIAL_WEATHER_STATE);
   const [audioPrefs, setAudioPrefs] = useState<AudioPreferences>(DEFAULT_AUDIO_PREFERENCES);
+  const audioMutedRef = React.useRef(audioPrefs.muted);
+  audioMutedRef.current = audioPrefs.muted;
+  const [showMobileHudChips, setShowMobileHudChips] = useState(false);
   const [completedDynMissions, setCompletedDynMissions] = useState<string[]>([]);
   const [showSimDebug, setShowSimDebug] = useState(false);
 
@@ -529,7 +532,7 @@ export default function EarthStoryPage() {
   useEffect(() => {
     const onUnlock = () => {
       PHASE13Z_AUDIO.unlock();
-      PHASE13Z_AUDIO.setMuted(audioPrefs.muted);
+      PHASE13Z_AUDIO.setMuted(audioMutedRef.current);
     };
     window.addEventListener("pointerdown", onUnlock, { once: true });
     window.addEventListener("keydown", onUnlock, { once: true });
@@ -538,18 +541,24 @@ export default function EarthStoryPage() {
       window.removeEventListener("keydown", onUnlock);
       PHASE13Z_AUDIO.startAmbience("silent");
     };
-  }, [audioPrefs.muted]);
+  }, []);
 
   useEffect(() => {
     PHASE13Z_AUDIO.setMuted(audioPrefs.muted);
+    PHASE13Z_AUDIO.setRainIntensity(simWeather.rainIntensity);
+    const biome = INDIA_REGIONS_36.find((r) => r.id === activeRegionId)?.biome ?? "";
     if (activeRegionId === "tn" && pos.z < -265) {
       PHASE13Z_AUDIO.startAmbience("hq");
-    } else if (/coastal|island|backwater/i.test(INDIA_REGIONS_36.find((r) => r.id === activeRegionId)?.biome ?? "")) {
+    } else if (/coastal|island|backwater/i.test(biome)) {
       PHASE13Z_AUDIO.startAmbience("coastal");
+    } else if (/himalay|mountain|alpine|ladakh|high/i.test(biome)) {
+      PHASE13Z_AUDIO.startAmbience("mountain");
+    } else if (/tea|forest|rainforest|valley/i.test(biome)) {
+      PHASE13Z_AUDIO.startAmbience("forest");
     } else {
       PHASE13Z_AUDIO.startAmbience("earth");
     }
-  }, [activeRegionId, pos.z, audioPrefs.muted]);
+  }, [activeRegionId, pos.z, audioPrefs.muted, simWeather.rainIntensity]);
   const activeRegion = useMemo(
     () => INDIA_REGIONS_36.find((r) => r.id === activeRegionId) ?? INDIA_REGIONS_36[0],
     [activeRegionId]
@@ -917,11 +926,20 @@ export default function EarthStoryPage() {
             </div>
           </button>
 
-          <div className="pointer-events-auto rounded-2xl bg-[#070b14]/82 px-3.5 py-2 backdrop-blur-md text-white max-w-[240px] sm:max-w-[280px]">
-            <div className="text-[9px] font-extrabold uppercase tracking-widest text-sky-300">
-              {activeRegionId === "tn"
-                ? `REX • CHENNAI (${step}/${EARTH_STORY_OBJECTIVES.length}) • 1G`
-                : `REX • ${activeRegion.name.toUpperCase()} (${activeRegion.capital}) • 1G`}
+          <div className="pointer-events-auto rounded-2xl bg-[#070b14]/90 border border-white/15 shadow-xl px-3 py-2 backdrop-blur-md text-white max-w-[228px] sm:max-w-[290px]">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[9px] font-extrabold uppercase tracking-widest text-sky-300 truncate">
+                {activeRegionId === "tn"
+                  ? `REX • CHENNAI (${step}/${EARTH_STORY_OBJECTIVES.length}) • 1G`
+                  : `REX • ${activeRegion.name.toUpperCase()} (${activeRegion.capital}) • 1G`}
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMobileHudChips((v) => !v)}
+                className="sm:hidden shrink-0 px-2 py-0.5 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold text-sky-200 cursor-pointer"
+              >
+                {showMobileHudChips ? "Hide" : "Tools"}
+              </button>
             </div>
             <div className="text-xs font-bold mt-0.5">
               {activeRegionId === "tn" ? currentObj.title : activeRegion.biome}
@@ -939,7 +957,7 @@ export default function EarthStoryPage() {
               {dist}m ahead • {streamedCount}/8 Districts • Drag 360° • WASD
             </div>
             {/* Phase 13E Live Clock, Weather, Open Shops & Mute Control */}
-            <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[9px] font-bold">
+            <div className={`${showMobileHudChips ? "flex" : "hidden sm:flex"} flex-wrap items-center gap-1.5 mt-1.5 text-[9px] font-bold`}>
               <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">
                 D{simClock.day} • {formatWorldTime(simClock.hour)}
               </span>
@@ -1082,7 +1100,7 @@ export default function EarthStoryPage() {
               type="button"
               onClick={() => setShowExpedition(true)}
               title={launchGate.reason}
-              className="px-3 py-2 rounded-full bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 text-[10px] font-bold font-mono flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-2 rounded-full bg-[#070b14]/90 hover:bg-amber-950/90 border border-amber-400/60 text-amber-200 text-[10px] font-bold font-mono flex items-center gap-1.5 cursor-pointer shadow-lg"
             >
               <span>{campaignStage.label}</span>
               <span className="hidden sm:inline text-white/60">• {expeditionInvariant.carried}c/{expeditionInvariant.deposited}d/{expeditionInvariant.consumed}a</span>
@@ -1099,7 +1117,7 @@ export default function EarthStoryPage() {
 
       {/* Rex–LOSH Contextual Companion Interaction Drawer (Strictly Locked Until City School First Meeting!) */}
       {showLoshMenu && schoolFlags.loshFirstMeetingCompleted && (
-        <div className="fixed top-20 right-3 z-30 w-80 max-h-[70vh] overflow-y-auto rounded-2xl bg-[#070b14]/92 backdrop-blur-xl border border-pink-400/50 p-4 text-white space-y-3 shadow-2xl">
+        <div className="fixed top-20 right-3 z-30 w-80 max-h-[70vh] overflow-y-auto rounded-2xl bg-[#070b14]/90 backdrop-blur-xl border border-pink-400/50 p-4 text-white space-y-3 shadow-2xl">
           <div className="flex items-center justify-between">
             <div>
               <div className="text-[10px] font-extrabold uppercase tracking-widest text-pink-300">
@@ -1238,7 +1256,7 @@ export default function EarthStoryPage() {
 
       {/* Full-Screen India World Map Modal (All 28 States + 8 Union Territories) */}
       {showIndiaMap && (
-        <div className="fixed inset-0 z-50 bg-[#040814]/96 backdrop-blur-xl text-white flex flex-col overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-[#040814]/95 backdrop-blur-xl text-white flex flex-col overflow-hidden">
           <div className="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300">
@@ -1486,7 +1504,7 @@ export default function EarthStoryPage() {
 
       {/* Developer-Only Simulation Debug Panel (?debug=1 or dev F9) */}
       {showSimDebug && (
-        <div className="fixed bottom-16 left-3 z-40 w-[260px] rounded-2xl border border-amber-400/50 bg-[#070b14]/92 p-3 text-[10px] text-white backdrop-blur-md shadow-2xl space-y-2">
+        <div className="fixed bottom-16 left-3 z-40 w-[260px] rounded-2xl border border-amber-400/50 bg-[#070b14]/90 p-3 text-[10px] text-white backdrop-blur-md shadow-2xl space-y-2">
           <div className="flex items-center justify-between font-bold text-amber-300 uppercase tracking-wider">
             <span>Sim Debug (Dev)</span>
             <button type="button" onClick={() => setShowSimDebug(false)} className="text-white/60 hover:text-white cursor-pointer">

@@ -363,7 +363,7 @@ export default function WildarionCampaignPage() {
 
       {/* FLOATING TOP GAME HUD */}
       <div className="pointer-events-none fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2">
-        <div className="pointer-events-auto rounded-2xl border border-slate-700/60 bg-[#070d1c]/82 backdrop-blur-xl px-4 py-2.5 shadow-2xl">
+        <div className="pointer-events-auto rounded-2xl border border-slate-700/60 bg-[#070d1c]/90 backdrop-blur-xl px-4 py-2.5 shadow-2xl">
           <div className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#d4af37]">
             WILDARION SPACES • Earth Facility
           </div>
@@ -449,7 +449,7 @@ export default function WildarionCampaignPage() {
 
       {/* FLOATING RIGHT/BOTTOM SCENE DRAWER (naturally scrollable by touch & wheel!) */}
       <div
-        className={`fixed bottom-16 right-3 left-3 sm:left-auto sm:w-[400px] lg:w-[440px] max-h-[54vh] sm:max-h-[68vh] z-20 rounded-2xl border border-slate-700/70 bg-[#070d1c]/86 backdrop-blur-xl shadow-2xl overflow-y-auto p-4 space-y-4 transition-all ${panelOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none translate-y-4"
+        className={`fixed bottom-16 right-3 left-3 sm:left-auto sm:w-[400px] lg:w-[440px] max-h-[54vh] sm:max-h-[68vh] z-20 rounded-2xl border border-slate-700/70 bg-[#070d1c]/90 backdrop-blur-xl shadow-2xl overflow-y-auto p-4 space-y-4 transition-all ${panelOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none translate-y-4"
           }`}
         style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
       >
@@ -902,7 +902,7 @@ export default function WildarionCampaignPage() {
                 <div
                   key={tr.id}
                   className={`p-3 rounded-xl border flex items-center gap-3 ${tr.unlocked
-                    ? "bg-[#d4af37]/12 border-[#d4af37]/50"
+                    ? "bg-[#d4af37]/15 border-[#d4af37]/50"
                     : "bg-black/30 border-slate-800 opacity-50"
                     }`}
                 >
@@ -920,7 +920,7 @@ export default function WildarionCampaignPage() {
 
       {/* BOTTOM SCENE-BY-SCENE NAVIGATION BAR */}
       <div className="fixed bottom-3 left-3 right-3 z-30 flex items-center justify-center">
-        <div className="flex gap-1.5 overflow-x-auto max-w-full rounded-full border border-slate-700/70 bg-[#070d1c]/88 backdrop-blur-xl p-1.5 shadow-2xl">
+        <div className="flex gap-1.5 overflow-x-auto max-w-full rounded-full border border-slate-700/70 bg-[#070d1c]/90 backdrop-blur-xl p-1.5 shadow-2xl">
           {([
             { id: "recruitment", label: "1. Recruitment", icon: UserCheck },
             { id: "training", label: "2. Training", icon: Shield },

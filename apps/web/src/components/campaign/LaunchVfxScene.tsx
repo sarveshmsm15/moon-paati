@@ -267,6 +267,7 @@ function SceneCameraAndWorld({
 }: LaunchVfxSceneProps) {
   const { camera } = useThree();
   const rocketRef = useRef<THREE.Group | null>(null);
+  const bounceLightRef = useRef<THREE.PointLight | null>(null);
   const ascentRef = useRef(0);
   const userOrbitedRef = useRef(false);
 
@@ -293,6 +294,9 @@ function SceneCameraAndWorld({
         ascentRef.current,
         Math.cos(t * 36) * shake
       );
+    }
+    if (bounceLightRef.current) {
+      bounceLightRef.current.position.y = 3.0 + ascentRef.current * 0.4;
     }
 
     if (!userOrbitedRef.current) {
@@ -438,6 +442,29 @@ function SceneCameraAndWorld({
         radius={1.4}
         length={14}
       />
+      {/* Phase 13AB: Pad ignition ground bounce light & expanding exhaust dust ring */}
+      {ignitionLevel > 0.05 && (
+        <group>
+          <pointLight
+            ref={bounceLightRef}
+            position={[0, 3.0, 0]}
+            color="#fdba74"
+            intensity={ignitionLevel * 18}
+            distance={36}
+            decay={2}
+          />
+          <mesh position={[0, 0.28, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[2.5, 4.5 + ignitionLevel * 9.5, 28]} />
+            <meshBasicMaterial
+              color="#fed7aa"
+              transparent
+              opacity={Math.min(0.45, ignitionLevel * 0.42)}
+              depthWrite={false}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        </group>
+      )}
       <PromotedSketchfabCluster zone="launch" position={[0, 0, 0]} offset={0} limit={6} scale={0.95} />
       <PromotedSketchfabCluster zone="launch" position={[0, 0, -28]} offset={6} limit={4} scale={0.95} />
       <Phase13YAssetCluster environment="launch" zoneId="launch_complex" maxItems={20} />

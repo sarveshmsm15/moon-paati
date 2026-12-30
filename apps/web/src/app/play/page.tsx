@@ -1376,11 +1376,11 @@ export default function PlayPage() {
                           className="w-12 h-14 rounded-xl object-contain bg-[#080e1d] border border-[#38bdf8]/40 shrink-0 p-0.5"
                         />
                         <div className="min-w-0">
-                          <div className="flex items-center justify-between gap-2 mb-1">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
                             <span className="text-sm font-bold uppercase text-white">
                               🧑‍🚀 Rex (Main Protagonist)
                             </span>
-                            <span className="px-2 py-0.5 rounded-full bg-[#38bdf8]/25 border border-[#38bdf8]/60 text-[9px] font-semibold text-[#bae6fd]">
+                            <span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded-full bg-[#38bdf8]/25 border border-[#38bdf8]/60 text-[9px] font-semibold text-[#bae6fd]">
                               LEAD ASTRONAUT
                             </span>
                           </div>

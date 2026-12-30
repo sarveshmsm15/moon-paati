@@ -515,3 +515,63 @@ export function sunAnglesToDirection(elevationDeg: number, azimuthDeg: number): 
   const z = Math.sin(az) * r;
   return [Number(x.toFixed(4)), Number(y.toFixed(4)), Number(z.toFixed(4))];
 }
+
+/**
+ * PHASE 13AB — Surface material resolver for footsteps, landing impacts, and dust cues.
+ */
+export type SurfaceMaterial13AB =
+  | "asphalt"
+  | "concrete"
+  | "grass"
+  | "sand"
+  | "rock"
+  | "wet"
+  | "lunar";
+
+export function resolveEarthSurfaceMaterial(opts: {
+  x: number;
+  z: number;
+  sidewalkY: number;
+  rainIntensity: number;
+  archetype?: RegionalTerrainArchetype;
+  isChennai?: boolean;
+}): SurfaceMaterial13AB {
+  if (opts.rainIntensity >= 0.25) return "wet";
+  if (opts.sidewalkY >= 0.1) return "concrete";
+
+  if (opts.isChennai) {
+    // Marina Beach shoreline (east coast X >= 205)
+    if (opts.x >= 205) return "sand";
+    // Anna Salai, Adyar lane, ring roads & expressway
+    if (
+      Math.abs(opts.x) <= 9.5 ||
+      (Math.abs(opts.x - 16) <= 3.5 && opts.z >= 75 && opts.z <= 125) ||
+      Math.abs(opts.z - 75) <= 7.5 ||
+      Math.abs(opts.z + 60) <= 7.5 ||
+      Math.abs(opts.z + 180) <= 7.5 ||
+      Math.abs(opts.z + 320) <= 7.5 ||
+      Math.abs(opts.x - 130) <= 6.5 ||
+      Math.abs(opts.x + 130) <= 6.5
+    ) {
+      return "asphalt";
+    }
+    // District concrete plazas
+    if (Math.abs(opts.z + 335) <= 28 && Math.abs(opts.x) <= 36) return "concrete";
+    return "grass";
+  }
+
+  // Regional template cross-roads sit on X=0 or Z=0
+  if (Math.abs(opts.x) <= 8 || Math.abs(opts.z) <= 8) return "asphalt";
+  switch (opts.archetype) {
+    case "desert":
+    case "coastal":
+    case "island":
+      return "sand";
+    case "mountain":
+    case "high_altitude":
+    case "plateau":
+      return "rock";
+    default:
+      return "grass";
+  }
+}

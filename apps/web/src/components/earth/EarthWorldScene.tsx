@@ -23,6 +23,7 @@ import {
   ChennaiAdyarStreetDetails,
   RegionalRoadsideDetails,
 } from "@/components/earth/ChennaiStreetDetails";
+import { PHASE13Z_AUDIO } from "@/components/graphics/phase13zAudio";
 import ProceduralRegionalProps from "@/components/earth/ProceduralRegionalProps";
 import { getAssetPath } from "@/lib/assetPath";
 import type { RemotePlayerState } from "@moon-paati/shared-types";
@@ -71,6 +72,7 @@ import {
   resolveAxisSeparatedCollision,
   resolveCameraCollision,
   resolveEarthLightingPreset,
+  resolveEarthSurfaceMaterial,
   stepBusRoute,
   stepInteriorNpc,
   stepVerticalPhysics,
@@ -82,6 +84,7 @@ import {
   type InteriorNpcDef,
   type InteriorPropDef,
   type OutdoorPedestrianDef,
+  type SurfaceMaterial13AB,
   type TrafficIntersectionDef,
 } from "@moon-paati/game-core";
 
@@ -218,13 +221,16 @@ function RexHumanController({
   isJumping,
   isCrawling,
   isRiding,
+  surfaceRef,
 }: {
   isMoving: boolean;
   isSprinting: boolean;
   isJumping: boolean;
   isCrawling: boolean;
   isRiding: boolean;
+  surfaceRef?: React.MutableRefObject<SurfaceMaterial13AB>;
 }) {
+  const wasFootDownRef = useRef(true);
   const url = getAssetPath("/models/ec3_lp_man.glb");
   const { scene, animations } = useGLTF(url);
   const wrapperRef = useRef<THREE.Group>(null);
@@ -353,6 +359,16 @@ function RexHumanController({
     }
 
     if (Number.isFinite(minFootLocalY)) {
+      // Phase 13AB: Trigger surface-aware footstep strictly from skeletal foot-bone strike phase
+      if (isMoving && !isJumping && !isRiding) {
+        const footNowDown = minFootLocalY <= 0.085;
+        if (footNowDown && !wasFootDownRef.current) {
+          PHASE13Z_AUDIO.playFootstep(surfaceRef?.current ?? "asphalt", isSprinting);
+        }
+        wasFootDownRef.current = footNowDown;
+      } else {
+        wasFootDownRef.current = true;
+      }
       const targetOffset = THREE.MathUtils.clamp(
         wrapper.position.y + (0.03 - minFootLocalY),
         -1.5,
@@ -1662,6 +1678,7 @@ function EarthCityWorld({
   const roofFloorY = useRef(0);
   const lastNearId = useRef<string | null>(null);
   const pinchStartZoom = useRef(9.2);
+  const rexSurfaceRef = useRef<SurfaceMaterial13AB>("asphalt");
 
   const grassTex = useMemo(() => {
     const c = document.createElement("canvas");
@@ -1858,9 +1875,18 @@ function EarthCityWorld({
     }
     const jumpingNow = posRef.current.y > 0.06;
     if (jumpingNow !== isJumpingRef.current) {
+      if (jumpingNow) PHASE13Z_AUDIO.playJump("earth");
+      else PHASE13Z_AUDIO.playLanding("earth", rexSurfaceRef.current);
       isJumpingRef.current = jumpingNow;
       setAnimJumping(jumpingNow);
     }
+    rexSurfaceRef.current = resolveEarthSurfaceMaterial({
+      x: posRef.current.x,
+      z: posRef.current.z,
+      sidewalkY,
+      rainIntensity,
+      isChennai: true,
+    });
 
     if (playerRef.current) {
       playerRef.current.position.copy(posRef.current);
@@ -2040,7 +2066,11 @@ function EarthCityWorld({
         </mesh>
       ))}
       {/* Realistic Phase 13AA Adyar Residential Lane (PBR asphalt, kerbs, drains, speed breakers, poles & sagging cables) */}
-      <ChennaiAdyarStreetDetails roadWetness={roadWetness} streetlightsOn={lighting.streetlightsOn} />
+      <ChennaiAdyarStreetDetails
+        roadWetness={roadWetness}
+        streetlightsOn={lighting.streetlightsOn}
+        windStrength={0.22 + rainIntensity * 0.85}
+      />
       {/* Live Signal-Controlled Traffic Lights at Anna Salai Intersections */}
       {CHENNAI_TRAFFIC_INTERSECTIONS.map((intr) => (
         <TrafficSignalPole key={intr.id} def={intr} />
@@ -2084,6 +2114,7 @@ function EarthCityWorld({
             isJumping={animJumping}
             isCrawling={crawlActive}
             isRiding={rideActive}
+            surfaceRef={rexSurfaceRef}
           />
         </Suspense>
       </group>
@@ -2416,6 +2447,7 @@ function RegionalIndiaScene({
   const isMovingRef = useRef(false);
   const isSprintingRef = useRef(false);
   const isJumpingRef = useRef(false);
+  const regSurfaceRef = useRef<SurfaceMaterial13AB>("asphalt");
   const [animMoving, setAnimMoving] = React.useState(false);
   const [animSprinting, setAnimSprinting] = React.useState(false);
   const [animJumping, setAnimJumping] = React.useState(false);
@@ -2527,7 +2559,19 @@ function RegionalIndiaScene({
     posRef.current.y = regPhys.next.y;
     velYRef.current = regPhys.next.vy;
     const jumpingNow = posRef.current.y > 0.06;
-    if (jumpingNow !== isJumpingRef.current) { isJumpingRef.current = jumpingNow; setAnimJumping(jumpingNow); }
+    if (jumpingNow !== isJumpingRef.current) {
+      if (jumpingNow) PHASE13Z_AUDIO.playJump("earth");
+      else PHASE13Z_AUDIO.playLanding("earth", regSurfaceRef.current);
+      isJumpingRef.current = jumpingNow;
+      setAnimJumping(jumpingNow);
+    }
+    regSurfaceRef.current = resolveEarthSurfaceMaterial({
+      x: posRef.current.x,
+      z: posRef.current.z,
+      sidewalkY: 0,
+      rainIntensity: 0,
+      archetype,
+    });
     if (playerRef.current) {
       playerRef.current.position.copy(posRef.current);
       playerRef.current.rotation.y = rotYRef.current;
@@ -2667,6 +2711,7 @@ function RegionalIndiaScene({
             isJumping={animJumping}
             isCrawling={false}
             isRiding={false}
+            surfaceRef={regSurfaceRef}
           />
         </Suspense>
       </group>
