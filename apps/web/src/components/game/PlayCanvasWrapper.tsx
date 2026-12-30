@@ -126,6 +126,9 @@ interface PlayCanvasWrapperProps {
   labUpgradeCount?: number;
   quartersThemeHex?: string;
   assembledCount?: number;
+  extractorActiveCount?: number;
+  unlockedTechCount?: number;
+  completedExperimentCount?: number;
 }
 
 function AdaptiveQualityMonitor({

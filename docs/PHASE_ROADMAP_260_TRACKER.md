@@ -168,8 +168,13 @@
 | 153 | Astronaut Quarters | VERIFIED | Customisable quarters items, accent lighting & 3D habitat (`placeQuartersItem`) |
 | 154 | Spacecraft Workshop | VERIFIED | Component assembly gantry & workshop fabrication (`assembleWorkshopProject`) |
 | 155 | Material Processing | VERIFIED | Regolith/Ice/Crystal refinery conversion (`processRawMaterial`) |
+| 156 | Resource Extraction Machinery | VERIFIED | Active drill/sifter controls, maintenance & 3D rig (`harvestExtractor`) |
+| 157 | Advanced Crafting Recipes | VERIFIED | Tech-gated crafting recipes & timed component synthesis (`craftAdvancedItem`) |
+| 158 | Mineral Refining | VERIFIED | Rare mineral refining & 3D optical furnace (`refineRareMineral`) |
+| 159 | Technology Research Tree | VERIFIED | Multi-branch prerequisite tech tree & 3D holo-array (`unlockTechNode`) |
+| 160 | Laboratory Experiments | VERIFIED | Interactive spectroscopy/weld experiments & RP gain (`runLabExperiment`) |
 
-## PARTS G–K (PHASES 156–260)
+## PARTS G–K (PHASES 161–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

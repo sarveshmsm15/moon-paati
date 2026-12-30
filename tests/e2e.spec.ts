@@ -348,6 +348,19 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await hqModal.getByRole("button", { name: "Assemble", exact: true }).first().click();
     await expect(hqModal.getByText("Assembled ✓").first()).toBeVisible();
     await hqModal.getByRole("button", { name: "Close Wildarion HQ", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Craft & Tech", exact: true }).click();
+    const craftTechModal = page.getByTestId("moon-crafting-tech-modal");
+    await expect(craftTechModal).toBeVisible();
+    await craftTechModal.getByRole("button", { name: "Harvest", exact: true }).first().click();
+    await craftTechModal.getByRole("button", { name: "Tech Tree", exact: true }).click();
+    await craftTechModal.getByRole("button", { name: "Research", exact: true }).first().click();
+    await expect(craftTechModal.getByText("Researched ✓").first()).toBeVisible();
+    await craftTechModal.getByRole("button", { name: "Crafting", exact: true }).click();
+    await craftTechModal.getByRole("button", { name: "Craft", exact: true }).first().click();
+    await expect(craftTechModal.getByText("Crafted ✓").first()).toBeVisible();
+    await craftTechModal.getByRole("button", { name: "Close Crafting & Tech", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

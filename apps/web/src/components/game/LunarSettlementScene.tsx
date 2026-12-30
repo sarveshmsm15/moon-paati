@@ -121,6 +121,7 @@ import { MoonExpansionBatch28_3D } from "./MoonExpansionBatch28_3D";
 import { MoonExpansionBatch29_3D } from "./MoonExpansionBatch29_3D";
 import { MoonExpansionBatch30_3D } from "./MoonExpansionBatch30_3D";
 import { MoonExpansionBatch31_3D } from "./MoonExpansionBatch31_3D";
+import { MoonExpansionBatch32_3D } from "./MoonExpansionBatch32_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -357,6 +358,9 @@ interface LunarSettlementSceneProps {
   labUpgradeCount?: number;
   quartersThemeHex?: string;
   assembledCount?: number;
+  extractorActiveCount?: number;
+  unlockedTechCount?: number;
+  completedExperimentCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -569,6 +573,9 @@ function LunarSettlementSceneInner({
   labUpgradeCount = 0,
   quartersThemeHex = "#F59E0B",
   assembledCount = 0,
+  extractorActiveCount = 1,
+  unlockedTechCount = 0,
+  completedExperimentCount = 0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1319,6 +1326,12 @@ function LunarSettlementSceneInner({
         labUpgradeCount={labUpgradeCount}
         quartersThemeHex={quartersThemeHex}
         assembledCount={assembledCount}
+      />
+      {/* Phases 156–160: Resource Extraction Drill, Optical Furnace & Tech Holo-Array */}
+      <MoonExpansionBatch32_3D
+        extractorActiveCount={extractorActiveCount}
+        unlockedTechCount={unlockedTechCount}
+        completedExperimentCount={completedExperimentCount}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
