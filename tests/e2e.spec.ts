@@ -213,6 +213,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await expTrustModal.getByRole("button", { name: "Bond (+10)" }).first().click();
     await expect(expTrustModal.getByText("75/100")).toBeVisible();
     await expTrustModal.getByRole("button", { name: "Close Expedition & Trust" }).click();
+
+    // Verify Phases 096-100 Cinematics, Loadout, Replay Archive & Post-Campaign modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Post-Story" }).click();
+    const endgameModal = page.getByTestId("moon-endgame-modal");
+    await expect(endgameModal).toBeVisible();
+    await endgameModal.getByRole("button", { name: "Play Scene" }).first().click();
+    await expect(endgameModal.getByText("Rewatch")).toBeVisible();
+    await endgameModal.getByRole("button", { name: "Post-Story", exact: true }).click();
+    await endgameModal.getByRole("button", { name: "Embark", exact: true }).first().click();
+    await expect(endgameModal.getByText("Complete ✓")).toBeVisible();
+    await endgameModal.getByRole("button", { name: "Close Endgame Archive" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

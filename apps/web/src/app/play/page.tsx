@@ -104,6 +104,12 @@ import {
   completeLegendaryMission,
   resolveMissionOutcome,
   boostCharacterTrust,
+  createInitialMoonBatch20State,
+  playCinematicScene,
+  selectLoadoutItem,
+  replayArchivedMission,
+  unlockSecretEnding,
+  advancePostCampaign,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -119,6 +125,7 @@ import {
   type MoonBatch17State,
   type MoonBatch18State,
   type MoonBatch19State,
+  type MoonBatch20State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -155,6 +162,7 @@ import { MoonStoryCampaignModal } from "@/components/game/MoonStoryCampaignModal
 import { MoonMysteryNarrativeModal } from "@/components/game/MoonMysteryNarrativeModal";
 import { MoonOperationsArcModal } from "@/components/game/MoonOperationsArcModal";
 import { MoonExpeditionTrustModal } from "@/components/game/MoonExpeditionTrustModal";
+import { MoonEndgameArchiveModal } from "@/components/game/MoonEndgameArchiveModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -293,6 +301,7 @@ export default function PlayPage() {
   const [showMysteryModal, setShowMysteryModal] = useState(false);
   const [showOpsArcModal, setShowOpsArcModal] = useState(false);
   const [showExpTrustModal, setShowExpTrustModal] = useState(false);
+  const [showEndgameModal, setShowEndgameModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -307,6 +316,7 @@ export default function PlayPage() {
   const [moonBatch17, setMoonBatch17] = useState<MoonBatch17State>(() => createInitialMoonBatch17State());
   const [moonBatch18, setMoonBatch18] = useState<MoonBatch18State>(() => createInitialMoonBatch18State());
   const [moonBatch19, setMoonBatch19] = useState<MoonBatch19State>(() => createInitialMoonBatch19State());
+  const [moonBatch20, setMoonBatch20] = useState<MoonBatch20State>(() => createInitialMoonBatch20State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1774,6 +1784,7 @@ export default function PlayPage() {
         multiRegionCompletedCount={moonBatch18.completedMultiRegionIds.length}
         expeditionComplete={moonBatch19.expeditionComplete}
         legendaryCount={moonBatch19.completedLegendaryIds.length}
+        postCampaignCount={moonBatch20.completedPostCampaignIds.length}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -1988,6 +1999,7 @@ export default function PlayPage() {
                   { label: "LOSH & Lore", color: "from-[#f472b6] to-[#9333ea]", onClick: () => setShowMysteryModal(true) },
                   { label: "Arcs & Crew", color: "from-[#6366f1] to-[#4338ca]", onClick: () => setShowOpsArcModal(true) },
                   { label: "Trust & Exp", color: "from-[#eab308] to-[#ca8a04]", onClick: () => setShowExpTrustModal(true) },
+                  { label: "Post-Story", color: "from-[#38bdf8] to-[#6366f1]", onClick: () => setShowEndgameModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3452,6 +3464,45 @@ export default function PlayPage() {
           showToast(`Crew Trust Increased (+10)!`);
         }}
         onClose={() => setShowExpTrustModal(false)}
+      />
+
+      {/* PHASES 096–100: CINEMATICS, LOADOUT, REPLAY ARCHIVE, ENDINGS & POST-CAMPAIGN */}
+      <MoonEndgameArchiveModal
+        open={showEndgameModal}
+        state={moonBatch20}
+        onPlayCinematic={(id) => {
+          const res = playCinematicScene(moonBatch20, id);
+          if (res.ok && res.scene) {
+            setMoonBatch20(res.next);
+            showToast(`Playing Cinematic: ${res.scene.title} (${res.scene.cameraFraming})`);
+          }
+        }}
+        onSelectLoadout={(slot, val) => {
+          setMoonBatch20((s) => selectLoadoutItem(s, slot, val));
+          showToast(`Equipped ${val}`);
+        }}
+        onReplayMission={(id) => {
+          const res = replayArchivedMission(moonBatch20, id);
+          if (res.ok && res.mission) {
+            setMoonBatch20(res.next);
+            showToast(`Replayed Mission: ${res.mission.name}`);
+          }
+        }}
+        onUnlockEnding={(id) => {
+          const res = unlockSecretEnding(moonBatch20, id);
+          if (res.ok && res.ending) {
+            setMoonBatch20(res.next);
+            showToast(`Secret Ending Unlocked: ${res.ending.title}`);
+          }
+        }}
+        onAdvancePostCampaign={(id) => {
+          const res = advancePostCampaign(moonBatch20, id);
+          if (res.ok && res.chapter) {
+            setMoonBatch20(res.next);
+            showToast(`Completed Post-Campaign: ${res.chapter.title}`);
+          }
+        }}
+        onClose={() => setShowEndgameModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

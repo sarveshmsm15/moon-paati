@@ -107,6 +107,7 @@ interface PlayCanvasWrapperProps {
   multiRegionCompletedCount?: number;
   expeditionComplete?: boolean;
   legendaryCount?: number;
+  postCampaignCount?: number;
 }
 
 function AdaptiveQualityMonitor({

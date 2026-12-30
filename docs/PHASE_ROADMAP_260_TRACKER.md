@@ -108,8 +108,13 @@
 | 093 | Legendary Optional Missions | VERIFIED | Legendary optional missions + 3D Relic Shrine (`LEGENDARY_OPTIONAL_MISSIONS`, `completeLegendaryMission`) |
 | 094 | Mission Outcome Variations | VERIFIED | Decision/evidence-driven mission outcome variants (`MISSION_OUTCOME_VARIANTS`, `resolveMissionOutcome`) |
 | 095 | Character Trust Progression | VERIFIED | Crew trust progression for Dr. Mitu, Gautham & LOSH (`boostCharacterTrust`) |
+| 096 | Cinematic Conversations | VERIFIED | Camera-directed cinematic scenes & expressions (`CINEMATIC_SCENES`, `playCinematicScene`) |
+| 097 | Mission Preparation | VERIFIED | Suit, tool & vehicle expedition loadout selector + 3D Prep Pad (`MISSION_LOADOUT_OPTIONS`, `selectLoadoutItem`) |
+| 098 | Replayable Missions | VERIFIED | Mission replay archive with optional challenges (`REPLAYABLE_MISSION_ARCHIVE`, `replayArchivedMission`) |
+| 099 | Secret Story Endings | VERIFIED | Canon-preserving secret endings (`SECRET_ENDINGS`, `unlockSecretEnding`) |
+| 100 | Post-Campaign Story | VERIFIED | Post-campaign Chapters 9–10 + 3D Deep-Space Jump Gate (`POST_CAMPAIGN_CHAPTERS`, `advancePostCampaign`) |
 
-## PARTS D–K (PHASES 096–260)
+## PARTS E–K (PHASES 101–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

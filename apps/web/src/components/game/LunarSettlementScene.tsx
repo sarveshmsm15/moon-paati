@@ -109,6 +109,7 @@ import { MoonExpansionBatch16_3D } from "./MoonExpansionBatch16_3D";
 import { MoonExpansionBatch17_3D } from "./MoonExpansionBatch17_3D";
 import { MoonExpansionBatch18_3D } from "./MoonExpansionBatch18_3D";
 import { MoonExpansionBatch19_3D } from "./MoonExpansionBatch19_3D";
+import { MoonExpansionBatch20_3D } from "./MoonExpansionBatch20_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -326,6 +327,7 @@ interface LunarSettlementSceneProps {
   multiRegionCompletedCount?: number;
   expeditionComplete?: boolean;
   legendaryCount?: number;
+  postCampaignCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -519,6 +521,7 @@ function LunarSettlementSceneInner({
   multiRegionCompletedCount = 0,
   expeditionComplete = false,
   legendaryCount = 0,
+  postCampaignCount = 0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1241,6 +1244,8 @@ function LunarSettlementSceneInner({
         expeditionComplete={expeditionComplete}
         legendaryCount={legendaryCount}
       />
+      {/* Phases 096–100: Loadout Prep Pad & Post-Campaign Jump Gate */}
+      <MoonExpansionBatch20_3D postCampaignCount={postCampaignCount} />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
       <DistanceCull center={[-290, 0, -280]} maxDist={230}>
