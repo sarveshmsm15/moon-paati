@@ -17,13 +17,19 @@ import {
   THUNGLISH_DIALOGUE,
   calculateLevelFromXp,
   canCookRecipe,
+  alignAlienStructure,
   createInitialAliens,
+  createInitialMoonBatch6State,
+  exploreLunarCave,
   generateExpeditionSites,
   generateInfiniteMission,
   getSectorAtWorldPos,
   INITIAL_HUNT_PROGRESS,
   LUNAR_100_CHALLENGES,
+  recoverStationLog,
+  surveyGiantCrater,
   type HuntProgressState,
+  type MoonExplorationBatch6State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -46,6 +52,7 @@ import { BotVipeAndPlanetsModal } from "@/components/game/BotVipeAndPlanetsModal
 import { IngredientHuntModal } from "@/components/game/IngredientHuntModal";
 import { World100kModal } from "@/components/game/World100kModal";
 import { CraftAndSocialModal } from "@/components/game/CraftAndSocialModal";
+import { MoonExplorationModal } from "@/components/game/MoonExplorationModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -170,6 +177,8 @@ export default function PlayPage() {
   const [showHuntModal, setShowHuntModal] = useState(false);
   const [showWorld100kModal, setShowWorld100kModal] = useState(false);
   const [showCraftModal, setShowCraftModal] = useState(false);
+  const [showDeepMoonModal, setShowDeepMoonModal] = useState(false);
+  const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1804,6 +1813,7 @@ export default function PlayPage() {
               <div className="absolute right-0 top-full mt-2 w-60 sm:w-72 rounded-2xl bg-[#070b18]/95 border border-white/20 backdrop-blur-xl shadow-2xl p-2.5 grid grid-cols-2 gap-1.5 z-50">
                 {[
                   { label: "Craft", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => setShowCraftModal(true) },
+                  { label: "Deep Moon", color: "from-[#06b6d4] to-[#3b82f6]", onClick: () => setShowDeepMoonModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -2714,6 +2724,46 @@ export default function PlayPage() {
           onClose={() => setShowStudioModal(false)}
         />
       )}
+
+      {/* PHASES 026–030: LUNAR BIOMES, CAVES, CRATERS, STATIONS & ALIEN VAULT */}
+      <MoonExplorationModal
+        open={showDeepMoonModal}
+        state={moonBatch6}
+        onExploreCave={(id) => {
+          const res = exploreLunarCave(moonBatch6, id);
+          if (res.ok && res.cave) {
+            setMoonBatch6(res.next);
+            showToast(`Mapped Cave: ${res.cave.name} (+80 XP)`);
+          }
+        }}
+        onSurveyCrater={(id) => {
+          const res = surveyGiantCrater(moonBatch6, id);
+          if (res.ok && res.crater) {
+            setMoonBatch6(res.next);
+            showToast(`Surveyed Crater: ${res.crater.name} (+95 XP)`);
+          }
+        }}
+        onRecoverLog={(id) => {
+          const res = recoverStationLog(moonBatch6, id);
+          if (res.ok && res.station) {
+            setMoonBatch6(res.next);
+            showToast(`Recovered Log: ${res.station.logTitle}`);
+          }
+        }}
+        onAlignAlien={(id, code) => {
+          const res = alignAlienStructure(moonBatch6, id, code);
+          if (!res.ok) return res.error ?? "Harmonic rune mismatch.";
+          setMoonBatch6(res.next);
+          showToast("Buried Alien Monolith Aligned! (+160 XP)");
+          return null;
+        }}
+        onSetWaypoint={(pos, label) => {
+          setCustomWaypoint(pos);
+          setCustomWaypointLabel(label);
+          showToast(`Waypoint set: ${label}`);
+        }}
+        onClose={() => setShowDeepMoonModal(false)}
+      />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}
       {showAtmosModal && (

@@ -95,6 +95,7 @@ import { RaceTrack3D } from "./RaceTrack3D";
 import { LocationNameBoards3D } from "./LocationNameBoards3D";
 import { FarSpacePlanets3D } from "./FarSpacePlanets3D";
 import { MoonBaseModules3D } from "./MoonBaseModules3D";
+import { MoonExpansionBatch6_3D } from "./MoonExpansionBatch6_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -1092,6 +1093,9 @@ function LunarSettlementSceneInner({
 
       {/* 3D Lunar Shop Promenade (MoonBrew, OrbitTech, LunarPharma, LunarMart) */}
       <LunarShops3D />
+
+      {/* Phases 026–030: Lunar Biomes, Deep Caves, Giant Craters, Abandoned Stations & Buried Alien Structures */}
+      <MoonExpansionBatch6_3D />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
       <DistanceCull center={[-290, 0, -280]} maxDist={230}>

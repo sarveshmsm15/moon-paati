@@ -44,6 +44,20 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await expect(drawer.getByText("Starlight Rice")).toBeVisible();
     await expect(drawer.getByText("Crater Onion")).toBeVisible();
     await expect(drawer.getByText("Space Health Kit")).toBeVisible();
+
+    // Phases 026–030: Deep Moon Exploration (Biomes, Caves/Craters, Stations, Alien Vault)
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Deep Moon" }).click();
+    const moonExp = page.getByTestId("moon-exploration-modal");
+    await expect(moonExp).toBeVisible();
+    await moonExp.getByRole("button", { name: "Caves/Craters" }).click();
+    await moonExp.getByRole("button", { name: "Scan (+80)" }).first().click();
+    await expect(moonExp.getByText("Mapped ✓")).toBeVisible();
+    await moonExp.getByRole("button", { name: "Alien Vault" }).click();
+    await moonExp.getByPlaceholder("MOON-7").fill("MOON-7");
+    await moonExp.getByRole("button", { name: "Align" }).click();
+    await expect(moonExp.getByText(/Ancient lunar beacon calibrated/i)).toBeVisible();
+    await moonExp.getByRole("button", { name: "Close Lunar Exploration" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

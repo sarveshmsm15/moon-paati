@@ -35,8 +35,16 @@
 | 024 | Underground Tunnel Network | VERIFIED | 3D glowing service tunnel portals + sub-surface fast-transit (`traverseUndergroundTunnel`) |
 | 025 | City Festivals and Street Markets | VERIFIED | 3D lantern-lit Pongal, Marina & Mylapore market plazas + festival celebrations (`attendFestivalMarket`) |
 
-## PARTS B–K (PHASES 026–260)
-- **Phases 026–050 (Moon World & Space Exploration):** `NOT STARTED` (Baseline Moon biomes, caves, rovers, observatory, and 100km Atlas already live in `/play`).
+## PART B — MOON WORLD & SPACE EXPLORATION (PHASES 026–050)
+| Phase | Title | Status | Notes |
+|---|---|---|---|
+| 026 | Multiple Lunar Biomes | VERIFIED | 5 distinct lunar biomes (Mare, Highlands, Polar Ice, Titanium Basin, Biolume Rift) + 3D pads & beacons (`LUNAR_BIOMES_5`) |
+| 027 | Deep Lunar Cave Networks | VERIFIED | 3D lava/ice/obsidian cave archways & crystal clusters + mapping (`exploreLunarCave`) |
+| 028 | Giant Lunar Craters | VERIFIED | Sculpted 3D Tycho-Prime & Copernicus ejecta rims + mineral survey (`surveyGiantCrater`) |
+| 029 | Abandoned Research Stations | VERIFIED | 3D damaged Outpost Selene-4 & Surveyor Relay Alpha domes + log recovery (`recoverStationLog`) |
+| 030 | Buried Alien Structures | VERIFIED | Iridescent PBR `MeshPhysicalMaterial` Obsidian Obelisk Vault + rune alignment (`alignAlienStructure`) |
+
+## PARTS C–K (PHASES 031–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).
