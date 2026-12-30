@@ -115,6 +115,7 @@ interface PlayCanvasWrapperProps {
   activeCompanionId?: string;
   lastAlienAudioId?: string | null;
   activeGroundVehicleId?: string;
+  hoverAltitudeM?: number;
 }
 
 function AdaptiveQualityMonitor({

@@ -131,6 +131,10 @@ import {
   runSportsTimeTrial,
   bookAutonomousTaxi,
   boardTransitBus,
+  createInitialMoonBatch27State,
+  deployEmergencyFleetUnit,
+  operateHeavyMiner,
+  setHoverAltitude,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -153,6 +157,7 @@ import {
   type MoonBatch24State,
   type MoonBatch25State,
   type MoonBatch26State,
+  type MoonBatch27State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -196,6 +201,7 @@ import { MoonRadioRoutinesModal } from "@/components/game/MoonRadioRoutinesModal
 import { MoonCompanionBondModal } from "@/components/game/MoonCompanionBondModal";
 import { MoonAiAssistantModal } from "@/components/game/MoonAiAssistantModal";
 import { MoonVehiclesTransitModal } from "@/components/game/MoonVehiclesTransitModal";
+import { MoonSpecialVehiclesModal } from "@/components/game/MoonSpecialVehiclesModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -341,6 +347,7 @@ export default function PlayPage() {
   const [showCompanionBondModal, setShowCompanionBondModal] = useState(false);
   const [showAiAssistantModal, setShowAiAssistantModal] = useState(false);
   const [showVehiclesTransitModal, setShowVehiclesTransitModal] = useState(false);
+  const [showSpecialVehiclesModal, setShowSpecialVehiclesModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -362,6 +369,7 @@ export default function PlayPage() {
   const [moonBatch24, setMoonBatch24] = useState<MoonBatch24State>(() => createInitialMoonBatch24State());
   const [moonBatch25, setMoonBatch25] = useState<MoonBatch25State>(() => createInitialMoonBatch25State());
   const [moonBatch26, setMoonBatch26] = useState<MoonBatch26State>(() => createInitialMoonBatch26State());
+  const [moonBatch27, setMoonBatch27] = useState<MoonBatch27State>(() => createInitialMoonBatch27State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1837,6 +1845,7 @@ export default function PlayPage() {
         activeCompanionId={moonBatch24.activeCompanionId}
         lastAlienAudioId={moonBatch25.lastAlienAudioId}
         activeGroundVehicleId={moonBatch26.activeVehicleId}
+        hoverAltitudeM={moonBatch27.hoverAltitudeM}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2058,6 +2067,7 @@ export default function PlayPage() {
                   { label: "Companions", color: "from-[#a78bfa] to-[#7c3aed]", onClick: () => setShowCompanionBondModal(true) },
                   { label: "AI & Audio DB", color: "from-[#c084fc] to-[#9333ea]", onClick: () => setShowAiAssistantModal(true) },
                   { label: "EV Fleet", color: "from-[#0ea5e9] to-[#0369a1]", onClick: () => setShowVehiclesTransitModal(true) },
+                  { label: "Maglev & Rig", color: "from-[#f59e0b] to-[#d97706]", onClick: () => setShowSpecialVehiclesModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3735,6 +3745,33 @@ export default function PlayPage() {
           showToast("Boarded Futuristic City Bus!");
         }}
         onClose={() => setShowVehiclesTransitModal(false)}
+      />
+
+      {/* PHASES 131–135: EMERGENCY FLEET, ROVERS, HEAVY MINING, HOVERCRAFT & MAGLEV */}
+      <MoonSpecialVehiclesModal
+        open={showSpecialVehiclesModal}
+        state={moonBatch27}
+        onDispatchEmergency={(id) => {
+          setMoonBatch27((s) => deployEmergencyFleetUnit(s, id));
+          showToast("Emergency Response Unit Dispatched!");
+        }}
+        onSelectRover={(id) => {
+          setMoonBatch27((s) => ({ ...s, activeRoverId: id }));
+          showToast(`Deployed Specialist Rover: ${id}`);
+        }}
+        onOperateMiner={(id) => {
+          setMoonBatch27((s) => operateHeavyMiner(s, id));
+          showToast("Heavy Mining Cycle Complete!");
+        }}
+        onSetHoverAlt={(m) => {
+          setMoonBatch27((s) => setHoverAltitude(s, m));
+          showToast(`Hovercraft Altitude: ${m.toFixed(1)}m`);
+        }}
+        onRideMaglev={(id) => {
+          setMoonBatch27((s) => ({ ...s, activeMaglevId: id }));
+          showToast("Boarded Experimental Maglev Line!");
+        }}
+        onClose={() => setShowSpecialVehiclesModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

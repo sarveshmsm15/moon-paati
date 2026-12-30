@@ -142,9 +142,14 @@
 | 127 | Electric Motorcycles | VERIFIED | Volt-Streak E-Bike acceleration & suspension specs (`GROUND_VEHICLE_FLEET`) |
 | 128 | Futuristic Sports Cars | VERIFIED | Wildarion Apex GT 285 km/h hyper-coupe + sprint trial (`runSportsTimeTrial`) |
 | 129 | Autonomous Taxi Network | VERIFIED | Self-driving EV taxi pickup & destination booking (`AUTONOMOUS_TAXI_ROUTES`, `bookAutonomousTaxi`) |
-| 130 | Functional City Buses | VERIFIED | Scheduled city bus routes & boarding (`CITY_BUS_ROUTES`, `boardCityBus`) |
+| 130 | Functional City Buses | VERIFIED | Scheduled city bus routes & boarding (`CITY_BUS_ROUTES`, `boardTransitBus`) |
+| 131 | Emergency Vehicle Fleet | VERIFIED | Med-Evac, Cryo-Rescue & Hazmat response dispatch (`EMERGENCY_FLEET`, `deployEmergencyFleetUnit`) |
+| 132 | Lunar Rovers | VERIFIED | 4x4, 6x6 & Polar Recon specialist rover fleet (`SPECIALIST_ROVER_FLEET`) |
+| 133 | Heavy Mining Vehicles | VERIFIED | Titan Bore Excavator + 3D bucket-wheel rig (`HEAVY_MINING_VEHICLES`, `operateHeavyMiner`) |
+| 134 | Personal Hovercraft | VERIFIED | Levitating 3D hovercraft with altitude control (`setHoverAltitude`) |
+| 135 | Magnetic Transport | VERIFIED | Elevated 3D Maglev track & gliding shuttle (`MAGLEV_TRANSIT_LINES`) |
 
-## PARTS F–K (PHASES 131–260)
+## PARTS F–K (PHASES 136–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

@@ -289,6 +289,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await vehModal.getByRole("button", { name: /Run Sports GT Sprint/i }).click();
     await expect(vehModal.getByText("1 Done")).toBeVisible();
     await vehModal.getByRole("button", { name: "Close Vehicles & Transit" }).click();
+
+    // Verify Phases 131-135 Emergency, Heavy Mining, Hovercraft & Maglev modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Maglev & Rig" }).click();
+    const specVehModal = page.getByTestId("moon-special-vehicles-modal");
+    await expect(specVehModal).toBeVisible();
+    await specVehModal.getByRole("button", { name: "Dispatch", exact: true }).first().click();
+    await expect(specVehModal.getByText("Dispatched ✓")).toBeVisible();
+    await specVehModal.getByRole("button", { name: "Mine & Hover", exact: true }).click();
+    await specVehModal.getByRole("button", { name: "Excavate", exact: true }).first().click();
+    await expect(specVehModal.getByText("Mined: 18t")).toBeVisible();
+    await specVehModal.getByRole("button", { name: "Close Special Vehicles" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

@@ -116,6 +116,7 @@ import { MoonExpansionBatch23_3D } from "./MoonExpansionBatch23_3D";
 import { MoonExpansionBatch24_3D } from "./MoonExpansionBatch24_3D";
 import { MoonExpansionBatch25_3D } from "./MoonExpansionBatch25_3D";
 import { MoonExpansionBatch26_3D } from "./MoonExpansionBatch26_3D";
+import { MoonExpansionBatch27_3D } from "./MoonExpansionBatch27_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -341,6 +342,7 @@ interface LunarSettlementSceneProps {
   activeCompanionId?: string;
   lastAlienAudioId?: string | null;
   activeGroundVehicleId?: string;
+  hoverAltitudeM?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -542,6 +544,7 @@ function LunarSettlementSceneInner({
   activeCompanionId = "comp_mitu",
   lastAlienAudioId = null,
   activeGroundVehicleId = "veh_sedan",
+  hoverAltitudeM = 2.0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1278,6 +1281,8 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch25_3D lastAlienAudioId={lastAlienAudioId} />
       {/* Phases 126–130: Futuristic Vehicles & Transit Showcase Bay */}
       <MoonExpansionBatch26_3D activeVehicleId={activeGroundVehicleId} />
+      {/* Phases 131–135: Heavy Mining, Hovercraft & Maglev */}
+      <MoonExpansionBatch27_3D hoverAltitudeM={hoverAltitudeM} />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
       <DistanceCull center={[-290, 0, -280]} maxDist={230}>
