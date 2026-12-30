@@ -156,6 +156,9 @@ interface PlayCanvasWrapperProps {
   fogEnabled?: boolean;
   iblIntensity?: number;
   daylightPhaseId?: "dawn" | "noon" | "golden-hour" | "night";
+  suspensionProfileId?: "moon-rock-crawler" | "chennai-urban" | "polar-soft-damp";
+  footprintsEnabled?: boolean;
+  waterRippleCount?: number;
 }
 
 function AdaptiveQualityMonitor({

@@ -218,8 +218,13 @@
 | 203 | Volumetric Fog | VERIFIED | Distance-aware fog density & atmospheric mist toggle (`toggleVolumetricFog`) |
 | 204 | Advanced Lighting | VERIFIED | Hemisphere IBL fill & shadow consistency tiers (`setLightingRigQuality`) |
 | 205 | Daylight Colour System | VERIFIED | Dawn/Noon/Golden-Hour/Night sky & sun colour rig (`setDaylightPhase`) |
+| 206 | Vehicle Suspension Physics | VERIFIED | Spring-damper suspension & 3D articulation rig (`setSuspensionProfile`) |
+| 207 | Footprint System | VERIFIED | Surface-aware footprints & 3D regolith step strip (`recordFootprintStep`) |
+| 208 | Terrain-Aware Character Animation | VERIFIED | Slope-adapted gait angle calibration (`setTerrainSlopeAngle`) |
+| 209 | Spatial Audio | VERIFIED | Positional rolloff, occlusion damping & reverb environments (`setSpatialAudioEnv`) |
+| 210 | Realistic Water Interaction | VERIFIED | Reflective PBR water basin & expanding splash ripples (`triggerWaterRipple`) |
 
-## PARTS I–K (PHASES 206–260)
+## PARTS I–K (PHASES 211–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

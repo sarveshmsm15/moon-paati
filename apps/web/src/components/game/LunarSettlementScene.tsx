@@ -131,6 +131,7 @@ import { MoonExpansionBatch38_3D } from "./MoonExpansionBatch38_3D";
 import { MoonExpansionBatch39_3D } from "./MoonExpansionBatch39_3D";
 import { MoonExpansionBatch40_3D } from "./MoonExpansionBatch40_3D";
 import { MoonExpansionBatch41_3D } from "./MoonExpansionBatch41_3D";
+import { MoonExpansionBatch42_3D } from "./MoonExpansionBatch42_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -397,6 +398,9 @@ interface LunarSettlementSceneProps {
   fogEnabled?: boolean;
   iblIntensity?: number;
   daylightPhaseId?: "dawn" | "noon" | "golden-hour" | "night";
+  suspensionProfileId?: "moon-rock-crawler" | "chennai-urban" | "polar-soft-damp";
+  footprintsEnabled?: boolean;
+  waterRippleCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -639,6 +643,9 @@ function LunarSettlementSceneInner({
   fogEnabled = true,
   iblIntensity = 0.85,
   daylightPhaseId = "noon",
+  suspensionProfileId = "moon-rock-crawler",
+  footprintsEnabled = true,
+  waterRippleCount = 1,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1449,6 +1456,12 @@ function LunarSettlementSceneInner({
         fogEnabled={fogEnabled}
         iblIntensity={iblIntensity}
         daylightPhaseId={daylightPhaseId}
+      />
+      {/* Phases 206–210: Suspension Articulation Rig, Footprint Strip & Water Basin */}
+      <MoonExpansionBatch42_3D
+        suspensionProfileId={suspensionProfileId}
+        footprintsEnabled={footprintsEnabled}
+        waterRippleCount={waterRippleCount}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

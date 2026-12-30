@@ -224,6 +224,13 @@ import {
   toggleVolumetricFog,
   setLightingRigQuality,
   setDaylightPhase,
+  createInitialMoonBatch42State,
+  setSuspensionProfile,
+  toggleFootprintsEnabled,
+  recordFootprintStep,
+  setTerrainSlopeAngle,
+  setSpatialAudioEnv,
+  triggerWaterRipple,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -261,6 +268,7 @@ import {
   type MoonBatch39State,
   type MoonBatch40State,
   type MoonBatch41State,
+  type MoonBatch42State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -319,6 +327,7 @@ import { MoonCoopSpeedrunModal } from "@/components/game/MoonCoopSpeedrunModal";
 import { MoonProfileStatsModal } from "@/components/game/MoonProfileStatsModal";
 import { MoonSocialCalendarModal } from "@/components/game/MoonSocialCalendarModal";
 import { MoonAtmosphereTechModal } from "@/components/game/MoonAtmosphereTechModal";
+import { MoonPhysicsAudioModal } from "@/components/game/MoonPhysicsAudioModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -479,6 +488,7 @@ export default function PlayPage() {
   const [showProfileStatsModal, setShowProfileStatsModal] = useState(false);
   const [showSocialCalendarModal, setShowSocialCalendarModal] = useState(false);
   const [showAtmosphereTechModal, setShowAtmosphereTechModal] = useState(false);
+  const [showPhysicsAudioModal, setShowPhysicsAudioModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -515,6 +525,7 @@ export default function PlayPage() {
   const [moonBatch39, setMoonBatch39] = useState<MoonBatch39State>(() => createInitialMoonBatch39State());
   const [moonBatch40, setMoonBatch40] = useState<MoonBatch40State>(() => createInitialMoonBatch40State());
   const [moonBatch41, setMoonBatch41] = useState<MoonBatch41State>(() => createInitialMoonBatch41State());
+  const [moonBatch42, setMoonBatch42] = useState<MoonBatch42State>(() => createInitialMoonBatch42State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -2031,6 +2042,9 @@ export default function PlayPage() {
         fogEnabled={moonBatch41.fogEnabled}
         iblIntensity={moonBatch41.iblIntensity}
         daylightPhaseId={moonBatch41.daylightPhaseId}
+        suspensionProfileId={moonBatch42.suspensionProfileId}
+        footprintsEnabled={moonBatch42.footprintsEnabled}
+        waterRippleCount={moonBatch42.waterRippleCount}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2267,6 +2281,7 @@ export default function PlayPage() {
                   { label: "Profile & Stats", color: "from-[#6366f1] to-[#4f46e5]", onClick: () => setShowProfileStatsModal(true) },
                   { label: "Social & Cal", color: "from-[#0ea5e9] to-[#0284c7]", onClick: () => setShowSocialCalendarModal(true) },
                   { label: "Atmos & Sky", color: "from-[#38bdf8] to-[#0369a1]", onClick: () => setShowAtmosphereTechModal(true) },
+                  { label: "Physics & Audio", color: "from-[#0284c7] to-[#1d4ed8]", onClick: () => setShowPhysicsAudioModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -4169,6 +4184,18 @@ export default function PlayPage() {
         onSetLightingQuality={(tier) => setMoonBatch41((prev) => setLightingRigQuality(prev, tier))}
         onSetDaylight={(id) => setMoonBatch41((prev) => setDaylightPhase(prev, id))}
         onClose={() => setShowAtmosphereTechModal(false)}
+      />
+
+      <MoonPhysicsAudioModal
+        open={showPhysicsAudioModal}
+        state={moonBatch42}
+        onSetSuspension={(id) => setMoonBatch42((prev) => setSuspensionProfile(prev, id))}
+        onToggleFootprints={() => setMoonBatch42((prev) => toggleFootprintsEnabled(prev))}
+        onStepSurface={(s) => setMoonBatch42((prev) => recordFootprintStep(prev, s))}
+        onSetSlope={(deg) => setMoonBatch42((prev) => setTerrainSlopeAngle(prev, deg))}
+        onSetSpatialAudio={(id) => setMoonBatch42((prev) => setSpatialAudioEnv(prev, id))}
+        onTriggerRipple={() => setMoonBatch42((prev) => triggerWaterRipple(prev))}
+        onClose={() => setShowPhysicsAudioModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}
