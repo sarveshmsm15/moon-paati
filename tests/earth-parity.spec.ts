@@ -37,12 +37,12 @@ async function enterEarthWorld(page: Page, query = "") {
   if (await cookieAccept.isVisible().catch(() => false)) {
     await cookieAccept.click();
   }
-  // Wait for and dismiss Chapter 1 opening dialogue modal
-  const okBtn = page.getByRole("button", { name: /^OK$/i });
-  await okBtn.waitFor({ state: "visible", timeout: 5_000 }).catch(() => {});
-  if (await okBtn.isVisible().catch(() => false)) {
-    await okBtn.click();
-    await okBtn.waitFor({ state: "hidden", timeout: 3_000 }).catch(() => {});
+  // Wait for and dismiss integrated Chapter 1 story overlay
+  const continueBtn = page.getByTestId("earth-story-continue");
+  await continueBtn.waitFor({ state: "visible", timeout: 5_000 }).catch(() => {});
+  if (await continueBtn.isVisible().catch(() => false)) {
+    await continueBtn.click();
+    await continueBtn.waitFor({ state: "hidden", timeout: 3_000 }).catch(() => {});
   }
 }
 

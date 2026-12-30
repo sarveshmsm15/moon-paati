@@ -36,8 +36,11 @@ class IntroCinematicAudio {
   private bedSrc: AudioBufferSourceNode | null = null;
   private bedGain: GainNode | null = null;
   private muted = false;
+  private volume = 0.36;
   private firedCues: IntroSoundCue[] = [];
   private contextCount = 0;
+  private themeTimers: number[] = [];
+  private themePlaying = false;
 
   private syncTelemetry() {
     if (typeof window === "undefined") return;
@@ -60,7 +63,7 @@ class IntroCinematicAudio {
       this.contextCount += 1;
 
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.24;
+      this.master.gain.value = this.muted ? 0 : this.volume;
       this.master.connect(this.ctx.destination);
 
       // Build soft deterministic filtered-noise buffer for subtle spatial air & sweep
@@ -78,7 +81,7 @@ class IntroCinematicAudio {
       this.noiseBuf = buf;
     }
     if (this.ctx.state === "suspended") {
-      this.ctx.resume().catch(() => {});
+      this.ctx.resume().catch(() => { });
     }
     this.syncTelemetry();
   }
@@ -86,9 +89,81 @@ class IntroCinematicAudio {
   setMuted(m: boolean) {
     this.muted = m;
     if (this.master && this.ctx) {
-      this.master.gain.setTargetAtTime(m ? 0 : 0.24, this.ctx.currentTime, 0.08);
+      this.master.gain.setTargetAtTime(m ? 0 : this.volume, this.ctx.currentTime, 0.08);
     }
     this.syncTelemetry();
+  }
+
+  setVolume(v: number) {
+    this.volume = Math.max(0, Math.min(1, v));
+    if (this.master && this.ctx && !this.muted) {
+      this.master.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.06);
+    }
+  }
+
+  private playTaikoHit(time: number, freq = 64, gainAmt = 0.38) {
+    if (!this.ctx || !this.master) return;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq * 1.8, time);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(26, freq * 0.55), time + 0.32);
+    g.gain.setValueAtTime(0.001, time);
+    g.gain.linearRampToValueAtTime(gainAmt, time + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0008, time + 0.45);
+    osc.connect(g);
+    g.connect(this.master);
+    osc.start(time);
+    osc.stop(time + 0.48);
+
+    if (this.noiseBuf) {
+      const n = this.ctx.createBufferSource();
+      n.buffer = this.noiseBuf;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = "bandpass";
+      lp.frequency.value = 320;
+      const ng = this.ctx.createGain();
+      ng.gain.setValueAtTime(gainAmt * 0.45, time);
+      ng.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+      n.connect(lp);
+      lp.connect(ng);
+      ng.connect(this.master);
+      n.start(time);
+      n.stop(time + 0.18);
+    }
+  }
+
+  private playBrassNote(time: number, freq: number, dur: number, peak = 0.09) {
+    if (!this.ctx || !this.master) return;
+    const osc = this.ctx.createOscillator();
+    const sub = this.ctx.createOscillator();
+    const flt = this.ctx.createBiquadFilter();
+    const g = this.ctx.createGain();
+    osc.type = "sawtooth";
+    sub.type = "triangle";
+    osc.frequency.value = freq;
+    sub.frequency.value = freq * 0.5;
+    flt.type = "lowpass";
+    flt.frequency.setValueAtTime(380, time);
+    flt.frequency.linearRampToValueAtTime(1600, time + Math.min(0.35, dur * 0.4));
+    flt.frequency.exponentialRampToValueAtTime(520, time + dur);
+    g.gain.setValueAtTime(0.0008, time);
+    g.gain.linearRampToValueAtTime(peak, time + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
+    osc.connect(flt);
+    sub.connect(flt);
+    flt.connect(g);
+    g.connect(this.master);
+    osc.start(time);
+    sub.start(time);
+    osc.stop(time + dur + 0.05);
+    sub.stop(time + dur + 0.05);
+  }
+
+  private stopThemeTimers() {
+    for (const id of this.themeTimers) window.clearTimeout(id);
+    this.themeTimers = [];
+    this.themePlaying = false;
   }
 
   startLoadingBed() {
@@ -120,7 +195,7 @@ class IntroCinematicAudio {
       this.bedGain.gain.cancelScheduledValues(now);
       this.bedGain.gain.setTargetAtTime(0.0001, now, 0.2);
       this.bedSrc.stop(now + 0.7);
-    } catch {}
+    } catch { }
     this.bedSrc = null;
     this.bedGain = null;
   }
@@ -149,7 +224,10 @@ class IntroCinematicAudio {
     }
 
     if (cue === "studio") {
-      // Clean metallic tonal sweep (filtered air + soft A4/E5 sheen)
+      // MASS Wildarion Reveal: metallic riser + taiko impact + heroic brass chord
+      this.playTaikoHit(now, 68, 0.36);
+      this.playBrassNote(now + 0.06, 146.83, 1.8, 0.08);
+      this.playBrassNote(now + 0.12, 220.0, 1.75, 0.06);
       if (this.noiseBuf) {
         const n = this.ctx.createBufferSource();
         n.buffer = this.noiseBuf;
@@ -168,67 +246,48 @@ class IntroCinematicAudio {
         n.start(now);
         n.stop(now + 1.4);
       }
-      [440, 659.25].forEach((f, idx) => {
-        const osc = this.ctx!.createOscillator();
-        const g = this.ctx!.createGain();
-        osc.type = "sine";
-        osc.frequency.value = f;
-        g.gain.setValueAtTime(0.0008, now + idx * 0.08);
-        g.gain.linearRampToValueAtTime(idx === 0 ? 0.065 : 0.04, now + 0.28 + idx * 0.08);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + 1.65);
-        osc.connect(g);
-        g.connect(this.master!);
-        osc.start(now + idx * 0.08);
-        osc.stop(now + 1.7);
-      });
       return;
     }
 
     if (cue === "moon") {
-      // Warm low atmospheric spatial chord swell (F#1 / C#2 / G#2)
-      [46.25, 69.3, 103.83].forEach((f, idx) => {
-        const osc = this.ctx!.createOscillator();
-        const flt = this.ctx!.createBiquadFilter();
-        flt.type = "lowpass";
-        flt.frequency.value = 340;
-        const g = this.ctx!.createGain();
-        osc.type = "triangle";
-        osc.frequency.value = f;
-        const peak = idx === 0 ? 0.14 : 0.07;
-        g.gain.setValueAtTime(0.0008, now);
-        g.gain.linearRampToValueAtTime(peak, now + 1.0);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + 2.8);
-        osc.connect(flt);
-        flt.connect(g);
-        g.connect(this.master!);
-        osc.start(now);
-        osc.stop(now + 2.85);
-      });
+      // Driving MASS Orbital Build: 120 BPM bass pulse + rising arpeggio + drums
+      if (!this.themePlaying) {
+        this.themePlaying = true;
+        const bassNotes = [73.42, 73.42, 87.31, 98.0, 110.0, 98.0];
+        bassNotes.forEach((f, i) => {
+          const t = now + i * 0.48;
+          this.playTaikoHit(t, 58, i % 2 === 0 ? 0.34 : 0.22);
+          this.playBrassNote(t, f, 0.44, 0.09);
+        });
+      }
       this.startLoadingBed();
       return;
     }
 
     if (cue === "title") {
-      // Signature metallic harmonic lock for MOON PAATI reveal
-      [130.81, 196.0, 392.0, 587.33].forEach((f, idx) => {
-        const osc = this.ctx!.createOscillator();
-        const g = this.ctx!.createGain();
-        osc.type = idx < 2 ? "triangle" : "sine";
-        osc.frequency.value = f;
-        const peak = [0.16, 0.1, 0.055, 0.032][idx];
-        g.gain.setValueAtTime(0.0008, now + idx * 0.03);
-        g.gain.linearRampToValueAtTime(peak, now + 0.14 + idx * 0.03);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + 2.4);
-        osc.connect(g);
-        g.connect(this.master!);
-        osc.start(now + idx * 0.03);
-        osc.stop(now + 2.45);
+      // MASS Title Climax: Sub-bass drop + layered heroic brass fanfare + taiko volley
+      this.playTaikoHit(now, 52, 0.46);
+      this.playTaikoHit(now + 0.25, 76, 0.28);
+      this.playTaikoHit(now + 0.5, 58, 0.42);
+      [146.83, 220.0, 293.66, 440.0, 587.33].forEach((f, idx) => {
+        this.playBrassNote(now + idx * 0.04, f, 2.5, idx < 2 ? 0.1 : 0.045);
       });
+      const tId = window.setTimeout(() => {
+        if (!this.ctx || !this.master || this.muted || this.ctx.state !== "running") return;
+        const t2 = this.ctx.currentTime;
+        this.playTaikoHit(t2, 56, 0.36);
+        this.playBrassNote(t2, 174.61, 1.8, 0.075);
+        this.playBrassNote(t2 + 0.06, 261.63, 1.75, 0.055);
+      }, 1250);
+      this.themeTimers.push(tId);
       return;
     }
 
     if (cue === "ready") {
-      // Refined confirmation bell harmonic (E5 + B5)
+      // Smoothly reduce intensity and seal with harmonic confirmation chime
+      if (this.bedGain && this.ctx) {
+        this.bedGain.gain.setTargetAtTime(0.05, now, 0.35);
+      }
       [659.25, 987.77].forEach((f, idx) => {
         const osc = this.ctx!.createOscillator();
         const g = this.ctx!.createGain();
@@ -246,7 +305,8 @@ class IntroCinematicAudio {
     }
 
     if (cue === "enter") {
-      // Clean rising silk transition into the live world
+      // Clean rising silk transition into the live world & stop intro music
+      this.stopThemeTimers();
       this.stopLoadingBed();
       if (this.noiseBuf) {
         const n = this.ctx.createBufferSource();
@@ -281,9 +341,10 @@ class IntroCinematicAudio {
   }
 
   dispose() {
+    this.stopThemeTimers();
     this.stopLoadingBed();
     if (this.ctx) {
-      this.ctx.close().catch(() => {});
+      this.ctx.close().catch(() => { });
       this.ctx = null;
       this.master = null;
       this.noiseBuf = null;

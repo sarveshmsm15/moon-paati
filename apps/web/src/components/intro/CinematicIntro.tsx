@@ -41,6 +41,8 @@ export function CinematicIntro({
   const [skipped, setSkipped] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(0.36);
+  const [prepStage, setPrepStage] = useState("Initializing orbital renderer...");
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isCompact, setIsCompact] = useState(false);
   const [hasWebGL, setHasWebGL] = useState(true);
@@ -141,9 +143,52 @@ export function CinematicIntro({
     loadImage("moon_surface", "/images/user_moon_surface.jpg");
     loadImage("moon_normal", "/images/user_moon_normal.jpg");
 
-    // 3. Open-world placement manifest & Rex hero rig (reused by /earth with zero duplicate fetch)
+    // 3. Open-world placement manifest, Rex hero rig & essential starting-chapter Earth GLBs
+    //    (preloaded in parallel into HTTP + Drei cache before ENTER THE EXPEDITION enables)
     void loadFetchWarm("world_placements", "/assets/sketchfab/phase13y_world_placements.json");
-    void loadFetchWarm("rex_model", "/models/ec3_lp_man.glb", true);
+    const essentialEarthModels = [
+      "/models/ec3_lp_man.glb",
+      "/models/ec5_dr_scp.glb",
+      "/models/ec5_school.glb",
+      "/models/ec4_shopping_center.glb",
+      "/models/ec5_hospital.glb",
+      "/models/ec5_museum.glb",
+      "/models/ec_palm_tree.glb",
+      "/models/ec3_taxi.glb",
+      "/models/ec2_city_bus.glb",
+      "/models/in_auto_rickshaw.glb",
+      "/models/in_house_old.glb",
+      "/models/in_chai_corner.glb",
+      "/models/ec3_apartments.glb",
+      "/models/ws_rocket.glb",
+    ];
+    (async () => {
+      let doneCount = 0;
+      setPrepStage(`Preloading Rex & Chennai landmarks (0/${essentialEarthModels.length})`);
+      await Promise.allSettled(
+        essentialEarthModels.map(async (rel) => {
+          try {
+            const url = getAssetPath(rel);
+            const res = await fetch(url, { cache: "force-cache" });
+            if (res.ok) {
+              await res.arrayBuffer();
+              useGLTF.preload(url);
+            }
+          } catch {
+            // recover gracefully if an optional prop fails
+          } finally {
+            doneCount += 1;
+            if (active) {
+              setPrepStage(`Preloading Rex & Chennai landmarks (${doneCount}/${essentialEarthModels.length})`);
+            }
+          }
+        })
+      );
+      if (active) {
+        setPrepStage("All starting-world assets ready");
+        updateTask("rex_model", { loaded: true, failed: false });
+      }
+    })();
 
     // Safety net ONLY if software/headless WebGL takes extra time to signal first frame
     const webglGuard = window.setTimeout(() => {
@@ -294,9 +339,8 @@ export function CinematicIntro({
       {/* 2–4s: WILDARION TECHNOLOGIES PRESENTS */}
       <div
         aria-hidden={!showStudio}
-        className={`fixed inset-0 z-20 flex flex-col items-center justify-center px-6 text-center transition-all duration-1000 ease-out ${
-          showStudio ? "opacity-100 scale-100" : "opacity-0 scale-[0.985] pointer-events-none"
-        }`}
+        className={`fixed inset-0 z-20 flex flex-col items-center justify-center px-6 text-center transition-all duration-1000 ease-out ${showStudio ? "opacity-100 scale-100" : "opacity-0 scale-[0.985] pointer-events-none"
+          }`}
       >
         <div className={showStudio ? "mp-studio-reveal" : ""}>
           <div
@@ -328,17 +372,15 @@ export function CinematicIntro({
       {/* 7–15s: MOON PAATI metallic 3D-feel title lockup + Orbital real loader + Entry CTA */}
       <div
         aria-hidden={!showTitle}
-        className={`fixed inset-0 z-20 flex flex-col items-center justify-between py-10 sm:py-14 px-6 text-center transition-opacity duration-1000 ease-out ${
-          showTitle ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
+        className={`fixed inset-0 z-20 flex flex-col items-center justify-between py-10 sm:py-14 px-6 text-center transition-opacity duration-1000 ease-out ${showTitle ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
       >
         <div className="h-4" aria-hidden="true" />
 
         {/* Centered physical metallic title resting cleanly with the rotating 3D Moon */}
         <div
-          className={`relative flex flex-col items-center px-6 py-4 transition-transform duration-1000 ease-out ${
-            showLoader || showReady ? "-translate-y-4 sm:-translate-y-6" : "translate-y-0"
-          }`}
+          className={`relative flex flex-col items-center px-6 py-4 transition-transform duration-1000 ease-out ${showLoader || showReady ? "-translate-y-4 sm:-translate-y-6" : "translate-y-0"
+            }`}
         >
           {/* Feather-soft dark cinema scrim so silver letters & gold subtitle stay crisp over sunlit lunar craters */}
           <div
@@ -350,9 +392,8 @@ export function CinematicIntro({
             }}
           />
           <h1
-            className={`mp-metal-title uppercase font-semibold leading-none ${
-              showTitle && !reducedMotion ? "mp-title-sweep" : ""
-            }`}
+            className={`mp-metal-title uppercase font-semibold leading-none ${showTitle && !reducedMotion ? "mp-title-sweep" : ""
+              }`}
             style={{
               fontFamily: '"Cinzel", "Times New Roman", serif',
               fontSize: "clamp(2.2rem, 8.2vw, 6.25rem)",
@@ -429,7 +470,7 @@ export function CinematicIntro({
               <div className="uppercase tracking-[0.34em] text-[10px] sm:text-[11px] text-[#cbd5e1]/85 font-normal">
                 {loadState.hasCriticalFailure
                   ? "ASSET INITIALIZATION INCOMPLETE"
-                  : "PREPARING YOUR EXPEDITION"}
+                  : prepStage.toUpperCase()}
               </div>
 
               {loadState.hasCriticalFailure && (
@@ -470,18 +511,36 @@ export function CinematicIntro({
         </div>
       </div>
 
-      {/* Discreet audio toggle (bottom-left) */}
-      <button
-        type="button"
-        aria-label={muted ? "Unmute Intro Audio" : "Mute Intro Audio"}
-        onClick={() => {
-          INTRO_AUDIO.unlock();
-          setMuted((m) => !m);
-        }}
-        className="fixed bottom-5 left-5 z-30 p-2 rounded-full border border-white/15 bg-black/40 text-white/60 hover:text-white hover:border-white/35 transition cursor-pointer"
-      >
-        {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-      </button>
+      {/* Audio mute & volume controls (bottom-left) */}
+      <div className="fixed bottom-5 left-5 z-30 flex items-center gap-2 rounded-full border border-white/15 bg-black/50 backdrop-blur-md px-2.5 py-1.5">
+        <button
+          type="button"
+          aria-label={muted ? "Unmute Intro Audio" : "Mute Intro Audio"}
+          onClick={() => {
+            INTRO_AUDIO.unlock();
+            setMuted((m) => !m);
+          }}
+          className="text-white/75 hover:text-white transition cursor-pointer"
+        >
+          {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+        </button>
+        <input
+          type="range"
+          aria-label="Intro Soundtrack Volume"
+          min={0}
+          max={1}
+          step={0.05}
+          value={muted ? 0 : volume}
+          onChange={(e) => {
+            const v = Number(e.target.value);
+            INTRO_AUDIO.unlock();
+            setVolume(v);
+            setMuted(v === 0);
+            INTRO_AUDIO.setVolume(v);
+          }}
+          className="w-16 sm:w-20 accent-[#e5cfab] cursor-pointer"
+        />
+      </div>
 
       {/* Discreet Skip Intro option (appears strictly after studio reveal begins) */}
       {showSkip && (

@@ -1204,23 +1204,36 @@ export default function EarthStoryPage() {
         </div>
       )}
 
-      {/* Center-Screen Video-Game Story & Challenge Modal with OK Button */}
+      {/* Integrated In-Game Cinematic Chapter & Story Overlay (Non-blocking, keeps 3D world & Rex visible) */}
       {dialogue && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-3xl border-2 border-sky-400/75 bg-[#070b14]/95 p-6 text-white shadow-[0_24px_80px_rgba(56,189,248,0.38)] space-y-3.5 text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/50 text-[10px] font-extrabold uppercase tracking-widest text-sky-200">
-              {dialogue.speaker} {dialogue.stepNum > 0 ? `• Chapter ${dialogue.stepNum}/8` : "• Chennai Opening"}
+        <div
+          data-testid="earth-story-overlay"
+          className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+11rem)] [@media(max-height:540px)]:bottom-16 sm:bottom-5 z-40 flex justify-center px-3 sm:px-6 animate-in fade-in slide-in-from-bottom-3 duration-300"
+        >
+          <div className="pointer-events-auto w-full max-w-2xl rounded-2xl border border-[#38BDF8]/45 bg-gradient-to-r from-[#040812]/90 via-[#070b14]/88 to-[#040812]/90 backdrop-blur-md px-4 py-3 sm:px-5 sm:py-3.5 text-white shadow-[0_12px_40px_rgba(0,0,0,0.65)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/45 text-[9px] font-display font-bold uppercase tracking-widest text-[#7DD3FC]">
+                  {dialogue.speaker} {dialogue.stepNum > 0 ? `• Chapter ${dialogue.stepNum}/${EARTH_STORY_OBJECTIVES.length}` : "• Chennai Opening"}
+                </span>
+                <span className="text-[10px] font-mono text-[#FBBF24] truncate">
+                  {activeRegionId === "tn" ? `Objective: ${currentObj.title}` : activeRegion.name}
+                </span>
+              </div>
+              <h2 className="font-display text-sm sm:text-base font-extrabold uppercase tracking-wide text-[#F4EFE6] truncate">
+                {dialogue.title}
+              </h2>
+              <p className="text-[11px] sm:text-xs text-[#BDD6E6]/90 leading-snug">
+                &ldquo;{dialogue.text}&rdquo;
+              </p>
             </div>
-            <h2 className="text-lg sm:text-2xl font-black uppercase tracking-tight">{dialogue.title}</h2>
-            <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
-              &ldquo;{dialogue.text}&rdquo;
-            </p>
             <button
               type="button"
+              data-testid="earth-story-continue"
               onClick={() => setDialogue(null)}
-              className="mt-1 px-10 py-2.5 rounded-full bg-gradient-to-r from-sky-500 to-pink-500 text-white text-xs font-extrabold uppercase tracking-widest cursor-pointer hover:brightness-110 transition"
+              className="shrink-0 self-end sm:self-center px-5 py-2 rounded-full bg-gradient-to-r from-[#38BDF8] to-[#22C55E] text-[#040812] text-[10px] font-display font-extrabold uppercase tracking-widest cursor-pointer hover:brightness-110 transition shadow-lg"
             >
-              OK
+              Continue
             </button>
           </div>
         </div>
