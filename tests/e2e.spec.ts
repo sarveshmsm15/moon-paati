@@ -301,6 +301,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await specVehModal.getByRole("button", { name: "Excavate", exact: true }).first().click();
     await expect(specVehModal.getByText("Mined: 18t")).toBeVisible();
     await specVehModal.getByRole("button", { name: "Close Special Vehicles" }).click();
+
+    // Verify Phases 136-140 Drones & Spacecraft Fleet modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Drones & Craft" }).click();
+    const craftModal = page.getByTestId("moon-spacecraft-modal");
+    await expect(craftModal).toBeVisible();
+    await craftModal.getByRole("button", { name: "Photography" }).click();
+    await expect(craftModal.getByText("Drone: Photography")).toBeVisible();
+    await craftModal.getByRole("button", { name: "Interior", exact: true }).click();
+    await craftModal.getByRole("button", { name: "Enter", exact: true }).first().click();
+    await expect(craftModal.getByText("Inspected ✓")).toBeVisible();
+    await craftModal.getByRole("button", { name: "Close Spacecraft Fleet" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {
