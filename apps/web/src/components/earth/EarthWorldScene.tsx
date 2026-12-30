@@ -84,11 +84,13 @@ import {
   stepInteriorNpc,
   stepVerticalPhysics,
   CHENNAI_AIRPORT_POS,
+  CHENNAI_HOSPITAL_POS,
   CHENNAI_METRO_STATIONS,
   CHENNAI_PORT_POS,
   CITY_SERVICE_ROBOTS,
   FUTURISTIC_CHENNAI_DISTRICTS,
   HOLOGRAPHIC_ADS,
+  UNDERGROUND_VAULT_POS,
   createInitialChennaiMetroTrain,
   type AutonomousTaxiState,
   type BusRouteState,
@@ -1725,6 +1727,40 @@ function HolographicAdBoards3D() {
   );
 }
 
+function HospitalAndVaultBeacons3D() {
+  return (
+    <group>
+      {/* Phase 011: Futuristic Hospital Emergency Helipad & Med-Beacon */}
+      <group position={CHENNAI_HOSPITAL_POS}>
+        <mesh position={[0, 0.08, 12]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[3.2, 4.1, 24]} />
+          <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={1.1} />
+        </mesh>
+        <mesh position={[0, 4.8, 8.2]}>
+          <boxGeometry args={[2.2, 0.55, 0.25]} />
+          <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={1.4} />
+        </mesh>
+        <mesh position={[0, 4.8, 8.2]}>
+          <boxGeometry args={[0.55, 2.2, 0.25]} />
+          <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={1.4} />
+        </mesh>
+      </group>
+
+      {/* Phase 013: Hidden Underground Research Facility Hatch (Sub-Level B3) */}
+      <group position={UNDERGROUND_VAULT_POS}>
+        <mesh position={[0, 0.14, 0]}>
+          <cylinderGeometry args={[3.4, 3.8, 0.28, 16]} />
+          <meshStandardMaterial color="#0f172a" metalness={0.8} roughness={0.25} />
+        </mesh>
+        <mesh position={[0, 0.3, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[2.4, 2.9, 24]} />
+          <meshStandardMaterial color="#a855f7" emissive="#a855f7" emissiveIntensity={1.5} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
 function CityServiceRobots3D() {
   const refs = useRef<Array<THREE.Group | null>>([]);
   useFrame(({ clock }) => {
@@ -2711,6 +2747,7 @@ function EarthCityWorld({
       <ChennaiMetroSystem3D />
       <ChennaiAirportAndPort3D />
       <HolographicAdBoards3D />
+      <HospitalAndVaultBeacons3D />
       <CityServiceRobots3D />
       <AutonomousTaxi3D taxi={taxiState} />
       <RemotePlayersGroup players={remotePlayers} />

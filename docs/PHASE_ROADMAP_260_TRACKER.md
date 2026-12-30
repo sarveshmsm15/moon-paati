@@ -19,11 +19,11 @@
 | 008 | Smart Buildings | VERIFIED | Interactive elevator floors, access cards & eco/bright/night lighting per building (`updateSmartBuilding`) |
 | 009 | Holographic Advertisements | VERIFIED | Animated glowing fictional Chennai/Wildarion holo-screens (`HolographicAdBoards3D`) |
 | 010 | City Service Robots | VERIFIED | 4 autonomous 3D patrolling cleaning, delivery, security & maintenance robots (`CityServiceRobots3D`) |
-| 011 | Futuristic Hospital | NOT STARTED | |
-| 012 | Advanced Research Laboratories | NOT STARTED | |
-| 013 | Underground Research Facilities | NOT STARTED | |
-| 014 | Futuristic Shopping Mall | NOT STARTED | Partial interior exists (`TNagarMallInteriorScene`) |
-| 015 | Dynamic Monsoon and Weather | IMPLEMENTED | `phase13e` weather + rain + lightning |
+| 011 | Futuristic Hospital | VERIFIED | Hospital emergency helipad/beacon + bio-telemetry, vestibular & monsoon relief missions (`HOSPITAL_RESCUE_MISSIONS`) |
+| 012 | Advanced Research Laboratories | VERIFIED | Interactive Materials, Lunar Sim & Propulsion experiments unlocking tech (`RESEARCH_LAB_EXPERIMENTS`) |
+| 013 | Underground Research Facilities | VERIFIED | Hidden Sub-Level B3 Vault 3D hatch & security code puzzle (`solveUndergroundPuzzle`) |
+| 014 | Futuristic Shopping Mall | VERIFIED | Walkable T. Nagar Mall + Smart Mall store catalog (`MALL_SMART_ITEMS`) |
+| 015 | Dynamic Monsoon and Weather | VERIFIED | Weather engine + weather-gated field missions (`MONSOON_WEATHER_MISSIONS`) |
 | 016 | Water and Flood Simulation | NOT STARTED | Rain puddles exist (`CHENNAI_RAIN_PUDDLES`) |
 | 017 | Dynamic Day and Night | IMPLEMENTED | `phase13e` world clock + lighting |
 | 018 | City Electricity Network | NOT STARTED | |

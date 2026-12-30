@@ -153,6 +153,20 @@ test.describe("Phase 13AF — Earth World Moon-Parity QA", () => {
     await expect(cityOps.getByText("SWACHH-01")).toBeVisible();
     await cityOps.getByRole("button", { name: "Close City Operations" }).click();
     await expect(cityOps).toBeHidden();
+
+    // Phases 011–015: Hospital, Research Labs, Vault B3, Smart Mall & Monsoon
+    await page.getByTestId("earth-hud-menu-btn").click();
+    await page.getByRole("button", { name: "Labs & Mall" }).click();
+    const sciModal = page.getByTestId("earth-science-modal");
+    await expect(sciModal).toBeVisible();
+    await sciModal.getByRole("button", { name: "+60 XP" }).click();
+    await expect(sciModal.getByText("Done ✓")).toBeVisible();
+    await sciModal.getByRole("button", { name: "Vault B3" }).click();
+    await sciModal.getByPlaceholder("Code...").fill("507");
+    await sciModal.getByRole("button", { name: "Unlock" }).click();
+    await expect(sciModal.getByText(/Sub-Level B3/i).first()).toBeVisible();
+    await sciModal.getByRole("button", { name: "Close Science & Mall" }).click();
+    await expect(sciModal).toBeHidden();
   });
 
   for (const vp of PARITY_VIEWPORTS) {

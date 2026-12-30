@@ -10,6 +10,7 @@ import { EarthSettingsModal } from "@/components/earth/EarthSettingsModal";
 import { EarthPauseModal } from "@/components/earth/EarthPauseModal";
 import { EarthTransitModal } from "@/components/earth/EarthTransitModal";
 import { EarthCityOpsModal } from "@/components/earth/EarthCityOpsModal";
+import { EarthScienceMallModal } from "@/components/earth/EarthScienceMallModal";
 import {
   DEFAULT_EARTH_HUD_SETTINGS,
   loadEarthHudSettings,
@@ -83,10 +84,14 @@ import {
   claimSeat,
   collectCityFoodOrder,
   completeAssemblyStage,
+  completeHospitalMission,
+  completeLabExperiment,
   completeResourceExtraction,
+  completeWeatherMission,
   computeCompassBearing,
   createCityFoodOrder,
   createInitialAirportState,
+  createInitialCityScienceState,
   createInitialPortState,
   createInitialSmartBuildings,
   createInitialSyncedBus,
@@ -115,10 +120,12 @@ import {
   migratePersistedExpedition,
   migratePersistedJournal,
   processMissionEvent,
+  purchaseMallItem,
   releasePlayerSeats,
   resolveAmbienceZone,
   setCityBusDestination,
   setWeatherTarget,
+  solveUndergroundPuzzle,
   stepBusRoute,
   stepWeatherState,
   stepWorldClock,
@@ -126,6 +133,7 @@ import {
   updateSmartBuilding,
   type AirportCheckInState,
   type AudioPreferences,
+  type CityScienceAndLifeState,
   type PortOperationsState,
   type SmartBuildingState,
   type CameraFollowMode,
@@ -246,6 +254,8 @@ export default function EarthStoryPage() {
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [showTransitModal, setShowTransitModal] = useState(false);
   const [showCityOpsModal, setShowCityOpsModal] = useState(false);
+  const [showScienceModal, setShowScienceModal] = useState(false);
+  const [scienceState, setScienceState] = useState<CityScienceAndLifeState>(() => createInitialCityScienceState());
   const [airportState, setAirportState] = useState<AirportCheckInState>(() => createInitialAirportState());
   const [portState, setPortState] = useState<PortOperationsState>(() => createInitialPortState());
   const [smartBuildings, setSmartBuildings] = useState<Record<string, SmartBuildingState>>(() => createInitialSmartBuildings());
@@ -1073,6 +1083,7 @@ export default function EarthStoryPage() {
                 {[
                   { label: "Transit Hub", color: "from-[#22c55e] to-[#0ea5e9]", onClick: () => setShowTransitModal(true) },
                   { label: "City Ops", color: "from-[#0284c7] to-[#38bdf8]", onClick: () => setShowCityOpsModal(true) },
+                  { label: "Labs & Mall", color: "from-[#7c3aed] to-[#ec4899]", onClick: () => setShowScienceModal(true) },
                   { label: "India Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowIndiaMap(true) },
                   { label: "500 Parts", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => { setShowExpedition(true); setExpNotice(null); } },
                   { label: "Chai & Food", color: "from-[#ca8a04] to-[#facc15]", onClick: () => { setShowFoodModal(true); setFoodNotice(null); } },
@@ -2497,6 +2508,51 @@ export default function EarthStoryPage() {
           setSmartBuildings((prev) => updateSmartBuilding(prev, bId, patch));
         }}
         onClose={() => setShowCityOpsModal(false)}
+      />
+
+      {/* Phases 011–015: Hospital, Research Labs, Underground Vault B3, Smart Mall & Monsoon */}
+      <EarthScienceMallModal
+        open={showScienceModal}
+        scienceState={scienceState}
+        currentWeather={simWeather.target}
+        onCompleteHospital={(id) => {
+          const res = completeHospitalMission(scienceState, id);
+          if (!res.ok || !res.mission) return;
+          setScienceState(res.next);
+          setDiscoveryToast(`Hospital Mission: ${res.mission.title} (+${res.mission.rewardXp} XP)`);
+          window.setTimeout(() => setDiscoveryToast(null), 3200);
+        }}
+        onCompleteLab={(id) => {
+          const res = completeLabExperiment(scienceState, id);
+          if (!res.ok || !res.exp) return;
+          setScienceState(res.next);
+          setDiscoveryToast(`Tech Unlocked: ${res.exp.techUnlock}`);
+          window.setTimeout(() => setDiscoveryToast(null), 3200);
+        }}
+        onSolveVault={(id, code) => {
+          const res = solveUndergroundPuzzle(scienceState, id, code);
+          if (!res.ok) return res.error ?? "Incorrect code.";
+          setScienceState(res.next);
+          setDiscoveryToast("Sub-Level B3 Vault Unlocked!");
+          window.setTimeout(() => setDiscoveryToast(null), 3200);
+          return null;
+        }}
+        onPurchaseMall={(id) => {
+          const res = purchaseMallItem(scienceState, id);
+          if (!res.ok || !res.item) return;
+          setScienceState(res.next);
+          setDiscoveryToast(`Purchased ${res.item.itemName}`);
+          window.setTimeout(() => setDiscoveryToast(null), 3200);
+        }}
+        onCompleteWeather={(id) => {
+          const res = completeWeatherMission(scienceState, id, simWeather.target);
+          if (!res.ok) return res.error ?? "Weather condition not met.";
+          setScienceState(res.next);
+          setDiscoveryToast(`Weather Mission Synced: ${res.mission?.title}`);
+          window.setTimeout(() => setDiscoveryToast(null), 3200);
+          return null;
+        }}
+        onClose={() => setShowScienceModal(false)}
       />
 
       {/* Unified Moon-Parity Earth Pause Menu */}
