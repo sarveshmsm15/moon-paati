@@ -163,8 +163,13 @@
 | 148 | Earth Racing | VERIFIED | Marina Coastal Grand Prix time-trial checkpoint completion (`completeRacingEvent`) |
 | 149 | Lunar Rover Competitions | VERIFIED | Shackleton Crater Time Trial & 3D slalom gates (`completeRacingEvent`) |
 | 150 | Space Rescue Transportation | VERIFIED | Orbital & Polar rescue evacuations (`completeSpaceRescueOp`) |
+| 151 | Wildarion Space HQ Expansion | VERIFIED | Interactive HQ central hub, wing expansion & 3D hub (`expandHqModule`) |
+| 152 | Expandable Research Laboratories | VERIFIED | Lab capacity upgrades & rotating 3D centrifuge wing (`upgradeResearchLab`) |
+| 153 | Astronaut Quarters | VERIFIED | Customisable quarters items, accent lighting & 3D habitat (`placeQuartersItem`) |
+| 154 | Spacecraft Workshop | VERIFIED | Component assembly gantry & workshop fabrication (`assembleWorkshopProject`) |
+| 155 | Material Processing | VERIFIED | Regolith/Ice/Crystal refinery conversion (`processRawMaterial`) |
 
-## PARTS G–K (PHASES 151–260)
+## PARTS G–K (PHASES 156–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

@@ -122,6 +122,10 @@ interface PlayCanvasWrapperProps {
   flightStageIndex?: number;
   paintHex?: string;
   underglowHex?: string;
+  hqExpandedCount?: number;
+  labUpgradeCount?: number;
+  quartersThemeHex?: string;
+  assembledCount?: number;
 }
 
 function AdaptiveQualityMonitor({

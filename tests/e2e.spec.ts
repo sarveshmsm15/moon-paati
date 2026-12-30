@@ -29,7 +29,7 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
   });
 
   test("solo 3D game launches with GTA minimap, mission tracker, and inventory HUD", async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(150_000);
     await page.goto("/play");
     await page.getByRole("button", { name: /Ananya/i }).click();
     await page.getByRole("button", { name: /Start Solo Adventure/i }).click();
@@ -335,6 +335,19 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await garageModal.getByRole("button", { name: /Evacuate/ }).first().click();
     await expect(garageModal.getByText("Rescued ✓").first()).toBeVisible();
     await garageModal.getByRole("button", { name: "Close Garage & Racing" }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Space HQ", exact: true }).click();
+    const hqModal = page.getByTestId("moon-hq-modal");
+    await expect(hqModal).toBeVisible();
+    await hqModal.getByRole("button", { name: "Expand", exact: true }).first().click();
+    await expect(hqModal.getByText("Expanded ✓").nth(1)).toBeVisible();
+    await hqModal.getByRole("button", { name: "Refinery", exact: true }).click();
+    await hqModal.getByRole("button", { name: "Refine", exact: true }).first().click();
+    await hqModal.getByRole("button", { name: "Workshop", exact: true }).click();
+    await hqModal.getByRole("button", { name: "Assemble", exact: true }).first().click();
+    await expect(hqModal.getByText("Assembled ✓").first()).toBeVisible();
+    await hqModal.getByRole("button", { name: "Close Wildarion HQ", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

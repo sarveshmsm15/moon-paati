@@ -120,6 +120,7 @@ import { MoonExpansionBatch27_3D } from "./MoonExpansionBatch27_3D";
 import { MoonExpansionBatch28_3D } from "./MoonExpansionBatch28_3D";
 import { MoonExpansionBatch29_3D } from "./MoonExpansionBatch29_3D";
 import { MoonExpansionBatch30_3D } from "./MoonExpansionBatch30_3D";
+import { MoonExpansionBatch31_3D } from "./MoonExpansionBatch31_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -352,6 +353,10 @@ interface LunarSettlementSceneProps {
   flightStageIndex?: number;
   paintHex?: string;
   underglowHex?: string;
+  hqExpandedCount?: number;
+  labUpgradeCount?: number;
+  quartersThemeHex?: string;
+  assembledCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -560,6 +565,10 @@ function LunarSettlementSceneInner({
   flightStageIndex = 0,
   paintHex = "#38bdf8",
   underglowHex = "#22d3ee",
+  hqExpandedCount = 1,
+  labUpgradeCount = 0,
+  quartersThemeHex = "#F59E0B",
+  assembledCount = 0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1304,6 +1313,13 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch29_3D hullIntegrityPct={hullIntegrityPct} flightStageIndex={flightStageIndex} />
       {/* Phases 146–150: Garage Customisation Bay & Slalom Gates */}
       <MoonExpansionBatch30_3D paintHex={paintHex} underglowHex={underglowHex} />
+      {/* Phases 151–155: Wildarion Space HQ, Labs, Quarters & Refinery */}
+      <MoonExpansionBatch31_3D
+        hqExpandedCount={hqExpandedCount}
+        labUpgradeCount={labUpgradeCount}
+        quartersThemeHex={quartersThemeHex}
+        assembledCount={assembledCount}
+      />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
       <DistanceCull center={[-290, 0, -280]} maxDist={230}>
