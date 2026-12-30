@@ -103,6 +103,7 @@ import { MoonExpansionBatch10_3D } from "./MoonExpansionBatch10_3D";
 import { MoonExpansionBatch11_3D } from "./MoonExpansionBatch11_3D";
 import { MoonExpansionBatch12_3D } from "./MoonExpansionBatch12_3D";
 import { MoonExpansionBatch13_3D } from "./MoonExpansionBatch13_3D";
+import { MoonExpansionBatch14_3D } from "./MoonExpansionBatch14_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -306,6 +307,10 @@ interface LunarSettlementSceneProps {
   decodedGlyphIds?: string[];
   collectedTechIds?: string[];
   enemyAwareness?: import("@moon-paati/game-core").EnemyAwarenessLevel;
+  triggeredHazardIds?: string[];
+  clearedZeroGIds?: string[];
+  defenceCompleted?: boolean;
+  legendaryBossDefeated?: boolean;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -485,6 +490,10 @@ function LunarSettlementSceneInner({
   decodedGlyphIds = [],
   collectedTechIds = [],
   enemyAwareness = "Unaware",
+  triggeredHazardIds = [],
+  clearedZeroGIds = [],
+  defenceCompleted = false,
+  legendaryBossDefeated = false,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1176,6 +1185,13 @@ function LunarSettlementSceneInner({
         decodedGlyphIds={decodedGlyphIds}
         collectedTechIds={collectedTechIds}
         enemyAwareness={enemyAwareness}
+      />
+      {/* Phases 066–070: Tactical Combat, Environmental Hazards, Zero-G, Defence Ops & Titan Boss */}
+      <MoonExpansionBatch14_3D
+        triggeredHazardIds={triggeredHazardIds}
+        clearedZeroGIds={clearedZeroGIds}
+        defenceCompleted={defenceCompleted}
+        legendaryBossDefeated={legendaryBossDefeated}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

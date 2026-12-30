@@ -78,8 +78,13 @@
 | 063 | Alien Language Decoding | VERIFIED | Ancient basalt glyph tablets + progressive translation (`ALIEN_GLYPH_TABLETS`, `decodeAlienGlyph`) |
 | 064 | Alien Technology Collection | VERIFIED | Rotating crystalline alien artifacts + suit upgrades (`ALIEN_TECH_ARTIFACTS`, `collectAlienTech`) |
 | 065 | Enemy Intelligence System | VERIFIED | 4-state tactical AI awareness telemetry (`ENEMY_AWARENESS_LEVELS`, `setEnemyAwareness`) |
+| 066 | Tactical Combat | VERIFIED | Armored cover barricades + tactical combat stances (`TACTICAL_STANCES`, `setTacticalStance`) |
+| 067 | Environmental Combat | VERIFIED | Interactive Cryo-Fuel & High-Voltage hazards (`ENVIRONMENTAL_HAZARDS`, `triggerEnvironmentalHazard`) |
+| 068 | Zero-Gravity Combat | VERIFIED | Floating Zero-G debris & magnetite rings (`ZERO_G_COMBAT_ZONES`, `engageZeroGEncounter`) |
+| 069 | Alien Defence Operations | VERIFIED | 3-stage Defence Operation & shield dome (`DEFENCE_OPERATION_STAGES`, `advanceDefenceStage`) |
+| 070 | Legendary Boss Encounters | VERIFIED | Astral Dreadnought Titan legendary boss with clearcoat rings (`strikeLegendaryBoss`) |
 
-## PARTS C–K (PHASES 066–260)
+## PARTS C–K (PHASES 071–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

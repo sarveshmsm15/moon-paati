@@ -142,6 +142,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await xenoModal.getByRole("button", { name: "Decode", exact: true }).first().click();
     await expect(xenoModal.getByText("Decoded ✓")).toBeVisible();
     await xenoModal.getByRole("button", { name: "Close Xenobiology" }).click();
+
+    // Verify Phases 066-070 Tactical Ops, Hazards, Zero-G, Defence & Titan Boss modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Tactical Ops" }).click();
+    const tacModal = page.getByTestId("moon-tactical-modal");
+    await expect(tacModal).toBeVisible();
+    await tacModal.getByRole("button", { name: "Trigger", exact: true }).first().click();
+    await expect(tacModal.getByText("Detonated ✓")).toBeVisible();
+    await tacModal.getByRole("button", { name: "Titan Boss", exact: true }).click();
+    await tacModal.getByRole("button", { name: /Fire Orbital Rail-Strike/i }).click();
+    await expect(tacModal.getByText("Titan HP: 50%")).toBeVisible();
+    await tacModal.getByRole("button", { name: "Close Tactical Ops" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

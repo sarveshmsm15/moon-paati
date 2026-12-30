@@ -68,6 +68,12 @@ import {
   decodeAlienGlyph,
   collectAlienTech,
   setEnemyAwareness,
+  createInitialMoonBatch14State,
+  setTacticalStance,
+  triggerEnvironmentalHazard,
+  engageZeroGEncounter,
+  advanceDefenceStage,
+  strikeLegendaryBoss,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -77,6 +83,7 @@ import {
   type MoonBatch11State,
   type MoonBatch12State,
   type MoonBatch13State,
+  type MoonBatch14State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -107,6 +114,7 @@ import { MoonPolarBaseModal } from "@/components/game/MoonPolarBaseModal";
 import { MoonAlienCombatModal } from "@/components/game/MoonAlienCombatModal";
 import { MoonDefenseRescueModal } from "@/components/game/MoonDefenseRescueModal";
 import { MoonXenobiologyModal } from "@/components/game/MoonXenobiologyModal";
+import { MoonTacticalOpsModal } from "@/components/game/MoonTacticalOpsModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -239,6 +247,7 @@ export default function PlayPage() {
   const [showAlienCombatModal, setShowAlienCombatModal] = useState(false);
   const [showDefenseModal, setShowDefenseModal] = useState(false);
   const [showXenoModal, setShowXenoModal] = useState(false);
+  const [showTacticalModal, setShowTacticalModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -247,6 +256,7 @@ export default function PlayPage() {
   const [moonBatch11, setMoonBatch11] = useState<MoonBatch11State>(() => createInitialMoonBatch11State());
   const [moonBatch12, setMoonBatch12] = useState<MoonBatch12State>(() => createInitialMoonBatch12State());
   const [moonBatch13, setMoonBatch13] = useState<MoonBatch13State>(() => createInitialMoonBatch13State());
+  const [moonBatch14, setMoonBatch14] = useState<MoonBatch14State>(() => createInitialMoonBatch14State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1700,6 +1710,10 @@ export default function PlayPage() {
         decodedGlyphIds={moonBatch13.decodedGlyphIds}
         collectedTechIds={moonBatch13.collectedTechIds}
         enemyAwareness={moonBatch13.enemyAwareness}
+        triggeredHazardIds={moonBatch14.triggeredHazardIds}
+        clearedZeroGIds={moonBatch14.clearedZeroGIds}
+        defenceCompleted={moonBatch14.defenceCompleted}
+        legendaryBossDefeated={moonBatch14.legendaryBossDefeated}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -1908,6 +1922,7 @@ export default function PlayPage() {
                   { label: "Alien Ops", color: "from-[#ef4444] to-[#b91c1c]", onClick: () => setShowAlienCombatModal(true) },
                   { label: "Base Defense", color: "from-[#f59e0b] to-[#b45309]", onClick: () => setShowDefenseModal(true) },
                   { label: "Xenobiology", color: "from-[#a855f7] to-[#7e22ce]", onClick: () => setShowXenoModal(true) },
+                  { label: "Tactical Ops", color: "from-[#0284c7] to-[#1d4ed8]", onClick: () => setShowTacticalModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3135,6 +3150,45 @@ export default function PlayPage() {
           showToast(`Enemy AI State: ${lvl}`);
         }}
         onClose={() => setShowXenoModal(false)}
+      />
+
+      {/* PHASES 066–070: TACTICAL COMBAT, HAZARDS, ZERO-G, DEFENCE OPS & TITAN BOSS */}
+      <MoonTacticalOpsModal
+        open={showTacticalModal}
+        state={moonBatch14}
+        onSelectStance={(st) => {
+          setMoonBatch14((s) => setTacticalStance(s, st));
+          showToast(`Tactical Stance: ${st}`);
+        }}
+        onTriggerHazard={(id) => {
+          const res = triggerEnvironmentalHazard(moonBatch14, id);
+          if (res.ok && res.hazard) {
+            setMoonBatch14(res.next);
+            showToast(`Detonated ${res.hazard.name} (${res.hazard.effect})`);
+          }
+        }}
+        onEngageZeroG={(id) => {
+          const res = engageZeroGEncounter(moonBatch14, id);
+          if (res.ok && res.zone) {
+            setMoonBatch14(res.next);
+            showToast(`Zero-G Skirmish Cleared: ${res.zone.name}`);
+          }
+        }}
+        onAdvanceDefence={() => {
+          const res = advanceDefenceStage(moonBatch14);
+          if (res.ok) {
+            setMoonBatch14(res.next);
+            showToast(res.completed ? "Alien Defence Operation Complete!" : `Advanced to Defence Stage ${res.next.defenceStage}`);
+          }
+        }}
+        onStrikeLegendary={() => {
+          const res = strikeLegendaryBoss(moonBatch14, 50);
+          if (res.ok) {
+            setMoonBatch14(res.next);
+            showToast(res.defeated ? "Astral Dreadnought Titan Vanquished!" : "Orbital Rail-Strike Hit (-50% HP)");
+          }
+        }}
+        onClose={() => setShowTacticalModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

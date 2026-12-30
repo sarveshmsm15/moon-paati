@@ -93,6 +93,10 @@ interface PlayCanvasWrapperProps {
   decodedGlyphIds?: string[];
   collectedTechIds?: string[];
   enemyAwareness?: import("@moon-paati/game-core").EnemyAwarenessLevel;
+  triggeredHazardIds?: string[];
+  clearedZeroGIds?: string[];
+  defenceCompleted?: boolean;
+  legendaryBossDefeated?: boolean;
 }
 
 function AdaptiveQualityMonitor({
