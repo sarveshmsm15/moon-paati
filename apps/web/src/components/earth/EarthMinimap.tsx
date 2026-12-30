@@ -1,0 +1,994 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { List, LocateFixed, Maximize2, Minimize2, Minus, Navigation, Plus, Search, X } from "lucide-react";
+import {
+  INDIA_BORDER_PROVENANCE,
+  INDIA_NE10M_CENTROIDS,
+  INDIA_REGIONS_36,
+  INDIA_STATE_BORDER_PATHS,
+  type IndiaRegionDef,
+  type IndiaZone,
+  type ResourceSiteDef,
+} from "@moon-paati/game-core";
+import {
+  atlasScreenToWorld,
+  clampAtlasPan,
+  computeHeadingDegrees,
+  getCardinalDirection,
+  indiaNormToScreen,
+  worldToAtlasScreen,
+} from "./earthMapCoords";
+
+export interface EarthBuildingPin {
+  id: string;
+  name: string;
+  pos: [number, number, number];
+  color: string;
+}
+
+export interface EarthMinimapProps {
+  playerPos: { x: number; z: number };
+  playerRotY: number;
+  activeRegionId: string;
+  activeRegion: IndiaRegionDef;
+  districtLabel: string;
+  activeWaypoint: [number, number, number] | null;
+  activeWaypointLabel?: string | null;
+  buildings: EarthBuildingPin[];
+  regionSites: ResourceSiteDef[];
+  extractedSiteIds: string[];
+  completedRegionIds: string[];
+  expanded: boolean;
+  onToggleExpand: () => void;
+  onSelectRegionTravel: (region: IndiaRegionDef) => void;
+  onSelectLocalWaypoint?: (pos: [number, number, number] | null, label?: string) => void;
+}
+
+type AtlasViewMode = "india" | "local";
+type LocalFilter = "all" | "places" | "sites";
+
+function EarthMinimapInner({
+  playerPos,
+  playerRotY,
+  activeRegionId,
+  activeRegion,
+  districtLabel,
+  activeWaypoint,
+  activeWaypointLabel,
+  buildings,
+  regionSites,
+  extractedSiteIds,
+  completedRegionIds,
+  expanded,
+  onToggleExpand,
+  onSelectRegionTravel,
+  onSelectLocalWaypoint,
+}: EarthMinimapProps) {
+  const [zoom, setZoom] = useState(1);
+  const [atlasMode, setAtlasMode] = useState<AtlasViewMode>("india");
+  const [fullZoom, setFullZoom] = useState(1.0);
+  const [pan, setPan] = useState({ x: 50, y: 50 }); // in india mode: 0..100; in local mode: world meters
+  const [zoneFilter, setZoneFilter] = useState<"All" | IndiaZone>("All");
+  const [localFilter, setLocalFilter] = useState<LocalFilter>("all");
+  const [selectedRegion, setSelectedRegion] = useState<IndiaRegionDef>(activeRegion);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [isMobile, setIsMobile] = useState(false);
+  const [viewport, setViewport] = useState({ w: 1280, h: 720 });
+  const [mounted, setMounted] = useState(false);
+  const dragRef = useRef<{ x: number; y: number; px: number; py: number; moved: boolean } | null>(null);
+  const pinchRef = useRef<{ dist: number; z: number } | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    setSelectedRegion(activeRegion);
+  }, [activeRegion]);
+
+  useEffect(() => {
+    const check = () => {
+      const mobile = window.innerWidth < 1024 || window.innerHeight < 540;
+      setIsMobile(mobile);
+      setViewport({ w: window.innerWidth, h: window.innerHeight });
+    };
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  useEffect(() => {
+    if (expanded) {
+      setDrawerOpen(!isMobile);
+      if (atlasMode === "india") {
+        setPan({ x: 50, y: 50 });
+        setFullZoom(isMobile ? 0.88 : 1.0);
+      } else {
+        setPan({ x: playerPos.x, y: playerPos.z });
+        setFullZoom(isMobile ? 0.9 : 1.15);
+      }
+    }
+  }, [expanded, atlasMode, isMobile]);
+
+  const headingDeg = computeHeadingDegrees(playerRotY);
+  const wpDist = activeWaypoint
+    ? Math.round(Math.hypot(activeWaypoint[0] - playerPos.x, activeWaypoint[2] - playerPos.z))
+    : null;
+  const wpDir = activeWaypoint
+    ? getCardinalDirection(activeWaypoint[0] - playerPos.x, activeWaypoint[2] - playerPos.z)
+    : null;
+
+  const filteredRegions = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return INDIA_REGIONS_36.filter((r) => {
+      if (zoneFilter !== "All" && r.zone !== zoneFilter) return false;
+      if (q && !r.name.toLowerCase().includes(q) && !r.capital.toLowerCase().includes(q) && !r.id.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [zoneFilter, search]);
+
+  const localDirectory = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const items: Array<{
+      id: string;
+      name: string;
+      pos: [number, number, number];
+      color: string;
+      badge: string;
+      dist: number;
+      dir: string;
+    }> = [];
+    if (activeRegionId === "tn") {
+      for (const b of buildings) {
+        if (q && !b.name.toLowerCase().includes(q)) continue;
+        const dx = b.pos[0] - playerPos.x;
+        const dz = b.pos[2] - playerPos.z;
+        items.push({
+          id: b.id,
+          name: b.name,
+          pos: b.pos,
+          color: b.color,
+          badge: "BLDG",
+          dist: Math.round(Math.hypot(dx, dz)),
+          dir: getCardinalDirection(dx, dz),
+        });
+      }
+    } else {
+      items.push({
+        id: "reg_landmark",
+        name: `${activeRegion.capital} Landmark`,
+        pos: [0, 0, -68],
+        color: "#FACC15",
+        badge: "MARK",
+        dist: Math.round(Math.hypot(0 - playerPos.x, -68 - playerPos.z)),
+        dir: getCardinalDirection(0 - playerPos.x, -68 - playerPos.z),
+      });
+    }
+    for (const s of regionSites) {
+      if (q && !s.name.toLowerCase().includes(q)) continue;
+      const dx = s.x - playerPos.x;
+      const dz = s.z - playerPos.z;
+      const done = extractedSiteIds.includes(s.id);
+      items.push({
+        id: s.id,
+        name: s.name,
+        pos: [s.x, 0, s.z],
+        color: done ? "#22C55E" : "#38BDF8",
+        badge: done ? "DONE" : "SITE",
+        dist: Math.round(Math.hypot(dx, dz)),
+        dir: getCardinalDirection(dx, dz),
+      });
+    }
+    return items.sort((a, b) => a.dist - b.dist);
+  }, [activeRegionId, activeRegion.capital, buildings, regionSites, extractedSiteIds, search, playerPos.x, playerPos.z]);
+
+  // ==========================================================
+  // FULL-SCREEN INTERACTIVE BHARAT & LOCAL ATLAS (Matches Moon Minimap)
+  // ==========================================================
+  if (expanded) {
+    const mapW = viewport.w;
+    const mapH = viewport.h;
+    const isIndia = atlasMode === "india";
+    const minZoom = isIndia ? 0.7 : 0.45;
+    const maxZoom = isIndia ? 4.5 : 6.0;
+
+    const pxPerUnit = isIndia
+      ? (Math.min(mapW, mapH) / 108) * fullZoom
+      : (Math.min(mapW, mapH) / 620) * fullZoom;
+
+    const clampPanMode = (x: number, y: number) =>
+      isIndia
+        ? { x: Math.max(8, Math.min(92, x)), y: Math.max(8, Math.min(92, y)) }
+        : clampAtlasPan(x, y, 480);
+
+    const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+      if ((e.target as HTMLElement).closest("button, input, [data-atlas-ui]")) return;
+      dragRef.current = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y, moved: false };
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    };
+    const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!dragRef.current) return;
+      const rawDx = e.clientX - dragRef.current.x;
+      const rawDy = e.clientY - dragRef.current.y;
+      if (Math.hypot(rawDx, rawDy) > 4) dragRef.current.moved = true;
+      const dx = rawDx / pxPerUnit;
+      const dy = rawDy / pxPerUnit;
+      setPan(clampPanMode(dragRef.current.px - dx, dragRef.current.py - dy));
+    };
+    const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+      if (dragRef.current && !dragRef.current.moved && !isIndia && onSelectLocalWaypoint) {
+        if (!(e.target as HTMLElement).closest("button, input, [data-atlas-ui]")) {
+          const { wx, wz } = atlasScreenToWorld(e.clientX, e.clientY, mapW, mapH, pan, fullZoom, 620);
+          onSelectLocalWaypoint([wx, 0, wz], "Map Pin");
+        }
+      }
+      dragRef.current = null;
+    };
+    const handleWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+      if ((e.target as HTMLElement).closest("[data-atlas-ui]")) return;
+      e.stopPropagation();
+      setFullZoom((z) => {
+        const next = z * (e.deltaY > 0 ? 0.85 : 1.18);
+        return Math.max(minZoom, Math.min(maxZoom, +next.toFixed(2)));
+      });
+    };
+    const handleTouchStart = (e: React.TouchEvent) => {
+      if ((e.target as HTMLElement).closest("[data-atlas-ui]")) return;
+      if (e.touches.length === 2) {
+        dragRef.current = null;
+        const d = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        pinchRef.current = { dist: d, z: fullZoom };
+      }
+    };
+    const handleTouchMove = (e: React.TouchEvent) => {
+      if (e.touches.length === 2 && pinchRef.current) {
+        const d = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const ratio = d / Math.max(10, pinchRef.current.dist);
+        setFullZoom(Math.max(minZoom, Math.min(maxZoom, +(pinchRef.current.z * ratio).toFixed(2))));
+      }
+    };
+    const handleTouchEnd = () => {
+      pinchRef.current = null;
+    };
+
+    const toLocalPt = (wx: number, wz: number) =>
+      worldToAtlasScreen(wx, wz, mapW, mapH, pan, fullZoom, 620);
+    const toIndiaPt = (nx: number, ny: number) =>
+      indiaNormToScreen(nx, ny, mapW, mapH, pan, fullZoom);
+
+    const playerPt = isIndia
+      ? (() => {
+          const c = INDIA_NE10M_CENTROIDS[activeRegionId];
+          return toIndiaPt(c ? c[0] : activeRegion.mapX, c ? c[1] : activeRegion.mapY);
+        })()
+      : toLocalPt(playerPos.x, playerPos.z);
+
+    const wpPt = !isIndia && activeWaypoint ? toLocalPt(activeWaypoint[0], activeWaypoint[2]) : null;
+    const indiaSvgOrigin = toIndiaPt(0, 0);
+    const indiaSvgSize = 100 * pxPerUnit;
+
+    const fullMapOverlay = (
+      <div
+        data-testid="earth-atlas-overlay"
+        className="fixed inset-0 z-[100] bg-[#040814] select-none overflow-hidden touch-none"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onWheel={handleWheel}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      >
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: isIndia
+              ? "radial-gradient(circle at 50% 45%, rgba(14,165,233,0.16) 0%, rgba(7,19,38,0.92) 55%, #02050E 100%)"
+              : "radial-gradient(circle at 50% 50%, rgba(34,197,94,0.10) 0%, rgba(5,12,24,0.92) 55%, #02050E 100%)",
+          }}
+        />
+
+        {/* Vector Layer */}
+        <svg width={mapW} height={mapH} className="absolute inset-0 pointer-events-none">
+          {isIndia ? (
+            <g transform={`translate(${indiaSvgOrigin.x}, ${indiaSvgOrigin.y}) scale(${indiaSvgSize / 100})`}>
+              {INDIA_REGIONS_36.map((reg) => {
+                const d = INDIA_STATE_BORDER_PATHS[reg.id];
+                if (!d) return null;
+                const isSel = selectedRegion.id === reg.id;
+                const isAct = activeRegionId === reg.id;
+                const isComp = completedRegionIds.includes(reg.id);
+                return (
+                  <path
+                    key={`brd_${reg.id}`}
+                    d={d}
+                    fill={
+                      isAct
+                        ? "rgba(52,211,153,0.36)"
+                        : isSel
+                          ? "rgba(250,204,21,0.36)"
+                          : isComp
+                            ? "rgba(34,197,94,0.24)"
+                            : "rgba(14,165,233,0.16)"
+                    }
+                    stroke={isSel ? "#FACC15" : isAct ? "#34D399" : "#38BDF8"}
+                    strokeWidth={isSel || isAct ? 0.55 : 0.28}
+                  />
+                );
+              })}
+              <line x1="38" y1="28" x2="44" y2="84" stroke="#FACC15" strokeWidth="0.32" strokeDasharray="1.2 1.2" opacity="0.65" />
+              <line x1="20" y1="47" x2="68" y2="45" stroke="#94A3B8" strokeWidth="0.32" strokeDasharray="1.2 1.2" opacity="0.6" />
+            </g>
+          ) : (
+            <g>
+              {activeRegionId === "tn" ? (
+                <>
+                  {/* Marina Coastline */}
+                  <rect
+                    x={toLocalPt(205, -340).x}
+                    y={toLocalPt(205, -340).y}
+                    width={80 * pxPerUnit}
+                    height={520 * pxPerUnit}
+                    fill="rgba(56,189,248,0.16)"
+                  />
+                  {/* Anna Salai & E-W Roads */}
+                  <line
+                    x1={toLocalPt(0, -450).x}
+                    y1={toLocalPt(0, -450).y}
+                    x2={toLocalPt(0, 180).x}
+                    y2={toLocalPt(0, 180).y}
+                    stroke="#334155"
+                    strokeWidth={Math.max(4, 14 * pxPerUnit)}
+                  />
+                  {[75, -60, -180, -320].map((rz) => (
+                    <line
+                      key={`rd_${rz}`}
+                      x1={toLocalPt(-240, rz).x}
+                      y1={toLocalPt(-240, rz).y}
+                      x2={toLocalPt(240, rz).x}
+                      y2={toLocalPt(240, rz).y}
+                      stroke={rz === -60 ? "#92400E" : "#334155"}
+                      strokeWidth={Math.max(3, 10 * pxPerUnit)}
+                    />
+                  ))}
+                </>
+              ) : (
+                <>
+                  <line
+                    x1={toLocalPt(0, -180).x}
+                    y1={toLocalPt(0, -180).y}
+                    x2={toLocalPt(0, 180).x}
+                    y2={toLocalPt(0, 180).y}
+                    stroke="#334155"
+                    strokeWidth={Math.max(3, 10 * pxPerUnit)}
+                  />
+                  <line
+                    x1={toLocalPt(-180, 0).x}
+                    y1={toLocalPt(-180, 0).y}
+                    x2={toLocalPt(180, 0).x}
+                    y2={toLocalPt(180, 0).y}
+                    stroke="#334155"
+                    strokeWidth={Math.max(3, 10 * pxPerUnit)}
+                  />
+                </>
+              )}
+              {wpPt && (
+                <line
+                  x1={playerPt.x}
+                  y1={playerPt.y}
+                  x2={wpPt.x}
+                  y2={wpPt.y}
+                  stroke="#FACC15"
+                  strokeWidth="2.4"
+                  strokeDasharray="6 4"
+                />
+              )}
+            </g>
+          )}
+        </svg>
+
+        {/* Interactive Pins */}
+        {isIndia
+          ? filteredRegions.map((reg) => {
+              const c = INDIA_NE10M_CENTROIDS[reg.id];
+              const pt = toIndiaPt(c ? c[0] : reg.mapX, c ? c[1] : reg.mapY);
+              if (pt.x < -40 || pt.x > mapW + 40 || pt.y < -40 || pt.y > mapH + 40) return null;
+              const isSel = selectedRegion.id === reg.id;
+              const isAct = activeRegionId === reg.id;
+              return (
+                <button
+                  key={reg.id}
+                  type="button"
+                  onClick={() => setSelectedRegion(reg)}
+                  style={{ left: pt.x, top: pt.y }}
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-bold transition cursor-pointer ${
+                    isAct
+                      ? "bg-emerald-400 text-black ring-4 ring-emerald-400/35 z-20"
+                      : isSel
+                        ? "bg-[#FFE71C] text-black ring-4 ring-[#FFE71C]/35 z-20"
+                        : reg.kind === "ut"
+                          ? "bg-pink-500/85 text-white hover:scale-110"
+                          : "bg-sky-500/80 text-white hover:scale-110"
+                  }`}
+                  title={`${reg.name} (${reg.capital})`}
+                >
+                  {fullZoom >= 1.65 ? `${reg.id.toUpperCase()} • ${reg.capital}` : reg.id.toUpperCase()}
+                </button>
+              );
+            })
+          : (
+            <>
+              {(localFilter === "all" || localFilter === "places") &&
+                (activeRegionId === "tn"
+                  ? buildings
+                  : [{ id: "reg_lm", name: `${activeRegion.capital} Landmark`, pos: [0, 0, -68] as [number, number, number], color: "#FACC15" }]
+                ).map((b) => {
+                  const pt = toLocalPt(b.pos[0], b.pos[2]);
+                  return (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectLocalWaypoint?.(b.pos, b.name);
+                        onToggleExpand();
+                      }}
+                      style={{ left: pt.x, top: pt.y }}
+                      className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer group z-10"
+                    >
+                      <span
+                        className="w-3.5 h-3.5 rounded-full border-2 border-[#040814] shadow-lg group-hover:scale-125 transition-transform"
+                        style={{ backgroundColor: b.color }}
+                      />
+                      <span className="mt-0.5 px-1.5 py-0.5 rounded bg-[#050914]/85 text-[9px] font-bold text-white whitespace-nowrap border border-white/15">
+                        {b.name}
+                      </span>
+                    </button>
+                  );
+                })}
+              {(localFilter === "all" || localFilter === "sites") &&
+                regionSites.map((s) => {
+                  const pt = toLocalPt(s.x, s.z);
+                  const done = extractedSiteIds.includes(s.id);
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectLocalWaypoint?.([s.x, 0, s.z], s.name);
+                        onToggleExpand();
+                      }}
+                      style={{ left: pt.x, top: pt.y }}
+                      className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer group z-10"
+                    >
+                      <span
+                        className={`w-3 h-3 rotate-45 border border-[#040814] shadow-md group-hover:scale-125 transition-transform ${
+                          done ? "bg-[#22C55E]" : "bg-[#38BDF8]"
+                        }`}
+                      />
+                      {fullZoom >= 1.1 && (
+                        <span className="mt-0.5 px-1 rounded bg-[#050914]/85 text-[8px] font-mono text-sky-200 whitespace-nowrap">
+                          {s.name}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              {wpPt && (
+                <div
+                  style={{ left: wpPt.x, top: wpPt.y }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full border-2 border-[#FACC15] bg-[#FACC15]/20 pointer-events-none animate-pulse z-20"
+                />
+              )}
+            </>
+          )}
+
+        {/* Player Marker (with heading chevron in Local mode, pulse beacon in India mode) */}
+        <div
+          style={{ left: playerPt.x, top: playerPt.y }}
+          className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none z-30"
+        >
+          {isIndia ? (
+            <div className="w-4 h-4 rounded-full bg-[#38BDF8] border-2 border-white shadow-[0_0_16px_#38BDF8] animate-pulse" />
+          ) : (
+            <svg width="26" height="26" viewBox="-13 -13 26 26" style={{ transform: `rotate(${headingDeg}deg)` }}>
+              <polygon points="0,-10 7,8 0,3 -7,8" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="1.6" />
+            </svg>
+          )}
+        </div>
+
+        {/* Top Bar (Matching Moon World's Lunar Atlas Header) */}
+        <div
+          data-atlas-ui
+          className="fixed top-3 left-3 right-3 z-50 flex flex-wrap items-center justify-between gap-2 pointer-events-none"
+        >
+          <div className="pointer-events-auto flex items-center gap-2.5 bg-[#050914]/90 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2 shadow-2xl">
+            <span className="w-2 h-2 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]" />
+            <div className="flex flex-col leading-tight">
+              <span className="font-display font-extrabold uppercase text-xs sm:text-sm tracking-wider text-white">
+                {isIndia ? "BHARAT NATIONAL ATLAS" : `${activeRegion.name.toUpperCase()} RADAR`}
+              </span>
+              <span className="hidden sm:inline text-[9px] font-mono uppercase text-white/55 tracking-wider">
+                {isIndia
+                  ? `36 STATES & UTs • ${INDIA_BORDER_PROVENANCE.dataset} • Drag / Scroll / Pinch`
+                  : `${activeRegion.capital} • Drag / Scroll / Pinch • Click to set waypoint`}
+              </span>
+            </div>
+          </div>
+
+          <div className="pointer-events-auto flex items-center gap-1 bg-[#050914]/90 backdrop-blur-md border border-white/15 rounded-xl p-1 shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setAtlasMode("india")}
+              className={`px-2.5 py-1 rounded-lg font-display font-bold text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
+                isIndia ? "bg-[#FFE71C] text-black" : "text-white/75 hover:bg-white/10"
+              }`}
+            >
+              India (36)
+            </button>
+            <button
+              type="button"
+              onClick={() => setAtlasMode("local")}
+              className={`px-2.5 py-1 rounded-lg font-display font-bold text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
+                !isIndia ? "bg-[#FFE71C] text-black" : "text-white/75 hover:bg-white/10"
+              }`}
+            >
+              Local Radar
+            </button>
+            {!isIndia && (
+              <>
+                <span className="w-px h-4 bg-white/15 mx-0.5" />
+                {(["all", "places", "sites"] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setLocalFilter(f)}
+                    className={`px-2 py-1 rounded-lg font-display font-bold text-[10px] uppercase cursor-pointer ${
+                      localFilter === f ? "bg-[#38BDF8] text-black" : "text-white/70 hover:bg-white/10"
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </>
+            )}
+          </div>
+
+          <div className="pointer-events-auto flex items-center gap-2">
+            <button
+              type="button"
+              aria-label="Toggle places directory"
+              onClick={() => setDrawerOpen((o) => !o)}
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl font-display font-bold text-[11px] uppercase border backdrop-blur-md shadow-2xl transition-colors cursor-pointer ${
+                drawerOpen
+                  ? "bg-[#38BDF8] text-black border-[#38BDF8]"
+                  : "bg-[#050914]/90 text-white border-white/20 hover:border-[#38BDF8]"
+              }`}
+            >
+              <List className="w-4 h-4" />
+              <span className="hidden sm:inline">{isIndia ? "Regions" : "Places"}</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Close full-screen map"
+              onClick={onToggleExpand}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#D91F40] hover:bg-[#A31730] text-white font-display font-bold text-[11px] uppercase border border-white/25 shadow-2xl transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+              <span>Close</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Collapsible Right-Side Directory Drawer (Matches Moon World) */}
+        {drawerOpen && (
+          <aside
+            data-atlas-ui
+            className="fixed top-16 right-3 bottom-16 w-[276px] max-w-[84vw] z-40 flex flex-col rounded-2xl bg-[#050914]/90 backdrop-blur-lg border border-white/15 shadow-2xl overflow-hidden pointer-events-auto"
+          >
+            <div className="p-2.5 border-b border-white/10 flex flex-col gap-2">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-white/45 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={isIndia ? "Find state, UT, capital..." : "Find landmark or site..."}
+                  className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#38BDF8]"
+                />
+              </div>
+              {isIndia && (
+                <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+                  {(["All", "South", "North", "West", "East", "Central", "Northeast", "Islands"] as const).map((z) => (
+                    <button
+                      key={z}
+                      type="button"
+                      onClick={() => setZoneFilter(z)}
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-display font-bold uppercase whitespace-nowrap cursor-pointer ${
+                        zoneFilter === z ? "bg-[#38BDF8] text-black" : "bg-white/5 text-white/70 hover:bg-white/10"
+                      }`}
+                    >
+                      {z}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {isIndia && (
+              <div className="p-2.5 border-b border-white/10 bg-white/5 space-y-1.5">
+                <div className="flex items-center justify-between text-[10px] font-bold uppercase text-amber-300">
+                  <span>{selectedRegion.kind === "ut" ? "Union Territory" : "State"} • {selectedRegion.zone}</span>
+                  <span>{selectedRegion.id.toUpperCase()}</span>
+                </div>
+                <div className="text-sm font-extrabold text-white leading-tight">{selectedRegion.name}</div>
+                <div className="text-[10px] text-white/75">
+                  {selectedRegion.capital} • {selectedRegion.biome}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectRegionTravel(selectedRegion);
+                    onToggleExpand();
+                  }}
+                  className="w-full py-1.5 rounded-lg bg-gradient-to-r from-[#38BDF8] to-[#22C55E] text-black text-[10px] font-extrabold uppercase tracking-wider cursor-pointer hover:brightness-110"
+                >
+                  {selectedRegion.id === activeRegionId
+                    ? `Exploring ${selectedRegion.capital} ✓`
+                    : `Travel to ${selectedRegion.capital} →`}
+                </button>
+              </div>
+            )}
+
+            <div className="flex-1 overflow-y-auto overscroll-contain p-1.5 space-y-1">
+              {isIndia
+                ? filteredRegions.map((reg) => {
+                    const isAct = reg.id === activeRegionId;
+                    const isSel = reg.id === selectedRegion.id;
+                    return (
+                      <div
+                        key={reg.id}
+                        className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 transition-colors ${
+                          isSel ? "bg-white/15" : "hover:bg-white/10"
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedRegion(reg);
+                            const c = INDIA_NE10M_CENTROIDS[reg.id];
+                            setPan(clampPanMode(c ? c[0] : reg.mapX, c ? c[1] : reg.mapY));
+                            setFullZoom((z) => Math.max(z, 1.8));
+                          }}
+                          className="flex-1 flex items-center gap-2 text-left min-w-0 cursor-pointer"
+                        >
+                          <span
+                            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                              isAct ? "bg-emerald-400" : reg.kind === "ut" ? "bg-pink-400" : "bg-sky-400"
+                            }`}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[11px] font-semibold text-white truncate">{reg.name}</div>
+                            <div className="text-[9px] font-mono text-white/50 truncate">
+                              {reg.capital} • {reg.zone}
+                            </div>
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Travel to ${reg.name}`}
+                          onClick={() => {
+                            onSelectRegionTravel(reg);
+                            onToggleExpand();
+                          }}
+                          className="p-1.5 rounded-md bg-white/5 text-[#FFE71C] hover:bg-[#FFE71C] hover:text-black transition-colors shrink-0 cursor-pointer"
+                        >
+                          <Navigation className="w-3 h-3" />
+                        </button>
+                      </div>
+                    );
+                  })
+                : localDirectory.map((item) => (
+                    <div key={item.id} className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 hover:bg-white/10">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPan(clampAtlasPan(item.pos[0], item.pos[2], 480));
+                          setFullZoom((z) => Math.max(z, 1.6));
+                        }}
+                        className="flex-1 flex items-center gap-2 text-left min-w-0 cursor-pointer"
+                      >
+                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[11px] font-semibold text-white truncate">{item.name}</div>
+                          <div className="text-[9px] font-mono text-white/50">
+                            {item.badge} • {item.dist}m {item.dir}
+                          </div>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Set waypoint to ${item.name}`}
+                        onClick={() => {
+                          onSelectLocalWaypoint?.(item.pos, item.name);
+                          onToggleExpand();
+                        }}
+                        className="p-1.5 rounded-md bg-white/5 text-[#FFE71C] hover:bg-[#FFE71C] hover:text-black transition-colors shrink-0 cursor-pointer"
+                      >
+                        <Navigation className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+            </div>
+          </aside>
+        )}
+
+        {/* Bottom-Right Zoom & Recenter Controls (Matches Moon World) */}
+        <div
+          data-atlas-ui
+          className={`fixed bottom-4 z-50 flex flex-col gap-1.5 transition-all ${
+            drawerOpen && !isMobile ? "right-[292px]" : "right-4"
+          }`}
+        >
+          <button
+            type="button"
+            aria-label="Center on player"
+            title="Center on player"
+            onClick={() => {
+              if (isIndia) {
+                const c = INDIA_NE10M_CENTROIDS[activeRegionId];
+                setPan(clampPanMode(c ? c[0] : activeRegion.mapX, c ? c[1] : activeRegion.mapY));
+              } else {
+                setPan(clampAtlasPan(playerPos.x, playerPos.z, 480));
+              }
+            }}
+            className="w-9 h-9 rounded-xl bg-[#050914]/90 backdrop-blur-md border border-[#38BDF8]/70 text-[#38BDF8] flex items-center justify-center shadow-xl hover:bg-[#38BDF8] hover:text-black transition-colors cursor-pointer"
+          >
+            <LocateFixed className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="Fit entire map"
+            onClick={() => {
+              setPan(isIndia ? { x: 50, y: 50 } : { x: 0, y: isRegionChennai(activeRegionId) ? -120 : 0 });
+              setFullZoom(isIndia ? (isMobile ? 0.88 : 1.0) : (isMobile ? 0.7 : 0.95));
+            }}
+            className="px-2 py-1 rounded-lg bg-[#050914]/90 backdrop-blur-md border border-white/20 text-[9px] font-display font-bold uppercase text-white/80 hover:text-white shadow-xl cursor-pointer"
+          >
+            FIT
+          </button>
+          <button
+            type="button"
+            aria-label="Zoom in map"
+            onClick={() => setFullZoom((z) => Math.min(maxZoom, +(z * 1.28).toFixed(2)))}
+            className="w-9 h-9 rounded-xl bg-[#050914]/90 backdrop-blur-md border border-white/25 text-white flex items-center justify-center shadow-xl hover:bg-[#FFE71C] hover:text-black transition-colors cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+          </button>
+          <div className="px-1.5 py-0.5 rounded-md bg-[#050914]/90 border border-white/15 text-center font-mono text-[10px] font-bold text-[#FFE71C]">
+            {fullZoom.toFixed(1)}×
+          </div>
+          <button
+            type="button"
+            aria-label="Zoom out map"
+            onClick={() => setFullZoom((z) => Math.max(minZoom, +(z * 0.78).toFixed(2)))}
+            className="w-9 h-9 rounded-xl bg-[#050914]/90 backdrop-blur-md border border-white/25 text-white flex items-center justify-center shadow-xl hover:bg-[#FFE71C] hover:text-black transition-colors cursor-pointer"
+          >
+            <Minus className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Bottom-Left Sleek Legend */}
+        <div
+          data-atlas-ui
+          className="fixed bottom-4 left-4 z-50 flex flex-wrap items-center gap-x-3 gap-y-1 bg-[#050914]/90 backdrop-blur-md border border-white/15 rounded-xl px-3 py-1.5 text-[10px] font-mono uppercase text-white/80 shadow-xl max-w-[72vw]"
+        >
+          <span className="inline-flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-[#38BDF8]" /> Rex
+          </span>
+          <span className="inline-flex items-center gap-1 text-emerald-300">
+            <span className="w-2 h-2 rounded-full bg-emerald-400" /> Active Region
+          </span>
+          <span className="inline-flex items-center gap-1 text-[#FFE71C]">
+            <span className="w-2 h-2 rounded-full bg-[#FFE71C]" /> Selected
+          </span>
+          <span className="text-[#FFE71C] font-bold">
+            {wpDist !== null && wpDir
+              ? `${activeWaypointLabel ?? "WP"}: ${wpDist}M ${wpDir}`
+              : `${activeRegion.name} • ${districtLabel}`}
+          </span>
+        </div>
+      </div>
+    );
+
+    return mounted ? createPortal(fullMapOverlay, document.body) : null;
+  }
+
+  // ==========================================================
+  // COMPACT CORNER RADAR MINIMAP (Exact Moon World Parity)
+  // ==========================================================
+  const size = isMobile ? 112 : 196;
+  const scale = (isMobile ? 0.52 : 0.96) * zoom;
+  const toMap = (wx: number, wz: number) => ({
+    x: size / 2 + (wx - playerPos.x) * scale,
+    y: size / 2 + (wz - playerPos.z) * scale,
+  });
+  const wp = activeWaypoint ? toMap(activeWaypoint[0], activeWaypoint[2]) : null;
+
+  return (
+    <div className="pointer-events-auto select-none flex flex-col gap-1">
+      <div
+        className="relative rounded-xl overflow-hidden border-2 border-[#BDD6E6]/45 bg-[#050914]/90 backdrop-blur-sm shadow-[0_8px_28px_rgba(0,0,0,0.75)]"
+        style={{ width: size, height: size }}
+      >
+        <div className="absolute top-1 left-1/2 -translate-x-1/2 z-10 px-1.5 bg-[#050914]/90 border border-[#BDD6E6]/35 rounded text-[9px] font-display font-bold text-[#F4EFE6]">
+          N
+        </div>
+        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 px-1 bg-[#050914]/80 rounded text-[8px] font-display font-bold text-[#BDD6E6]/80">
+          S
+        </div>
+        <div className="absolute left-1 top-1/2 -translate-y-1/2 z-10 px-1 bg-[#050914]/80 rounded text-[8px] font-display font-bold text-[#BDD6E6]/80">
+          W
+        </div>
+        <div className="absolute right-1 top-1/2 -translate-y-1/2 z-10 px-1 bg-[#050914]/80 rounded text-[8px] font-display font-bold text-[#BDD6E6]/80">
+          E
+        </div>
+
+        {/* Corner Map Controls */}
+        <div className="absolute top-1.5 right-1.5 z-10 flex flex-col gap-1">
+          <button
+            type="button"
+            data-testid="earth-minimap-expand"
+            aria-label="Toggle map size"
+            onClick={onToggleExpand}
+            className="w-6 h-6 rounded bg-[#111726]/90 border border-[#FFE71C]/60 flex items-center justify-center text-[#FFE71C] hover:bg-[#FFE71C] hover:text-black transition-colors cursor-pointer"
+          >
+            <Maximize2 className="w-3 h-3" />
+          </button>
+          <button
+            type="button"
+            aria-label="Zoom in"
+            onClick={() => setZoom((z) => Math.min(2.2, +(z + 0.25).toFixed(2)))}
+            className="w-6 h-6 rounded bg-[#111726]/90 border border-[#BDD6E6]/30 flex items-center justify-center text-[#BDD6E6] hover:text-[#DE8435] cursor-pointer"
+          >
+            <Plus className="w-3 h-3" />
+          </button>
+          <button
+            type="button"
+            aria-label="Zoom out"
+            onClick={() => setZoom((z) => Math.max(0.45, +(z - 0.25).toFixed(2)))}
+            className="w-6 h-6 rounded bg-[#111726]/90 border border-[#BDD6E6]/30 flex items-center justify-center text-[#BDD6E6] hover:text-[#DE8435] cursor-pointer"
+          >
+            <Minus className="w-3 h-3" />
+          </button>
+        </div>
+
+        <svg width={size} height={size} className="block cursor-pointer" onClick={onToggleExpand}>
+          <circle cx={size / 2} cy={size / 2} r={size * 0.24} fill="none" stroke="rgba(148,163,184,0.14)" strokeWidth="1" />
+          <circle cx={size / 2} cy={size / 2} r={size * 0.42} fill="none" stroke="rgba(148,163,184,0.12)" strokeWidth="1" />
+
+          {activeRegionId === "tn" ? (
+            <>
+              <rect
+                x={toMap(205, -340).x}
+                y={toMap(205, -340).y}
+                width={60 * scale}
+                height={500 * scale}
+                fill="rgba(56,189,248,0.18)"
+              />
+              <line
+                x1={toMap(0, -450).x}
+                y1={toMap(0, -450).y}
+                x2={toMap(0, 160).x}
+                y2={toMap(0, 160).y}
+                stroke="#1E293B"
+                strokeWidth={Math.max(2, 4 * zoom)}
+              />
+              {[75, -60, -180, -320].map((rz) => (
+                <line
+                  key={`mr_${rz}`}
+                  x1={toMap(-240, rz).x}
+                  y1={toMap(-240, rz).y}
+                  x2={toMap(240, rz).x}
+                  y2={toMap(240, rz).y}
+                  stroke={rz === -60 ? "#78350F" : "#1E293B"}
+                  strokeWidth={Math.max(1.8, 3.2 * zoom)}
+                />
+              ))}
+              {buildings.map((b) => {
+                const pt = toMap(b.pos[0], b.pos[2]);
+                return (
+                  <rect
+                    key={b.id}
+                    x={pt.x - 3}
+                    y={pt.y - 3}
+                    width="6"
+                    height="6"
+                    rx="1.5"
+                    fill={b.color}
+                    stroke="#050914"
+                    strokeWidth="0.9"
+                  />
+                );
+              })}
+            </>
+          ) : (
+            <>
+              <line
+                x1={toMap(0, -180).x}
+                y1={toMap(0, -180).y}
+                x2={toMap(0, 180).x}
+                y2={toMap(0, 180).y}
+                stroke="#1E293B"
+                strokeWidth={Math.max(2, 3.5 * zoom)}
+              />
+              <line
+                x1={toMap(-180, 0).x}
+                y1={toMap(-180, 0).y}
+                x2={toMap(180, 0).x}
+                y2={toMap(180, 0).y}
+                stroke="#1E293B"
+                strokeWidth={Math.max(2, 3.5 * zoom)}
+              />
+              {(() => {
+                const lpt = toMap(0, -68);
+                return <circle cx={lpt.x} cy={lpt.y} r="4" fill="#FACC15" stroke="#050914" strokeWidth="1" />;
+              })()}
+            </>
+          )}
+
+          {/* Regional 72-site extraction beacons */}
+          {regionSites.map((s) => {
+            const pt = toMap(s.x, s.z);
+            const done = extractedSiteIds.includes(s.id);
+            return (
+              <circle
+                key={s.id}
+                cx={pt.x}
+                cy={pt.y}
+                r="2.8"
+                fill={done ? "#22C55E" : "#38BDF8"}
+                stroke="#050914"
+                strokeWidth="0.7"
+              />
+            );
+          })}
+
+          {wp && (
+            <>
+              <line x1={size / 2} y1={size / 2} x2={wp.x} y2={wp.y} stroke="#FBBF24" strokeWidth="1.8" strokeDasharray="4 3" />
+              <circle cx={wp.x} cy={wp.y} r="6.5" fill="none" stroke="#FBBF24" strokeWidth="1.5" />
+            </>
+          )}
+
+          {/* Rotating Player Direction Chevron */}
+          <g transform={`translate(${size / 2}, ${size / 2}) rotate(${headingDeg})`}>
+            <polygon points="0,-6.5 4.5,5.5 0,2.5 -4.5,5.5" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="1.2" />
+          </g>
+        </svg>
+
+        <div className="absolute bottom-0 left-0 right-0 bg-[#050914]/90 px-2 py-0.5 text-[8px] sm:text-[9px] font-condensed uppercase tracking-wider text-[#BDD6E6] text-center border-t border-[#BDD6E6]/20 truncate">
+          {wpDist !== null && wpDir
+            ? `${activeRegionId.toUpperCase()} • ${districtLabel} • ${wpDist}m ${wpDir}`
+            : `${activeRegionId.toUpperCase()} • ${districtLabel}`}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function isRegionChennai(regionId: string): boolean {
+  return regionId === "tn";
+}
+
+export const EarthMinimap = React.memo(EarthMinimapInner);

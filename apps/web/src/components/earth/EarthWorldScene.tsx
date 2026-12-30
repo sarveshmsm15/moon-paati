@@ -1590,6 +1590,8 @@ function EarthCityWorld({
   activeBeacon = null,
   cameraPrefs = DEFAULT_EXTENDED_CAMERA_PREFS,
   cameraResetTick = 0,
+  walkSpeedMult = 1.0,
+  paused = false,
   initialPos,
   onPosUpdate,
   onNearBuilding,
@@ -1617,8 +1619,10 @@ function EarthCityWorld({
   activeBeacon?: { x: number; z: number; color: string } | null;
   cameraPrefs?: ExtendedCameraPrefs;
   cameraResetTick?: number;
+  walkSpeedMult?: number;
+  paused?: boolean;
   initialPos: [number, number];
-  onPosUpdate: (x: number, z: number) => void;
+  onPosUpdate: (x: number, z: number, rotY?: number) => void;
   onNearBuilding: (b: EarthBuildingDef | null) => void;
   onStreamUpdate: (districts: string[]) => void;
   onReachObjective: (step: number) => void;
@@ -1629,7 +1633,7 @@ function EarthCityWorld({
   );
   const roadMat = useMemo(() => computeRoadMaterialParams(roadWetness), [roadWetness]);
   const qualityRank: Record<EffectQuality, number> = { low: 0, medium: 1, high: 2 };
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
   const keys = useRef<Record<string, boolean>>({});
   const playerRef = useRef<THREE.Group>(null);
   const posRef = useRef(new THREE.Vector3(initialPos[0], 0, initialPos[1]));
@@ -1661,6 +1665,11 @@ function EarthCityWorld({
   const isDragging = useRef(false);
   const camPrefsRef = useRef(cameraPrefs);
   camPrefsRef.current = cameraPrefs;
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  const walkMultRef = useRef(walkSpeedMult);
+  walkMultRef.current = walkSpeedMult;
+  const lastCamDatasetRef = useRef({ yaw: 999, pitch: 999 });
 
   useEffect(() => {
     if (cameraResetTick > 0) {
@@ -1727,27 +1736,31 @@ function EarthCityWorld({
     const down = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = true; };
     const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
     const onPointerDown = (e: PointerEvent) => {
+      if (pausedRef.current) return;
       if ((e.target as HTMLElement)?.tagName === "CANVAS" && e.button === 0) {
         isDragging.current = true;
         lastMouse.current = { x: e.clientX, y: e.clientY };
       }
     };
     const onPointerMove = (e: PointerEvent) => {
-      if (!isDragging.current) return;
+      if (!isDragging.current || pausedRef.current) return;
       const dx = e.clientX - lastMouse.current.x;
       const dy = e.clientY - lastMouse.current.y;
       lastMouse.current = { x: e.clientX, y: e.clientY };
-      camYaw.current -= dx * 0.0075;
-      camPitch.current = THREE.MathUtils.clamp(camPitch.current + dy * 0.0055, 0.08, 1.05);
+      const cp = camPrefsRef.current;
+      const sx = cp.sensitivity * (cp.invertX ? -1 : 1);
+      const sy = cp.sensitivity * (cp.invertY ? -1 : 1);
+      camYaw.current -= dx * 0.0075 * sx;
+      camPitch.current = THREE.MathUtils.clamp(camPitch.current + dy * 0.0055 * sy, 0.06, 1.08);
     };
     const onPointerUp = () => { isDragging.current = false; };
     const onWheel = (e: WheelEvent) => {
-      if ((e.target as HTMLElement)?.tagName !== "CANVAS") return;
+      if (pausedRef.current || (e.target as HTMLElement)?.tagName !== "CANVAS") return;
       e.preventDefault();
       targetZoom.current = THREE.MathUtils.clamp(targetZoom.current + e.deltaY * 0.012, 4.2, 24.0);
     };
     const onTouchStart = (e: TouchEvent) => {
-      if ((e.target as HTMLElement)?.tagName !== "CANVAS") return;
+      if (pausedRef.current || (e.target as HTMLElement)?.tagName !== "CANVAS") return;
       if (e.touches.length === 2) {
         pinchDist.current = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
         pinchStartZoom.current = targetZoom.current;
@@ -1758,6 +1771,7 @@ function EarthCityWorld({
       }
     };
     const onTouchMove = (e: TouchEvent) => {
+      if (pausedRef.current) return;
       if (e.touches.length === 2 && pinchDist.current) {
         e.preventDefault();
         const cur = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
@@ -1766,8 +1780,11 @@ function EarthCityWorld({
         const dx = e.touches[0].clientX - lastMouse.current.x;
         const dy = e.touches[0].clientY - lastMouse.current.y;
         lastMouse.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        camYaw.current -= dx * 0.008;
-        camPitch.current = THREE.MathUtils.clamp(camPitch.current + dy * 0.0055, 0.08, 1.05);
+        const cp = camPrefsRef.current;
+        const sx = cp.sensitivity * (cp.invertX ? -1 : 1);
+        const sy = cp.sensitivity * (cp.invertY ? -1 : 1);
+        camYaw.current -= dx * 0.008 * sx;
+        camPitch.current = THREE.MathUtils.clamp(camPitch.current + dy * 0.0055 * sy, 0.06, 1.08);
       }
     };
     const onTouchEnd = () => { isDragging.current = false; pinchDist.current = null; };
@@ -1798,6 +1815,7 @@ function EarthCityWorld({
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
+    if (pausedRef.current) return;
     const k = keys.current;
     let mx = touchMove.x;
     let mz = touchMove.z;
@@ -1816,7 +1834,7 @@ function EarthCityWorld({
       isSprintingRef.current = sprinting;
       setAnimSprinting(sprinting);
     }
-    const speed = rideActive ? 26.0 : crawlActive ? 4.8 : sprinting ? 18.0 : 10.5;
+    const speed = (rideActive ? 26.0 : crawlActive ? 4.8 : sprinting ? 18.0 : 10.5) * walkMultRef.current;
     if (moving) {
       const v = new THREE.Vector3(mx, 0, mz).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw.current);
       const rawX = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -340, 340);
@@ -1929,6 +1947,15 @@ function EarthCityWorld({
       const dampRate = obstructed ? 15 : getSmoothingRate(cp.smoothing, cp.followMode);
       camera.position.lerp(new THREE.Vector3(finalX, finalY, finalZ), 1 - Math.exp(-dampRate * dt));
       camera.lookAt(posRef.current.x, posRef.current.y + 1.35, posRef.current.z);
+      if (
+        Math.abs(lastCamDatasetRef.current.yaw - camYaw.current) > 0.015 ||
+        Math.abs(lastCamDatasetRef.current.pitch - camPitch.current) > 0.015
+      ) {
+        lastCamDatasetRef.current.yaw = camYaw.current;
+        lastCamDatasetRef.current.pitch = camPitch.current;
+        gl.domElement.dataset.camYaw = camYaw.current.toFixed(3);
+        gl.domElement.dataset.camPitch = camPitch.current.toFixed(3);
+      }
     }
 
     if (beaconRef.current) {
@@ -1941,9 +1968,9 @@ function EarthCityWorld({
     }
 
     syncRef.current += dt;
-    if (syncRef.current > 0.25) {
+    if (syncRef.current > 0.2) {
       syncRef.current = 0;
-      onPosUpdate(posRef.current.x, posRef.current.z);
+      onPosUpdate(posRef.current.x, posRef.current.z, rotYRef.current);
       const nextStream = computeStreamedDistricts(
         posRef.current.x,
         posRef.current.z,
@@ -2455,14 +2482,22 @@ function RegionalIndiaScene({
   regionId,
   touchMove,
   touchJump,
+  cameraPrefs = DEFAULT_EXTENDED_CAMERA_PREFS,
+  cameraResetTick = 0,
+  walkSpeedMult = 1.0,
+  paused = false,
   onPosUpdate,
 }: {
   regionId: string;
   touchMove: { x: number; z: number };
   touchJump: boolean;
-  onPosUpdate: (x: number, z: number) => void;
+  cameraPrefs?: ExtendedCameraPrefs;
+  cameraResetTick?: number;
+  walkSpeedMult?: number;
+  paused?: boolean;
+  onPosUpdate: (x: number, z: number, rotY?: number) => void;
 }) {
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
   const keys = useRef<Record<string, boolean>>({});
   const playerRef = useRef<THREE.Group>(null);
   const posRef = useRef(new THREE.Vector3(0, 0, 24));
@@ -2471,10 +2506,31 @@ function RegionalIndiaScene({
   const syncRef = useRef(0);
   const camYaw = useRef(0);
   const camPitch = useRef(0.32);
-  const targetZoom = useRef(9.2);
-  const currentZoom = useRef(9.2);
+  const targetZoom = useRef(cameraPrefs.distance);
+  const currentZoom = useRef(cameraPrefs.distance);
   const isDragging = useRef(false);
   const lastMouse = useRef({ x: 0, y: 0 });
+  const pinchDist = useRef<number | null>(null);
+  const pinchStartZoom = useRef(cameraPrefs.distance);
+  const camPrefsRef = useRef(cameraPrefs);
+  camPrefsRef.current = cameraPrefs;
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  const walkMultRef = useRef(walkSpeedMult);
+  walkMultRef.current = walkSpeedMult;
+  const lastCamDatasetRef = useRef({ yaw: 999, pitch: 999 });
+
+  useEffect(() => {
+    if (cameraResetTick > 0) {
+      camYaw.current = 0;
+      camPitch.current = 0.32;
+      targetZoom.current = camPrefsRef.current.distance;
+    }
+  }, [cameraResetTick]);
+
+  useEffect(() => {
+    targetZoom.current = cameraPrefs.distance;
+  }, [cameraPrefs.distance]);
   const isMovingRef = useRef(false);
   const isSprintingRef = useRef(false);
   const isJumpingRef = useRef(false);
@@ -2513,29 +2569,65 @@ function RegionalIndiaScene({
     const down = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = true; };
     const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
     const onPointerDown = (e: PointerEvent) => {
+      if (pausedRef.current) return;
       if ((e.target as HTMLElement)?.tagName === "CANVAS" && e.button === 0) {
         isDragging.current = true;
         lastMouse.current = { x: e.clientX, y: e.clientY };
       }
     };
     const onPointerMove = (e: PointerEvent) => {
-      if (!isDragging.current) return;
-      camYaw.current -= (e.clientX - lastMouse.current.x) * 0.0075;
-      camPitch.current = THREE.MathUtils.clamp(camPitch.current + (e.clientY - lastMouse.current.y) * 0.0055, 0.08, 1.05);
+      if (!isDragging.current || pausedRef.current) return;
+      const cp = camPrefsRef.current;
+      const sx = cp.sensitivity * (cp.invertX ? -1 : 1);
+      const sy = cp.sensitivity * (cp.invertY ? -1 : 1);
+      camYaw.current -= (e.clientX - lastMouse.current.x) * 0.0075 * sx;
+      camPitch.current = THREE.MathUtils.clamp(camPitch.current + (e.clientY - lastMouse.current.y) * 0.0055 * sy, 0.06, 1.08);
       lastMouse.current = { x: e.clientX, y: e.clientY };
     };
     const onPointerUp = () => { isDragging.current = false; };
     const onWheel = (e: WheelEvent) => {
-      if ((e.target as HTMLElement)?.tagName !== "CANVAS") return;
+      if (pausedRef.current || (e.target as HTMLElement)?.tagName !== "CANVAS") return;
       e.preventDefault();
       targetZoom.current = THREE.MathUtils.clamp(targetZoom.current + e.deltaY * 0.012, 4.2, 24.0);
     };
+    const onTouchStart = (e: TouchEvent) => {
+      if (pausedRef.current || (e.target as HTMLElement)?.tagName !== "CANVAS") return;
+      if (e.touches.length === 2) {
+        pinchDist.current = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        pinchStartZoom.current = targetZoom.current;
+        isDragging.current = false;
+      } else if (e.touches.length === 1) {
+        isDragging.current = true;
+        lastMouse.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (pausedRef.current) return;
+      if (e.touches.length === 2 && pinchDist.current) {
+        e.preventDefault();
+        const cur = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        if (cur > 8) targetZoom.current = THREE.MathUtils.clamp(pinchStartZoom.current * (pinchDist.current / cur), 4.2, 24.0);
+      } else if (e.touches.length === 1 && isDragging.current) {
+        const dx = e.touches[0].clientX - lastMouse.current.x;
+        const dy = e.touches[0].clientY - lastMouse.current.y;
+        lastMouse.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        const cp = camPrefsRef.current;
+        const sx = cp.sensitivity * (cp.invertX ? -1 : 1);
+        const sy = cp.sensitivity * (cp.invertY ? -1 : 1);
+        camYaw.current -= dx * 0.008 * sx;
+        camPitch.current = THREE.MathUtils.clamp(camPitch.current + dy * 0.0055 * sy, 0.06, 1.08);
+      }
+    };
+    const onTouchEnd = () => { isDragging.current = false; pinchDist.current = null; };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("touchend", onTouchEnd);
     return () => {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
@@ -2543,11 +2635,15 @@ function RegionalIndiaScene({
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
     };
   }, [regionId]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
+    if (pausedRef.current) return;
     const k = keys.current;
     let mx = touchMove.x;
     let mz = touchMove.z;
@@ -2560,7 +2656,7 @@ function RegionalIndiaScene({
     const sprinting = Boolean(k["shift"]);
     if (moving !== isMovingRef.current) { isMovingRef.current = moving; setAnimMoving(moving); }
     if (sprinting !== isSprintingRef.current) { isSprintingRef.current = sprinting; setAnimSprinting(sprinting); }
-    const speed = sprinting ? 18.0 : 10.5;
+    const speed = (sprinting ? 18.0 : 10.5) * walkMultRef.current;
     if (moving) {
       const v = new THREE.Vector3(mx, 0, mz).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw.current);
       const nx = THREE.MathUtils.clamp(posRef.current.x + v.x * speed * dt, -180, 180);
@@ -2607,19 +2703,45 @@ function RegionalIndiaScene({
       playerRef.current.position.copy(posRef.current);
       playerRef.current.rotation.y = rotYRef.current;
     }
+    const cp = camPrefsRef.current;
     currentZoom.current += (targetZoom.current - currentZoom.current) * (1 - Math.exp(-9 * dt));
     const horiz = Math.cos(camPitch.current) * currentZoom.current;
-    camera.position.lerp(
-      new THREE.Vector3(
-        posRef.current.x + Math.sin(camYaw.current) * horiz,
-        posRef.current.y + Math.sin(camPitch.current) * currentZoom.current + 1.4,
-        posRef.current.z + Math.cos(camYaw.current) * horiz
-      ),
-      1 - Math.exp(-8 * dt)
-    );
+    const desiredX = posRef.current.x + Math.sin(camYaw.current) * horiz;
+    const desiredY = posRef.current.y + Math.sin(camPitch.current) * currentZoom.current + (cp.height - 2.6);
+    const desiredZ = posRef.current.z + Math.cos(camYaw.current) * horiz;
+    let finalX = desiredX;
+    let finalY = desiredY;
+    let finalZ = desiredZ;
+    let obstructed = false;
+    if (cp.collisionEnabled) {
+      const res = resolveCameraCollision({
+        originX: posRef.current.x,
+        originY: posRef.current.y + 1.55,
+        originZ: posRef.current.z,
+        desiredX,
+        desiredY,
+        desiredZ,
+        grid: regionalGrid,
+      });
+      finalX = res.x;
+      finalY = res.y;
+      finalZ = res.z;
+      obstructed = res.obstructed;
+    }
+    const dampRate = obstructed ? 15 : getSmoothingRate(cp.smoothing, cp.followMode);
+    camera.position.lerp(new THREE.Vector3(finalX, finalY, finalZ), 1 - Math.exp(-dampRate * dt));
     camera.lookAt(posRef.current.x, posRef.current.y + 1.35, posRef.current.z);
+    if (
+      Math.abs(lastCamDatasetRef.current.yaw - camYaw.current) > 0.015 ||
+      Math.abs(lastCamDatasetRef.current.pitch - camPitch.current) > 0.015
+    ) {
+      lastCamDatasetRef.current.yaw = camYaw.current;
+      lastCamDatasetRef.current.pitch = camPitch.current;
+      gl.domElement.dataset.camYaw = camYaw.current.toFixed(3);
+      gl.domElement.dataset.camPitch = camPitch.current.toFixed(3);
+    }
     syncRef.current += dt;
-    if (syncRef.current > 0.2) { syncRef.current = 0; onPosUpdate(posRef.current.x, posRef.current.z); }
+    if (syncRef.current > 0.2) { syncRef.current = 0; onPosUpdate(posRef.current.x, posRef.current.z, rotYRef.current); }
   });
 
   const regionSkyPreset = archetype === "desert" ? "earth_sunset" : archetype === "tea_hills" || archetype === "mountain" ? "earth_morning" : "earth_noon";
@@ -2781,22 +2903,26 @@ export default function EarthWorldScene(props: {
   activeBeacon?: { x: number; z: number; color: string } | null;
   cameraPrefs?: ExtendedCameraPrefs;
   cameraResetTick?: number;
+  walkSpeedMult?: number;
+  paused?: boolean;
   initialPos?: [number, number];
   insideBuilding?: EarthBuildingDef | null;
   onExitInterior?: () => void;
   onMeetLoshInSchool?: () => void;
   onTriggerInteriorActivity?: (act: string) => void;
-  onPosUpdate: (x: number, z: number) => void;
+  onPosUpdate: (x: number, z: number, rotY?: number) => void;
   onNearBuilding?: (b: EarthBuildingDef | null) => void;
   onStreamUpdate?: (districts: string[]) => void;
   onReachObjective: (step: number) => void;
 }) {
   const isChennai = !props.activeRegionId || props.activeRegionId === "tn";
+  const dprMax = props.weatherQuality === "low" ? 1.0 : props.weatherQuality === "medium" ? 1.25 : 1.5;
   return (
     <Canvas
-      shadows
+      data-testid="earth-world-canvas"
+      shadows={props.weatherQuality !== "low"}
       camera={{ position: [16, 4.6, 117.2], fov: 54, near: 0.2, far: 650 }}
-      dpr={[1, 1.5]}
+      dpr={[1, dprMax]}
       gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.04 }}
     >
       {props.insideBuilding?.id === "school" ? (
@@ -2844,6 +2970,8 @@ export default function EarthWorldScene(props: {
           activeBeacon={props.activeBeacon}
           cameraPrefs={props.cameraPrefs}
           cameraResetTick={props.cameraResetTick}
+          walkSpeedMult={props.walkSpeedMult}
+          paused={props.paused}
           initialPos={props.initialPos ?? [16, 108]}
           onPosUpdate={props.onPosUpdate}
           onNearBuilding={props.onNearBuilding ?? (() => { })}
@@ -2855,6 +2983,10 @@ export default function EarthWorldScene(props: {
           regionId={props.activeRegionId!}
           touchMove={props.touchMove}
           touchJump={props.touchJump}
+          cameraPrefs={props.cameraPrefs}
+          cameraResetTick={props.cameraResetTick}
+          walkSpeedMult={props.walkSpeedMult}
+          paused={props.paused}
           onPosUpdate={props.onPosUpdate}
         />
       )}

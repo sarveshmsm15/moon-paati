@@ -4,7 +4,17 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { EARTH_STORY_OBJECTIVES, type EarthBuildingDef } from "@/components/earth/EarthWorldScene";
+import { EARTH_BUILDINGS, EARTH_STORY_OBJECTIVES, type EarthBuildingDef } from "@/components/earth/EarthWorldScene";
+import { EarthMinimap } from "@/components/earth/EarthMinimap";
+import { EarthSettingsModal } from "@/components/earth/EarthSettingsModal";
+import { EarthPauseModal } from "@/components/earth/EarthPauseModal";
+import {
+  DEFAULT_EARTH_HUD_SETTINGS,
+  loadEarthHudSettings,
+  saveEarthHudSettings,
+  type EarthHudSettings,
+} from "@/components/earth/earthSettings";
+import { VirtualJoystick } from "@/components/game/VirtualJoystick";
 import AssetStreamHud from "@/components/game/AssetStreamHud";
 import {
   ANNA_SALAI_BUS_STOPS,
@@ -125,7 +135,7 @@ import { cityAmbience } from "@/lib/cityAmbience";
 import { CityMultiplayerClient, type MpConnectionState } from "@/lib/cityMultiplayerClient";
 import type { CitySyncSnapshot } from "@moon-paati/game-core";
 import type { RemotePlayerState } from "@moon-paati/shared-types";
-import { Award, ArrowRight, BookOpen, Bus, Camera, Coffee, Globe2, Heart, MapPin, Rocket, Sparkles, Users, Volume2, VolumeX, Wifi, WifiOff, X } from "lucide-react";
+import { Award, ArrowRight, BookOpen, Bus, Camera, ChevronDown, ChevronUp, Coffee, Globe2, Heart, LogOut, MapPin, Pause, Rocket, Settings, Sparkles, Users, Volume2, VolumeX, Wifi, WifiOff, X } from "lucide-react";
 
 const EarthWorldScene = dynamic(() => import("@/components/earth/EarthWorldScene"), {
   ssr: false,
@@ -143,6 +153,7 @@ export default function EarthStoryPage() {
   const [step, setStep] = useState(1);
   const [certEarned, setCertEarned] = useState(false);
   const [pos, setPos] = useState({ x: 16, z: 108 });
+  const [playerRotY, setPlayerRotY] = useState(Math.PI);
   const [touchMove, setTouchMove] = useState({ x: 0, z: 0 });
   const [touchJump, setTouchJump] = useState(false);
   const [crawlActive, setCrawlActive] = useState(false);
@@ -206,6 +217,16 @@ export default function EarthStoryPage() {
   const [showCameraDrawer, setShowCameraDrawer] = useState(false);
   const [cameraPrefs, setCameraPrefs] = useState<ExtendedCameraPrefs>(DEFAULT_EXTENDED_CAMERA_PREFS);
   const [cameraResetTick, setCameraResetTick] = useState(0);
+
+  // Phase 13AF: Moon-World Parity HUD, Settings, Pause & Touch Controls
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<"controls" | "camera" | "graphics" | "audio">("controls");
+  const [showPauseModal, setShowPauseModal] = useState(false);
+  const [showHudMenu, setShowHudMenu] = useState(false);
+  const [trackerCollapsed, setTrackerCollapsed] = useState(false);
+  const [hudSettings, setHudSettings] = useState<EarthHudSettings>(DEFAULT_EARTH_HUD_SETTINGS);
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [localWaypoint, setLocalWaypoint] = useState<{ pos: [number, number, number]; label: string } | null>(null);
 
   // Phase 13N/13O: 36-Region Indian Expedition, 500-Component Manifest, Gautham PA & 7-Stage Spacecraft Assembly
   const [showExpedition, setShowExpedition] = useState(false);
@@ -563,6 +584,20 @@ export default function EarthStoryPage() {
     () => INDIA_REGIONS_36.find((r) => r.id === activeRegionId) ?? INDIA_REGIONS_36[0],
     [activeRegionId]
   );
+  const activeRegionSites = useMemo(
+    () => REGIONAL_EXPEDITIONS_36.find((r) => r.regionId === activeRegionId)?.sites ?? [],
+    [activeRegionId]
+  );
+  const completedRegionIds = useMemo(
+    () =>
+      REGIONAL_EXPEDITIONS_36.filter((r) =>
+        r.sites.every((s) => expedition.collectedSiteIds.includes(s.id))
+      ).map((r) => r.regionId),
+    [expedition.collectedSiteIds]
+  );
+  const showTouchControls =
+    hudSettings.touchControlsMode === "on" ||
+    (hudSettings.touchControlsMode === "auto" && isTouchDevice);
 
   // Automatic single-award proximity discovery & rain/night exploration tracking
   useEffect(() => {
@@ -625,6 +660,27 @@ export default function EarthStoryPage() {
     text: "I'm Rex. Check my phone & eat breakfast at home, then head out to City School to meet LOSH!",
     stepNum: 0,
   });
+
+  useEffect(() => {
+    setHudSettings(loadEarthHudSettings());
+    const checkTouch = () => {
+      const coarse = window.matchMedia?.("(pointer: coarse)")?.matches ?? false;
+      setIsTouchDevice(coarse || window.innerWidth < 1024 || "ontouchstart" in window);
+    };
+    checkTouch();
+    window.addEventListener("resize", checkTouch);
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (showIndiaMap) { setShowIndiaMap(false); return; }
+      if (showSettingsModal) { setShowSettingsModal(false); return; }
+      setShowPauseModal((p) => !p);
+    };
+    window.addEventListener("keydown", onEsc);
+    return () => {
+      window.removeEventListener("resize", checkTouch);
+      window.removeEventListener("keydown", onEsc);
+    };
+  }, [showIndiaMap, showSettingsModal]);
 
   useEffect(() => {
     try {
@@ -804,6 +860,8 @@ export default function EarthStoryPage() {
         activeBeacon={!insideBuilding && activeRegionId === "tn" ? activeBeacon : null}
         cameraPrefs={cameraPrefs}
         cameraResetTick={cameraResetTick}
+        walkSpeedMult={hudSettings.walkSpeedMult}
+        paused={showPauseModal || showIndiaMap || showSettingsModal}
         initialPos={savedOutdoorPos}
         insideBuilding={insideBuilding}
         onExitInterior={() => setInsideBuilding(null)}
@@ -834,232 +892,244 @@ export default function EarthStoryPage() {
             stepNum: step,
           })
         }
-        onPosUpdate={(x, z) => setPos({ x, z })}
+        onPosUpdate={(x, z, rotY) => {
+          setPos({ x, z });
+          if (typeof rotY === "number") setPlayerRotY(rotY);
+        }}
         onNearBuilding={setNearBuilding}
         onStreamUpdate={(d) => setStreamedCount(d.length)}
         onReachObjective={handleReach}
       />
 
-      {/* Minimal Edge-to-Edge Top HUD + Google Maps-style Chennai Radar */}
-      <div className="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
-        <div className="flex items-start gap-2.5">
+      {/* TOP-LEFT: MOON-PARITY RADAR MINIMAP + PLAYER PORTRAIT / REGION / EXPEDITION */}
+      <div className="pointer-events-none fixed top-3 left-3 flex items-start gap-3 z-30">
+        <EarthMinimap
+          playerPos={pos}
+          playerRotY={playerRotY}
+          activeRegionId={activeRegionId}
+          activeRegion={activeRegion}
+          districtLabel={activeRegionId === "tn" ? district : activeRegion.capital}
+          activeWaypoint={
+            localWaypoint?.pos ??
+            (activeRegionId === "tn"
+              ? [currentObj.pos[0], 0, currentObj.pos[2]]
+              : activeRegionSites[0]
+                ? [activeRegionSites[0].x, 0, activeRegionSites[0].z]
+                : [0, 0, -68])
+          }
+          activeWaypointLabel={
+            localWaypoint?.label ??
+            (activeRegionId === "tn" ? currentObj.title : activeRegion.capital)
+          }
+          buildings={EARTH_BUILDINGS.map((b) => ({
+            id: b.id,
+            name: b.name,
+            pos: b.pos,
+            color: b.id === "school" ? "#EC4899" : b.id === "hq" ? "#0EA5E9" : b.id === "home" ? "#22C55E" : "#FACC15",
+          }))}
+          regionSites={activeRegionSites}
+          extractedSiteIds={expedition.collectedSiteIds}
+          completedRegionIds={completedRegionIds}
+          expanded={showIndiaMap}
+          onToggleExpand={() => setShowIndiaMap((v) => !v)}
+          onSelectRegionTravel={(reg) => {
+            setSelectedRegion(reg);
+            setActiveRegionId(reg.id);
+            setLocalWaypoint(null);
+            setDialogue({
+              speaker: "REX",
+              title: `Arrived in ${reg.name}`,
+              text:
+                reg.id === "tn"
+                  ? "Back in Chennai! Continue your story across Anna Salai, City School, and Marina Beach."
+                  : `Exploring ${reg.capital}, ${reg.name} (${reg.biome}). Open the Atlas anytime to travel across all 36 states & UTs!`,
+              stepNum: step,
+            });
+          }}
+          onSelectLocalWaypoint={(wpos, label) => {
+            if (!wpos) {
+              setLocalWaypoint(null);
+              return;
+            }
+            setLocalWaypoint({ pos: wpos, label: label ?? "Waypoint" });
+          }}
+        />
+
+        <div className="pointer-events-auto hidden sm:flex items-center gap-3 bg-[#070B14]/85 border border-[#BDD6E6]/30 px-3.5 py-2 rounded-lg backdrop-blur-md">
+          <div className="w-10 h-10 rounded-full border-2 border-[#38BDF8] bg-[#111726] flex items-center justify-center font-display font-bold text-[#DE8435]">
+            R
+          </div>
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="font-display text-xs font-bold text-[#F4EFE6]">Astronaut Rex</span>
+              <span className="text-[11px] font-condensed text-[#DE8435]">
+                D{simClock.day} • {formatWorldTime(simClock.hour)}
+              </span>
+            </div>
+            <div className="text-[10px] font-mono text-[#BDD6E6]/85 truncate max-w-[190px]">
+              {activeRegionId === "tn" ? `Chennai • ${district}` : `${activeRegion.name} (${activeRegion.capital})`}
+            </div>
+            <div className="w-36 h-1.5 bg-black/70 rounded-full overflow-hidden border border-white/15">
+              <div
+                className="h-full bg-[#22C55E] transition-all"
+                style={{ width: `${Math.min(100, Math.round((totalCollected500 / TOTAL_REQUIRED_COMPONENTS) * 100))}%` }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* TOP-RIGHT: MOON-PARITY TELEMETRY PILL BAR, MENU DROPDOWN, PAUSE, SETTINGS, EXIT & MISSION TRACKER */}
+      <div className="pointer-events-none fixed top-2 lg:top-3 right-2 lg:right-3 flex flex-col items-end gap-1.5 lg:gap-2 z-30">
+        <div className="pointer-events-auto flex items-center gap-1 lg:gap-2 bg-[#000015]/90 border border-white/15 px-1.5 lg:px-2.5 py-1 lg:py-1.5 rounded-full backdrop-blur-md shadow-xl">
+          <button
+            type="button"
+            onClick={() => { setShowExpedition(true); setExpNotice(null); }}
+            className="px-1.5 lg:px-2 py-0.5 rounded-full text-[9px] lg:text-xs font-orbitron font-bold text-[#FCD052] cursor-pointer hover:bg-white/10"
+          >
+            🚀 {totalCollected500}/{TOTAL_REQUIRED_COMPONENTS}
+          </button>
           <button
             type="button"
             onClick={() => setShowIndiaMap(true)}
-            title="Open Full-Screen India World Map (28 States & 8 UTs)"
-            className="pointer-events-auto relative w-[124px] h-[124px] sm:w-[148px] sm:h-[148px] rounded-2xl overflow-hidden border-2 border-sky-400/75 bg-[#e6efe3] shadow-xl shrink-0 cursor-pointer group"
+            className="px-1.5 lg:px-2.5 py-0.5 rounded-full text-[9px] lg:text-xs font-orbitron font-bold text-[#38BDF8] hover:bg-white/10 flex items-center gap-1 cursor-pointer"
           >
-            <svg viewBox="-260 -470 520 620" className="w-full h-full block">
-              <rect x="-260" y="-470" width="520" height="620" fill="#dbe6d5" />
-              <rect x="205" y="-340" width="60" height="500" fill="#7dd3fc" />
-              <rect x="-150" y="-95" width="75" height="60" rx="8" fill="#b7dfb0" />
-              <rect x="95" y="-225" width="90" height="90" rx="8" fill="#b7dfb0" />
-              <rect x="-8" y="-460" width="16" height="600" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
-              <rect x="-250" y="68" width="500" height="14" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
-              <rect x="-250" y="-67" width="500" height="14" fill="#fef08a" stroke="#eab308" strokeWidth="1.5" />
-              <rect x="-250" y="-187" width="500" height="14" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.5" />
-              <rect x="-180" y="-327" width="360" height="14" fill="#e2e8f0" stroke="#94a3b8" strokeWidth="1.5" />
-              <text x="12" y="20" fontSize="15" fontWeight="800" fill="#334155">ANNA SALAI</text>
-              <text x="-175" y="-40" fontSize="14" fontWeight="700" fill="#1e293b">SCHOOL</text>
-              <text x="95" y="-40" fontSize="14" fontWeight="700" fill="#1e293b">T.NAGAR</text>
-              <text x="195" y="10" fontSize="13" fontWeight="700" fill="#0369a1">MARINA</text>
-              <circle cx="-112" cy="-54" r="10" fill={step >= 3 ? "#94a3b8" : "#ec4899"} />
-              <circle cx="0" cy="-320" r="11" fill="#0ea5e9" />
-              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="16" fill="none" stroke="#eab308" strokeWidth="4" />
-              <circle cx={currentObj.pos[0]} cy={currentObj.pos[2]} r="6" fill="#eab308" />
-              <circle cx={pos.x} cy={pos.z} r="11" fill="#2563eb" stroke="#ffffff" strokeWidth="3" />
-            </svg>
-            <div className="absolute bottom-0 inset-x-0 bg-slate-900/90 text-[8px] font-bold uppercase tracking-wider text-center text-sky-200 py-0.5 truncate px-1">
-              {district} • India Map
-            </div>
+            <Globe2 className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
+            <span className="hidden sm:inline">Atlas</span>
           </button>
+          <div className="relative">
+            <button
+              type="button"
+              data-testid="earth-hud-menu-btn"
+              onClick={() => {
+                playSfx("click");
+                setShowHudMenu((o) => !o);
+              }}
+              className="px-2.5 lg:px-3.5 py-1 bg-gradient-to-r from-[#3b82f6] to-[#a855f7] hover:brightness-110 rounded-full text-[10px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 shadow-lg cursor-pointer"
+            >
+              Menu {showHudMenu ? "▴" : "▾"}
+            </button>
 
-          <div className="pointer-events-auto rounded-2xl bg-[#070b14]/90 border border-white/15 shadow-xl px-3 py-2 backdrop-blur-md text-white max-w-[228px] sm:max-w-[290px]">
-            <div className="flex items-center justify-between gap-2">
-              <div className="text-[9px] font-extrabold uppercase tracking-widest text-sky-300 truncate">
-                {activeRegionId === "tn"
-                  ? `REX • CHENNAI (${step}/${EARTH_STORY_OBJECTIVES.length}) • 1G`
-                  : `REX • ${activeRegion.name.toUpperCase()} (${activeRegion.capital}) • 1G`}
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowMobileHudChips((v) => !v)}
-                className="sm:hidden shrink-0 px-2 py-0.5 rounded-full bg-white/10 border border-white/20 text-[9px] font-bold text-sky-200 cursor-pointer"
-              >
-                {showMobileHudChips ? "Hide" : "Tools"}
-              </button>
-            </div>
-            <div className="text-xs font-bold mt-0.5">
-              {activeRegionId === "tn" ? currentObj.title : activeRegion.biome}
-            </div>
-            {activeRegionId !== "tn" && (
-              <button
-                type="button"
-                onClick={() => setActiveRegionId("tn")}
-                className="mt-1.5 px-2.5 py-1 rounded-full bg-emerald-500/25 hover:bg-emerald-500/40 text-[9px] font-bold text-emerald-200 cursor-pointer"
-              >
-                ← Return to Chennai Story
-              </button>
-            )}
-            <div className="text-[10px] text-white/75 font-mono">
-              {dist}m ahead • {streamedCount}/8 Districts • Drag 360° • WASD
-            </div>
-            {/* Phase 13E Live Clock, Weather, Open Shops & Mute Control */}
-            <div className={`${showMobileHudChips ? "flex" : "hidden sm:flex"} flex-wrap items-center gap-1.5 mt-1.5 text-[9px] font-bold`}>
-              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/30">
-                D{simClock.day} • {formatWorldTime(simClock.hour)}
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30">
-                {CHENNAI_WEATHER_PRESETS[simWeather.target].label}
-              </span>
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
-                {openBusinessesCount}/{CHENNAI_BUSINESSES.length} Shops
-              </span>
-              <button
-                type="button"
-                aria-label="Toggle Ambience Audio"
-                onClick={() => {
-                  const next = { ...audioPrefs, muted: !audioPrefs.muted };
-                  setAudioPrefs(next);
-                  cityAmbience.unlock();
-                  cityAmbience.setPreferences(next);
-                }}
-                className="p-1 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-              >
-                {audioPrefs.muted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => { setShowFoodModal(true); setFoodNotice(null); }}
-                className="px-2 py-0.5 rounded-full bg-orange-500/25 hover:bg-orange-500/40 text-orange-200 border border-orange-400/35 flex items-center gap-1 cursor-pointer"
-              >
-                <Coffee className="w-3 h-3" /> Chai & Food
-              </button>
-              <button
-                type="button"
-                onClick={() => { setShowBusModal(true); setBusNotice(null); }}
-                className="px-2 py-0.5 rounded-full bg-cyan-500/25 hover:bg-cyan-500/40 text-cyan-200 border border-cyan-400/35 flex items-center gap-1 cursor-pointer"
-              >
-                <Bus className="w-3 h-3" /> City Bus
-              </button>
-              <button
-                type="button"
-                onClick={() => { setShowExpedition(true); setExpNotice(null); }}
-                className="px-2 py-0.5 rounded-full bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 border border-amber-400/40 flex items-center gap-1 cursor-pointer"
-              >
-                <Rocket className="w-3 h-3" /> 500 Parts ({totalCollected500}/{TOTAL_REQUIRED_COMPONENTS})
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowJournal(true)}
-                className="px-2 py-0.5 rounded-full bg-violet-500/25 hover:bg-violet-500/40 text-violet-200 border border-violet-400/35 flex items-center gap-1 cursor-pointer"
-              >
-                <BookOpen className="w-3 h-3" /> Journal ({journal.discoveredIds.length}/{CHENNAI_DISCOVERIES.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowCameraDrawer((s) => !s)}
-                aria-label="Open Camera Settings"
-                className="px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 flex items-center gap-1 cursor-pointer"
-              >
-                <Camera className="w-3 h-3" /> Cam
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowMpModal(true)}
-                className={`px-2 py-0.5 rounded-full border flex items-center gap-1 cursor-pointer ${mpEnabled && mpState === "in_room" ? "bg-emerald-500/25 text-emerald-200 border-emerald-400/40" : "bg-white/10 text-white/80 border-white/20 hover:bg-white/20"}`}
-              >
-                {mpEnabled && mpState === "in_room" ? <Wifi className="w-3 h-3" /> : <Users className="w-3 h-3" />}
-                {mpEnabled && mpState === "in_room" ? `Online (${mpPlayers.length + 1})` : "Multiplayer"}
-              </button>
-            </div>
-            {discoveryToast && (
-              <div className="mt-1.5 px-2.5 py-1 rounded-full bg-violet-500/90 text-white text-[9px] font-bold shadow-lg">
-                {discoveryToast}
-              </div>
-            )}
-            {activeStoryMission && compassInfo && activeRegionId === "tn" && (
-              <div className="mt-1.5 rounded-xl bg-black/45 border border-sky-400/25 px-2.5 py-1 flex items-center justify-between gap-2 text-[9px]">
-                <span className="font-bold text-sky-200 truncate">
-                  {activeStoryMission.title}
-                </span>
-                <span className="font-mono text-amber-300 shrink-0">
-                  {compassInfo.cardinal} • {formatDistanceLabel(compassInfo.distanceM)}
-                </span>
-              </div>
-            )}
-            {eligibleMissions.length > 0 && activeRegionId === "tn" && (
-              <div className="mt-1 text-[9px] text-amber-200/90 truncate">
-                Optional: {eligibleMissions[0].title}
-              </div>
-            )}
-            {/* Morning Routine Checklist at Home */}
-            {step === 1 && (!morningDone.phone || !morningDone.breakfast) && (
-              <div className="flex flex-wrap gap-1.5 mt-2">
-                {!morningDone.phone && (
+            {showHudMenu && (
+              <div className="absolute right-0 top-full mt-2 w-60 sm:w-72 rounded-2xl bg-[#070b18]/95 border border-white/20 backdrop-blur-xl shadow-2xl p-2.5 grid grid-cols-2 gap-1.5 z-50">
+                {[
+                  { label: "India Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowIndiaMap(true) },
+                  { label: "500 Parts", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => { setShowExpedition(true); setExpNotice(null); } },
+                  { label: "Chai & Food", color: "from-[#ca8a04] to-[#facc15]", onClick: () => { setShowFoodModal(true); setFoodNotice(null); } },
+                  { label: "City Bus", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => { setShowBusModal(true); setBusNotice(null); } },
+                  { label: "Journal", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowJournal(true) },
+                  { label: "Camera", color: "from-[#0891b2] to-[#22d3ee]", onClick: () => { setSettingsTab("camera"); setShowSettingsModal(true); } },
+                  ...(schoolFlags.loshFirstMeetingCompleted
+                    ? [{ label: `LOSH (${relationship.trust}♥)`, color: "from-[#db2777] to-[#f472b6]", onClick: () => setShowLoshMenu((s) => !s) }]
+                    : []),
+                  { label: "Multiplayer", color: "from-[#4f46e5] to-[#818cf8]", onClick: () => setShowMpModal(true) },
+                  { label: "Moon World", color: "from-[#d4af37] to-[#f59e0b]", onClick: () => { router.push("/play?mode=solo"); } },
+                ].map((item) => (
                   <button
+                    key={item.label}
                     type="button"
-                    onClick={() => setMorningDone((m) => ({ ...m, phone: true }))}
-                    className="px-2.5 py-1 rounded-full bg-sky-500/25 hover:bg-sky-500/40 text-[9px] font-bold text-sky-200 cursor-pointer"
+                    onClick={() => {
+                      playSfx("click");
+                      setShowHudMenu(false);
+                      item.onClick();
+                    }}
+                    className={`px-2.5 py-2 rounded-xl bg-gradient-to-r ${item.color} text-white text-[10px] font-orbitron font-bold uppercase tracking-wider hover:brightness-110 transition cursor-pointer text-left`}
                   >
-                    📱 Check Phone
+                    {item.label}
                   </button>
-                )}
-                {!morningDone.breakfast && (
-                  <button
-                    type="button"
-                    onClick={() => setMorningDone((m) => ({ ...m, breakfast: true }))}
-                    className="px-2.5 py-1 rounded-full bg-amber-500/25 hover:bg-amber-500/40 text-[9px] font-bold text-amber-200 cursor-pointer"
-                  >
-                    🍽️ Eat Breakfast
-                  </button>
-                )}
+                ))}
               </div>
             )}
           </div>
-        </div>
-
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setShowIndiaMap(true)}
-            className="px-3 py-2 rounded-full bg-[#070b14]/85 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+            data-testid="earth-pause-btn"
+            aria-label="Pause Game"
+            onClick={() => setShowPauseModal(true)}
+            className="p-1 lg:px-2 lg:py-1 bg-white/10 hover:bg-white/20 rounded-full text-white flex items-center justify-center transition-colors cursor-pointer"
           >
-            <Globe2 className="w-3.5 h-3.5" /> India Map (36)
+            <Pause className="w-3.5 h-3.5" />
           </button>
-          {schoolFlags.loshFirstMeetingCompleted && (
-            <button
-              type="button"
-              onClick={() => setShowLoshMenu((s) => !s)}
-              className="px-3 py-2 rounded-full bg-pink-500/25 hover:bg-pink-500/40 border border-pink-400/60 text-pink-200 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
-            >
-              <Users className="w-3.5 h-3.5" /> LOSH ({relationship.trust}♥)
-            </button>
-          )}
-          {launchGate.ok ? (
-            <Link
-              href="/campaign"
-              className="px-3.5 py-2 rounded-full bg-gradient-to-r from-amber-400 to-emerald-400 text-black text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 shadow-xl"
-            >
-              <Award className="w-3.5 h-3.5" /> Wildarion Launch <ArrowRight className="w-3 h-3" />
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowExpedition(true)}
-              title={launchGate.reason}
-              className="px-3 py-2 rounded-full bg-[#070b14]/90 hover:bg-amber-950/90 border border-amber-400/60 text-amber-200 text-[10px] font-bold font-mono flex items-center gap-1.5 cursor-pointer shadow-lg"
-            >
-              <span>{campaignStage.label}</span>
-              <span className="hidden sm:inline text-white/60">• {expeditionInvariant.carried}c/{expeditionInvariant.deposited}d/{expeditionInvariant.consumed}a</span>
-            </button>
-          )}
-          <Link
-            href="/play?mode=solo"
-            className="px-3 py-2 rounded-full bg-[#070b14]/85 border border-white/25 text-white text-[10px] font-bold uppercase tracking-wider flex items-center gap-1"
+          <button
+            type="button"
+            data-testid="earth-settings-btn"
+            aria-label="Earth Settings"
+            onClick={() => { setSettingsTab("controls"); setShowSettingsModal(true); }}
+            className="p-1 lg:px-2.5 lg:py-1 bg-white/10 hover:bg-white/20 rounded-full text-[10px] lg:text-xs font-orbitron font-bold text-white flex items-center gap-1 transition-colors cursor-pointer"
           >
-            <Rocket className="w-3 h-3" /> Moon World
+            <Settings className="w-3.5 h-3.5" />
+          </button>
+          <Link
+            href="/profile"
+            className="px-2 lg:px-3 py-0.5 lg:py-1 bg-white/10 hover:bg-white/20 rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
+          >
+            <LogOut className="w-3 h-3 lg:w-3.5 lg:h-3.5" /> Exit
           </Link>
+        </div>
+
+        {/* Collapsible Mission & Region Tracker (Matches Moon World) */}
+        <div className="pointer-events-auto bg-[#070B14]/90 border border-[#38BDF8]/40 rounded-lg p-2 lg:p-3 w-44 lg:w-64 backdrop-blur-md shadow-xl">
+          <button
+            type="button"
+            onClick={() => setTrackerCollapsed((c) => !c)}
+            className="w-full flex items-center justify-between text-left cursor-pointer"
+          >
+            <span className="font-condensed uppercase tracking-wider text-[10px] lg:text-xs font-bold text-[#FBBF24] truncate">
+              {activeRegionId === "tn" ? `🌍 ${currentObj.title}` : `📍 ${activeRegion.name}`}
+            </span>
+            {trackerCollapsed ? <ChevronDown className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" /> : <ChevronUp className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" />}
+          </button>
+          {!trackerCollapsed && (
+            <div className="mt-1.5 space-y-1 text-[10px] text-[#BDD6E6]/90">
+              <div className="flex items-center justify-between font-mono text-[9px]">
+                <span>{CHENNAI_WEATHER_PRESETS[simWeather.target].label}</span>
+                <span className="text-amber-300">
+                  {activeRegionId === "tn" && compassInfo
+                    ? `${compassInfo.cardinal} • ${formatDistanceLabel(compassInfo.distanceM)}`
+                    : `${dist}m • ${activeRegion.capital}`}
+                </span>
+              </div>
+              {activeRegionId !== "tn" && (
+                <button
+                  type="button"
+                  onClick={() => setActiveRegionId("tn")}
+                  className="w-full py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 text-[9px] font-bold uppercase cursor-pointer"
+                >
+                  ← Return to Chennai
+                </button>
+              )}
+              {step === 1 && (!morningDone.phone || !morningDone.breakfast) && (
+                <div className="flex flex-wrap gap-1 pt-0.5">
+                  {!morningDone.phone && (
+                    <button
+                      type="button"
+                      onClick={() => setMorningDone((m) => ({ ...m, phone: true }))}
+                      className="px-2 py-0.5 rounded bg-sky-500/25 hover:bg-sky-500/40 text-[9px] font-bold text-sky-200 cursor-pointer"
+                    >
+                      📱 Phone
+                    </button>
+                  )}
+                  {!morningDone.breakfast && (
+                    <button
+                      type="button"
+                      onClick={() => setMorningDone((m) => ({ ...m, breakfast: true }))}
+                      className="px-2 py-0.5 rounded bg-amber-500/25 hover:bg-amber-500/40 text-[9px] font-bold text-amber-200 cursor-pointer"
+                    >
+                      🍽️ Breakfast
+                    </button>
+                  )}
+                </div>
+              )}
+              {launchGate.ok && (
+                <Link
+                  href="/campaign"
+                  className="block text-center py-1 rounded bg-gradient-to-r from-amber-400 to-emerald-400 text-black text-[9px] font-extrabold uppercase"
+                >
+                  Wildarion Launch →
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -1202,216 +1272,63 @@ export default function EarthStoryPage() {
         </div>
       )}
 
-      {/* Full-Screen India World Map Modal (All 28 States + 8 Union Territories) */}
-      {showIndiaMap && (
-        <div className="fixed inset-0 z-50 bg-[#040814]/95 backdrop-blur-xl text-white flex flex-col overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300">
-                BHARAT / INDIA NATIONAL ATLAS • 28 STATES &amp; 8 UNION TERRITORIES
-              </div>
-              <h2 className="text-lg sm:text-2xl font-black uppercase">
-                India Open-World Regions &amp; Travel
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowIndiaMap(false)}
-              className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold uppercase flex items-center gap-1.5 cursor-pointer"
-            >
-              <X className="w-4 h-4" /> Close Map
-            </button>
+      {/* MOBILE & TABLET SINGLE-CIRCLE VIRTUAL JOYSTICK & ACTION BUTTONS (Matches Moon World) */}
+      {showTouchControls && (
+        <>
+          <div
+            style={{
+              transform: `scale(${
+                ((hudSettings.controlScale === "compact"
+                  ? 0.85
+                  : hudSettings.controlScale === "large"
+                    ? 1.15
+                    : 1) *
+                  hudSettings.buttonScalePct) /
+                100
+              })`,
+              transformOrigin:
+                hudSettings.joystickSide === "right" ? "bottom right" : "bottom left",
+            }}
+            className={`fixed bottom-3 z-20 ${
+              hudSettings.joystickSide === "right" ? "right-3" : "left-3"
+            }`}
+          >
+            <VirtualJoystick onMove={setTouchMove} size={108} />
           </div>
 
-          <div className="px-5 py-2 border-b border-white/10 flex gap-1.5 overflow-x-auto bg-black/35">
-            {(["All", "South", "North", "West", "East", "Central", "Northeast", "Islands"] as const).map((z) => (
-              <button
-                key={z}
-                type="button"
-                onClick={() => setZoneFilter(z)}
-                className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase cursor-pointer whitespace-nowrap ${zoneFilter === z ? "bg-sky-500 text-black" : "bg-white/5 text-white/75"
-                  }`}
-              >
-                {z} {z === "All" ? `(${INDIA_REGIONS_36.length})` : ""}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Geographic Proportionate India Map Pinboard with Authentic Outline Silhouette */}
-            <div className="lg:col-span-6 relative min-h-[380px] rounded-3xl border border-sky-500/30 bg-gradient-to-b from-[#071326] to-[#040a16] overflow-hidden p-4">
-              <div className="text-[10px] uppercase font-bold tracking-widest text-sky-300 mb-2 relative z-10 flex items-center justify-between gap-2">
-                <span>Click Any State or UT Pin ({filteredRegions.length} shown)</span>
-                <span className="text-[9px] text-white/55 font-normal normal-case">
-                  Borders: {INDIA_BORDER_PROVENANCE.dataset} ({INDIA_BORDER_PROVENANCE.license})
-                </span>
-              </div>
-              <svg
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                className="absolute inset-0 w-full h-full pointer-events-none"
-              >
-                {/* Verified Natural Earth 10m Admin-1 State & UT border paths (36 regions) */}
-                {INDIA_REGIONS_36.map((reg) => {
-                  const d = INDIA_STATE_BORDER_PATHS[reg.id];
-                  if (!d) return null;
-                  const isSel = selectedRegion.id === reg.id;
-                  return (
-                    <path
-                      key={`brd_${reg.id}`}
-                      d={d}
-                      fill={
-                        reg.playableFlagship
-                          ? "rgba(52,211,153,0.34)"
-                          : isSel
-                            ? "rgba(250,204,21,0.38)"
-                            : "rgba(14,165,233,0.16)"
-                      }
-                      stroke={isSel ? "#facc15" : "#38bdf8"}
-                      strokeWidth={isSel ? "0.65" : "0.3"}
-                    />
-                  );
-                })}
-                {/* Major National Highway & Rail Spine Lines */}
-                <line x1="38" y1="28" x2="44" y2="84" stroke="#facc15" strokeWidth="0.35" strokeDasharray="1.2 1.2" />
-                <line x1="20" y1="47" x2="68" y2="45" stroke="#94a3b8" strokeWidth="0.35" strokeDasharray="1.2 1.2" />
-                <line x1="32" y1="59" x2="49" y2="68" stroke="#94a3b8" strokeWidth="0.35" strokeDasharray="1.2 1.2" />
-              </svg>
-              {filteredRegions.map((reg) => {
-                const isSelected = selectedRegion.id === reg.id;
-                const pt = INDIA_NE10M_CENTROIDS[reg.id];
-                const pinLeft = pt ? pt[0] : reg.mapX;
-                const pinTop = pt ? pt[1] : reg.mapY;
-                return (
-                  <button
-                    key={reg.id}
-                    type="button"
-                    onClick={() => setSelectedRegion(reg)}
-                    style={{ left: `${pinLeft}%`, top: `${pinTop}%` }}
-                    className={`absolute -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-full text-[9px] font-bold transition cursor-pointer ${reg.playableFlagship
-                      ? "bg-emerald-400 text-black ring-4 ring-emerald-400/35 z-20"
-                      : isSelected
-                        ? "bg-amber-400 text-black ring-4 ring-amber-400/30 z-10"
-                        : reg.kind === "ut"
-                          ? "bg-pink-500/80 text-white hover:scale-110"
-                          : "bg-sky-500/75 text-white hover:scale-110"
-                      }`}
-                    title={`${reg.name} (${reg.capital})`}
-                  >
-                    {reg.id.toUpperCase()}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Region Telemetry, Chennai Districts & Festivals */}
-            <div className="lg:col-span-6 space-y-4">
-              <div className="rounded-2xl border border-white/15 bg-white/5 p-5 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
-                    {selectedRegion.kind === "ut" ? "Union Territory" : "State"} • {selectedRegion.zone} India
-                  </span>
-                  {selectedRegion.playableFlagship ? (
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 text-[10px] font-bold uppercase">
-                      Flagship Playable
-                    </span>
-                  ) : (
-                    <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-white/70 text-[10px] font-bold uppercase">
-                      Catalogued • Rail/Air Route
-                    </span>
-                  )}
-                </div>
-                <h3 className="text-2xl font-black">{selectedRegion.name}</h3>
-                <div className="text-xs text-white/80 space-y-1">
-                  <div><strong>Capital:</strong> {selectedRegion.capital}</div>
-                  <div><strong>Biome:</strong> {selectedRegion.biome}</div>
-                  <div><strong>Highways &amp; Rail:</strong> {selectedRegion.highwaysAndRail}</div>
-                  <div><strong>Rivers &amp; Landmarks:</strong> {selectedRegion.riversAndLandmarks}</div>
-                  <div><strong>Major Cities:</strong> {selectedRegion.majorCities.join(", ")}</div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveRegionId(selectedRegion.id);
-                    setShowIndiaMap(false);
-                    setDialogue({
-                      speaker: "REX",
-                      title: `Arrived in ${selectedRegion.name}`,
-                      text:
-                        selectedRegion.id === "tn"
-                          ? "Back in Chennai! Continue your story across Anna Salai, City School, and Marina Beach."
-                          : `Exploring ${selectedRegion.capital}, ${selectedRegion.name} (${selectedRegion.biome}). Open India Map anytime to travel across all 36 states & UTs!`,
-                      stepNum: step,
-                    });
-                  }}
-                  className="mt-2 w-full py-2.5 rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 text-black text-xs font-extrabold uppercase tracking-wider cursor-pointer hover:brightness-110 transition"
-                >
-                  {selectedRegion.id === activeRegionId
-                    ? `Currently Exploring ${selectedRegion.capital} ✓`
-                    : `🚆 Travel to ${selectedRegion.capital}, ${selectedRegion.name} →`}
-                </button>
-              </div>
-
-              <div className="rounded-2xl border border-white/15 bg-white/5 p-4 space-y-2">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-sky-300 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5" /> Chennai Flagship Districts ({CHENNAI_DISTRICTS_12.length})
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-40 overflow-y-auto">
-                  {CHENNAI_DISTRICTS_12.map((d) => (
-                    <div key={d.id} className="px-2.5 py-1.5 rounded-lg bg-black/35 text-[10px]">
-                      <div className="font-bold text-white">{d.name}</div>
-                      <div className="text-white/60">{d.highlight}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-white/15 bg-white/5 p-4 space-y-2">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-pink-300 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" /> Indian Cultural Festivals
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                  {INDIA_FESTIVALS.map((f) => (
-                    <div key={f.id} className="px-2.5 py-1.5 rounded-lg bg-black/35 text-[10px]">
-                      <div className="font-bold text-amber-200">{f.name} ({f.region})</div>
-                      <div className="text-white/60">{f.highlight}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+          <button
+            type="button"
+            aria-label="Jump"
+            onPointerDown={() => setTouchJump(true)}
+            onPointerUp={() => setTouchJump(false)}
+            onPointerCancel={() => setTouchJump(false)}
+            onPointerLeave={() => setTouchJump(false)}
+            style={{
+              bottom: "calc(env(safe-area-inset-bottom) + 0.95rem)",
+              transform: `scale(${
+                ((hudSettings.controlScale === "compact"
+                  ? 0.85
+                  : hudSettings.controlScale === "large"
+                    ? 1.15
+                    : 1) *
+                  hudSettings.buttonScalePct) /
+                100
+              })`,
+              transformOrigin:
+                hudSettings.joystickSide === "right" ? "bottom left" : "bottom right",
+            }}
+            className={`fixed z-20 w-14 h-14 rounded-full bg-gradient-to-br from-[#38BDF8] to-[#0284C7] border-2 border-white/60 text-white text-[10px] font-display font-extrabold uppercase shadow-xl active:scale-95 ${
+              hudSettings.joystickSide === "right" ? "left-3" : "right-3"
+            }`}
+          >
+            Jump
+          </button>
+        </>
       )}
-
-      {/* Compact Touch D-Pad + Dedicated Jump Thumb Control for Mobile */}
-      <div
-        className="fixed left-3 z-20 flex sm:hidden items-center gap-1.5"
-        style={{ bottom: "calc(env(safe-area-inset-bottom) + 0.75rem)", paddingLeft: "env(safe-area-inset-left)" }}
-      >
-        <button type="button" aria-label="Move Left" onPointerDown={() => setTouchMove({ x: -1, z: 0 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} onPointerCancel={() => setTouchMove({ x: 0, z: 0 })} onPointerLeave={() => setTouchMove({ x: 0, z: 0 })} className="w-11 h-11 rounded-full bg-black/75 border border-white/25 text-white font-bold shadow-lg active:scale-95">◀</button>
-        <div className="flex flex-col gap-1.5">
-          <button type="button" aria-label="Move Forward" onPointerDown={() => setTouchMove({ x: 0, z: -1 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} onPointerCancel={() => setTouchMove({ x: 0, z: 0 })} onPointerLeave={() => setTouchMove({ x: 0, z: 0 })} className="w-11 h-11 rounded-full bg-black/75 border border-white/25 text-white font-bold shadow-lg active:scale-95">▲</button>
-          <button type="button" aria-label="Move Back" onPointerDown={() => setTouchMove({ x: 0, z: 1 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} onPointerCancel={() => setTouchMove({ x: 0, z: 0 })} onPointerLeave={() => setTouchMove({ x: 0, z: 0 })} className="w-11 h-11 rounded-full bg-black/75 border border-white/25 text-white font-bold shadow-lg active:scale-95">▼</button>
-        </div>
-        <button type="button" aria-label="Move Right" onPointerDown={() => setTouchMove({ x: 1, z: 0 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} onPointerCancel={() => setTouchMove({ x: 0, z: 0 })} onPointerLeave={() => setTouchMove({ x: 0, z: 0 })} className="w-11 h-11 rounded-full bg-black/75 border border-white/25 text-white font-bold shadow-lg active:scale-95">▶</button>
-      </div>
-      <button
-        type="button"
-        aria-label="Jump"
-        onPointerDown={() => setTouchJump(true)}
-        onPointerUp={() => setTouchJump(false)}
-        onPointerCancel={() => setTouchJump(false)}
-        onPointerLeave={() => setTouchJump(false)}
-        className="sm:hidden fixed right-3 z-20 w-14 h-14 rounded-full bg-sky-500/90 border border-sky-200/60 text-white text-[10px] font-extrabold uppercase shadow-xl active:scale-95"
-        style={{ bottom: "calc(env(safe-area-inset-bottom) + 1.15rem)", marginRight: "env(safe-area-inset-right)" }}
-      >
-        Jump
-      </button>
 
       {/* Action Controls Strip: lifted cleanly above thumb controls on mobile (< sm), bottom-right on desktop */}
       <div
-        className="fixed z-20 left-3 right-3 sm:left-auto sm:right-4 bottom-[calc(env(safe-area-inset-bottom)+7.2rem)] sm:bottom-4 flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible items-center justify-start sm:justify-end gap-2 pb-1 sm:pb-0 [scrollbar-width:none]"
+        className="fixed z-20 left-3 right-3 sm:left-auto sm:right-4 bottom-[calc(env(safe-area-inset-bottom)+7.6rem)] sm:bottom-4 flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible items-center justify-start sm:justify-end gap-2 pb-1 sm:pb-0 [scrollbar-width:none]"
         style={{ paddingRight: "env(safe-area-inset-right)" }}
       >
         {nearBuilding && !insideBuilding && (
@@ -2363,59 +2280,50 @@ export default function EarthStoryPage() {
         />
       )}
 
-      {/* Phase 13L: Premium Camera Settings Drawer (live preview, persisted to moonpaati_camera_prefs_v1) */}
-      {showCameraDrawer && (
-        <div className="fixed inset-x-0 bottom-0 sm:inset-x-auto sm:right-4 sm:top-20 sm:bottom-auto z-50 w-full sm:w-[300px] rounded-t-3xl sm:rounded-3xl border border-sky-400/40 bg-[#071120]/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-white shadow-2xl backdrop-blur-md space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold text-sky-300 flex items-center gap-1.5">
-              <Camera className="w-4 h-4" /> Camera Settings
-            </h2>
-            <button type="button" onClick={() => setShowCameraDrawer(false)} className="p-1 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-          <label className="block space-y-1 text-[11px]">
-            <div className="flex justify-between"><span>Sensitivity</span><span className="font-mono">{cameraPrefs.sensitivity.toFixed(1)}×</span></div>
-            <input type="range" min={0.4} max={2.0} step={0.1} value={cameraPrefs.sensitivity} onChange={(e) => setCameraPrefs((p) => ({ ...p, sensitivity: Number(e.target.value) }))} className="w-full accent-sky-400" />
-          </label>
-          <label className="block space-y-1 text-[11px]">
-            <div className="flex justify-between"><span>Distance</span><span className="font-mono">{cameraPrefs.distance.toFixed(1)}m</span></div>
-            <input type="range" min={5.5} max={14.0} step={0.5} value={cameraPrefs.distance} onChange={(e) => setCameraPrefs((p) => ({ ...p, distance: Number(e.target.value) }))} className="w-full accent-sky-400" />
-          </label>
-          <label className="block space-y-1 text-[11px]">
-            <div className="flex justify-between"><span>Height</span><span className="font-mono">{cameraPrefs.height.toFixed(1)}m</span></div>
-            <input type="range" min={2.4} max={6.5} step={0.2} value={cameraPrefs.height} onChange={(e) => setCameraPrefs((p) => ({ ...p, height: Number(e.target.value) }))} className="w-full accent-sky-400" />
-          </label>
-          <div className="flex items-center justify-between text-[11px]">
-            <span>Smoothing</span>
-            <div className="flex gap-1">
-              {(["low", "normal", "high"] as CameraSmoothingPreset[]).map((s) => (
-                <button key={s} type="button" onClick={() => setCameraPrefs((p) => ({ ...p, smoothing: s }))} className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase cursor-pointer ${cameraPrefs.smoothing === s ? "bg-sky-400 text-black" : "bg-white/10"}`}>{s}</button>
-              ))}
-            </div>
-          </div>
-          <div className="flex items-center justify-between text-[11px]">
-            <span>Follow Mode</span>
-            <div className="flex gap-1">
-              {(["standard", "soft"] as CameraFollowMode[]).map((m) => (
-                <button key={m} type="button" onClick={() => setCameraPrefs((p) => ({ ...p, followMode: m }))} className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase cursor-pointer ${cameraPrefs.followMode === m ? "bg-sky-400 text-black" : "bg-white/10"}`}>{m}</button>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2 text-[10px]">
-            <button type="button" onClick={() => setCameraPrefs((p) => ({ ...p, invertY: !p.invertY }))} className={`px-2.5 py-1 rounded-full font-bold cursor-pointer ${cameraPrefs.invertY ? "bg-amber-400 text-black" : "bg-white/10"}`}>Invert Y</button>
-            <button type="button" onClick={() => setCameraPrefs((p) => ({ ...p, invertX: !p.invertX }))} className={`px-2.5 py-1 rounded-full font-bold cursor-pointer ${cameraPrefs.invertX ? "bg-amber-400 text-black" : "bg-white/10"}`}>Invert X</button>
-            <button type="button" onClick={() => setCameraPrefs((p) => ({ ...p, collisionEnabled: !p.collisionEnabled }))} className={`px-2.5 py-1 rounded-full font-bold cursor-pointer ${cameraPrefs.collisionEnabled ? "bg-emerald-400 text-black" : "bg-white/10"}`}>Collision {cameraPrefs.collisionEnabled ? "ON" : "OFF"}</button>
-          </div>
-          <button
-            type="button"
-            onClick={() => { setCameraPrefs(DEFAULT_EXTENDED_CAMERA_PREFS); setCameraResetTick((t) => t + 1); }}
-            className="w-full py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-bold cursor-pointer"
-          >
-            Reset Camera Defaults
-          </button>
-        </div>
-      )}
+      {/* Unified Moon-Parity Earth Settings Modal (Controls, Camera, Graphics, Audio) */}
+      <EarthSettingsModal
+        open={showSettingsModal}
+        initialTab={settingsTab}
+        hudSettings={hudSettings}
+        cameraPrefs={cameraPrefs}
+        audioPrefs={audioPrefs}
+        onSaveHudSettings={(next) => {
+          setHudSettings(next);
+          saveEarthHudSettings(next);
+          setSimWeather((w) =>
+            setWeatherTarget({ ...w, quality: next.graphicsQuality }, next.weatherMode, false)
+          );
+          if (next.timeMode !== "auto") {
+            const hourMap = { morning: 7.5, noon: 12.5, evening: 17.5, night: 21.5 };
+            setSimClock((c) => ({ ...c, hour: hourMap[next.timeMode as keyof typeof hourMap] }));
+          }
+        }}
+        onChangeCameraPrefs={setCameraPrefs}
+        onResetCamera={() => setCameraResetTick((t) => t + 1)}
+        onChangeAudioPrefs={(next) => {
+          setAudioPrefs(next);
+          cityAmbience.unlock();
+          cityAmbience.setPreferences(next);
+          PHASE13Z_AUDIO.unlock();
+          PHASE13Z_AUDIO.setMuted(next.muted);
+        }}
+        onClose={() => setShowSettingsModal(false)}
+      />
+
+      {/* Unified Moon-Parity Earth Pause Menu */}
+      <EarthPauseModal
+        open={showPauseModal}
+        regionName={activeRegion.name}
+        totalCollected500={totalCollected500}
+        totalRequired500={TOTAL_REQUIRED_COMPONENTS}
+        onResume={() => setShowPauseModal(false)}
+        onOpenMap={() => setShowIndiaMap(true)}
+        onOpenSettings={() => { setSettingsTab("controls"); setShowSettingsModal(true); }}
+        onOpenExpedition={() => { setShowExpedition(true); setExpNotice(null); }}
+        onOpenJournal={() => setShowJournal(true)}
+        onOpenFood={() => { setShowFoodModal(true); setFoodNotice(null); }}
+        onOpenBus={() => { setShowBusModal(true); setBusNotice(null); }}
+      />
 
       {/* Phase 13J: Restrained Mission & Achievement Celebration Toast */}
       {celebrationToast && (
