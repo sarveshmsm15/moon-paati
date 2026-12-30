@@ -212,6 +212,12 @@ import {
   updatePlayerProfileCard,
   unlockAchievementBadge,
   recordExpeditionStat,
+  createInitialMoonBatch40State,
+  setComparisonPrivacy,
+  setSpectatorCamera,
+  submitMissionSuggestion,
+  solveCoopPuzzle,
+  toggleCalendarReminder,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -247,6 +253,7 @@ import {
   type MoonBatch37State,
   type MoonBatch38State,
   type MoonBatch39State,
+  type MoonBatch40State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -303,6 +310,7 @@ import { MoonCommunityEventsModal } from "@/components/game/MoonCommunityEventsM
 import { MoonRacingPhotoModal } from "@/components/game/MoonRacingPhotoModal";
 import { MoonCoopSpeedrunModal } from "@/components/game/MoonCoopSpeedrunModal";
 import { MoonProfileStatsModal } from "@/components/game/MoonProfileStatsModal";
+import { MoonSocialCalendarModal } from "@/components/game/MoonSocialCalendarModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -461,6 +469,7 @@ export default function PlayPage() {
   const [showRacingPhotoModal, setShowRacingPhotoModal] = useState(false);
   const [showCoopSpeedrunModal, setShowCoopSpeedrunModal] = useState(false);
   const [showProfileStatsModal, setShowProfileStatsModal] = useState(false);
+  const [showSocialCalendarModal, setShowSocialCalendarModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -495,6 +504,7 @@ export default function PlayPage() {
   const [moonBatch37, setMoonBatch37] = useState<MoonBatch37State>(() => createInitialMoonBatch37State());
   const [moonBatch38, setMoonBatch38] = useState<MoonBatch38State>(() => createInitialMoonBatch38State());
   const [moonBatch39, setMoonBatch39] = useState<MoonBatch39State>(() => createInitialMoonBatch39State());
+  const [moonBatch40, setMoonBatch40] = useState<MoonBatch40State>(() => createInitialMoonBatch40State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -2004,6 +2014,8 @@ export default function PlayPage() {
         profileEmblemHex={moonBatch39.profileEmblemHex}
         unlockedBadgeCount={moonBatch39.unlockedBadgeIds.length}
         seasonalReplayedCount={moonBatch39.replayedSeasonalIds.length}
+        solvedPuzzleCount={moonBatch40.solvedPuzzleIds.length}
+        spectatorActive={moonBatch40.activeSpectatorCamId !== null}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2238,6 +2250,7 @@ export default function PlayPage() {
                   { label: "Race & Photo", color: "from-[#ec4899] to-[#db2777]", onClick: () => setShowRacingPhotoModal(true) },
                   { label: "Shared & Speed", color: "from-[#34d399] to-[#059669]", onClick: () => setShowCoopSpeedrunModal(true) },
                   { label: "Profile & Stats", color: "from-[#6366f1] to-[#4f46e5]", onClick: () => setShowProfileStatsModal(true) },
+                  { label: "Social & Cal", color: "from-[#0ea5e9] to-[#0284c7]", onClick: () => setShowSocialCalendarModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -4118,6 +4131,17 @@ export default function PlayPage() {
         onUnlockBadge={(id) => setMoonBatch39((prev) => unlockAchievementBadge(prev, id))}
         onRecordStat={(k, d) => setMoonBatch39((prev) => recordExpeditionStat(prev, k, d))}
         onClose={() => setShowProfileStatsModal(false)}
+      />
+
+      <MoonSocialCalendarModal
+        open={showSocialCalendarModal}
+        state={moonBatch40}
+        onSetPrivacy={(lvl) => setMoonBatch40((prev) => setComparisonPrivacy(prev, lvl))}
+        onSetSpectatorCam={(camId) => setMoonBatch40((prev) => setSpectatorCamera(prev, camId))}
+        onSubmitSuggestion={(title, reg) => setMoonBatch40((prev) => submitMissionSuggestion(prev, title, reg))}
+        onSolvePuzzle={(id) => setMoonBatch40((prev) => solveCoopPuzzle(prev, id))}
+        onToggleReminder={(id) => setMoonBatch40((prev) => toggleCalendarReminder(prev, id))}
+        onClose={() => setShowSocialCalendarModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

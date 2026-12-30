@@ -208,8 +208,13 @@
 | 193 | Player Profiles | VERIFIED | Customisable callsign, emblem finish & 3D holo-totem (`updatePlayerProfileCard`) |
 | 194 | Achievement Badges | VERIFIED | Exploration, research, mastery & campaign badges (`unlockAchievementBadge`) |
 | 195 | Expedition Statistics | VERIFIED | Distance, discoveries, missions, rover & flight logbook (`recordExpeditionStat`) |
+| 196 | Friends' Achievement Comparison | VERIFIED | Privacy-scoped comparison (`private`/`friends`/`public`) (`setComparisonPrivacy`) |
+| 197 | Spectator Mode | VERIFIED | Non-intrusive camera presets & 3D drone gimbal (`setSpectatorCamera`) |
+| 198 | Community Mission Suggestions | VERIFIED | Moderated suggestion queue (`submitMissionSuggestion`) |
+| 199 | Cooperative Puzzle Design | VERIFIED | Solo/coop harmonic prism puzzles & 3D prism array (`solveCoopPuzzle`) |
+| 200 | Community Event Calendar | VERIFIED | Event/expansion schedule & reminder bookmarking (`toggleCalendarReminder`) |
 
-## PARTS H–K (PHASES 196–260)
+## PARTS I–K (PHASES 201–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

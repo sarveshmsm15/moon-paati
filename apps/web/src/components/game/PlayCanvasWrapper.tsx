@@ -149,6 +149,8 @@ interface PlayCanvasWrapperProps {
   profileEmblemHex?: string;
   unlockedBadgeCount?: number;
   seasonalReplayedCount?: number;
+  solvedPuzzleCount?: number;
+  spectatorActive?: boolean;
 }
 
 function AdaptiveQualityMonitor({

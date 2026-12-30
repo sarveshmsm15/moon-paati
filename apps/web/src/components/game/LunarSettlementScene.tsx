@@ -129,6 +129,7 @@ import { MoonExpansionBatch36_3D } from "./MoonExpansionBatch36_3D";
 import { MoonExpansionBatch37_3D } from "./MoonExpansionBatch37_3D";
 import { MoonExpansionBatch38_3D } from "./MoonExpansionBatch38_3D";
 import { MoonExpansionBatch39_3D } from "./MoonExpansionBatch39_3D";
+import { MoonExpansionBatch40_3D } from "./MoonExpansionBatch40_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -388,6 +389,8 @@ interface LunarSettlementSceneProps {
   profileEmblemHex?: string;
   unlockedBadgeCount?: number;
   seasonalReplayedCount?: number;
+  solvedPuzzleCount?: number;
+  spectatorActive?: boolean;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -623,6 +626,8 @@ function LunarSettlementSceneInner({
   profileEmblemHex = "#F59E0B",
   unlockedBadgeCount = 1,
   seasonalReplayedCount = 0,
+  solvedPuzzleCount = 0,
+  spectatorActive = false,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1420,6 +1425,11 @@ function LunarSettlementSceneInner({
         profileEmblemHex={profileEmblemHex}
         unlockedBadgeCount={unlockedBadgeCount}
         seasonalReplayedCount={seasonalReplayedCount}
+      />
+      {/* Phases 196–200: Cooperative Puzzle Prism Array & Spectator Drone */}
+      <MoonExpansionBatch40_3D
+        solvedPuzzleCount={solvedPuzzleCount}
+        spectatorActive={spectatorActive}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

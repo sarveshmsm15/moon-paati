@@ -446,6 +446,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await profModal.getByRole("button", { name: "Stats", exact: true }).click();
     await profModal.getByRole("button", { name: "Log +2.5 km Patrol", exact: true }).click();
     await profModal.getByRole("button", { name: "Close Profile & Stats", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Social & Cal", exact: true }).click();
+    const socModal = page.getByTestId("moon-social-calendar-modal");
+    await expect(socModal).toBeVisible();
+    await socModal.getByRole("button", { name: "private", exact: true }).click();
+    await socModal.getByRole("button", { name: "Puzzles", exact: true }).click();
+    await socModal.getByRole("button", { name: "Solve Solo", exact: true }).first().click();
+    await expect(socModal.getByText("Solved ✓").first()).toBeVisible();
+    await socModal.getByRole("button", { name: "Calendar", exact: true }).click();
+    await socModal.getByRole("button", { name: "Bookmark", exact: true }).first().click();
+    await socModal.getByRole("button", { name: "Close Social & Calendar", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {
