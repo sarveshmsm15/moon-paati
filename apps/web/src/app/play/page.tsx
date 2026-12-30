@@ -92,6 +92,12 @@ import {
   unlockHiddenChapter,
   advanceInvestigation,
   discoverMysteryClue,
+  createInitialMoonBatch18State,
+  decryptSecretFile,
+  recoverLostAstronaut,
+  synthesizeAlienArc,
+  completeTimedChallenge,
+  completeMultiRegionCampaign,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -105,6 +111,7 @@ import {
   type MoonBatch15State,
   type MoonBatch16State,
   type MoonBatch17State,
+  type MoonBatch18State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -139,6 +146,7 @@ import { MoonTacticalOpsModal } from "@/components/game/MoonTacticalOpsModal";
 import { MoonResearchSurvivalModal } from "@/components/game/MoonResearchSurvivalModal";
 import { MoonStoryCampaignModal } from "@/components/game/MoonStoryCampaignModal";
 import { MoonMysteryNarrativeModal } from "@/components/game/MoonMysteryNarrativeModal";
+import { MoonOperationsArcModal } from "@/components/game/MoonOperationsArcModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -275,6 +283,7 @@ export default function PlayPage() {
   const [showResearchSurvivalModal, setShowResearchSurvivalModal] = useState(false);
   const [showStoryCampaignModal, setShowStoryCampaignModal] = useState(false);
   const [showMysteryModal, setShowMysteryModal] = useState(false);
+  const [showOpsArcModal, setShowOpsArcModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -287,6 +296,7 @@ export default function PlayPage() {
   const [moonBatch15, setMoonBatch15] = useState<MoonBatch15State>(() => createInitialMoonBatch15State());
   const [moonBatch16, setMoonBatch16] = useState<MoonBatch16State>(() => createInitialMoonBatch16State());
   const [moonBatch17, setMoonBatch17] = useState<MoonBatch17State>(() => createInitialMoonBatch17State());
+  const [moonBatch18, setMoonBatch18] = useState<MoonBatch18State>(() => createInitialMoonBatch18State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1750,6 +1760,8 @@ export default function PlayPage() {
         completedTrainingCount={moonBatch16.completedTrainingIds.length}
         loshStage={moonBatch17.loshStage}
         discoveredClueCount={moonBatch17.discoveredMysteryClueIds.length}
+        recoveredAstronautIds={moonBatch18.recoveredAstronautIds}
+        multiRegionCompletedCount={moonBatch18.completedMultiRegionIds.length}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -1962,6 +1974,7 @@ export default function PlayPage() {
                   { label: "Eco & Lore", color: "from-[#10b981] to-[#047857]", onClick: () => setShowResearchSurvivalModal(true) },
                   { label: "Story Ops", color: "from-[#ec4899] to-[#be185d]", onClick: () => setShowStoryCampaignModal(true) },
                   { label: "LOSH & Lore", color: "from-[#f472b6] to-[#9333ea]", onClick: () => setShowMysteryModal(true) },
+                  { label: "Arcs & Crew", color: "from-[#6366f1] to-[#4338ca]", onClick: () => setShowOpsArcModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3351,6 +3364,48 @@ export default function PlayPage() {
           }
         }}
         onClose={() => setShowMysteryModal(false)}
+      />
+
+      {/* PHASES 086–090: SECRET RESEARCH, LOST CREW, ANCIENT ARC, TIMED & MULTI-REGION */}
+      <MoonOperationsArcModal
+        open={showOpsArcModal}
+        state={moonBatch18}
+        onDecryptFile={(id) => {
+          const res = decryptSecretFile(moonBatch18, id);
+          if (res.ok && res.file) {
+            setMoonBatch18(res.next);
+            showToast(`Decrypted Secret File: ${res.file.title}`);
+          }
+        }}
+        onRecoverAstronaut={(id) => {
+          const res = recoverLostAstronaut(moonBatch18, id);
+          if (res.ok && res.astronaut) {
+            setMoonBatch18(res.next);
+            showToast(`Rescued Lost Astronaut: ${res.astronaut.name}`);
+          }
+        }}
+        onSynthesizeArc={(id) => {
+          const res = synthesizeAlienArc(moonBatch18, id);
+          if (res.ok && res.arc) {
+            setMoonBatch18(res.next);
+            showToast(`Synthesized Ancient Arc: ${res.arc.title}`);
+          }
+        }}
+        onCompleteTimed={(id) => {
+          const res = completeTimedChallenge(moonBatch18, id);
+          if (res.ok && res.challenge) {
+            setMoonBatch18(res.next);
+            showToast(`Completed Timed Bonus: ${res.challenge.name}`);
+          }
+        }}
+        onCompleteMultiRegion={(id) => {
+          const res = completeMultiRegionCampaign(moonBatch18, id);
+          if (res.ok && res.campaign) {
+            setMoonBatch18(res.next);
+            showToast(`Multi-Region Campaign Cleared: ${res.campaign.title}`);
+          }
+        }}
+        onClose={() => setShowOpsArcModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

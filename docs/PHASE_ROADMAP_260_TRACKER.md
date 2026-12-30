@@ -98,8 +98,13 @@
 | 083 | Hidden Story Chapters | VERIFIED | Unlockable optional chapters (`HIDDEN_STORY_CHAPTERS`, `unlockHiddenChapter`) |
 | 084 | Multi-Part Investigations | VERIFIED | 3-step evidence/analysis/conclusion investigation (`MULTI_PART_INVESTIGATION`, `advanceInvestigation`) |
 | 085 | Long-Running Mysteries | VERIFIED | Cross-world Earth/Moon/Deep-Space mystery clues + 3D Holotable (`LONG_RUNNING_MYSTERY_CLUES`, `discoverMysteryClue`) |
+| 086 | Secret Research Story | VERIFIED | Secret vault dossiers & findings (`SECRET_RESEARCH_FILES`, `decryptSecretFile`) |
+| 087 | Lost Astronaut Campaign | VERIFIED | Missing astronaut beacons & 3D distress transponders (`LOST_ASTRONAUT_LOGS`, `recoverLostAstronaut`) |
+| 088 | Ancient Alien Investigation | VERIFIED | Monolith/glyph/astrolabe story synthesis (`ANCIENT_INVESTIGATION_ARCS`, `synthesizeAlienArc`) |
+| 089 | Time-Sensitive Missions | VERIFIED | Optional zero-penalty timed sprints (`TIMED_OPTIONAL_CHALLENGES`, `completeTimedChallenge`) |
+| 090 | Multi-Region Campaigns | VERIFIED | Multi-State Indian corridor campaigns + 3D Orbital Relay Arch (`MULTI_REGION_CAMPAIGNS`, `completeMultiRegionCampaign`) |
 
-## PARTS D–K (PHASES 086–260)
+## PARTS D–K (PHASES 091–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

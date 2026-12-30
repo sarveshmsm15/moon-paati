@@ -103,6 +103,8 @@ interface PlayCanvasWrapperProps {
   completedTrainingCount?: number;
   loshStage?: number;
   discoveredClueCount?: number;
+  recoveredAstronautIds?: string[];
+  multiRegionCompletedCount?: number;
 }
 
 function AdaptiveQualityMonitor({

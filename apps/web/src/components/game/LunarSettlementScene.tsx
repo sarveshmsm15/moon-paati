@@ -107,6 +107,7 @@ import { MoonExpansionBatch14_3D } from "./MoonExpansionBatch14_3D";
 import { MoonExpansionBatch15_3D } from "./MoonExpansionBatch15_3D";
 import { MoonExpansionBatch16_3D } from "./MoonExpansionBatch16_3D";
 import { MoonExpansionBatch17_3D } from "./MoonExpansionBatch17_3D";
+import { MoonExpansionBatch18_3D } from "./MoonExpansionBatch18_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -320,6 +321,8 @@ interface LunarSettlementSceneProps {
   completedTrainingCount?: number;
   loshStage?: number;
   discoveredClueCount?: number;
+  recoveredAstronautIds?: string[];
+  multiRegionCompletedCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -509,6 +512,8 @@ function LunarSettlementSceneInner({
   completedTrainingCount = 0,
   loshStage = 1,
   discoveredClueCount = 0,
+  recoveredAstronautIds = [],
+  multiRegionCompletedCount = 0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1220,6 +1225,11 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch17_3D
         loshStage={loshStage}
         discoveredClueCount={discoveredClueCount}
+      />
+      {/* Phases 086–090: Lost Astronaut Transponders & Multi-Region Orbital Arch */}
+      <MoonExpansionBatch18_3D
+        recoveredAstronautIds={recoveredAstronautIds}
+        multiRegionCompletedCount={multiRegionCompletedCount}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

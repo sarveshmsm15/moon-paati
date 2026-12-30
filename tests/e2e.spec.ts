@@ -189,6 +189,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await mysModal.getByRole("button", { name: "Log Clue", exact: true }).first().click();
     await expect(mysModal.getByText("Logged ✓")).toBeVisible();
     await mysModal.getByRole("button", { name: "Close Narrative & Mysteries" }).click();
+
+    // Verify Phases 086-090 Secret Ops, Lost Crew, Timed & Multi-Region modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Arcs & Crew" }).click();
+    const arcModal = page.getByTestId("moon-ops-arc-modal");
+    await expect(arcModal).toBeVisible();
+    await arcModal.getByRole("button", { name: "Decrypt", exact: true }).first().click();
+    await expect(arcModal.getByText("Decrypted ✓")).toBeVisible();
+    await arcModal.getByRole("button", { name: "Multi-Region", exact: true }).click();
+    await arcModal.getByRole("button", { name: "Dispatch", exact: true }).first().click();
+    await expect(arcModal.getByText("Completed ✓")).toBeVisible();
+    await arcModal.getByRole("button", { name: "Close Campaign Arcs" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {
