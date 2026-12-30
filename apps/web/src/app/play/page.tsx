@@ -237,6 +237,13 @@ import {
   fractureWorldProp,
   applyObjectImpulse,
   setShadowTier,
+  createInitialMoonBatch44State,
+  inspectArtifact,
+  setVisorCoating,
+  toggleVisorFx,
+  wipeVisorClean,
+  repairSpacesuit,
+  setInstrumentMode,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -276,6 +283,7 @@ import {
   type MoonBatch41State,
   type MoonBatch42State,
   type MoonBatch43State,
+  type MoonBatch44State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -336,6 +344,7 @@ import { MoonSocialCalendarModal } from "@/components/game/MoonSocialCalendarMod
 import { MoonAtmosphereTechModal } from "@/components/game/MoonAtmosphereTechModal";
 import { MoonPhysicsAudioModal } from "@/components/game/MoonPhysicsAudioModal";
 import { MoonEnvPhysicsModal } from "@/components/game/MoonEnvPhysicsModal";
+import { MoonVisorCockpitModal } from "@/components/game/MoonVisorCockpitModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -498,6 +507,7 @@ export default function PlayPage() {
   const [showAtmosphereTechModal, setShowAtmosphereTechModal] = useState(false);
   const [showPhysicsAudioModal, setShowPhysicsAudioModal] = useState(false);
   const [showEnvPhysicsModal, setShowEnvPhysicsModal] = useState(false);
+  const [showVisorCockpitModal, setShowVisorCockpitModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -536,6 +546,7 @@ export default function PlayPage() {
   const [moonBatch41, setMoonBatch41] = useState<MoonBatch41State>(() => createInitialMoonBatch41State());
   const [moonBatch42, setMoonBatch42] = useState<MoonBatch42State>(() => createInitialMoonBatch42State());
   const [moonBatch43, setMoonBatch43] = useState<MoonBatch43State>(() => createInitialMoonBatch43State());
+  const [moonBatch44, setMoonBatch44] = useState<MoonBatch44State>(() => createInitialMoonBatch44State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -2058,6 +2069,8 @@ export default function PlayPage() {
         windPresetId={moonBatch43.windPresetId}
         fracturedPropCount={moonBatch43.fracturedPropIds.length}
         lastImpulseMeters={moonBatch43.lastImpulseMeters}
+        visorCoatingId={moonBatch44.visorCoatingId}
+        suitIntegrityPct={moonBatch44.suitIntegrityPct}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2296,6 +2309,7 @@ export default function PlayPage() {
                   { label: "Atmos & Sky", color: "from-[#38bdf8] to-[#0369a1]", onClick: () => setShowAtmosphereTechModal(true) },
                   { label: "Physics & Audio", color: "from-[#0284c7] to-[#1d4ed8]", onClick: () => setShowPhysicsAudioModal(true) },
                   { label: "Flora & Shadows", color: "from-[#10b981] to-[#047857]", onClick: () => setShowEnvPhysicsModal(true) },
+                  { label: "Visor & Gauges", color: "from-[#06b6d4] to-[#2563eb]", onClick: () => setShowVisorCockpitModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -4221,6 +4235,18 @@ export default function PlayPage() {
         onPushObject={(id, f) => setMoonBatch43((prev) => applyObjectImpulse(prev, id, f))}
         onSetShadowTier={(t) => setMoonBatch43((prev) => setShadowTier(prev, t))}
         onClose={() => setShowEnvPhysicsModal(false)}
+      />
+
+      <MoonVisorCockpitModal
+        open={showVisorCockpitModal}
+        state={moonBatch44}
+        onInspect={(id) => setMoonBatch44((prev) => inspectArtifact(prev, id))}
+        onSetCoating={(id) => setMoonBatch44((prev) => setVisorCoating(prev, id))}
+        onToggleVisorFx={() => setMoonBatch44((prev) => toggleVisorFx(prev))}
+        onWipeVisor={() => setMoonBatch44((prev) => wipeVisorClean(prev))}
+        onRepairSuit={() => setMoonBatch44((prev) => repairSpacesuit(prev))}
+        onSetInstrumentMode={(m) => setMoonBatch44((prev) => setInstrumentMode(prev, m))}
+        onClose={() => setShowVisorCockpitModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

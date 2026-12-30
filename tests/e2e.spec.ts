@@ -487,6 +487,16 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await envModal.getByRole("button", { name: "Mass", exact: true }).click();
     await envModal.getByRole("button", { name: "Push 90N", exact: true }).first().click();
     await envModal.getByRole("button", { name: "Close Env & Shadows", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Visor & Gauges", exact: true }).click();
+    const visorModal = page.getByTestId("moon-visor-cockpit-modal");
+    await expect(visorModal).toBeVisible();
+    await visorModal.getByRole("button", { name: "Inspect", exact: true }).nth(1).click();
+    await visorModal.getByRole("button", { name: "Suit", exact: true }).click();
+    await visorModal.getByRole("button", { name: "Repair Suit", exact: true }).click();
+    await expect(visorModal.getByText("Intact ✓")).toBeVisible();
+    await visorModal.getByRole("button", { name: "Close Visor & Instruments", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

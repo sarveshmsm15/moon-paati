@@ -228,8 +228,13 @@
 | 213 | Selective Environmental Destruction | VERIFIED | Controlled brittle crust/prop fracture state (`fractureWorldProp`) |
 | 214 | Object Weight and Physics | VERIFIED | Mass-dependent impulse momentum & 3D cargo slide (`applyObjectImpulse`) |
 | 215 | Adaptive Shadow System | VERIFIED | Scalable 512/1024/2048px shadow cascade tiers (`setShadowTier`) |
+| 216 | First-Person Inspection | VERIFIED | Close-range artifact/sample inspection & 3D pedestal (`inspectArtifact`) |
+| 217 | Astronaut Helmet Reflections | VERIFIED | Clearcoat visor coatings & 3D helmet reflection stand (`setVisorCoating`) |
+| 218 | Helmet Visor Effects | VERIFIED | Toggleable visor fog/dust overlay & wipe action (`wipeVisorClean`) |
+| 219 | Spacesuit Damage Visuals | VERIFIED | Accessible suit damage state & seal repair (`repairSpacesuit`) |
+| 220 | Detailed Cockpit Instruments | VERIFIED | Flight/Power/Environment cockpit telemetry console (`setInstrumentMode`) |
 
-## PARTS I–K (PHASES 216–260)
+## PARTS I–K (PHASES 221–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

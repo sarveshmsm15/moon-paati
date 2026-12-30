@@ -162,6 +162,8 @@ interface PlayCanvasWrapperProps {
   windPresetId?: "calm" | "coastal-breeze" | "monsoon-gust";
   fracturedPropCount?: number;
   lastImpulseMeters?: number;
+  visorCoatingId?: "gold-iri-shield" | "clear-quartz" | "polar-polarized";
+  suitIntegrityPct?: number;
 }
 
 function AdaptiveQualityMonitor({

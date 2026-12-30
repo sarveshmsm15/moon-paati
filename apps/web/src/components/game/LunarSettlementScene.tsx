@@ -133,6 +133,7 @@ import { MoonExpansionBatch40_3D } from "./MoonExpansionBatch40_3D";
 import { MoonExpansionBatch41_3D } from "./MoonExpansionBatch41_3D";
 import { MoonExpansionBatch42_3D } from "./MoonExpansionBatch42_3D";
 import { MoonExpansionBatch43_3D } from "./MoonExpansionBatch43_3D";
+import { MoonExpansionBatch44_3D } from "./MoonExpansionBatch44_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -405,6 +406,8 @@ interface LunarSettlementSceneProps {
   windPresetId?: "calm" | "coastal-breeze" | "monsoon-gust";
   fracturedPropCount?: number;
   lastImpulseMeters?: number;
+  visorCoatingId?: "gold-iri-shield" | "clear-quartz" | "polar-polarized";
+  suitIntegrityPct?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -653,6 +656,8 @@ function LunarSettlementSceneInner({
   windPresetId = "coastal-breeze",
   fracturedPropCount = 0,
   lastImpulseMeters = 0,
+  visorCoatingId = "gold-iri-shield",
+  suitIntegrityPct = 86,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1475,6 +1480,11 @@ function LunarSettlementSceneInner({
         windPresetId={windPresetId}
         fracturedPropCount={fracturedPropCount}
         lastImpulseMeters={lastImpulseMeters}
+      />
+      {/* Phases 216–220: Helmet Reflection Stand, Inspection Pedestal & Console */}
+      <MoonExpansionBatch44_3D
+        visorCoatingId={visorCoatingId}
+        suitIntegrityPct={suitIntegrityPct}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
