@@ -80,6 +80,10 @@ interface PlayCanvasWrapperProps {
   triangulatedSignalIds?: string[];
   facilityLevels?: Record<string, number>;
   solvedChamberIds?: string[];
+  pacifiedTerritoryIds?: string[];
+  bossStage?: 1 | 2 | 3;
+  bossDefeated?: boolean;
+  scannedTrackIds?: string[];
 }
 
 function AdaptiveQualityMonitor({

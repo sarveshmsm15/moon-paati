@@ -106,6 +106,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await polarModal.getByRole("button", { name: "Upgrade", exact: true }).first().click();
     await expect(polarModal.getByText("Lv.2")).toBeVisible();
     await polarModal.getByRole("button", { name: "Close Polar Base" }).click();
+
+    // Verify Phases 051-055 Alien Species, Territories, Bosses, Stealth & Tracking modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Alien Ops" }).click();
+    const alienModal = page.getByTestId("moon-alien-combat-modal");
+    await expect(alienModal).toBeVisible();
+    await alienModal.getByRole("button", { name: "Catalog", exact: true }).first().click();
+    await expect(alienModal.getByText("Cataloged ✓")).toBeVisible();
+    await alienModal.getByRole("button", { name: "Boss", exact: true }).click();
+    await alienModal.getByRole("button", { name: /Execute Tactical Strike/i }).click();
+    await expect(alienModal.getByText("Stage 2/3")).toBeVisible();
+    await alienModal.getByRole("button", { name: "Close Alien Combat" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

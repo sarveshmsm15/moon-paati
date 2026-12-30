@@ -63,8 +63,13 @@
 | 048 | Underground Alien Cities | VERIFIED | Stepped obsidian gateway spires + glowing geometric runes (`ALIEN_CITY_DISTRICTS`, `exploreAlienCityDistrict`) |
 | 049 | Lunar Survival Expeditions | VERIFIED | Multi-resource O2/ration/energy expedition launches (`LUNAR_EXPEDITIONS`, `launchSurvivalExpedition`) |
 | 050 | Lunar Polar Research Base | VERIFIED | Interconnected geodesic bio-dome + Helium-3 fusion core + expandable facilities (`POLAR_BASE_FACILITIES`, `upgradePolarFacility`) |
+| 051 | Alien Species Catalogue | VERIFIED | 3 distinct 3D alien silhouettes (`Selenite Stalker`, `Basalt Shell Golem`, `Void Manta Glider`, `catalogAlienSpecies`) |
+| 052 | Alien Territory System | VERIFIED | Territory perimeter rings + nest mounds + pacification (`ALIEN_TERRITORIES`, `contestAlienTerritory`) |
+| 053 | Multi-Stage Alien Bosses | VERIFIED | 3-stage Cryo-Matriarch Leviathan boss arena with rotating shields & core (`advanceBossEncounter`) |
+| 054 | Alien Stealth Missions | VERIFIED | Stealth cover pylons + sweeping sensor cone (`ALIEN_STEALTH_MISSIONS`, `completeStealthMission`) |
+| 055 | Alien Tracking | VERIFIED | Glowing tri-claw/regolith track trails (`ALIEN_TRACK_CLUES`, `scanAlienTrack`) |
 
-## PARTS C–K (PHASES 051–260)
+## PARTS C–K (PHASES 056–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

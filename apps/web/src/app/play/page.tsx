@@ -50,12 +50,19 @@ import {
   exploreAlienCityDistrict,
   launchSurvivalExpedition,
   upgradePolarFacility,
+  createInitialMoonBatch11State,
+  catalogAlienSpecies,
+  contestAlienTerritory,
+  advanceBossEncounter,
+  completeStealthMission,
+  scanAlienTrack,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
   type MoonBatch8State,
   type MoonBatch9State,
   type MoonBatch10State,
+  type MoonBatch11State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -83,6 +90,7 @@ import { MoonSurvivalModal } from "@/components/game/MoonSurvivalModal";
 import { MoonMiningRoverModal } from "@/components/game/MoonMiningRoverModal";
 import { MoonObservatoryCommsModal } from "@/components/game/MoonObservatoryCommsModal";
 import { MoonPolarBaseModal } from "@/components/game/MoonPolarBaseModal";
+import { MoonAlienCombatModal } from "@/components/game/MoonAlienCombatModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -212,11 +220,13 @@ export default function PlayPage() {
   const [showMiningRoverModal, setShowMiningRoverModal] = useState(false);
   const [showObservatoryModal, setShowObservatoryModal] = useState(false);
   const [showPolarBaseModal, setShowPolarBaseModal] = useState(false);
+  const [showAlienCombatModal, setShowAlienCombatModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
   const [moonBatch9, setMoonBatch9] = useState<MoonBatch9State>(() => createInitialMoonBatch9State());
   const [moonBatch10, setMoonBatch10] = useState<MoonBatch10State>(() => createInitialMoonBatch10State());
+  const [moonBatch11, setMoonBatch11] = useState<MoonBatch11State>(() => createInitialMoonBatch11State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1657,6 +1667,10 @@ export default function PlayPage() {
         triangulatedSignalIds={moonBatch9.triangulatedSignalIds}
         facilityLevels={moonBatch10.facilityLevels}
         solvedChamberIds={moonBatch10.solvedChamberIds}
+        pacifiedTerritoryIds={moonBatch11.pacifiedTerritoryIds}
+        bossStage={moonBatch11.bossStage}
+        bossDefeated={moonBatch11.bossDefeated}
+        scannedTrackIds={moonBatch11.scannedTrackIds}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -1862,6 +1876,7 @@ export default function PlayPage() {
                   { label: "Rover & Mine", color: "from-[#f59e0b] to-[#d97706]", onClick: () => setShowMiningRoverModal(true) },
                   { label: "Obs & Comms", color: "from-[#0ea5e9] to-[#2563eb]", onClick: () => setShowObservatoryModal(true) },
                   { label: "Polar Base", color: "from-[#14b8a6] to-[#0d9488]", onClick: () => setShowPolarBaseModal(true) },
+                  { label: "Alien Ops", color: "from-[#ef4444] to-[#b91c1c]", onClick: () => setShowAlienCombatModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -2965,6 +2980,48 @@ export default function PlayPage() {
           }
         }}
         onClose={() => setShowPolarBaseModal(false)}
+      />
+
+      {/* PHASES 051–055: ALIEN SPECIES, TERRITORIES, BOSSES, STEALTH & TRACKING */}
+      <MoonAlienCombatModal
+        open={showAlienCombatModal}
+        state={moonBatch11}
+        onCatalogSpecies={(id) => {
+          const res = catalogAlienSpecies(moonBatch11, id);
+          if (res.ok && res.species) {
+            setMoonBatch11(res.next);
+            showToast(`Cataloged Species: ${res.species.name}`);
+          }
+        }}
+        onContestTerritory={(id) => {
+          const res = contestAlienTerritory(moonBatch11, id);
+          if (res.ok && res.territory) {
+            setMoonBatch11(res.next);
+            showToast(`Pacified Territory: ${res.territory.name}`);
+          }
+        }}
+        onStrikeBoss={() => {
+          const res = advanceBossEncounter(moonBatch11, 35);
+          if (res.ok) {
+            setMoonBatch11(res.next);
+            showToast(res.defeated ? "Cryo-Matriarch Leviathan Defeated!" : `Boss Stage ${res.next.bossStage} Engaged!`);
+          }
+        }}
+        onCompleteStealth={(id) => {
+          const res = completeStealthMission(moonBatch11, id);
+          if (res.ok && res.mission) {
+            setMoonBatch11(res.next);
+            showToast(`Stealth Cleared: ${res.mission.name}`);
+          }
+        }}
+        onScanTrack={(id) => {
+          const res = scanAlienTrack(moonBatch11, id);
+          if (res.ok && res.clue) {
+            setMoonBatch11(res.next);
+            showToast(`Tracked Clue: ${res.clue.name}`);
+          }
+        }}
+        onClose={() => setShowAlienCombatModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

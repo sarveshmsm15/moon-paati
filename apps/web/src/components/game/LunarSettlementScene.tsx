@@ -100,6 +100,7 @@ import { MoonExpansionBatch7_3D } from "./MoonExpansionBatch7_3D";
 import { MoonExpansionBatch8_3D } from "./MoonExpansionBatch8_3D";
 import { MoonExpansionBatch9_3D } from "./MoonExpansionBatch9_3D";
 import { MoonExpansionBatch10_3D } from "./MoonExpansionBatch10_3D";
+import { MoonExpansionBatch11_3D } from "./MoonExpansionBatch11_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -290,6 +291,10 @@ interface LunarSettlementSceneProps {
   triangulatedSignalIds?: string[];
   facilityLevels?: Record<string, number>;
   solvedChamberIds?: string[];
+  pacifiedTerritoryIds?: string[];
+  bossStage?: 1 | 2 | 3;
+  bossDefeated?: boolean;
+  scannedTrackIds?: string[];
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -456,6 +461,10 @@ function LunarSettlementSceneInner({
   triangulatedSignalIds = [],
   facilityLevels,
   solvedChamberIds = [],
+  pacifiedTerritoryIds = [],
+  bossStage = 1,
+  bossDefeated = false,
+  scannedTrackIds = [],
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1125,6 +1134,13 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch10_3D
         facilityLevels={facilityLevels}
         solvedChamberIds={solvedChamberIds}
+      />
+      {/* Phases 051–055: Alien Species, Territories, Bosses, Stealth & Tracking */}
+      <MoonExpansionBatch11_3D
+        pacifiedTerritoryIds={pacifiedTerritoryIds}
+        bossStage={bossStage}
+        bossDefeated={bossDefeated}
+        scannedTrackIds={scannedTrackIds}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
