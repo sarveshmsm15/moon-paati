@@ -82,6 +82,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await mineModal.getByRole("button", { name: "Collect" }).first().click();
     await expect(mineModal.getByText("Collected ✓")).toBeVisible();
     await mineModal.getByRole("button", { name: "Close Rover & Mining" }).click();
+
+    // Verify Phases 041-045 Observatory, Labs, Wrecks, Signals & Comms modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Obs & Comms" }).click();
+    const obsModal = page.getByTestId("moon-observatory-modal");
+    await expect(obsModal).toBeVisible();
+    await obsModal.getByRole("button", { name: "Track", exact: true }).first().click();
+    await expect(obsModal.getByText("Mapped ✓")).toBeVisible();
+    await obsModal.getByRole("button", { name: "Signals", exact: true }).click();
+    await obsModal.getByRole("button", { name: "Scan", exact: true }).first().click();
+    await expect(obsModal.getByText("Decoded ✓")).toBeVisible();
+    await obsModal.getByRole("button", { name: "Close Observatory & Comms" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

@@ -38,10 +38,17 @@ import {
   collectRareCrystal,
   extractWaterIce,
   recoverMeteorImpact,
+  createInitialMoonBatch9State,
+  mapObservatoryTarget,
+  runLabExperiment,
+  salvageAbandonedSpacecraft,
+  triangulateAlienSignal,
+  alignCommTower,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
   type MoonBatch8State,
+  type MoonBatch9State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -67,6 +74,7 @@ import { CraftAndSocialModal } from "@/components/game/CraftAndSocialModal";
 import { MoonExplorationModal } from "@/components/game/MoonExplorationModal";
 import { MoonSurvivalModal } from "@/components/game/MoonSurvivalModal";
 import { MoonMiningRoverModal } from "@/components/game/MoonMiningRoverModal";
+import { MoonObservatoryCommsModal } from "@/components/game/MoonObservatoryCommsModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -194,9 +202,11 @@ export default function PlayPage() {
   const [showDeepMoonModal, setShowDeepMoonModal] = useState(false);
   const [showSurvivalModal, setShowSurvivalModal] = useState(false);
   const [showMiningRoverModal, setShowMiningRoverModal] = useState(false);
+  const [showObservatoryModal, setShowObservatoryModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
+  const [moonBatch9, setMoonBatch9] = useState<MoonBatch9State>(() => createInitialMoonBatch9State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1633,6 +1643,8 @@ export default function PlayPage() {
         builtBaseModules={builtBaseModules}
         dustStorm={moonBatch7.dustStorm}
         meteorShowerActive={moonBatch8.meteorShowerActive}
+        alignedTowerIds={moonBatch9.alignedTowerIds}
+        triangulatedSignalIds={moonBatch9.triangulatedSignalIds}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -1836,6 +1848,7 @@ export default function PlayPage() {
                   { label: "Deep Moon", color: "from-[#06b6d4] to-[#3b82f6]", onClick: () => setShowDeepMoonModal(true) },
                   { label: "O2 & Tubes", color: "from-[#f97316] to-[#eab308]", onClick: () => setShowSurvivalModal(true) },
                   { label: "Rover & Mine", color: "from-[#f59e0b] to-[#d97706]", onClick: () => setShowMiningRoverModal(true) },
+                  { label: "Obs & Comms", color: "from-[#0ea5e9] to-[#2563eb]", onClick: () => setShowObservatoryModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -2855,6 +2868,48 @@ export default function PlayPage() {
           showToast("Recovered Meteor Chondrite (+4 Ore)");
         }}
         onClose={() => setShowMiningRoverModal(false)}
+      />
+
+      {/* PHASES 041–045: LUNAR OBSERVATORY, LABS, WRECKS, ALIEN SIGNALS & COMM TOWERS */}
+      <MoonObservatoryCommsModal
+        open={showObservatoryModal}
+        state={moonBatch9}
+        onMapTarget={(targetId) => {
+          const res = mapObservatoryTarget(moonBatch9, targetId);
+          if (res.ok && res.target) {
+            setMoonBatch9(res.next);
+            showToast(`Mapped ${res.target.name} (+${res.target.scienceReward} Science)`);
+          }
+        }}
+        onRunExperiment={(labId) => {
+          const res = runLabExperiment(moonBatch9, labId);
+          if (res.ok && res.lab) {
+            setMoonBatch9(res.next);
+            showToast(`Lab Complete: ${res.lab.experimentTitle}`);
+          }
+        }}
+        onSalvageWreck={(wreckId) => {
+          const res = salvageAbandonedSpacecraft(moonBatch9, wreckId);
+          if (res.ok && res.wreck) {
+            setMoonBatch9(res.next);
+            showToast(`Salvaged ${res.wreck.recoverableParts} parts from ${res.wreck.name}`);
+          }
+        }}
+        onTriangulateSignal={(signalId) => {
+          const res = triangulateAlienSignal(moonBatch9, signalId);
+          if (res.ok && res.signal) {
+            setMoonBatch9(res.next);
+            showToast(`Decoded Signal: ${res.signal.decodedFragment}`);
+          }
+        }}
+        onAlignTower={(towerId) => {
+          const res = alignCommTower(moonBatch9, towerId);
+          if (res.ok && res.tower) {
+            setMoonBatch9(res.next);
+            showToast(`Aligned ${res.tower.name}!`);
+          }
+        }}
+        onClose={() => setShowObservatoryModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

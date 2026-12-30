@@ -76,6 +76,8 @@ interface PlayCanvasWrapperProps {
   builtBaseModules?: Record<string, number>;
   dustStorm?: LunarDustStormLevel;
   meteorShowerActive?: boolean;
+  alignedTowerIds?: string[];
+  triangulatedSignalIds?: string[];
 }
 
 function AdaptiveQualityMonitor({

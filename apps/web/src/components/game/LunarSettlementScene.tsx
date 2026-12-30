@@ -98,6 +98,7 @@ import { MoonBaseModules3D } from "./MoonBaseModules3D";
 import { MoonExpansionBatch6_3D } from "./MoonExpansionBatch6_3D";
 import { MoonExpansionBatch7_3D } from "./MoonExpansionBatch7_3D";
 import { MoonExpansionBatch8_3D } from "./MoonExpansionBatch8_3D";
+import { MoonExpansionBatch9_3D } from "./MoonExpansionBatch9_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -284,6 +285,8 @@ interface LunarSettlementSceneProps {
   isCompact?: boolean;
   dustStorm?: import("@moon-paati/game-core").LunarDustStormLevel;
   meteorShowerActive?: boolean;
+  alignedTowerIds?: string[];
+  triangulatedSignalIds?: string[];
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -446,6 +449,8 @@ function LunarSettlementSceneInner({
   isCompact = false,
   dustStorm = "clear",
   meteorShowerActive = false,
+  alignedTowerIds = [],
+  triangulatedSignalIds = [],
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1106,6 +1111,11 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch7_3D dustStorm={dustStorm} />
       {/* Phases 036–040: Lunar Rover, Mining Rigs, Rare Crystals, Water Ice & Meteor Showers */}
       <MoonExpansionBatch8_3D meteorShowerActive={meteorShowerActive} />
+      {/* Phases 041–045: Lunar Observatory, Labs, Abandoned Wrecks, Alien Signals & Comm Towers */}
+      <MoonExpansionBatch9_3D
+        alignedTowerIds={alignedTowerIds}
+        triangulatedSignalIds={triangulatedSignalIds}
+      />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
       <DistanceCull center={[-290, 0, -280]} maxDist={230}>

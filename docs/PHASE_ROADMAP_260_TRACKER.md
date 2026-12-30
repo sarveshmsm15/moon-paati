@@ -53,8 +53,13 @@
 | 038 | Rare Crystal Discoveries | VERIFIED | Clearcoat `MeshPhysicalMaterial` crystal clusters (`RARE_LUNAR_CRYSTALS`, `collectRareCrystal`) |
 | 039 | Underground Water Ice | VERIFIED | Translucent cryo-ice veins + extraction (`WATER_ICE_DEPOSITS`, `extractWaterIce`) |
 | 040 | Meteor Shower Events | VERIFIED | `InstancedMesh` falling meteor streaks + impact recovery (`recoverMeteorImpact`) |
+| 041 | Lunar Observatory | VERIFIED | Rotating geodesic dome + slewing optical telescope with coated `MeshPhysicalMaterial` lens (`OBSERVATORY_TARGETS`, `mapObservatoryTarget`) |
+| 042 | Lunar Research Laboratories | VERIFIED | Pressurized titanium labs with gold MLI + solar radiators (`LUNAR_RESEARCH_LABS`, `runLabExperiment`) |
+| 043 | Abandoned Spacecraft | VERIFIED | Scorched wreck fuselages + distress beacons + salvage (`ABANDONED_SPACECRAFT`, `salvageAbandonedSpacecraft`) |
+| 044 | Alien Transmission Network | VERIFIED | Obsidian monolith pylons + harmonic rings (`ALIEN_TRANSMISSIONS`, `triangulateAlienSignal`) |
+| 045 | Lunar Communication Missions | VERIFIED | Steerable deep-space parabolic relay towers (`LUNAR_COMM_TOWERS`, `alignCommTower`) |
 
-## PARTS C–K (PHASES 041–260)
+## PARTS C–K (PHASES 046–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).
