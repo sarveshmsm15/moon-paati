@@ -223,8 +223,13 @@
 | 208 | Terrain-Aware Character Animation | VERIFIED | Slope-adapted gait angle calibration (`setTerrainSlopeAngle`) |
 | 209 | Spatial Audio | VERIFIED | Positional rolloff, occlusion damping & reverb environments (`setSpatialAudioEnv`) |
 | 210 | Realistic Water Interaction | VERIFIED | Reflective PBR water basin & expanding splash ripples (`triggerWaterRipple`) |
+| 211 | Dynamic Vegetation | VERIFIED | Instanced wind-responsive botanical flora & LOD (`setVegetationWind`) |
+| 212 | Advanced Crowd Behaviour | VERIFIED | Commute/festival/rain-shelter NPC crowd modes (`setCrowdMode`) |
+| 213 | Selective Environmental Destruction | VERIFIED | Controlled brittle crust/prop fracture state (`fractureWorldProp`) |
+| 214 | Object Weight and Physics | VERIFIED | Mass-dependent impulse momentum & 3D cargo slide (`applyObjectImpulse`) |
+| 215 | Adaptive Shadow System | VERIFIED | Scalable 512/1024/2048px shadow cascade tiers (`setShadowTier`) |
 
-## PARTS I–K (PHASES 211–260)
+## PARTS I–K (PHASES 216–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

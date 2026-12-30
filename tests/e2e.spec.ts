@@ -476,6 +476,17 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await physModal.getByRole("button", { name: "Water", exact: true }).click();
     await physModal.getByRole("button", { name: "Splash Ripple", exact: true }).click();
     await physModal.getByRole("button", { name: "Close Physics & Audio", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Flora & Shadows", exact: true }).click();
+    const envModal = page.getByTestId("moon-env-physics-modal");
+    await expect(envModal).toBeVisible();
+    await envModal.getByRole("button", { name: "Props", exact: true }).click();
+    await envModal.getByRole("button", { name: "Break", exact: true }).first().click();
+    await expect(envModal.getByText("Fractured ✓").first()).toBeVisible();
+    await envModal.getByRole("button", { name: "Mass", exact: true }).click();
+    await envModal.getByRole("button", { name: "Push 90N", exact: true }).first().click();
+    await envModal.getByRole("button", { name: "Close Env & Shadows", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

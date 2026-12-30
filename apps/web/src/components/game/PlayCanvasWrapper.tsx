@@ -159,6 +159,9 @@ interface PlayCanvasWrapperProps {
   suspensionProfileId?: "moon-rock-crawler" | "chennai-urban" | "polar-soft-damp";
   footprintsEnabled?: boolean;
   waterRippleCount?: number;
+  windPresetId?: "calm" | "coastal-breeze" | "monsoon-gust";
+  fracturedPropCount?: number;
+  lastImpulseMeters?: number;
 }
 
 function AdaptiveQualityMonitor({

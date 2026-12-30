@@ -132,6 +132,7 @@ import { MoonExpansionBatch39_3D } from "./MoonExpansionBatch39_3D";
 import { MoonExpansionBatch40_3D } from "./MoonExpansionBatch40_3D";
 import { MoonExpansionBatch41_3D } from "./MoonExpansionBatch41_3D";
 import { MoonExpansionBatch42_3D } from "./MoonExpansionBatch42_3D";
+import { MoonExpansionBatch43_3D } from "./MoonExpansionBatch43_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -401,6 +402,9 @@ interface LunarSettlementSceneProps {
   suspensionProfileId?: "moon-rock-crawler" | "chennai-urban" | "polar-soft-damp";
   footprintsEnabled?: boolean;
   waterRippleCount?: number;
+  windPresetId?: "calm" | "coastal-breeze" | "monsoon-gust";
+  fracturedPropCount?: number;
+  lastImpulseMeters?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -646,6 +650,9 @@ function LunarSettlementSceneInner({
   suspensionProfileId = "moon-rock-crawler",
   footprintsEnabled = true,
   waterRippleCount = 1,
+  windPresetId = "coastal-breeze",
+  fracturedPropCount = 0,
+  lastImpulseMeters = 0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1462,6 +1469,12 @@ function LunarSettlementSceneInner({
         suspensionProfileId={suspensionProfileId}
         footprintsEnabled={footprintsEnabled}
         waterRippleCount={waterRippleCount}
+      />
+      {/* Phases 211–215: Instanced Wind Flora, Destructible Crust & Cargo Block */}
+      <MoonExpansionBatch43_3D
+        windPresetId={windPresetId}
+        fracturedPropCount={fracturedPropCount}
+        lastImpulseMeters={lastImpulseMeters}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
