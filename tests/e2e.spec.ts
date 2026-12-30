@@ -118,6 +118,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await alienModal.getByRole("button", { name: /Execute Tactical Strike/i }).click();
     await expect(alienModal.getByText("Stage 2/3")).toBeVisible();
     await alienModal.getByRole("button", { name: "Close Alien Combat" }).click();
+
+    // Verify Phases 056-060 Base Defense, Patrols, Camo, Rescue & Invasion modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Base Defense" }).click();
+    const defModal = page.getByTestId("moon-defense-modal");
+    await expect(defModal).toBeVisible();
+    await defModal.getByRole("button", { name: "Engage", exact: true }).first().click();
+    await expect(defModal.getByText("Cleared ✓")).toBeVisible();
+    await defModal.getByRole("button", { name: "Rescue", exact: true }).click();
+    await defModal.getByRole("button", { name: "Extract", exact: true }).first().click();
+    await expect(defModal.getByText("Rescued ✓")).toBeVisible();
+    await defModal.getByRole("button", { name: "Close Base Defense" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

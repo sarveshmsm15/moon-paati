@@ -68,8 +68,13 @@
 | 053 | Multi-Stage Alien Bosses | VERIFIED | 3-stage Cryo-Matriarch Leviathan boss arena with rotating shields & core (`advanceBossEncounter`) |
 | 054 | Alien Stealth Missions | VERIFIED | Stealth cover pylons + sweeping sensor cone (`ALIEN_STEALTH_MISSIONS`, `completeStealthMission`) |
 | 055 | Alien Tracking | VERIFIED | Glowing tri-claw/regolith track trails (`ALIEN_TRACK_CLUES`, `scanAlienTrack`) |
+| 056 | Hostile Alien Patrols | VERIFIED | Animated patrolling alien squads (`HOSTILE_PATROL_SQUADS`, `neutralizePatrolSquad`) |
+| 057 | Alien Camouflage Challenges | VERIFIED | Transmissive `MeshPhysicalMaterial` camouflaged stalkers (`CAMOUFLAGED_ALIENS`, `revealCamouflagedAlien`) |
+| 058 | Base Defence Missions | VERIFIED | Automated twin-barrel pulse turrets & shield pylons (`BASE_DEFENSE_EMPLACEMENTS`, `reinforceBaseDefense`) |
+| 059 | Research Team Rescue | VERIFIED | Emergency researcher rescue pods & distress beacons (`RESEARCHER_RESCUES`, `rescueResearcher`) |
+| 060 | Temporary Alien Invasion Events | VERIFIED | Rotating crimson invasion rift + wave repel (`repelInvasionWave`) |
 
-## PARTS C–K (PHASES 056–260)
+## PARTS C–K (PHASES 061–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

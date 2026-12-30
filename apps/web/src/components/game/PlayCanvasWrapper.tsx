@@ -84,6 +84,11 @@ interface PlayCanvasWrapperProps {
   bossStage?: 1 | 2 | 3;
   bossDefeated?: boolean;
   scannedTrackIds?: string[];
+  neutralizedPatrolIds?: string[];
+  revealedCamoIds?: string[];
+  reinforcedDefenseIds?: string[];
+  rescuedResearcherIds?: string[];
+  invasionActive?: boolean;
 }
 
 function AdaptiveQualityMonitor({

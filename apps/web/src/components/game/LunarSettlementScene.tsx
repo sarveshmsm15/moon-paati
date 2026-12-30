@@ -101,6 +101,7 @@ import { MoonExpansionBatch8_3D } from "./MoonExpansionBatch8_3D";
 import { MoonExpansionBatch9_3D } from "./MoonExpansionBatch9_3D";
 import { MoonExpansionBatch10_3D } from "./MoonExpansionBatch10_3D";
 import { MoonExpansionBatch11_3D } from "./MoonExpansionBatch11_3D";
+import { MoonExpansionBatch12_3D } from "./MoonExpansionBatch12_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -295,6 +296,11 @@ interface LunarSettlementSceneProps {
   bossStage?: 1 | 2 | 3;
   bossDefeated?: boolean;
   scannedTrackIds?: string[];
+  neutralizedPatrolIds?: string[];
+  revealedCamoIds?: string[];
+  reinforcedDefenseIds?: string[];
+  rescuedResearcherIds?: string[];
+  invasionActive?: boolean;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -465,6 +471,11 @@ function LunarSettlementSceneInner({
   bossStage = 1,
   bossDefeated = false,
   scannedTrackIds = [],
+  neutralizedPatrolIds = [],
+  revealedCamoIds = [],
+  reinforcedDefenseIds = [],
+  rescuedResearcherIds = [],
+  invasionActive = false,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1141,6 +1152,14 @@ function LunarSettlementSceneInner({
         bossStage={bossStage}
         bossDefeated={bossDefeated}
         scannedTrackIds={scannedTrackIds}
+      />
+      {/* Phases 056–060: Hostile Patrols, Camouflage, Base Defence, Rescue & Invasion */}
+      <MoonExpansionBatch12_3D
+        neutralizedPatrolIds={neutralizedPatrolIds}
+        revealedCamoIds={revealedCamoIds}
+        reinforcedDefenseIds={reinforcedDefenseIds}
+        rescuedResearcherIds={rescuedResearcherIds}
+        invasionActive={invasionActive}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

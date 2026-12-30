@@ -56,6 +56,12 @@ import {
   advanceBossEncounter,
   completeStealthMission,
   scanAlienTrack,
+  createInitialMoonBatch12State,
+  neutralizePatrolSquad,
+  revealCamouflagedAlien,
+  reinforceBaseDefense,
+  rescueResearcher,
+  repelInvasionWave,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -63,6 +69,7 @@ import {
   type MoonBatch9State,
   type MoonBatch10State,
   type MoonBatch11State,
+  type MoonBatch12State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -91,6 +98,7 @@ import { MoonMiningRoverModal } from "@/components/game/MoonMiningRoverModal";
 import { MoonObservatoryCommsModal } from "@/components/game/MoonObservatoryCommsModal";
 import { MoonPolarBaseModal } from "@/components/game/MoonPolarBaseModal";
 import { MoonAlienCombatModal } from "@/components/game/MoonAlienCombatModal";
+import { MoonDefenseRescueModal } from "@/components/game/MoonDefenseRescueModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -221,12 +229,14 @@ export default function PlayPage() {
   const [showObservatoryModal, setShowObservatoryModal] = useState(false);
   const [showPolarBaseModal, setShowPolarBaseModal] = useState(false);
   const [showAlienCombatModal, setShowAlienCombatModal] = useState(false);
+  const [showDefenseModal, setShowDefenseModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
   const [moonBatch9, setMoonBatch9] = useState<MoonBatch9State>(() => createInitialMoonBatch9State());
   const [moonBatch10, setMoonBatch10] = useState<MoonBatch10State>(() => createInitialMoonBatch10State());
   const [moonBatch11, setMoonBatch11] = useState<MoonBatch11State>(() => createInitialMoonBatch11State());
+  const [moonBatch12, setMoonBatch12] = useState<MoonBatch12State>(() => createInitialMoonBatch12State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1671,6 +1681,11 @@ export default function PlayPage() {
         bossStage={moonBatch11.bossStage}
         bossDefeated={moonBatch11.bossDefeated}
         scannedTrackIds={moonBatch11.scannedTrackIds}
+        neutralizedPatrolIds={moonBatch12.neutralizedPatrolIds}
+        revealedCamoIds={moonBatch12.revealedCamoIds}
+        reinforcedDefenseIds={moonBatch12.reinforcedDefenseIds}
+        rescuedResearcherIds={moonBatch12.rescuedResearcherIds}
+        invasionActive={moonBatch12.invasionActive}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -1877,6 +1892,7 @@ export default function PlayPage() {
                   { label: "Obs & Comms", color: "from-[#0ea5e9] to-[#2563eb]", onClick: () => setShowObservatoryModal(true) },
                   { label: "Polar Base", color: "from-[#14b8a6] to-[#0d9488]", onClick: () => setShowPolarBaseModal(true) },
                   { label: "Alien Ops", color: "from-[#ef4444] to-[#b91c1c]", onClick: () => setShowAlienCombatModal(true) },
+                  { label: "Base Defense", color: "from-[#f59e0b] to-[#b45309]", onClick: () => setShowDefenseModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3022,6 +3038,49 @@ export default function PlayPage() {
           }
         }}
         onClose={() => setShowAlienCombatModal(false)}
+      />
+
+      {/* PHASES 056–060: PATROLS, CAMOUFLAGE, BASE DEFENCE, RESCUE & INVASION */}
+      <MoonDefenseRescueModal
+        open={showDefenseModal}
+        state={moonBatch12}
+        onNeutralizePatrol={(id) => {
+          const res = neutralizePatrolSquad(moonBatch12, id);
+          if (res.ok && res.squad) {
+            setMoonBatch12(res.next);
+            showToast(`Neutralized Patrol: ${res.squad.name}`);
+          }
+        }}
+        onRevealCamo={(id) => {
+          const res = revealCamouflagedAlien(moonBatch12, id);
+          if (res.ok && res.alien) {
+            setMoonBatch12(res.next);
+            showToast(`Revealed Camouflaged Alien: ${res.alien.name}`);
+          }
+        }}
+        onReinforceDefense={(id) => {
+          const res = reinforceBaseDefense(moonBatch12, id);
+          if (res.ok && res.emplacement) {
+            setMoonBatch12(res.next);
+            showToast(`Reinforced: ${res.emplacement.name}`);
+          }
+        }}
+        onRescueResearcher={(id) => {
+          const res = rescueResearcher(moonBatch12, id);
+          if (res.ok && res.rescue) {
+            setMoonBatch12(res.next);
+            showToast(`Rescued ${res.rescue.researcherName}!`);
+          }
+        }}
+        onTriggerInvasion={() => {
+          setMoonBatch12((s) => ({ ...s, invasionActive: true }));
+          showToast("WARNING: Alien Invasion Rift Opened Above Base!");
+        }}
+        onRepelInvasion={() => {
+          setMoonBatch12((s) => repelInvasionWave(s));
+          showToast("Invasion Wave Repelled! Sector Restored (+300 Score)");
+        }}
+        onClose={() => setShowDefenseModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}
