@@ -87,16 +87,20 @@ import {
   CHENNAI_HOSPITAL_POS,
   CHENNAI_METRO_STATIONS,
   CHENNAI_PORT_POS,
+  CHENNAI_STREET_FESTIVALS,
   CITY_POWER_SUBSTATIONS,
   CITY_SERVICE_ROBOTS,
+  CONSTRUCTION_SITES,
   FLOOD_DRAINAGE_ZONES,
   FUTURISTIC_CHENNAI_DISTRICTS,
   HOLOGRAPHIC_ADS,
   ROOFTOP_VERTICAL_FARMS,
+  UNDERGROUND_TUNNEL_PORTALS,
   UNDERGROUND_VAULT_POS,
   createInitialChennaiMetroTrain,
   type AutonomousTaxiState,
   type BusRouteState,
+  type ConstructionStage,
   type DensityTier,
   type EarthColliderDef,
   type EffectQuality,
@@ -1730,6 +1734,145 @@ function HolographicAdBoards3D() {
   );
 }
 
+function CivicAndFestivals3D({
+  constructionStages,
+}: {
+  constructionStages?: Record<string, ConstructionStage>;
+}) {
+  const ambRef = useRef<THREE.Group>(null);
+  const redLightRef = useRef<THREE.Mesh>(null);
+  const blueLightRef = useRef<THREE.Mesh>(null);
+  const craneBoomRef = useRef<THREE.Group>(null);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    if (ambRef.current) {
+      const z = -220 + ((t * 11) % 340);
+      ambRef.current.position.set(4.5, 0, z);
+    }
+    const blink = Math.sin(t * 14) > 0;
+    if (redLightRef.current && redLightRef.current.material instanceof THREE.MeshStandardMaterial) {
+      redLightRef.current.material.emissiveIntensity = blink ? 2.8 : 0.2;
+    }
+    if (blueLightRef.current && blueLightRef.current.material instanceof THREE.MeshStandardMaterial) {
+      blueLightRef.current.material.emissiveIntensity = !blink ? 2.8 : 0.2;
+    }
+    if (craneBoomRef.current) {
+      craneBoomRef.current.rotation.y = Math.sin(t * 0.35) * 0.55;
+    }
+  });
+
+  return (
+    <group>
+      {/* Phase 022: Authored PBR Emergency Ambulance Unit with Alternating Lightbar */}
+      <group ref={ambRef} position={[4.5, 0, -100]}>
+        <mesh position={[0, 1.05, 0]} castShadow receiveShadow>
+          <boxGeometry args={[2.1, 1.5, 4.6]} />
+          <meshPhysicalMaterial color="#f8fafc" roughness={0.22} metalness={0.15} clearcoat={0.75} clearcoatRoughness={0.15} />
+        </mesh>
+        <mesh position={[0, 1.05, 0.1]}>
+          <boxGeometry args={[2.14, 0.28, 4.2]} />
+          <meshStandardMaterial color="#dc2626" roughness={0.35} />
+        </mesh>
+        <mesh ref={redLightRef} position={[-0.45, 1.92, 1.1]}>
+          <boxGeometry args={[0.42, 0.18, 0.32]} />
+          <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={2.5} />
+        </mesh>
+        <mesh ref={blueLightRef} position={[0.45, 1.92, 1.1]}>
+          <boxGeometry args={[0.42, 0.18, 0.32]} />
+          <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={2.5} />
+        </mesh>
+      </group>
+
+      {/* Phase 023: Evolving 3-Stage Construction Sites */}
+      {CONSTRUCTION_SITES.map((site, idx) => {
+        const stage = constructionStages?.[site.id] ?? 1;
+        return (
+          <group key={site.id} position={site.pos}>
+            <mesh position={[0, 0.35, 0]} receiveShadow castShadow>
+              <boxGeometry args={[14, 0.7, 14]} />
+              <meshStandardMaterial color="#64748b" roughness={0.88} metalness={0.1} />
+            </mesh>
+            {stage >= 2 && (
+              <group>
+                <mesh position={[0, 7.5, 0]} castShadow>
+                  <boxGeometry args={[9.5, 14, 9.5]} />
+                  <meshStandardMaterial color="#334155" roughness={0.45} metalness={0.72} wireframe />
+                </mesh>
+                <group ref={idx === 0 ? craneBoomRef : undefined} position={[5.5, 15.5, 5.5]}>
+                  <mesh position={[0, -7, 0]} castShadow>
+                    <boxGeometry args={[0.9, 15, 0.9]} />
+                    <meshStandardMaterial color="#eab308" roughness={0.4} metalness={0.45} />
+                  </mesh>
+                  <mesh position={[-3.5, 0.5, 0]} castShadow>
+                    <boxGeometry args={[11, 0.7, 0.8]} />
+                    <meshStandardMaterial color="#facc15" roughness={0.4} metalness={0.45} />
+                  </mesh>
+                </group>
+              </group>
+            )}
+            {stage >= 3 && (
+              <group>
+                <mesh position={[0, 10.5, 0]} castShadow receiveShadow>
+                  <boxGeometry args={[10.4, 20, 10.4]} />
+                  <meshPhysicalMaterial
+                    color="#0ea5e9"
+                    roughness={0.08}
+                    metalness={0.35}
+                    clearcoat={1.0}
+                    transparent
+                    opacity={0.82}
+                  />
+                </mesh>
+                <mesh position={[0, 21.0, 0]}>
+                  <cylinderGeometry args={[3.5, 4.2, 0.8, 16]} />
+                  <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={1.1} />
+                </mesh>
+              </group>
+            )}
+          </group>
+        );
+      })}
+
+      {/* Phase 024: Underground Tunnel Portals */}
+      {UNDERGROUND_TUNNEL_PORTALS.map((tun) => (
+        <group key={tun.id} position={tun.pos}>
+          <mesh position={[0, 2.0, 0]} castShadow>
+            <torusGeometry args={[2.2, 0.42, 10, 20, Math.PI]} />
+            <meshStandardMaterial color="#334155" metalness={0.6} roughness={0.4} />
+          </mesh>
+          <mesh position={[0, 1.2, -0.2]}>
+            <circleGeometry args={[1.85, 20, 0, Math.PI]} />
+            <meshStandardMaterial color="#0ea5e9" emissive="#38bdf8" emissiveIntensity={1.2} transparent opacity={0.65} side={THREE.DoubleSide} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Phase 025: Chennai Street Festivals & Craft Market Plazas */}
+      {CHENNAI_STREET_FESTIVALS.map((fest) => (
+        <group key={fest.id} position={fest.pos}>
+          {[-4, 0, 4].map((ox, i) => (
+            <group key={`st_${fest.id}_${i}`} position={[ox, 0, (i % 2) * 3 - 1.5]}>
+              <mesh position={[0, 1.1, 0]} castShadow receiveShadow>
+                <boxGeometry args={[2.8, 0.9, 1.8]} />
+                <meshStandardMaterial color="#78350f" roughness={0.82} />
+              </mesh>
+              <mesh position={[0, 2.45, 0]} castShadow>
+                <coneGeometry args={[2.2, 0.9, 4]} />
+                <meshStandardMaterial color={fest.accentHex} roughness={0.65} />
+              </mesh>
+              <mesh position={[0, 2.95, 0]}>
+                <sphereGeometry args={[0.22, 10, 8]} />
+                <meshStandardMaterial color="#fef08a" emissive="#facc15" emissiveIntensity={1.8} />
+              </mesh>
+            </group>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
 function CityInfraAndFarms3D({ rainIntensity }: { rainIntensity: number }) {
   return (
     <group>
@@ -2003,6 +2146,7 @@ function EarthCityWorld({
   aboardBus = false,
   taxiState = null,
   teleportTarget = null,
+  constructionStages,
   activeBeacon = null,
   cameraPrefs = DEFAULT_EXTENDED_CAMERA_PREFS,
   cameraResetTick = 0,
@@ -2035,6 +2179,7 @@ function EarthCityWorld({
   aboardBus?: boolean;
   taxiState?: AutonomousTaxiState | null;
   teleportTarget?: { pos: [number, number]; seq: number } | null;
+  constructionStages?: Record<string, ConstructionStage>;
   activeBeacon?: { x: number; z: number; color: string } | null;
   cameraPrefs?: ExtendedCameraPrefs;
   cameraResetTick?: number;
@@ -2795,6 +2940,7 @@ function EarthCityWorld({
       <HolographicAdBoards3D />
       <HospitalAndVaultBeacons3D />
       <CityInfraAndFarms3D rainIntensity={rainIntensity} />
+      <CivicAndFestivals3D constructionStages={constructionStages} />
       <CityServiceRobots3D />
       <AutonomousTaxi3D taxi={taxiState} />
       <RemotePlayersGroup players={remotePlayers} />
@@ -3353,6 +3499,7 @@ export default function EarthWorldScene(props: {
   aboardBus?: boolean;
   taxiState?: AutonomousTaxiState | null;
   teleportTarget?: { pos: [number, number]; seq: number } | null;
+  constructionStages?: Record<string, ConstructionStage>;
   activeBeacon?: { x: number; z: number; color: string } | null;
   cameraPrefs?: ExtendedCameraPrefs;
   cameraResetTick?: number;
@@ -3444,6 +3591,7 @@ export default function EarthWorldScene(props: {
           aboardBus={props.aboardBus}
           taxiState={props.taxiState}
           teleportTarget={props.teleportTarget}
+          constructionStages={props.constructionStages}
           activeBeacon={props.activeBeacon}
           cameraPrefs={props.cameraPrefs}
           cameraResetTick={props.cameraResetTick}

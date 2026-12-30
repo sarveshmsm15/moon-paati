@@ -180,6 +180,22 @@ test.describe("Phase 13AF — Earth World Moon-Parity QA", () => {
     await expect(infraModal.getByText("6 units")).toBeVisible();
     await infraModal.getByRole("button", { name: "Close Infra & Home" }).click();
     await expect(infraModal).toBeHidden();
+
+    // Phases 021–025: Civic Life, Construction, Tunnels & Festivals
+    await page.getByTestId("earth-hud-menu-btn").click();
+    await page.getByRole("button", { name: "Civic & Fest" }).click();
+    const civicModal = page.getByTestId("earth-civic-modal");
+    await expect(civicModal).toBeVisible();
+    await civicModal.getByRole("button", { name: "+55 XP" }).click();
+    await expect(civicModal.getByText("Completed ✓")).toBeVisible();
+    await civicModal.getByRole("button", { name: "Build" }).click();
+    await civicModal.getByRole("button", { name: "Build Next" }).first().click();
+    await expect(civicModal.getByText(/Stage 2\/3/i)).toBeVisible();
+    await civicModal.getByRole("button", { name: "Markets" }).click();
+    await civicModal.getByRole("button", { name: "Celebrate" }).first().click();
+    await expect(civicModal.getByText("Visited ✓")).toBeVisible();
+    await civicModal.getByRole("button", { name: "Close Civic & Festivals" }).click();
+    await expect(civicModal).toBeHidden();
   });
 
   for (const vp of PARITY_VIEWPORTS) {

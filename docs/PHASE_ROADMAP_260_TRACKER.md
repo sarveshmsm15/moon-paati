@@ -29,11 +29,11 @@
 | 018 | City Electricity Network | VERIFIED | 3D power substations + interactive outage repair (`CITY_POWER_SUBSTATIONS`, `repairSubstationOutage`) |
 | 019 | Futuristic Smart Homes | VERIFIED | Rex's Adyar Smart Home appliances, climate, security & lights (`toggleSmartHomeAppliance`) |
 | 020 | Rooftop Vertical Farms | VERIFIED | 3D hydroponic rooftop bio-domes + irrigation & crop harvest (`ROOFTOP_VERTICAL_FARMS`, `irrigateAndHarvestFarm`) |
-| 021 | Futuristic Schools | IMPLEMENTED | `CitySchoolInteriorScene` + LOSH canon |
-| 022 | Emergency Response System | NOT STARTED | |
-| 023 | Evolving Construction Sites | NOT STARTED | |
-| 024 | Underground Tunnel Network | NOT STARTED | |
-| 025 | City Festivals and Street Markets | NOT STARTED | `INDIA_FESTIVALS` catalog exists |
+| 021 | Futuristic Schools | VERIFIED | City School interior + LOSH canon + STEM Robotics, Planetarium & Zero-G Track (`SCHOOL_ACTIVITIES`) |
+| 022 | Emergency Response System | VERIFIED | PBR clearcoat 3D Ambulance with alternating red/blue lightbars + dispatch missions (`dispatchEmergencyUnit`) |
+| 023 | Evolving Construction Sites | VERIFIED | 3-stage evolving 3D towers (Foundation → Steel/Crane → Solar-Glass Skyscraper) (`advanceConstructionSite`) |
+| 024 | Underground Tunnel Network | VERIFIED | 3D glowing service tunnel portals + sub-surface fast-transit (`traverseUndergroundTunnel`) |
+| 025 | City Festivals and Street Markets | VERIFIED | 3D lantern-lit Pongal, Marina & Mylapore market plazas + festival celebrations (`attendFestivalMarket`) |
 
 ## PARTS B–K (PHASES 026–260)
 - **Phases 026–050 (Moon World & Space Exploration):** `NOT STARTED` (Baseline Moon biomes, caves, rovers, observatory, and 100km Atlas already live in `/play`).

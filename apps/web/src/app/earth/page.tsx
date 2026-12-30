@@ -12,6 +12,7 @@ import { EarthTransitModal } from "@/components/earth/EarthTransitModal";
 import { EarthCityOpsModal } from "@/components/earth/EarthCityOpsModal";
 import { EarthScienceMallModal } from "@/components/earth/EarthScienceMallModal";
 import { EarthInfraHomeModal } from "@/components/earth/EarthInfraHomeModal";
+import { EarthCivicFestivalsModal } from "@/components/earth/EarthCivicFestivalsModal";
 import {
   DEFAULT_EARTH_HUD_SETTINGS,
   loadEarthHudSettings,
@@ -75,7 +76,9 @@ import {
   TOTAL_REQUIRED_COMPONENTS,
   WILDARION_HQ_ROOMS,
   advanceCityOrders,
+  advanceConstructionSite,
   assertExpeditionInvariant,
+  attendFestivalMarket,
   boardCityBus,
   buildGauthamBriefing,
   canRunAssemblyStage,
@@ -89,18 +92,21 @@ import {
   completeHospitalMission,
   completeLabExperiment,
   completeResourceExtraction,
+  completeSchoolActivity,
   completeWeatherMission,
   computeCompassBearing,
   createCityFoodOrder,
   createInitialAirportState,
   createInitialCityInfraState,
   createInitialCityScienceState,
+  createInitialCivicState,
   createInitialPortState,
   createInitialSmartBuildings,
   createInitialSyncedBus,
   depositCarriedAtHQ,
   detectQualityProfile,
   dispatchPortCargo,
+  dispatchEmergencyUnit,
   evaluateMissionEligibility,
   evaluateUnlockedAchievements,
   exitCityBus,
@@ -136,9 +142,11 @@ import {
   stepWorldClock,
   sumCounts,
   toggleSmartHomeAppliance,
+  traverseUndergroundTunnel,
   updateSmartBuilding,
   type AirportCheckInState,
   type AudioPreferences,
+  type CityCivicAndFestivalState,
   type CityInfraAndHomeState,
   type CityScienceAndLifeState,
   type PortOperationsState,
@@ -263,8 +271,10 @@ export default function EarthStoryPage() {
   const [showCityOpsModal, setShowCityOpsModal] = useState(false);
   const [showScienceModal, setShowScienceModal] = useState(false);
   const [showInfraModal, setShowInfraModal] = useState(false);
+  const [showCivicModal, setShowCivicModal] = useState(false);
   const [scienceState, setScienceState] = useState<CityScienceAndLifeState>(() => createInitialCityScienceState());
   const [infraState, setInfraState] = useState<CityInfraAndHomeState>(() => createInitialCityInfraState());
+  const [civicState, setCivicState] = useState<CityCivicAndFestivalState>(() => createInitialCivicState());
   const [airportState, setAirportState] = useState<AirportCheckInState>(() => createInitialAirportState());
   const [portState, setPortState] = useState<PortOperationsState>(() => createInitialPortState());
   const [smartBuildings, setSmartBuildings] = useState<Record<string, SmartBuildingState>>(() => createInitialSmartBuildings());
@@ -934,6 +944,7 @@ export default function EarthStoryPage() {
         aboardBus={isLocalAboardBus}
         taxiState={taxiState}
         teleportTarget={teleportTarget}
+        constructionStages={civicState.constructionStages}
         activeBeacon={!insideBuilding && activeRegionId === "tn" ? activeBeacon : null}
         cameraPrefs={cameraPrefs}
         cameraResetTick={cameraResetTick}
@@ -1094,6 +1105,7 @@ export default function EarthStoryPage() {
                   { label: "City Ops", color: "from-[#0284c7] to-[#38bdf8]", onClick: () => setShowCityOpsModal(true) },
                   { label: "Labs & Mall", color: "from-[#7c3aed] to-[#ec4899]", onClick: () => setShowScienceModal(true) },
                   { label: "Grid & Home", color: "from-[#059669] to-[#10b981]", onClick: () => setShowInfraModal(true) },
+                  { label: "Civic & Fest", color: "from-[#db2777] to-[#f43f5e]", onClick: () => setShowCivicModal(true) },
                   { label: "India Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowIndiaMap(true) },
                   { label: "500 Parts", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => { setShowExpedition(true); setExpNotice(null); } },
                   { label: "Chai & Food", color: "from-[#ca8a04] to-[#facc15]", onClick: () => { setShowFoodModal(true); setFoodNotice(null); } },
@@ -2593,6 +2605,55 @@ export default function EarthStoryPage() {
           }
         }}
         onClose={() => setShowInfraModal(false)}
+      />
+
+      {/* Phases 021–025: Futuristic Schools, Emergency Response, Construction, Tunnels & Festivals */}
+      <EarthCivicFestivalsModal
+        open={showCivicModal}
+        civicState={civicState}
+        onCompleteSchool={(id) => {
+          const res = completeSchoolActivity(civicState, id);
+          if (res.ok && res.activity) {
+            setCivicState(res.next);
+            setDiscoveryToast(`School STEM: ${res.activity.title} (+${res.activity.rewardXp} XP)`);
+            window.setTimeout(() => setDiscoveryToast(null), 3000);
+          }
+        }}
+        onDispatchEmergency={(id) => {
+          const res = dispatchEmergencyUnit(civicState, id);
+          if (res.ok && res.mission) {
+            setCivicState(res.next);
+            setDiscoveryToast(`Emergency Unit Dispatched: ${res.mission.title}`);
+            window.setTimeout(() => setDiscoveryToast(null), 3000);
+          }
+        }}
+        onAdvanceConstruction={(siteId) => {
+          const res = advanceConstructionSite(civicState, siteId);
+          if (res.ok) {
+            setCivicState(res.next);
+            setDiscoveryToast(`Construction Advanced to Stage ${res.newStage}/3!`);
+            window.setTimeout(() => setDiscoveryToast(null), 3000);
+          }
+        }}
+        onTraverseTunnel={(portalId) => {
+          const res = traverseUndergroundTunnel(civicState, portalId);
+          if (res.ok && res.destination) {
+            setCivicState(res.next);
+            setActiveRegionId("tn");
+            setTeleportTarget((t) => ({ pos: [res.destination!.pos[0], res.destination!.pos[2]], seq: (t?.seq ?? 0) + 1 }));
+            setDiscoveryToast(`Tunnel Transit → ${res.destination.name}`);
+            window.setTimeout(() => setDiscoveryToast(null), 3000);
+          }
+        }}
+        onAttendFestival={(id) => {
+          const res = attendFestivalMarket(civicState, id);
+          if (res.ok && res.festival) {
+            setCivicState(res.next);
+            setDiscoveryToast(`Festival Celebrated: ${res.festival.name}`);
+            window.setTimeout(() => setDiscoveryToast(null), 3000);
+          }
+        }}
+        onClose={() => setShowCivicModal(false)}
       />
 
       {/* Unified Moon-Parity Earth Pause Menu */}
