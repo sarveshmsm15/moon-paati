@@ -124,6 +124,7 @@ import { MoonExpansionBatch31_3D } from "./MoonExpansionBatch31_3D";
 import { MoonExpansionBatch32_3D } from "./MoonExpansionBatch32_3D";
 import { MoonExpansionBatch33_3D } from "./MoonExpansionBatch33_3D";
 import { MoonExpansionBatch34_3D } from "./MoonExpansionBatch34_3D";
+import { MoonExpansionBatch35_3D } from "./MoonExpansionBatch35_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -368,6 +369,10 @@ interface LunarSettlementSceneProps {
   oxygenDistributionActive?: boolean;
   batteryKwh?: number;
   harvestedFoodUnits?: number;
+  engineUpgradeCount?: number;
+  securityActiveCount?: number;
+  curatedExhibitCount?: number;
+  unlockedMilestoneCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -588,6 +593,10 @@ function LunarSettlementSceneInner({
   oxygenDistributionActive = true,
   batteryKwh = 120,
   harvestedFoodUnits = 4,
+  engineUpgradeCount = 0,
+  securityActiveCount = 1,
+  curatedExhibitCount = 1,
+  unlockedMilestoneCount = 1,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1355,6 +1364,13 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch34_3D
         batteryKwh={batteryKwh}
         harvestedFoodUnits={harvestedFoodUnits}
+      />
+      {/* Phases 171–175: Discovery Exhibition Museum & Security Perimeter Pylon */}
+      <MoonExpansionBatch35_3D
+        engineUpgradeCount={engineUpgradeCount}
+        securityActiveCount={securityActiveCount}
+        curatedExhibitCount={curatedExhibitCount}
+        unlockedMilestoneCount={unlockedMilestoneCount}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

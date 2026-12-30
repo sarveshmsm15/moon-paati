@@ -179,6 +179,13 @@ import {
   harvestGreenhouseCrop,
   assignRobotRole,
   analyzeResearchDataset,
+  createInitialMoonBatch35State,
+  installEngineUpgrade,
+  installNavUpgrade,
+  activateSecuritySystem,
+  runPerimeterDrill,
+  curateExhibitionDisplay,
+  unlockMuseumMilestone,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -209,6 +216,7 @@ import {
   type MoonBatch32State,
   type MoonBatch33State,
   type MoonBatch34State,
+  type MoonBatch35State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -260,6 +268,7 @@ import { MoonBaseHqModal } from "@/components/game/MoonBaseHqModal";
 import { MoonCraftingTechModal } from "@/components/game/MoonCraftingTechModal";
 import { MoonHabitatSuitModal } from "@/components/game/MoonHabitatSuitModal";
 import { MoonUtilityColonyModal } from "@/components/game/MoonUtilityColonyModal";
+import { MoonMuseumSecurityModal } from "@/components/game/MoonMuseumSecurityModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -413,6 +422,7 @@ export default function PlayPage() {
   const [showCraftingTechModal, setShowCraftingTechModal] = useState(false);
   const [showHabitatSuitModal, setShowHabitatSuitModal] = useState(false);
   const [showUtilityColonyModal, setShowUtilityColonyModal] = useState(false);
+  const [showMuseumSecurityModal, setShowMuseumSecurityModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -442,6 +452,7 @@ export default function PlayPage() {
   const [moonBatch32, setMoonBatch32] = useState<MoonBatch32State>(() => createInitialMoonBatch32State());
   const [moonBatch33, setMoonBatch33] = useState<MoonBatch33State>(() => createInitialMoonBatch33State());
   const [moonBatch34, setMoonBatch34] = useState<MoonBatch34State>(() => createInitialMoonBatch34State());
+  const [moonBatch35, setMoonBatch35] = useState<MoonBatch35State>(() => createInitialMoonBatch35State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1936,6 +1947,10 @@ export default function PlayPage() {
         oxygenDistributionActive={moonBatch33.oxygenDistributionActive}
         batteryKwh={moonBatch34.batteryKwh}
         harvestedFoodUnits={moonBatch34.harvestedFoodUnits}
+        engineUpgradeCount={moonBatch35.installedEngineIds.length}
+        securityActiveCount={moonBatch35.activeSecurityIds.length}
+        curatedExhibitCount={moonBatch35.curatedExhibitIds.length}
+        unlockedMilestoneCount={moonBatch35.unlockedMilestoneIds.length}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2165,6 +2180,7 @@ export default function PlayPage() {
                   { label: "Craft & Tech", color: "from-[#10b981] to-[#059669]", onClick: () => setShowCraftingTechModal(true) },
                   { label: "Suit & Hab", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowHabitatSuitModal(true) },
                   { label: "Solar & Bots", color: "from-[#eab308] to-[#ca8a04]", onClick: () => setShowUtilityColonyModal(true) },
+                  { label: "Museum & Sec", color: "from-[#a855f7] to-[#7e22ce]", onClick: () => setShowMuseumSecurityModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3987,6 +4003,18 @@ export default function PlayPage() {
         onAssignRobot={(id, role) => setMoonBatch34((prev) => assignRobotRole(prev, id, role))}
         onAnalyzeData={(id) => setMoonBatch34((prev) => analyzeResearchDataset(prev, id))}
         onClose={() => setShowUtilityColonyModal(false)}
+      />
+
+      <MoonMuseumSecurityModal
+        open={showMuseumSecurityModal}
+        state={moonBatch35}
+        onInstallEngine={(id) => setMoonBatch35((prev) => installEngineUpgrade(prev, id))}
+        onInstallNav={(id) => setMoonBatch35((prev) => installNavUpgrade(prev, id))}
+        onActivateSecurity={(id) => setMoonBatch35((prev) => activateSecuritySystem(prev, id))}
+        onRunDrill={() => setMoonBatch35((prev) => runPerimeterDrill(prev))}
+        onCurateExhibit={(id) => setMoonBatch35((prev) => curateExhibitionDisplay(prev, id))}
+        onUnlockMilestone={(id) => setMoonBatch35((prev) => unlockMuseumMilestone(prev, id))}
+        onClose={() => setShowMuseumSecurityModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

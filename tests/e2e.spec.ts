@@ -385,6 +385,19 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await utilModal.getByRole("button", { name: "Analyze", exact: true }).first().click();
     await expect(utilModal.getByText("Analyzed ✓").first()).toBeVisible();
     await utilModal.getByRole("button", { name: "Close Colony Utilities", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Museum & Sec", exact: true }).click();
+    const musModal = page.getByTestId("moon-museum-security-modal");
+    await expect(musModal).toBeVisible();
+    await musModal.getByRole("button", { name: "Install", exact: true }).first().click();
+    await expect(musModal.getByText("Installed ✓").first()).toBeVisible();
+    await musModal.getByRole("button", { name: "Security", exact: true }).click();
+    await musModal.getByRole("button", { name: "Run Drill", exact: true }).click();
+    await expect(musModal.getByText("Perimeter Drill: Verified ✓")).toBeVisible();
+    await musModal.getByRole("button", { name: "Museum", exact: true }).click();
+    await musModal.getByRole("button", { name: "Record", exact: true }).first().click();
+    await musModal.getByRole("button", { name: "Close Museum & Security", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

@@ -183,8 +183,13 @@
 | 168 | Food Greenhouses | VERIFIED | Bio-dome crop cycles, Starlight Rice harvest & 3D greenhouse (`harvestGreenhouseCrop`) |
 | 169 | Robotic Workers | VERIFIED | Patrolling 3D utility bot & role assignment (`assignRobotRole`) |
 | 170 | Research Data Analysis | VERIFIED | Sample telemetry database & scientific findings (`analyzeResearchDataset`) |
+| 171 | Spacecraft Engine Upgrades | VERIFIED | Thrust/efficiency engine upgrades & 3D nozzle ring (`installEngineUpgrade`) |
+| 172 | Navigation Upgrades | VERIFIED | LiDAR hazard array, star-tracker & route planner (`installNavUpgrade`) |
+| 173 | Base Security | VERIFIED | Biometric airlock, perimeter LiDAR, drill & 3D sensor pylon (`activateSecuritySystem`) |
+| 174 | Discovery Exhibition | VERIFIED | Artefact/mineral display pedestals & 3D glass rotunda (`curateExhibitionDisplay`) |
+| 175 | Player Achievement Museum | VERIFIED | Persistent milestone plaques & 3D golden obelisk (`unlockMuseumMilestone`) |
 
-## PARTS G–K (PHASES 171–260)
+## PARTS H–K (PHASES 176–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

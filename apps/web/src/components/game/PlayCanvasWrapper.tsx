@@ -134,6 +134,10 @@ interface PlayCanvasWrapperProps {
   oxygenDistributionActive?: boolean;
   batteryKwh?: number;
   harvestedFoodUnits?: number;
+  engineUpgradeCount?: number;
+  securityActiveCount?: number;
+  curatedExhibitCount?: number;
+  unlockedMilestoneCount?: number;
 }
 
 function AdaptiveQualityMonitor({
