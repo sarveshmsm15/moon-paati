@@ -29,7 +29,7 @@ function PersianCity3DInner() {
         </Suspense>
       </group>
       <Html position={[0, 19, 0]} center zIndexRange={[10, 0]}>
-        <div className="px-3.5 py-1 bg-[#2B1908]/92 border-2 border-[#F59E0B] rounded-full text-xs font-display font-bold uppercase text-[#FCD34D] whitespace-nowrap shadow-xl pointer-events-none">
+        <div className="px-3.5 py-1 bg-[#2B1908]/90 border-2 border-[#F59E0B] rounded-full text-xs font-display font-bold uppercase text-[#FCD34D] whitespace-nowrap shadow-xl pointer-events-none">
           PERSIAN OASIS CITY • SE
         </div>
       </Html>
@@ -59,7 +59,7 @@ function DocksideCity3DInner() {
         </Suspense>
       </group>
       <Html position={[0, 21, 0]} center zIndexRange={[10, 0]}>
-        <div className="px-3.5 py-1 bg-[#082F49]/92 border-2 border-[#38BDF8] rounded-full text-xs font-display font-bold uppercase text-[#7DD3FC] whitespace-nowrap shadow-xl pointer-events-none">
+        <div className="px-3.5 py-1 bg-[#082F49]/90 border-2 border-[#38BDF8] rounded-full text-xs font-display font-bold uppercase text-[#7DD3FC] whitespace-nowrap shadow-xl pointer-events-none">
           DOCKSIDE HARBOR • NW
         </div>
       </Html>
@@ -89,7 +89,7 @@ function CyberCity3DInner() {
         </Suspense>
       </group>
       <Html position={[0, 28, 0]} center zIndexRange={[10, 0]}>
-        <div className="px-3.5 py-1 bg-[#1E1033]/92 border-2 border-[#E879F9] rounded-full text-xs font-display font-bold uppercase text-[#F5D0FE] whitespace-nowrap shadow-xl pointer-events-none">
+        <div className="px-3.5 py-1 bg-[#1E1033]/90 border-2 border-[#E879F9] rounded-full text-xs font-display font-bold uppercase text-[#F5D0FE] whitespace-nowrap shadow-xl pointer-events-none">
           CYBER CITY 2099 • FAR SW
         </div>
       </Html>
@@ -119,7 +119,7 @@ function JapaneseTemple3DInner() {
         </Suspense>
       </group>
       <Html position={[0, 22, 0]} center zIndexRange={[10, 0]}>
-        <div className="px-3.5 py-1 bg-[#2A0B0B]/92 border-2 border-[#F87171] rounded-full text-xs font-display font-bold uppercase text-[#FECACA] whitespace-nowrap shadow-xl pointer-events-none">
+        <div className="px-3.5 py-1 bg-[#2A0B0B]/90 border-2 border-[#F87171] rounded-full text-xs font-display font-bold uppercase text-[#FECACA] whitespace-nowrap shadow-xl pointer-events-none">
           JAPANESE TEMPLE • FAR NE
         </div>
       </Html>
@@ -160,7 +160,7 @@ function DeliveryBay3DInner() {
           </Suspense>
         </group>
         <Html position={[0, 3.85, 0]} center zIndexRange={[10, 0]}>
-          <div className="px-2.5 py-0.5 bg-[#291706]/92 border border-[#F59E0B] rounded-full text-[9px] font-display font-bold uppercase text-[#FCD34D] whitespace-nowrap pointer-events-none">
+          <div className="px-2.5 py-0.5 bg-[#291706]/90 border border-[#F59E0B] rounded-full text-[9px] font-display font-bold uppercase text-[#FCD34D] whitespace-nowrap pointer-events-none">
             PAATI EXPRESS • DELIVERY BAY
           </div>
         </Html>

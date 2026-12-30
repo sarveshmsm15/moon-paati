@@ -146,7 +146,7 @@ export function Header() {
 
         {/* Mobile Glass Dropdown */}
         {menuOpen && (
-          <div className="lg:hidden mt-3 max-w-[1440px] mx-auto rounded-3xl bg-[#080e1d]/92 backdrop-blur-2xl border border-white/15 p-5 shadow-2xl">
+          <div className="lg:hidden mt-3 max-w-[1440px] mx-auto rounded-3xl bg-[#080e1d]/90 backdrop-blur-2xl border border-white/15 p-5 shadow-2xl">
             <ul className="flex flex-col divide-y divide-white/10">
               {NAV_LINKS.map((item) => (
                 <li key={item.href}>

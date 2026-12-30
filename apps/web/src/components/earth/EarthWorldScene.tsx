@@ -23,6 +23,10 @@ import {
   ChennaiAdyarStreetDetails,
   RegionalRoadsideDetails,
 } from "@/components/earth/ChennaiStreetDetails";
+import {
+  DelhiIndiaGateMonument,
+  RegionalMountainRanges,
+} from "@/components/earth/RegionalLandmarksAndPeaks";
 import { PHASE13Z_AUDIO } from "@/components/graphics/phase13zAudio";
 import ProceduralRegionalProps from "@/components/earth/ProceduralRegionalProps";
 import { getAssetPath } from "@/lib/assetPath";
@@ -2133,7 +2137,7 @@ function EarthCityWorld({
           <group position={[-28, 0, 40]}><Suspense fallback={null}><GlbModel file="ec2_coffee_shop.glb" scale={1} /></Suspense></group>
           <group position={[-22, 0, 44]}><Suspense fallback={null}><GlbModel file="ec4_cafe_table.glb" scale={1} /></Suspense></group>
           <group position={[28, 0, 42]}><Suspense fallback={null}><GlbModel file="ec3_apartments.glb" scale={1} /></Suspense></group>
-          <group position={[18, 0, 96]}><Suspense fallback={null}><GlbModel file="ec4_tesla.glb" scale={1} /></Suspense></group>
+          <group position={[17.35, 0, 95]} rotation={[0, Math.PI / 2, 0]}><Suspense fallback={null}><GlbModel file="ec4_tesla.glb" scale={1} groundToZero /></Suspense></group>
           <group position={[-12, 0, -20]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="optimized/in_bus_stop.glb" scale={1} /></Suspense></group>
           <Phase13YAssetCluster environment="earth" zoneId="chennai_adyar" maxItems={12} />
         </group>
@@ -2145,7 +2149,7 @@ function EarthCityWorld({
           <group position={[-118, 0, -34]}><Suspense fallback={null}><GlbModel file="ec5_school.glb" scale={1} /></Suspense></group>
           <mesh position={[-124, 0.9, -44]}><boxGeometry args={[12, 1.8, 0.45]} /><meshStandardMaterial color="#fef3c7" roughness={0.9} /></mesh>
           <group position={[-86, 0, -36]}><Suspense fallback={null}><GlbModel file="ec3_playground.glb" scale={1} /></Suspense></group>
-          <group position={[-68, 0, -32]}><Suspense fallback={null}><GlbModel file="optimized/in_banyan_tree.glb" scale={1} /></Suspense></group>
+          <group position={[-68, 0, -32]}><Suspense fallback={null}><GlbModel file="optimized/in_banyan_tree_lod.glb" scale={1} /></Suspense></group>
           <group position={[-90, 0, -50]}><Suspense fallback={null}><GlbModel file="optimized/in_bus_stop.glb" scale={1} /></Suspense></group>
           <group position={[-104, 0, -82]}><Suspense fallback={null}><GlbModel file="ec2_treadmill.glb" scale={1} /></Suspense></group>
           <WalkingGlbNpc file="ec4_jane_walk.glb" startPos={[-104, 0, -48]} patrolRadius={5} speed={0.95} />
@@ -2166,7 +2170,7 @@ function EarthCityWorld({
           </group>
           <group position={[-28, 0, -122]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="in_temple.glb" scale={1} /></Suspense></group>
           <group position={[28, 0, -135]} rotation={[0, -1.57, 0]}><Suspense fallback={null}><GlbModel file="in_house_old.glb" scale={1} /></Suspense></group>
-          <group position={[26, 0, -102]}><Suspense fallback={null}><GlbModel file="optimized/in_banyan_tree.glb" scale={1} /></Suspense></group>
+          <group position={[26, 0, -102]}><Suspense fallback={null}><GlbModel file="optimized/in_banyan_tree_lod.glb" scale={1} /></Suspense></group>
           {[[-16, -112], [16, -112], [-16, -128], [16, -128]].map(([x, z], i) => (
             <group key={`fb_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec3_flower_bed.glb" scale={1} /></Suspense></group>
           ))}
@@ -2184,7 +2188,7 @@ function EarthCityWorld({
           {/* DISTRICT 4: EAST COMMERCIAL MARKET & T. NAGAR BAZAAR (X=+130, Z=-60) */}
           <group position={[156, 0, -32]}><Suspense fallback={null}><GlbModel file="ec4_shopping_center.glb" scale={1} /></Suspense></group>
           <group position={[156, 0, -88]}><Suspense fallback={null}><GlbModel file="ec3_fast_food.glb" scale={1} /></Suspense></group>
-          <group position={[114, 0, -52]}><Suspense fallback={null}><GlbModel file="in_food_cart.glb" scale={1} /></Suspense></group>
+          <group position={[114, 0, -52]}><Suspense fallback={null}><GlbModel file="optimized/in_food_cart.glb" scale={1} /></Suspense></group>
           <group position={[104, 0, -40]}><Suspense fallback={null}><GlbModel file="ec2_food_cart.glb" scale={1} /></Suspense></group>
           <group position={[104, 0, -80]}><Suspense fallback={null}><GlbModel file="ec3_ice_cream.glb" scale={1} /></Suspense></group>
           <group position={[164, 0, 24]}><Suspense fallback={null}><GlbModel file="ec4_gas_station.glb" scale={1} /></Suspense></group>
@@ -2209,7 +2213,7 @@ function EarthCityWorld({
         <group>
           {/* DISTRICT 6: CHENNAI CENTRAL RAILWAY STATION & METRO PARK (X=+130, Z=-180) */}
           <group position={[156, 0, -182]} rotation={[0, -1.57, 0]}><Suspense fallback={null}><GlbModel file="optimized/in_railway_station.glb" scale={1} /></Suspense></group>
-          <group position={[172, 0, -182]} rotation={[0, 0, 0]}><Suspense fallback={null}><GlbModel file="in_train.glb" scale={1} /></Suspense></group>
+          <group position={[172, 0, -182]} rotation={[0, 0, 0]}><Suspense fallback={null}><GlbModel file="optimized/in_train.glb" scale={1} /></Suspense></group>
           <group position={[154, 0, -142]}><Suspense fallback={null}><GlbModel file="ec5_ferris_wheel.glb" scale={1} /></Suspense></group>
           <group position={[154, 0, -222]}><Suspense fallback={null}><GlbModel file="ec5_waterfall.glb" scale={1} /></Suspense></group>
           <group position={[104, 0.04, -162]}><Suspense fallback={null}><GlbModel file="ec5_tram.glb" scale={1} /></Suspense></group>
@@ -2301,7 +2305,7 @@ function EarthCityWorld({
         length={560}
         presetId={lightingPreset13z.id}
       />
-      <group position={[210, 0, -85]}><Suspense fallback={null}><GlbModel file="in_food_cart.glb" scale={1} /></Suspense></group>
+      <group position={[210, 0, -85]}><Suspense fallback={null}><GlbModel file="optimized/in_food_cart.glb" scale={1} /></Suspense></group>
       {[[-10, -40], [-60, -90], [-120, -140]].map(([, z], i) => (
         <group key={`mpalm_${i}`} position={[208, 0, z]}><Suspense fallback={null}><GlbModel file="in_palm_tree.glb" scale={1} /></Suspense></group>
       ))}
@@ -2636,11 +2640,11 @@ function RegionalIndiaScene({
         <Phase13ZWaterSurface archetype="river_plains" position={[-115, 0.04, 0]} width={44} length={360} presetId={regionSkyPreset} />
       )}
       {isHimalaya && (
-        <>
-          <mesh position={[-85, 18, -90]}><coneGeometry args={[36, 40, 6]} /><meshStandardMaterial color={accentColor} roughness={0.9} /></mesh>
-          <mesh position={[92, 16, -95]}><coneGeometry args={[32, 34, 6]} /><meshStandardMaterial color={accentColor} roughness={0.9} /></mesh>
-          <mesh position={[0, 22, -135]}><coneGeometry args={[44, 48, 7]} /><meshStandardMaterial color="#cbd5e1" roughness={0.85} /></mesh>
-        </>
+        <RegionalMountainRanges
+          regionId={regionId}
+          archetype={archetype}
+          accentColor={accentColor}
+        />
       )}
       {isDesert && (
         <>
@@ -2728,8 +2732,12 @@ function RegionalIndiaScene({
       <group position={[-34, 0, -24]}><Suspense fallback={null}><GlbModel file={worldCfg?.secondaryBuildingFile ?? "ec4_villa.glb"} scale={1} /></Suspense></group>
       <group position={[36, 0, -28]}><Suspense fallback={null}><GlbModel file={worldCfg?.tertiaryBuildingFile ?? "ec4_shopping_center.glb"} scale={1} /></Suspense></group>
       <group position={[28, 0, 24]}><Suspense fallback={null}><GlbModel file={worldCfg?.accentPropFile ?? "ec2_coffee_shop.glb"} scale={1} /></Suspense></group>
-      <group position={[-32, 0, 26]}><Suspense fallback={null}><GlbModel file={worldCfg?.landmarkFile ?? "ec5_clock_tower.glb"} scale={1} /></Suspense></group>
-      <group position={[0, 0, -68]}><Suspense fallback={null}><GlbModel file={worldCfg?.landmarkFile ?? "ec_fountain.glb"} scale={1} /></Suspense></group>
+      <group position={[-32, 0, 26]}><Suspense fallback={null}><GlbModel file={regionId === "dl" ? "ec5_museum.glb" : (worldCfg?.landmarkFile ?? "ec5_clock_tower.glb")} scale={1} /></Suspense></group>
+      {regionId === "dl" ? (
+        <DelhiIndiaGateMonument position={[0, 0, -68]} />
+      ) : (
+        <group position={[0, 0, -68]}><Suspense fallback={null}><GlbModel file={worldCfg?.landmarkFile ?? "ec_fountain.glb"} scale={1} /></Suspense></group>
+      )}
       <MovingTrafficCar id="reg_taxi" file="ec3_taxi.glb" axis="z" laneCoord={-4.0} startPos={-60} dir={1} minBound={-120} maxBound={120} maxSpeed={10} intersections={[]} />
       <MovingTrafficCar id="reg_bus" file="ec2_city_bus.glb" axis="x" laneCoord={3.8} startPos={40} dir={-1} minBound={-120} maxBound={120} maxSpeed={9} intersections={[]} />
       {[[-14, -14], [14, -14], [-14, 14], [14, 14], [-48, -44], [48, -44], [-58, 12], [58, -12]].map(([x, z], i) => (

@@ -1384,17 +1384,36 @@ export default function EarthStoryPage() {
         </div>
       )}
 
-      {/* Compact Touch D-Pad + Jump for Mobile */}
-      <div className="fixed bottom-3 left-3 z-20 flex sm:hidden items-center gap-2 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]">
-        <button type="button" onPointerDown={() => setTouchMove({ x: -1, z: 0 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} className="w-10 h-10 rounded-full bg-black/60 text-white font-bold">◀</button>
+      {/* Compact Touch D-Pad + Dedicated Jump Thumb Control for Mobile */}
+      <div
+        className="fixed left-3 z-20 flex sm:hidden items-center gap-1.5"
+        style={{ bottom: "calc(env(safe-area-inset-bottom) + 0.75rem)", paddingLeft: "env(safe-area-inset-left)" }}
+      >
+        <button type="button" aria-label="Move Left" onPointerDown={() => setTouchMove({ x: -1, z: 0 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} onPointerCancel={() => setTouchMove({ x: 0, z: 0 })} onPointerLeave={() => setTouchMove({ x: 0, z: 0 })} className="w-11 h-11 rounded-full bg-black/75 border border-white/25 text-white font-bold shadow-lg active:scale-95">◀</button>
         <div className="flex flex-col gap-1.5">
-          <button type="button" onPointerDown={() => setTouchMove({ x: 0, z: -1 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} className="w-10 h-10 rounded-full bg-black/60 text-white font-bold">▲</button>
-          <button type="button" onPointerDown={() => setTouchMove({ x: 0, z: 1 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} className="w-10 h-10 rounded-full bg-black/60 text-white font-bold">▼</button>
+          <button type="button" aria-label="Move Forward" onPointerDown={() => setTouchMove({ x: 0, z: -1 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} onPointerCancel={() => setTouchMove({ x: 0, z: 0 })} onPointerLeave={() => setTouchMove({ x: 0, z: 0 })} className="w-11 h-11 rounded-full bg-black/75 border border-white/25 text-white font-bold shadow-lg active:scale-95">▲</button>
+          <button type="button" aria-label="Move Back" onPointerDown={() => setTouchMove({ x: 0, z: 1 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} onPointerCancel={() => setTouchMove({ x: 0, z: 0 })} onPointerLeave={() => setTouchMove({ x: 0, z: 0 })} className="w-11 h-11 rounded-full bg-black/75 border border-white/25 text-white font-bold shadow-lg active:scale-95">▼</button>
         </div>
-        <button type="button" onPointerDown={() => setTouchMove({ x: 1, z: 0 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} className="w-10 h-10 rounded-full bg-black/60 text-white font-bold">▶</button>
+        <button type="button" aria-label="Move Right" onPointerDown={() => setTouchMove({ x: 1, z: 0 })} onPointerUp={() => setTouchMove({ x: 0, z: 0 })} onPointerCancel={() => setTouchMove({ x: 0, z: 0 })} onPointerLeave={() => setTouchMove({ x: 0, z: 0 })} className="w-11 h-11 rounded-full bg-black/75 border border-white/25 text-white font-bold shadow-lg active:scale-95">▶</button>
       </div>
-      {/* Action Controls Bar (Crawl, Ride Auto-Rickshaw, Climb Shop & Enter Building) */}
-      <div className="fixed bottom-4 right-4 z-20 flex flex-wrap items-center justify-end gap-2 pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)]">
+      <button
+        type="button"
+        aria-label="Jump"
+        onPointerDown={() => setTouchJump(true)}
+        onPointerUp={() => setTouchJump(false)}
+        onPointerCancel={() => setTouchJump(false)}
+        onPointerLeave={() => setTouchJump(false)}
+        className="sm:hidden fixed right-3 z-20 w-14 h-14 rounded-full bg-sky-500/90 border border-sky-200/60 text-white text-[10px] font-extrabold uppercase shadow-xl active:scale-95"
+        style={{ bottom: "calc(env(safe-area-inset-bottom) + 1.15rem)", marginRight: "env(safe-area-inset-right)" }}
+      >
+        Jump
+      </button>
+
+      {/* Action Controls Strip: lifted cleanly above thumb controls on mobile (< sm), bottom-right on desktop */}
+      <div
+        className="fixed z-20 left-3 right-3 sm:left-auto sm:right-4 bottom-[calc(env(safe-area-inset-bottom)+7.2rem)] sm:bottom-4 flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible items-center justify-start sm:justify-end gap-2 pb-1 sm:pb-0 [scrollbar-width:none]"
+        style={{ paddingRight: "env(safe-area-inset-right)" }}
+      >
         {nearBuilding && !insideBuilding && (
           <>
             <button
@@ -1403,14 +1422,14 @@ export default function EarthStoryPage() {
                 setSavedOutdoorPos([pos.x, pos.z]);
                 setInsideBuilding(nearBuilding);
               }}
-              className="px-3.5 py-2 rounded-full bg-amber-400 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer"
+              className="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full bg-amber-400 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer"
             >
               Enter {nearBuilding.name}
             </button>
             <button
               type="button"
               onClick={() => setClimbTrigger((c) => c + 1)}
-              className="px-3.5 py-2 rounded-full bg-emerald-500 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer"
+              className="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full bg-emerald-500 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer"
             >
               Climb Roof (E)
             </button>
@@ -1419,7 +1438,7 @@ export default function EarthStoryPage() {
         <button
           type="button"
           onClick={() => setDebugColliders((d) => !d)}
-          className={`px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${debugColliders ? "bg-cyan-400 text-black border-cyan-300" : "bg-black/70 text-white border-white/25"
+          className={`shrink-0 whitespace-nowrap px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${debugColliders ? "bg-cyan-400 text-black border-cyan-300" : "bg-black/80 text-white border-white/25"
             }`}
         >
           Colliders (B)
@@ -1427,7 +1446,7 @@ export default function EarthStoryPage() {
         <button
           type="button"
           onClick={() => setCrawlActive((c) => !c)}
-          className={`px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${crawlActive ? "bg-amber-400 text-black border-amber-300" : "bg-black/70 text-white border-white/25"
+          className={`shrink-0 whitespace-nowrap px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${crawlActive ? "bg-amber-400 text-black border-amber-300" : "bg-black/80 text-white border-white/25"
             }`}
         >
           {crawlActive ? "Crawling (C)" : "Crawl (C)"}
@@ -1435,18 +1454,10 @@ export default function EarthStoryPage() {
         <button
           type="button"
           onClick={() => setRideActive((r) => !r)}
-          className={`px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${rideActive ? "bg-emerald-400 text-black border-emerald-300" : "bg-black/70 text-white border-white/25"
+          className={`shrink-0 whitespace-nowrap px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${rideActive ? "bg-emerald-400 text-black border-emerald-300" : "bg-black/80 text-white border-white/25"
             }`}
         >
           {rideActive ? "Riding Auto (V)" : "Ride Auto (V)"}
-        </button>
-        <button
-          type="button"
-          onPointerDown={() => setTouchJump(true)}
-          onPointerUp={() => setTouchJump(false)}
-          className="sm:hidden px-4 py-2 rounded-full bg-sky-500 text-white text-[10px] font-extrabold uppercase shadow-xl"
-        >
-          Jump
         </button>
       </div>
 
@@ -2052,7 +2063,7 @@ export default function EarthStoryPage() {
 
       {/* Phase 13N: 36-Region Indian Expedition, 500-Component Manifest, Dr. Mitu HQ & 3D Assembly Hangar */}
       {showExpedition && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/78 backdrop-blur-sm p-3">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-3">
           <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl border border-amber-400/45 bg-[#070e1d] p-4 sm:p-5 text-white shadow-2xl space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div>

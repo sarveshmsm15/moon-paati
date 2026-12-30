@@ -106,7 +106,7 @@ function LunarSportsComplex3DInner() {
       </mesh>
 
       <Html position={[0, 10.5, 0]} center zIndexRange={[10, 0]}>
-        <div className="px-3.5 py-1 bg-[#431407]/92 border-2 border-[#FB923C] rounded-full text-xs font-display font-bold uppercase text-[#FED7AA] whitespace-nowrap shadow-xl pointer-events-none">
+        <div className="px-3.5 py-1 bg-[#431407]/90 border-2 border-[#FB923C] rounded-full text-xs font-display font-bold uppercase text-[#FED7AA] whitespace-nowrap shadow-xl pointer-events-none">
           LUNAR SPORTS COMPLEX • E
         </div>
       </Html>
@@ -194,7 +194,7 @@ function LunarWaterPark3DInner() {
       ))}
 
       <Html position={[0, 16, 0]} center zIndexRange={[10, 0]}>
-        <div className="px-3.5 py-1 bg-[#083344]/92 border-2 border-[#22D3EE] rounded-full text-xs font-display font-bold uppercase text-[#A5F3FC] whitespace-nowrap shadow-xl pointer-events-none">
+        <div className="px-3.5 py-1 bg-[#083344]/90 border-2 border-[#22D3EE] rounded-full text-xs font-display font-bold uppercase text-[#A5F3FC] whitespace-nowrap shadow-xl pointer-events-none">
           LUNAR WATER PARK • WEST
         </div>
       </Html>
@@ -270,7 +270,7 @@ function MusicStudio3DInner() {
       </group>
 
       <Html position={[0, 10.5, 0]} center zIndexRange={[10, 0]}>
-        <div className="px-3.5 py-1 bg-[#2E1065]/94 border-2 border-[#C084FC] rounded-full text-xs font-display font-bold uppercase text-[#F3E8FF] whitespace-nowrap shadow-xl pointer-events-none">
+        <div className="px-3.5 py-1 bg-[#2E1065]/95 border-2 border-[#C084FC] rounded-full text-xs font-display font-bold uppercase text-[#F3E8FF] whitespace-nowrap shadow-xl pointer-events-none">
           MUSIC &amp; CREATIVE STUDIO • S
         </div>
       </Html>

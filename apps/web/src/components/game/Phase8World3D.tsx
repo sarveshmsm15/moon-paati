@@ -253,7 +253,7 @@ function LunarAmusementPark3DInner() {
       </group>
 
       <Html position={[0, 27, 0]} center zIndexRange={[10, 0]}>
-        <div className="px-4 py-1 bg-[#2E1065]/94 border-2 border-[#E879F9] rounded-full text-xs font-display font-bold uppercase text-[#F5D0FE] whitespace-nowrap shadow-xl pointer-events-none">
+        <div className="px-4 py-1 bg-[#2E1065]/95 border-2 border-[#E879F9] rounded-full text-xs font-display font-bold uppercase text-[#F5D0FE] whitespace-nowrap shadow-xl pointer-events-none">
           LUNAR AMUSEMENT PARK • 10 RIDES
         </div>
       </Html>
@@ -321,7 +321,7 @@ function MoonPetWorld3DInner() {
         </Suspense>
       </group>
       <Html position={[0, 15.5, 0]} center zIndexRange={[10, 0]}>
-        <div className="px-3.5 py-1 bg-[#4A044E]/92 border-2 border-[#F472B6] rounded-full text-xs font-display font-bold uppercase text-[#FBCFE8] whitespace-nowrap shadow-xl pointer-events-none">
+        <div className="px-3.5 py-1 bg-[#4A044E]/90 border-2 border-[#F472B6] rounded-full text-xs font-display font-bold uppercase text-[#FBCFE8] whitespace-nowrap shadow-xl pointer-events-none">
           MOON PET WORLD • SANCTUARY
         </div>
       </Html>
@@ -462,7 +462,7 @@ function PlayerHomePlot3DInner({
       </group>
 
       <Html position={[0, 10.5, 0]} center zIndexRange={[10, 0]}>
-        <div className="px-3.5 py-1 bg-[#0F172A]/94 border-2 border-[#7DD3FC] rounded-full text-xs font-display font-bold uppercase text-[#E0F2FE] whitespace-nowrap shadow-xl pointer-events-none">
+        <div className="px-3.5 py-1 bg-[#0F172A]/95 border-2 border-[#7DD3FC] rounded-full text-xs font-display font-bold uppercase text-[#E0F2FE] whitespace-nowrap shadow-xl pointer-events-none">
           YOUR MOON HOME • {furniture.length} ITEMS
         </div>
       </Html>
@@ -513,7 +513,7 @@ function ActivePetFollower3DInner({
       </Suspense>
       <Html position={[0, 1.25, 0]} center zIndexRange={[10, 0]}>
         <div
-          className="px-1.5 py-0.5 bg-[#070B14]/88 border rounded-full text-[8px] font-display font-bold whitespace-nowrap pointer-events-none"
+          className="px-1.5 py-0.5 bg-[#070B14]/90 border rounded-full text-[8px] font-display font-bold whitespace-nowrap pointer-events-none"
           style={{ borderColor: spec.color, color: spec.color }}
         >
           {spec.emoji} {pet.name}
@@ -572,7 +572,7 @@ function ExpeditionCaves3DInner({
               </group>
             )}
             <Html position={[0, 7.2, 0]} center zIndexRange={[10, 0]}>
-              <div className="px-2.5 py-0.5 bg-[#0F172A]/92 border border-[#FACC15] rounded-full text-[9px] font-display font-bold uppercase text-[#FDE68A] whitespace-nowrap pointer-events-none">
+              <div className="px-2.5 py-0.5 bg-[#0F172A]/90 border border-[#FACC15] rounded-full text-[9px] font-display font-bold uppercase text-[#FDE68A] whitespace-nowrap pointer-events-none">
                 {site.emoji} {site.name} {opened ? "✓" : "• CHEST"}
               </div>
             </Html>

@@ -45,6 +45,22 @@ jobs:
           mv apps/web/src/app/api /tmp/moon-paati-api-backup
           npm run build --workspace=apps/web
           mv /tmp/moon-paati-api-backup apps/web/src/app/api
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const outDir = path.resolve("apps/web/out");
+            let mirrored = 0;
+            for (const ent of fs.readdirSync(outDir, { withFileTypes: true })) {
+              if (!ent.isFile() || !ent.name.endsWith(".html")) continue;
+              if (["index.html", "404.html", "_not-found.html"].includes(ent.name)) continue;
+              const slug = ent.name.slice(0, -5);
+              const dir = path.join(outDir, slug);
+              fs.mkdirSync(dir, { recursive: true });
+              fs.copyFileSync(path.join(outDir, ent.name), path.join(dir, "index.html"));
+              mirrored++;
+            }
+            console.log("Trailing-slash route mirrors created:", mirrored);
+          '
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

@@ -1367,7 +1367,7 @@ export default function PlayPage() {
                         className={`text-left p-4 rounded-2xl border transition-all flex items-center gap-3 cursor-pointer sm:col-span-2 ${
                           heroChoice === "rex"
                             ? "border-[#38bdf8] bg-gradient-to-br from-[#38bdf8]/25 to-[#762aff]/25 shadow-[0_0_24px_rgba(56,189,248,0.28)]"
-                            : "border-white/12 bg-white/5 hover:border-white/30"
+                            : "border-white/10 bg-white/5 hover:border-white/30"
                         }`}
                       >
                         <img
@@ -1396,7 +1396,7 @@ export default function PlayPage() {
                         className={`text-left p-4 rounded-2xl border transition-all flex items-center gap-3 cursor-pointer ${
                           heroChoice === "arjun"
                             ? "border-[#479ff8] bg-gradient-to-br from-[#3b82f6]/25 to-[#762aff]/20 shadow-[0_0_24px_rgba(71,159,248,0.22)]"
-                            : "border-white/12 bg-white/5 hover:border-white/30"
+                            : "border-white/10 bg-white/5 hover:border-white/30"
                         }`}
                       >
                         <img
@@ -1425,7 +1425,7 @@ export default function PlayPage() {
                         className={`text-left p-4 rounded-2xl border transition-all flex items-center gap-3 cursor-pointer ${
                           heroChoice === "ananya"
                             ? "border-[#dcb44b] bg-gradient-to-br from-[#dcb44b]/20 to-[#762aff]/20 shadow-[0_0_24px_rgba(220,180,75,0.2)]"
-                            : "border-white/12 bg-white/5 hover:border-white/30"
+                            : "border-white/10 bg-white/5 hover:border-white/30"
                         }`}
                       >
                         <img
@@ -1488,7 +1488,7 @@ export default function PlayPage() {
                     ].map((z) => (
                       <div
                         key={z.name}
-                        className="rounded-xl border border-white/12 bg-white/5 px-3 py-2.5"
+                        className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5"
                       >
                         <p
                           className="text-[10px] font-bold uppercase truncate"
@@ -1608,7 +1608,7 @@ export default function PlayPage() {
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
       {activeVehicle !== "none" && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-4 py-2 rounded-full bg-[#070B14]/92 border-2 border-[#38BDF8] shadow-2xl backdrop-blur-md">
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-30 flex items-center gap-3 px-4 py-2 rounded-full bg-[#070B14]/90 border-2 border-[#38BDF8] shadow-2xl backdrop-blur-md">
           <span className="font-display text-xs font-bold uppercase tracking-wider text-[#38BDF8]">
             {activeVehicle === "bike"
               ? "HOVER BIKE • 70 KM/H"
@@ -1630,7 +1630,7 @@ export default function PlayPage() {
 
       {/* MOBILE-ONLY PORTRAIT -> LANDSCAPE ROTATION PROMPT */}
       {isMobilePortrait && (
-        <div className="fixed inset-0 z-[80] bg-[#050811]/98 flex flex-col items-center justify-center p-6 text-center gap-5">
+        <div className="fixed inset-0 z-[80] bg-[#050811]/95 flex flex-col items-center justify-center p-6 text-center gap-5">
           <div className="w-16 h-10 rounded-lg border-4 border-[#FFD400] animate-bounce flex items-center justify-center">
             <span className="text-[10px] font-display font-bold text-[#FFD400]">PLAY</span>
           </div>
@@ -1677,7 +1677,7 @@ export default function PlayPage() {
 
       {/* COMPACT SEQUENTIAL CHALLENGE TRACKER (manual travel only — does not overlap mobile joystick!) */}
       {activeChallenge100 && (
-        <div className="pointer-events-auto fixed top-[172px] left-2 sm:top-auto sm:bottom-3 sm:left-3 z-20 max-w-[168px] sm:max-w-[230px] rounded-xl bg-[#060B16]/88 border border-[#FACC15]/45 px-2 py-1.5 sm:px-2.5 sm:py-2 backdrop-blur-md shadow-lg">
+        <div className="pointer-events-auto fixed top-[172px] left-2 sm:top-auto sm:bottom-3 sm:left-3 z-20 max-w-[168px] sm:max-w-[230px] rounded-xl bg-[#060B16]/90 border border-[#FACC15]/45 px-2 py-1.5 sm:px-2.5 sm:py-2 backdrop-blur-md shadow-lg">
           <div className="flex items-center justify-between gap-1.5">
             <span className="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider text-[#FACC15] truncate">
               CH {activeChallenge100.number}/{LUNAR_100_CHALLENGES.length} • {activeChallenge100.type}
@@ -1801,7 +1801,7 @@ export default function PlayPage() {
             </button>
 
             {showHudMenu && (
-              <div className="absolute right-0 top-full mt-2 w-60 sm:w-72 rounded-2xl bg-[#070b18]/96 border border-white/20 backdrop-blur-xl shadow-2xl p-2.5 grid grid-cols-2 gap-1.5 z-50">
+              <div className="absolute right-0 top-full mt-2 w-60 sm:w-72 rounded-2xl bg-[#070b18]/95 border border-white/20 backdrop-blur-xl shadow-2xl p-2.5 grid grid-cols-2 gap-1.5 z-50">
                 {[
                   { label: "Craft", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => setShowCraftModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
@@ -1861,7 +1861,7 @@ export default function PlayPage() {
 
         {/* Mission Tracker (auto-hidden on small screens while Shop Panel is open to prevent overlap) */}
         <div
-          className={`pointer-events-auto bg-[#070B14]/88 border border-[#38BDF8]/40 rounded-lg p-2 lg:p-3 w-44 lg:w-64 backdrop-blur-md shadow-xl ${
+          className={`pointer-events-auto bg-[#070B14]/90 border border-[#38BDF8]/40 rounded-lg p-2 lg:p-3 w-44 lg:w-64 backdrop-blur-md shadow-xl ${
             LUNAR_SHOPS.some(
               (s) => Math.hypot(playerPos.x - s.position[0], playerPos.z - s.position[2]) < 8.5
             )
@@ -1920,7 +1920,7 @@ export default function PlayPage() {
         {/* Luxury Smooth Camera Zoom Control (Mobile, Tablet & Desktop) */}
         <div
           data-testid="camera-zoom-controls"
-          className={`pointer-events-auto shrink-0 flex items-center gap-1 rounded-full bg-[#070B14]/86 border border-[#BDD6E6]/30 px-1.5 py-1 backdrop-blur-md shadow-xl ${
+          className={`pointer-events-auto shrink-0 flex items-center gap-1 rounded-full bg-[#070B14]/85 border border-[#BDD6E6]/30 px-1.5 py-1 backdrop-blur-md shadow-xl ${
             LUNAR_SHOPS.some(
               (s) => Math.hypot(playerPos.x - s.position[0], playerPos.z - s.position[2]) < 8.5
             )
@@ -1970,7 +1970,7 @@ export default function PlayPage() {
               onPointerDown={(e) => e.stopPropagation()}
               onTouchStart={(e) => e.stopPropagation()}
               onTouchMove={(e) => e.stopPropagation()}
-              className="pointer-events-auto flex-1 min-h-0 flex flex-col w-56 sm:w-64 lg:w-72 max-h-[60vh] overflow-hidden bg-[#070B14]/94 border-2 rounded-xl backdrop-blur-md shadow-2xl"
+              className="pointer-events-auto flex-1 min-h-0 flex flex-col w-56 sm:w-64 lg:w-72 max-h-[60vh] overflow-hidden bg-[#070B14]/95 border-2 rounded-xl backdrop-blur-md shadow-2xl"
               style={{ borderColor: nearShop.accent }}
             >
               <div className="shrink-0 flex items-center justify-between border-b border-white/15 px-2.5 py-2">
@@ -2320,7 +2320,7 @@ export default function PlayPage() {
           type="button"
           data-testid="unified-pantry-toggle"
           onClick={() => setPantryOpen((o) => !o)}
-          className="flex items-center gap-1.5 sm:gap-2.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 bg-[#070B14]/92 hover:bg-[#111726] border border-[#FFD400]/80 rounded-full backdrop-blur-md shadow-xl transition-all active:scale-95"
+          className="flex items-center gap-1.5 sm:gap-2.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 bg-[#070B14]/90 hover:bg-[#111726] border border-[#FFD400]/80 rounded-full backdrop-blur-md shadow-xl transition-all active:scale-95"
         >
           <span className="text-[11px] sm:text-sm tracking-tight">🌾🌿🧅</span>
           <div className="text-left leading-tight">
@@ -2527,7 +2527,7 @@ export default function PlayPage() {
       {/* LIVE LUNAR EVENT BANNER */}
       {activeEvent && (
         <div
-          className="fixed top-24 lg:top-28 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-[#1E1033]/92 border-2 text-[10px] lg:text-xs font-display font-bold text-white shadow-xl"
+          className="fixed top-24 lg:top-28 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-[#1E1033]/90 border-2 text-[10px] lg:text-xs font-display font-bold text-white shadow-xl"
           style={{ borderColor: activeEvent.def.accent }}
         >
           <span>{activeEvent.def.emoji} {activeEvent.def.title}</span>
@@ -3224,7 +3224,7 @@ export default function PlayPage() {
                   e.preventDefault();
                   triggerStun();
                 }}
-                className="w-14 h-14 rounded-full bg-[#D91F40]/92 border-2 border-[#FFD400] text-white font-display font-bold text-[9px] uppercase flex flex-col items-center justify-center shadow-xl active:scale-90"
+                className="w-14 h-14 rounded-full bg-[#D91F40]/90 border-2 border-[#FFD400] text-white font-display font-bold text-[9px] uppercase flex flex-col items-center justify-center shadow-xl active:scale-90"
               >
                 <Zap className="w-4 h-4" />
                 FIRE

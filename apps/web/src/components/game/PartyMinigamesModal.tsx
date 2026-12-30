@@ -195,7 +195,7 @@ export function PartyMinigamesModal({ onClose, onReward }: PartyMinigamesModalPr
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/82 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
       <div className="bg-[#0B1221] border-2 border-[#38BDF8] max-w-2xl w-full p-5 sm:p-6 space-y-4 rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.85)]">
         <div className="flex items-center justify-between border-b border-white/15 pb-3">
           <div>
@@ -227,7 +227,7 @@ export function PartyMinigamesModal({ onClose, onReward }: PartyMinigamesModalPr
                 key={card.id}
                 type="button"
                 onClick={() => startGame(card.id)}
-                className="text-left p-4 rounded-2xl bg-[#111C33] hover:bg-[#172645] border-2 border-white/12 hover:border-[#38BDF8] transition-all space-y-1.5 active:scale-98"
+                className="text-left p-4 rounded-2xl bg-[#111C33] hover:bg-[#172645] border-2 border-white/10 hover:border-[#38BDF8] transition-all space-y-1.5 active:scale-98"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-2xl">{card.emoji}</span>

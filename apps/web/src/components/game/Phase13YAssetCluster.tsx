@@ -120,6 +120,17 @@ function StreamedPlacementMesh({
           if (mesh.material && !Array.isArray(mesh.material) && !streamPatchedMats.has(mesh.material)) {
             const mat = mesh.material as THREE.MeshStandardMaterial;
             if ("envMapIntensity" in mat) mat.envMapIntensity = 1.05;
+            const matName = (mat.name || "").toLowerCase();
+            const isFoliage =
+              /leaf|leaves|foliage|frond|birch|maple|blossom|grass|fern|bush|branch|palm_leaf/.test(matName) ||
+              (url.includes("sf_t_trees_plants_") && /^material_[1-3]$/.test(matName));
+            if (isFoliage && mat.map) {
+              mat.alphaTest = Math.max(mat.alphaTest || 0, 0.42);
+              mat.transparent = false;
+              mat.depthWrite = true;
+              mat.side = THREE.DoubleSide;
+              mat.needsUpdate = true;
+            }
             streamPatchedMats.add(mesh.material);
           }
         }
@@ -141,6 +152,17 @@ function StreamedPlacementMesh({
         if (mesh.material && !Array.isArray(mesh.material) && !streamPatchedMats.has(mesh.material)) {
           const mat = mesh.material as THREE.MeshStandardMaterial;
           if ("envMapIntensity" in mat) mat.envMapIntensity = 1.05;
+          const matName = (mat.name || "").toLowerCase();
+          const isFoliage =
+            /leaf|leaves|foliage|frond|birch|maple|blossom|grass|fern|bush|branch|palm_leaf/.test(matName) ||
+            (url.includes("sf_t_trees_plants_") && /^material_[1-3]$/.test(matName));
+          if (isFoliage && mat.map) {
+            mat.alphaTest = Math.max(mat.alphaTest || 0, 0.42);
+            mat.transparent = false;
+            mat.depthWrite = true;
+            mat.side = THREE.DoubleSide;
+            mat.needsUpdate = true;
+          }
           streamPatchedMats.add(mesh.material);
         }
       }

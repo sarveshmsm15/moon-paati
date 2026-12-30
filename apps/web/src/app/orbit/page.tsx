@@ -169,7 +169,7 @@ export default function OrbitPage() {
       </div>
 
       {/* Top 5-Chapter Continuous Navigation Bar */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#050914]/88 backdrop-blur-md border-b border-white/15">
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#050914]/90 backdrop-blur-md border-b border-white/15">
         <div className="flex items-center gap-2">
           <Rocket className="w-4 h-4 text-[#facc15]" />
           <span className="font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider">
@@ -335,7 +335,7 @@ export default function OrbitPage() {
                         onClick={() => setSelectedMissionId(m.id)}
                         className={`p-3 rounded-xl border cursor-pointer ${
                           done
-                            ? "bg-emerald-500/12 border-emerald-400/50"
+                            ? "bg-emerald-500/10 border-emerald-400/50"
                             : selected
                               ? "bg-sky-500/15 border-sky-400/60"
                               : "bg-white/5 border-white/10"
@@ -487,7 +487,7 @@ export default function OrbitPage() {
                   );
                 })}
                 {state.unlockedMysteryStep < MYSTERY_CLUES_11.length ? (
-                  <div className="p-3 rounded-xl bg-amber-500/12 border border-amber-400/45 space-y-2">
+                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/45 space-y-2">
                     <div className="flex items-center justify-between text-[10px] font-bold uppercase text-amber-300">
                       <span>Ancient Glyph Frequency Decoder</span>
                       <span>Step {state.unlockedMysteryStep + 1}/11</span>

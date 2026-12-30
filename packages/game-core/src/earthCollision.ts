@@ -302,7 +302,7 @@ export const CHENNAI_STATIC_COLLIDERS: EarthColliderDef[] = [
   boxCol("col_adyar_chai", "adyar", -18, 56, 2.2, 2.0, 3.2, "interactable", "Chai Corner"),
   boxCol("col_adyar_coffee", "adyar", -28, 40, 4.2, 3.5, 4.5, "solid", "Cafe"),
   boxCol("col_adyar_apts", "adyar", 28, 42, 6.5, 5.5, 11, "solid", "Adyar Apartments"),
-  boxCol("col_adyar_tesla", "adyar", 18, 96, 1.2, 2.4, 1.5, "solid", "Parked Car"),
+  boxCol("col_adyar_tesla", "adyar", 17.35, 95, 1.15, 2.35, 1.5, "solid", "Parked Car"),
   // City School
   boxCol("col_school_bldg", "school", -118, -34, 9.5, 7.5, 7.5, "solid", "Chennai City School"),
   boxCol("col_school_wall_s", "school", -124, -44, 6.0, 0.4, 1.8, "solid", "School Compound Wall"),

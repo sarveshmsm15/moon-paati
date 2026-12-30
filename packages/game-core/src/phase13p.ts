@@ -101,7 +101,7 @@ const ARCHETYPE_ASSETS: Record<RegionalTerrainArchetype, {
     secondary: ["ec4_villa.glb", "in_house_old.glb"],
     tertiary: ["ec2_coffee_shop.glb", "in_chai_corner.glb"],
     vegetation: ["in_palm_tree.glb", "ec_palm_tree.glb"],
-    prop: ["in_food_cart.glb", "in_bus_stop.glb"],
+    prop: ["optimized/in_food_cart.glb", "in_bus_stop.glb"],
   },
   mountain: {
     landmark: ["ec5_waterfall.glb", "ec5_clock_tower.glb", "ec3_statue.glb"],
@@ -122,7 +122,7 @@ const ARCHETYPE_ASSETS: Record<RegionalTerrainArchetype, {
     secondary: ["in_house_old.glb", "ec4_villa.glb"],
     tertiary: ["in_chai_corner.glb", "ec2_coffee_shop.glb"],
     vegetation: ["in_palm_tree.glb", "ec5_palm_2.glb"],
-    prop: ["in_food_cart.glb", "ec_bench.glb"],
+    prop: ["optimized/in_food_cart.glb", "ec_bench.glb"],
   },
   tea_hills: {
     landmark: ["ec5_waterfall.glb", "ec5_clock_tower.glb"],
@@ -141,16 +141,16 @@ const ARCHETYPE_ASSETS: Record<RegionalTerrainArchetype, {
   plateau: {
     landmark: ["in_temple.glb", "ec5_museum.glb", "ec5_clock_tower.glb"],
     secondary: ["ec3_apartments.glb", "ec4_shopping_center.glb"],
-    tertiary: ["in_railway_station.glb", "ec4_gas_station.glb"],
-    vegetation: ["in_banyan_tree.glb", "ec3_tree.glb"],
+    tertiary: ["optimized/in_railway_station_atlas.glb", "ec4_gas_station.glb"],
+    vegetation: ["optimized/in_banyan_tree_lod.glb", "ec3_tree.glb"],
     prop: ["in_bus_stop.glb", "ec3_street_props.glb"],
   },
   river_plains: {
     landmark: ["in_temple.glb", "ec_fountain.glb", "ec5_clock_tower.glb"],
     secondary: ["in_house_old.glb", "ec3_apartments.glb"],
     tertiary: ["ec5_school.glb", "in_chai_corner.glb"],
-    vegetation: ["in_banyan_tree.glb", "ec3_tree.glb"],
-    prop: ["in_food_cart.glb", "in_bus_stop.glb"],
+    vegetation: ["optimized/in_banyan_tree_lod.glb", "ec3_tree.glb"],
+    prop: ["optimized/in_food_cart.glb", "in_bus_stop.glb"],
   },
   island: {
     landmark: ["ec5_clock_tower.glb", "ec_fountain.glb"],
@@ -163,7 +163,7 @@ const ARCHETYPE_ASSETS: Record<RegionalTerrainArchetype, {
     landmark: ["ec5_clock_tower.glb", "in_temple.glb", "ec5_ferris_wheel.glb"],
     secondary: ["ec3_apartments.glb", "ec4_shopping_center.glb"],
     tertiary: ["ec5_school.glb", "ec3_hospital.glb"],
-    vegetation: ["in_banyan_tree.glb", "ec_palm_tree.glb"],
+    vegetation: ["optimized/in_banyan_tree_lod.glb", "ec_palm_tree.glb"],
     prop: ["in_bus_stop.glb", "ec_street_light.glb"],
   },
 };

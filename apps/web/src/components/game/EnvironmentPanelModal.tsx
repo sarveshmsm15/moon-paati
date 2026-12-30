@@ -37,7 +37,7 @@ export function EnvironmentPanelModal({
 }: EnvironmentPanelModalProps) {
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/82 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
       onWheel={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
     >
@@ -159,7 +159,7 @@ export function EnvironmentPanelModal({
         </section>
 
         {/* Vehicle Garage & Customizer */}
-        <section className="space-y-2.5 border-t border-white/12 pt-3">
+        <section className="space-y-2.5 border-t border-white/10 pt-3">
           <p className="font-display text-xs font-bold uppercase text-[#86EFAC] flex items-center gap-1.5">
             <Car className="w-3.5 h-3.5" /> Vehicle Customizer &amp; Tuning
           </p>

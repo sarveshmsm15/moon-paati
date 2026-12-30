@@ -132,7 +132,7 @@ function MoonForest3DInner({ isCompact = false }: { isCompact?: boolean }) {
       </points>
 
       <Html position={[0, 10.5, 0]} center zIndexRange={[10, 0]}>
-        <div className="px-3.5 py-1 bg-[#291706]/92 border-2 border-[#F59E0B] rounded-full text-[11px] font-display font-bold uppercase tracking-wider text-[#FCD34D] whitespace-nowrap shadow-xl pointer-events-none">
+        <div className="px-3.5 py-1 bg-[#291706]/90 border-2 border-[#F59E0B] rounded-full text-[11px] font-display font-bold uppercase tracking-wider text-[#FCD34D] whitespace-nowrap shadow-xl pointer-events-none">
           MOON FOREST • PINE &amp; GN GROVE (N)
         </div>
       </Html>

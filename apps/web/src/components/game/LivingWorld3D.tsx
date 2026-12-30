@@ -44,7 +44,7 @@ function LivingNpcActor({ npc }: { npc: LivingNpcDef }) {
       </mesh>
       <Html position={[0, 1.72, 0]} center zIndexRange={[10, 0]}>
         <div
-          className="px-1.5 py-0.5 bg-[#070B14]/88 rounded-full border text-[8px] font-display font-bold uppercase whitespace-nowrap pointer-events-none"
+          className="px-1.5 py-0.5 bg-[#070B14]/90 rounded-full border text-[8px] font-display font-bold uppercase whitespace-nowrap pointer-events-none"
           style={{ borderColor: npc.color, color: npc.color }}
         >
           {npc.emoji} {npc.name}

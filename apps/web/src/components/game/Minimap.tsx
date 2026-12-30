@@ -782,8 +782,8 @@ function MinimapInner({
               className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center transition-transform cursor-pointer ${
                 expandProduceIcons || isHov
                   ? isSpace
-                    ? "w-6 h-6 bg-[#0C4A6E]/92 border border-[#38BDF8] shadow-lg scale-105 z-10"
-                    : "w-5 h-5 sm:w-6 sm:h-6 bg-[#FEF08A]/92 border border-[#070B14] shadow-lg scale-105 z-10"
+                    ? "w-6 h-6 bg-[#0C4A6E]/90 border border-[#38BDF8] shadow-lg scale-105 z-10"
+                    : "w-5 h-5 sm:w-6 sm:h-6 bg-[#FEF08A]/90 border border-[#070B14] shadow-lg scale-105 z-10"
                   : isSpace
                     ? "w-2.5 h-2.5 bg-[#38BDF8] border border-[#040711] opacity-85 hover:scale-150"
                     : "w-2.5 h-2.5 bg-[#FACC15] border border-[#040711] opacity-85 hover:scale-150"
@@ -979,7 +979,7 @@ function MinimapInner({
           data-atlas-ui
           className="fixed top-3 left-3 right-3 z-50 flex flex-wrap items-center justify-between gap-2 pointer-events-none"
         >
-          <div className="pointer-events-auto flex items-center gap-2.5 bg-[#050914]/88 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2 shadow-2xl">
+          <div className="pointer-events-auto flex items-center gap-2.5 bg-[#050914]/90 backdrop-blur-md border border-white/15 rounded-xl px-3.5 py-2 shadow-2xl">
             <span className="w-2 h-2 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]" />
             <div className="flex flex-col leading-tight">
               <span className="font-display font-extrabold uppercase text-xs sm:text-sm tracking-wider text-white">
@@ -991,7 +991,7 @@ function MinimapInner({
             </div>
           </div>
 
-          <div className="pointer-events-auto flex items-center gap-1 bg-[#050914]/88 backdrop-blur-md border border-white/15 rounded-xl p-1 shadow-2xl">
+          <div className="pointer-events-auto flex items-center gap-1 bg-[#050914]/90 backdrop-blur-md border border-white/15 rounded-xl p-1 shadow-2xl">
             {[
               { id: "all" as const, label: "ALL" },
               { id: "places" as const, label: "PLACES" },
@@ -1021,7 +1021,7 @@ function MinimapInner({
               className={`flex items-center gap-1.5 px-3 py-2 rounded-xl font-display font-bold text-[11px] uppercase border backdrop-blur-md shadow-2xl transition-colors ${
                 drawerOpen
                   ? "bg-[#38BDF8] text-black border-[#38BDF8]"
-                  : "bg-[#050914]/88 text-white border-white/20 hover:border-[#38BDF8]"
+                  : "bg-[#050914]/90 text-white border-white/20 hover:border-[#38BDF8]"
               }`}
             >
               <List className="w-4 h-4" />
@@ -1044,7 +1044,7 @@ function MinimapInner({
         {drawerOpen && (
           <aside
             data-atlas-ui
-            className="fixed top-16 right-3 bottom-16 w-[264px] max-w-[82vw] z-40 flex flex-col rounded-2xl bg-[#050914]/92 backdrop-blur-lg border border-white/15 shadow-2xl overflow-hidden pointer-events-auto"
+            className="fixed top-16 right-3 bottom-16 w-[264px] max-w-[82vw] z-40 flex flex-col rounded-2xl bg-[#050914]/90 backdrop-blur-lg border border-white/15 shadow-2xl overflow-hidden pointer-events-auto"
           >
             <div className="p-2.5 border-b border-white/10 flex flex-col gap-2">
               <div className="relative">
@@ -1189,7 +1189,7 @@ function MinimapInner({
         {/* Bottom-Left Sleek Legend */}
         <div
           data-atlas-ui
-          className="fixed bottom-4 left-4 z-50 flex flex-wrap items-center gap-x-3 gap-y-1 bg-[#050914]/88 backdrop-blur-md border border-white/15 rounded-xl px-3 py-1.5 text-[10px] font-mono uppercase text-white/80 shadow-xl max-w-[72vw]"
+          className="fixed bottom-4 left-4 z-50 flex flex-wrap items-center gap-x-3 gap-y-1 bg-[#050914]/90 backdrop-blur-md border border-white/15 rounded-xl px-3 py-1.5 text-[10px] font-mono uppercase text-white/80 shadow-xl max-w-[72vw]"
         >
           <span className="inline-flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-[#FACC15]" /> Veg/Fruit

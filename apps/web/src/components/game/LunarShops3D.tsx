@@ -108,7 +108,7 @@ function ShopKiosk({ shop }: { shop: ShopConfig }) {
         </Suspense>
         <Html position={[0, 4.35, 0]} center zIndexRange={[10, 0]}>
           <div
-            className="px-2.5 py-0.5 bg-[#000015]/88 border rounded text-[10px] font-display font-bold uppercase whitespace-nowrap pointer-events-none"
+            className="px-2.5 py-0.5 bg-[#000015]/90 border rounded text-[10px] font-display font-bold uppercase whitespace-nowrap pointer-events-none"
             style={{ borderColor: shop.accent, color: shop.accent }}
           >
             {shop.name}

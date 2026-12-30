@@ -289,7 +289,7 @@ function LunarGolfClub3DInner() {
       </group>
 
       <Html position={[0, 9.5, 0]} center zIndexRange={[10, 0]}>
-        <div className="px-3.5 py-1 bg-[#052E16]/92 border-2 border-[#4ADE80] rounded-full text-xs font-display font-bold uppercase text-[#86EFAC] whitespace-nowrap shadow-xl pointer-events-none">
+        <div className="px-3.5 py-1 bg-[#052E16]/90 border-2 border-[#4ADE80] rounded-full text-xs font-display font-bold uppercase text-[#86EFAC] whitespace-nowrap shadow-xl pointer-events-none">
           LUNAR GOLF CLUB • 3 HOLES
         </div>
       </Html>
@@ -377,7 +377,7 @@ function LunarHoverArena3DInner() {
         <meshStandardMaterial color="#1E293B" roughness={0.6} metalness={0.4} />
       </mesh>
       <Html position={[0, 15.5, 0]} center zIndexRange={[10, 0]}>
-        <div className="px-3.5 py-1 bg-[#082F49]/92 border-2 border-[#38BDF8] rounded-full text-xs font-display font-bold uppercase text-[#7DD3FC] whitespace-nowrap shadow-xl pointer-events-none">
+        <div className="px-3.5 py-1 bg-[#082F49]/90 border-2 border-[#38BDF8] rounded-full text-xs font-display font-bold uppercase text-[#7DD3FC] whitespace-nowrap shadow-xl pointer-events-none">
           HOVER RACE ARENA • WEST
         </div>
       </Html>
@@ -427,7 +427,7 @@ function CrystalObservatory3DInner() {
         </group>
       </group>
       <Html position={[0, 32, 0]} center zIndexRange={[10, 0]}>
-        <div className="px-3.5 py-1 bg-[#1E1B4B]/92 border-2 border-[#C084FC] rounded-full text-xs font-display font-bold uppercase text-[#E9D5FF] whitespace-nowrap shadow-xl pointer-events-none">
+        <div className="px-3.5 py-1 bg-[#1E1B4B]/90 border-2 border-[#C084FC] rounded-full text-xs font-display font-bold uppercase text-[#E9D5FF] whitespace-nowrap shadow-xl pointer-events-none">
           CRYSTAL OBSERVATORY • FAR SOUTH
         </div>
       </Html>

@@ -255,7 +255,7 @@ export function CookingChallengeModal({
               return (
                 <div
                   key={recipe.id}
-                  className="bg-[#111C33] border border-white/12 rounded-xl p-3.5 flex items-center justify-between gap-3"
+                  className="bg-[#111C33] border border-white/10 rounded-xl p-3.5 flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
                     <p className="font-display font-bold text-sm sm:text-base text-white">{recipe.name}</p>

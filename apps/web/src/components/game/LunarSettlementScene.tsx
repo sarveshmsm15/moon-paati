@@ -1265,7 +1265,7 @@ function LunarSettlementSceneInner({
             </Suspense>
           </group>
           <Html position={[0, 6.2, 0]} center zIndexRange={[10, 0]}>
-            <div className="px-3 py-1 bg-[#220B0B]/92 border-2 border-[#F97316] rounded-full text-[11px] font-display font-bold uppercase tracking-wider text-[#FED7AA] whitespace-nowrap shadow-xl pointer-events-none">
+            <div className="px-3 py-1 bg-[#220B0B]/90 border-2 border-[#F97316] rounded-full text-[11px] font-display font-bold uppercase tracking-wider text-[#FED7AA] whitespace-nowrap shadow-xl pointer-events-none">
               NIGHT FOOD STALL • NE
             </div>
           </Html>
@@ -2053,7 +2053,7 @@ function LunarSettlementSceneInner({
               <GlbModel file="lunar_car.glb" />
             </Suspense>
             <Html position={[0, 2.35, 0]} center zIndexRange={[10, 0]}>
-              <div className="px-2 py-0.5 bg-[#000015]/88 border border-[#FFD400] rounded text-[9px] font-orbitron font-bold uppercase text-[#FFD400] whitespace-nowrap pointer-events-none">
+              <div className="px-2 py-0.5 bg-[#000015]/90 border border-[#FFD400] rounded text-[9px] font-orbitron font-bold uppercase text-[#FFD400] whitespace-nowrap pointer-events-none">
                 {displayName} • ROVER
               </div>
             </Html>
@@ -2079,7 +2079,7 @@ function LunarSettlementSceneInner({
               <GlbModel file="sf_delivery_drone.glb" />
             </Suspense>
             <Html position={[0, 2.1, 0]} center zIndexRange={[10, 0]}>
-              <div className="px-2 py-0.5 bg-[#082F49]/92 border border-[#38BDF8] rounded text-[9px] font-orbitron font-bold uppercase text-[#7DD3FC] whitespace-nowrap pointer-events-none">
+              <div className="px-2 py-0.5 bg-[#082F49]/90 border border-[#38BDF8] rounded text-[9px] font-orbitron font-bold uppercase text-[#7DD3FC] whitespace-nowrap pointer-events-none">
                 {displayName} • FLYING DRONE
               </div>
             </Html>
