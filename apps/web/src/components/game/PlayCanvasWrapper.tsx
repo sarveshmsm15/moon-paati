@@ -151,6 +151,11 @@ interface PlayCanvasWrapperProps {
   seasonalReplayedCount?: number;
   solvedPuzzleCount?: number;
   spectatorActive?: boolean;
+  weatherId?: "clear" | "monsoon-rain" | "lunar-dust" | "polar-mist";
+  rainWetness?: number;
+  fogEnabled?: boolean;
+  iblIntensity?: number;
+  daylightPhaseId?: "dawn" | "noon" | "golden-hour" | "night";
 }
 
 function AdaptiveQualityMonitor({

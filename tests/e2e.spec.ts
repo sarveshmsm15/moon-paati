@@ -458,6 +458,15 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await socModal.getByRole("button", { name: "Calendar", exact: true }).click();
     await socModal.getByRole("button", { name: "Bookmark", exact: true }).first().click();
     await socModal.getByRole("button", { name: "Close Social & Calendar", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Atmos & Sky", exact: true }).click();
+    const atmosModal = page.getByTestId("moon-atmosphere-tech-modal");
+    await expect(atmosModal).toBeVisible();
+    await atmosModal.getByRole("button", { name: "Apply", exact: true }).first().click();
+    await atmosModal.getByRole("button", { name: "Daylight", exact: true }).click();
+    await atmosModal.getByRole("button", { name: "Set Sky", exact: true }).first().click();
+    await atmosModal.getByRole("button", { name: "Close Atmosphere & Lighting", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

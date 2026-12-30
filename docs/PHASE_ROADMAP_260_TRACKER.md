@@ -213,8 +213,13 @@
 | 198 | Community Mission Suggestions | VERIFIED | Moderated suggestion queue (`submitMissionSuggestion`) |
 | 199 | Cooperative Puzzle Design | VERIFIED | Solo/coop harmonic prism puzzles & 3D prism array (`solveCoopPuzzle`) |
 | 200 | Community Event Calendar | VERIFIED | Event/expansion schedule & reminder bookmarking (`toggleCalendarReminder`) |
+| 201 | Dynamic Weather Simulation | VERIFIED | Earth/Moon weather transitions & visibility modifiers (`setWeatherPreset`) |
+| 202 | Realistic Rain Materials | VERIFIED | Adaptive wet-puddle clearcoat & roughness PBR slab (`setRainQuality`) |
+| 203 | Volumetric Fog | VERIFIED | Distance-aware fog density & atmospheric mist toggle (`toggleVolumetricFog`) |
+| 204 | Advanced Lighting | VERIFIED | Hemisphere IBL fill & shadow consistency tiers (`setLightingRigQuality`) |
+| 205 | Daylight Colour System | VERIFIED | Dawn/Noon/Golden-Hour/Night sky & sun colour rig (`setDaylightPhase`) |
 
-## PARTS I–K (PHASES 201–260)
+## PARTS I–K (PHASES 206–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

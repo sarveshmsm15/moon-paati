@@ -218,6 +218,12 @@ import {
   submitMissionSuggestion,
   solveCoopPuzzle,
   toggleCalendarReminder,
+  createInitialMoonBatch41State,
+  setWeatherPreset,
+  setRainQuality,
+  toggleVolumetricFog,
+  setLightingRigQuality,
+  setDaylightPhase,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -254,6 +260,7 @@ import {
   type MoonBatch38State,
   type MoonBatch39State,
   type MoonBatch40State,
+  type MoonBatch41State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -311,6 +318,7 @@ import { MoonRacingPhotoModal } from "@/components/game/MoonRacingPhotoModal";
 import { MoonCoopSpeedrunModal } from "@/components/game/MoonCoopSpeedrunModal";
 import { MoonProfileStatsModal } from "@/components/game/MoonProfileStatsModal";
 import { MoonSocialCalendarModal } from "@/components/game/MoonSocialCalendarModal";
+import { MoonAtmosphereTechModal } from "@/components/game/MoonAtmosphereTechModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -470,6 +478,7 @@ export default function PlayPage() {
   const [showCoopSpeedrunModal, setShowCoopSpeedrunModal] = useState(false);
   const [showProfileStatsModal, setShowProfileStatsModal] = useState(false);
   const [showSocialCalendarModal, setShowSocialCalendarModal] = useState(false);
+  const [showAtmosphereTechModal, setShowAtmosphereTechModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -505,6 +514,7 @@ export default function PlayPage() {
   const [moonBatch38, setMoonBatch38] = useState<MoonBatch38State>(() => createInitialMoonBatch38State());
   const [moonBatch39, setMoonBatch39] = useState<MoonBatch39State>(() => createInitialMoonBatch39State());
   const [moonBatch40, setMoonBatch40] = useState<MoonBatch40State>(() => createInitialMoonBatch40State());
+  const [moonBatch41, setMoonBatch41] = useState<MoonBatch41State>(() => createInitialMoonBatch41State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -2016,6 +2026,11 @@ export default function PlayPage() {
         seasonalReplayedCount={moonBatch39.replayedSeasonalIds.length}
         solvedPuzzleCount={moonBatch40.solvedPuzzleIds.length}
         spectatorActive={moonBatch40.activeSpectatorCamId !== null}
+        weatherId={moonBatch41.weatherId}
+        rainWetness={moonBatch41.rainWetness}
+        fogEnabled={moonBatch41.fogEnabled}
+        iblIntensity={moonBatch41.iblIntensity}
+        daylightPhaseId={moonBatch41.daylightPhaseId}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2251,6 +2266,7 @@ export default function PlayPage() {
                   { label: "Shared & Speed", color: "from-[#34d399] to-[#059669]", onClick: () => setShowCoopSpeedrunModal(true) },
                   { label: "Profile & Stats", color: "from-[#6366f1] to-[#4f46e5]", onClick: () => setShowProfileStatsModal(true) },
                   { label: "Social & Cal", color: "from-[#0ea5e9] to-[#0284c7]", onClick: () => setShowSocialCalendarModal(true) },
+                  { label: "Atmos & Sky", color: "from-[#38bdf8] to-[#0369a1]", onClick: () => setShowAtmosphereTechModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -4142,6 +4158,17 @@ export default function PlayPage() {
         onSolvePuzzle={(id) => setMoonBatch40((prev) => solveCoopPuzzle(prev, id))}
         onToggleReminder={(id) => setMoonBatch40((prev) => toggleCalendarReminder(prev, id))}
         onClose={() => setShowSocialCalendarModal(false)}
+      />
+
+      <MoonAtmosphereTechModal
+        open={showAtmosphereTechModal}
+        state={moonBatch41}
+        onSetWeather={(id) => setMoonBatch41((prev) => setWeatherPreset(prev, id))}
+        onSetRainQuality={(tier) => setMoonBatch41((prev) => setRainQuality(prev, tier))}
+        onToggleFog={() => setMoonBatch41((prev) => toggleVolumetricFog(prev))}
+        onSetLightingQuality={(tier) => setMoonBatch41((prev) => setLightingRigQuality(prev, tier))}
+        onSetDaylight={(id) => setMoonBatch41((prev) => setDaylightPhase(prev, id))}
+        onClose={() => setShowAtmosphereTechModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

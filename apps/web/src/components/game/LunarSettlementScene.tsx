@@ -130,6 +130,7 @@ import { MoonExpansionBatch37_3D } from "./MoonExpansionBatch37_3D";
 import { MoonExpansionBatch38_3D } from "./MoonExpansionBatch38_3D";
 import { MoonExpansionBatch39_3D } from "./MoonExpansionBatch39_3D";
 import { MoonExpansionBatch40_3D } from "./MoonExpansionBatch40_3D";
+import { MoonExpansionBatch41_3D } from "./MoonExpansionBatch41_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -391,6 +392,11 @@ interface LunarSettlementSceneProps {
   seasonalReplayedCount?: number;
   solvedPuzzleCount?: number;
   spectatorActive?: boolean;
+  weatherId?: "clear" | "monsoon-rain" | "lunar-dust" | "polar-mist";
+  rainWetness?: number;
+  fogEnabled?: boolean;
+  iblIntensity?: number;
+  daylightPhaseId?: "dawn" | "noon" | "golden-hour" | "night";
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -628,6 +634,11 @@ function LunarSettlementSceneInner({
   seasonalReplayedCount = 0,
   solvedPuzzleCount = 0,
   spectatorActive = false,
+  weatherId = "clear",
+  rainWetness = 0.25,
+  fogEnabled = true,
+  iblIntensity = 0.85,
+  daylightPhaseId = "noon",
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1430,6 +1441,14 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch40_3D
         solvedPuzzleCount={solvedPuzzleCount}
         spectatorActive={spectatorActive}
+      />
+      {/* Phases 201–205: Dynamic Weather, Rain PBR & Daylight Calibration Rig */}
+      <MoonExpansionBatch41_3D
+        weatherId={weatherId}
+        rainWetness={rainWetness}
+        fogEnabled={fogEnabled}
+        iblIntensity={iblIntensity}
+        daylightPhaseId={daylightPhaseId}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
