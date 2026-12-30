@@ -5,6 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { EARTH_STORY_OBJECTIVES, type EarthBuildingDef } from "@/components/earth/EarthWorldScene";
+import AssetStreamHud from "@/components/game/AssetStreamHud";
 import {
   ANNA_SALAI_BUS_STOPS,
   CAMERA_PREFS_STORAGE_KEY,
@@ -2413,6 +2414,7 @@ export default function EarthStoryPage() {
           </button>
         </div>
       )}
+      <AssetStreamHud label="Earth" />
     </div>
   );
 }

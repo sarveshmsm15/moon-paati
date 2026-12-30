@@ -62,6 +62,7 @@ import {
 import { LUNAR_SHOPS } from "@/components/game/LunarShops3D";
 import { MALLY_MARKET_WORLD_POS, SUPERMARKET_ITEMS } from "@/components/game/VipMoonCity3D";
 import { Minimap } from "@/components/game/Minimap";
+import AssetStreamHud from "@/components/game/AssetStreamHud";
 import { VirtualJoystick } from "@/components/game/VirtualJoystick";
 import { ButtonDnd } from "@/components/ui/ButtonDnd";
 import { PurpleWarpCanvas } from "@/components/PurpleWarpCanvas";
@@ -3388,6 +3389,7 @@ export default function PlayPage() {
           </div>
         </div>
       )}
+      <AssetStreamHud label="Moon" />
     </div>
   );
 }

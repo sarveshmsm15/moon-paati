@@ -10,6 +10,7 @@ import { PaatiNpc } from "./PaatiNpc";
 import { SettlementCrewNpcs } from "./SettlementCrewNpcs";
 import { AlienEnemies } from "./AlienEnemies";
 import PromotedSketchfabCluster from "./PromotedSketchfabCluster";
+import Phase13YAssetCluster from "./Phase13YAssetCluster";
 import { GlbModel } from "./GlbModel";
 import { LunarTerrain3D, terrainHeight } from "./LunarTerrain3D";
 import { Ingredient3DModel, LunarCoin3D } from "./Ingredient3DModel";
@@ -1056,6 +1057,11 @@ function LunarSettlementSceneInner({
       <PromotedSketchfabCluster zone="moon" position={[0, 0, 0]} offset={0} limit={8} scale={1.0} />
       <PromotedSketchfabCluster zone="moon" position={[48, 0, -32]} offset={8} limit={8} scale={1.05} />
       <PromotedSketchfabCluster zone="moon" position={[-48, 0, -36]} offset={16} limit={7} scale={0.95} />
+      <Phase13YAssetCluster environment="moon" zoneId="lunar_central" maxItems={18} />
+      <Phase13YAssetCluster environment="moon" zoneId="lunar_north" position={[0, 0, -90]} maxItems={16} />
+      <Phase13YAssetCluster environment="moon" zoneId="lunar_east" position={[95, 0, -10]} maxItems={16} />
+      <Phase13YAssetCluster environment="moon" zoneId="lunar_west" position={[-95, 0, -10]} maxItems={16} />
+      <Phase13YAssetCluster environment="moon" zoneId="lunar_south" position={[0, 0, 95]} maxItems={16} />
 
       {/* Floating 3D Earth suspended alone far out in deep space (from earth_8k.glb -> 1.47 MB user_earth.glb) */}
       <FloatingEarth3D offset={[175, 118, -320]} scale={26} />

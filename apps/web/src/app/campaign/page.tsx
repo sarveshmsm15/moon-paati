@@ -5,6 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import type { LaunchCamMode } from "@/components/campaign/LaunchVfxScene";
+import AssetStreamHud from "@/components/game/AssetStreamHud";
 
 const LaunchVfxScene = dynamic(
   () => import("@/components/campaign/LaunchVfxScene").then((m) => m.LaunchVfxScene),
@@ -102,8 +103,8 @@ export default function WildarionCampaignPage() {
       }
       const earthSaved = JSON.parse(
         localStorage.getItem("moonpaati_earth_rex_v1") ??
-          localStorage.getItem("moonpaati_earth_losh_v1") ??
-          "null"
+        localStorage.getItem("moonpaati_earth_losh_v1") ??
+        "null"
       );
       if (earthSaved?.certEarned) {
         setEarthCertVerified(true);
@@ -381,11 +382,10 @@ export default function WildarionCampaignPage() {
               key={m}
               type="button"
               onClick={() => setLaunchCamMode(m)}
-              className={`px-2.5 py-1.5 rounded-full uppercase font-bold text-[10px] border backdrop-blur-md cursor-pointer transition ${
-                launchCamMode === m
-                  ? "bg-[#d4af37] text-black border-[#d4af37]"
-                  : "bg-[#070d1c]/80 text-slate-200 border-slate-600/70"
-              }`}
+              className={`px-2.5 py-1.5 rounded-full uppercase font-bold text-[10px] border backdrop-blur-md cursor-pointer transition ${launchCamMode === m
+                ? "bg-[#d4af37] text-black border-[#d4af37]"
+                : "bg-[#070d1c]/80 text-slate-200 border-slate-600/70"
+                }`}
             >
               {m}
             </button>
@@ -396,11 +396,10 @@ export default function WildarionCampaignPage() {
               playSfx(fireDrillActive ? "success" : "error");
               setFireDrillActive((f) => !f);
             }}
-            className={`px-3 py-1.5 rounded-full uppercase font-bold text-[10px] border backdrop-blur-md cursor-pointer transition ${
-              fireDrillActive
-                ? "bg-emerald-500 text-black border-emerald-400"
-                : "bg-rose-600/80 text-white border-rose-400/70"
-            }`}
+            className={`px-3 py-1.5 rounded-full uppercase font-bold text-[10px] border backdrop-blur-md cursor-pointer transition ${fireDrillActive
+              ? "bg-emerald-500 text-black border-emerald-400"
+              : "bg-rose-600/80 text-white border-rose-400/70"
+              }`}
           >
             {fireDrillActive ? "Extinguish ✓" : "Fire & Smoke"}
           </button>
@@ -428,9 +427,8 @@ export default function WildarionCampaignPage() {
 
       {/* FLOATING RIGHT/BOTTOM SCENE DRAWER (naturally scrollable by touch & wheel!) */}
       <div
-        className={`fixed bottom-16 right-3 left-3 sm:left-auto sm:w-[400px] lg:w-[440px] max-h-[54vh] sm:max-h-[68vh] z-20 rounded-2xl border border-slate-700/70 bg-[#070d1c]/86 backdrop-blur-xl shadow-2xl overflow-y-auto p-4 space-y-4 transition-all ${
-          panelOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none translate-y-4"
-        }`}
+        className={`fixed bottom-16 right-3 left-3 sm:left-auto sm:w-[400px] lg:w-[440px] max-h-[54vh] sm:max-h-[68vh] z-20 rounded-2xl border border-slate-700/70 bg-[#070d1c]/86 backdrop-blur-xl shadow-2xl overflow-y-auto p-4 space-y-4 transition-all ${panelOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none translate-y-4"
+          }`}
         style={{ WebkitOverflowScrolling: "touch", touchAction: "pan-y" }}
       >
 
@@ -467,11 +465,10 @@ export default function WildarionCampaignPage() {
                         key={h}
                         type="button"
                         onClick={() => persistCareer((p) => ({ ...p, helmetStyle: h }))}
-                        className={`px-2 py-2 rounded-lg border text-[10px] uppercase font-bold cursor-pointer ${
-                          career.helmetStyle === h
-                            ? "bg-[#d4af37]/20 border-[#d4af37] text-[#f3d98b]"
-                            : "bg-black/30 border-slate-700 text-slate-400"
-                        }`}
+                        className={`px-2 py-2 rounded-lg border text-[10px] uppercase font-bold cursor-pointer ${career.helmetStyle === h
+                          ? "bg-[#d4af37]/20 border-[#d4af37] text-[#f3d98b]"
+                          : "bg-black/30 border-slate-700 text-slate-400"
+                          }`}
                       >
                         {h.replace("_", " ")}
                       </button>
@@ -508,9 +505,8 @@ export default function WildarionCampaignPage() {
                   key={s.id}
                   type="button"
                   onClick={() => setStageFilter(s.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${
-                    stageFilter === s.id ? "bg-[#d4af37] text-black" : "bg-[#0d1526] text-slate-300 border border-slate-700"
-                  }`}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${stageFilter === s.id ? "bg-[#d4af37] text-black" : "bg-[#0d1526] text-slate-300 border border-slate-700"
+                    }`}
                 >
                   {s.label}
                 </button>
@@ -626,13 +622,12 @@ export default function WildarionCampaignPage() {
               return (
                 <div
                   key={f.id}
-                  className={`rounded-xl border p-4 space-y-2 ${
-                    active
-                      ? f.severity === "CRITICAL"
-                        ? "border-rose-500/70 bg-rose-950/25"
-                        : "border-amber-500/60 bg-amber-950/20"
-                      : "border-slate-700/60 bg-[#0d1526]"
-                  }`}
+                  className={`rounded-xl border p-4 space-y-2 ${active
+                    ? f.severity === "CRITICAL"
+                      ? "border-rose-500/70 bg-rose-950/25"
+                      : "border-amber-500/60 bg-amber-950/20"
+                    : "border-slate-700/60 bg-[#0d1526]"
+                    }`}
                 >
                   <div className="flex items-center justify-between text-[10px] font-bold uppercase">
                     <span className="text-slate-300">{f.code} • {f.subsystem}</span>
@@ -723,11 +718,10 @@ export default function WildarionCampaignPage() {
                   return (
                     <div
                       key={sys}
-                      className={`p-3 rounded-xl border text-center font-bold ${
-                        hasFault
-                          ? "bg-rose-500/15 border-rose-500/60 text-rose-300"
-                          : "bg-emerald-500/10 border-emerald-500/40 text-emerald-300"
-                      }`}
+                      className={`p-3 rounded-xl border text-center font-bold ${hasFault
+                        ? "bg-rose-500/15 border-rose-500/60 text-rose-300"
+                        : "bg-emerald-500/10 border-emerald-500/40 text-emerald-300"
+                        }`}
                     >
                       <div className="text-[10px] text-slate-400">{sys}</div>
                       <div>{hasFault ? "FAULT" : "NOMINAL"}</div>
@@ -813,11 +807,10 @@ export default function WildarionCampaignPage() {
                       setLaunchActive(true);
                       setAutoLaunch((a) => !a);
                     }}
-                    className={`px-4 py-3 rounded-full border text-xs font-bold uppercase tracking-wider cursor-pointer ${
-                      autoLaunch
-                        ? "bg-amber-400/25 border-amber-400 text-amber-200"
-                        : "bg-white/10 border-white/25 text-white hover:bg-white/20"
-                    }`}
+                    className={`px-4 py-3 rounded-full border text-xs font-bold uppercase tracking-wider cursor-pointer ${autoLaunch
+                      ? "bg-amber-400/25 border-amber-400 text-amber-200"
+                      : "bg-white/10 border-white/25 text-white hover:bg-white/20"
+                      }`}
                   >
                     {autoLaunch ? "Pause Auto-Count" : "Auto-Advance"}
                   </button>
@@ -886,11 +879,10 @@ export default function WildarionCampaignPage() {
               ].map((tr) => (
                 <div
                   key={tr.id}
-                  className={`p-3 rounded-xl border flex items-center gap-3 ${
-                    tr.unlocked
-                      ? "bg-[#d4af37]/12 border-[#d4af37]/50"
-                      : "bg-black/30 border-slate-800 opacity-50"
-                  }`}
+                  className={`p-3 rounded-xl border flex items-center gap-3 ${tr.unlocked
+                    ? "bg-[#d4af37]/12 border-[#d4af37]/50"
+                    : "bg-black/30 border-slate-800 opacity-50"
+                    }`}
                 >
                   <Trophy className={`w-5 h-5 shrink-0 ${tr.unlocked ? "text-[#d4af37]" : "text-slate-600"}`} />
                   <div>
@@ -926,11 +918,10 @@ export default function WildarionCampaignPage() {
                   setTab(t.id);
                   setPanelOpen(true);
                 }}
-                className={`px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition ${
-                  tab === t.id
-                    ? "bg-[#d4af37] text-[#0b0e14]"
-                    : "text-slate-300 hover:bg-white/10"
-                }`}
+                className={`px-3 py-1.5 rounded-full text-[10px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition ${tab === t.id
+                  ? "bg-[#d4af37] text-[#0b0e14]"
+                  : "text-slate-300 hover:bg-white/10"
+                  }`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 {t.label}
@@ -939,6 +930,7 @@ export default function WildarionCampaignPage() {
           })}
         </div>
       </div>
+      <AssetStreamHud label="Launch" />
     </main>
   );
 }

@@ -100,7 +100,7 @@ export default function AssetGalleryPage() {
         <div className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-3.5 text-xs text-amber-100 flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" />
           <div>
-            <strong>Phase 13W Live Deployment (96 Promoted GLBs • 38.88 MB):</strong> 93 compact raw + 3 Blender 5.3.0 optimized CC0/CC-BY GLBs are live on GitHub Pages across <strong>Earth</strong> (37), <strong>Moon</strong> (23), <strong>Interiors</strong> (14), <strong>HQ</strong> (12), and <strong>Launch</strong> (10). All 1,036 / 1,036 downloaded GLBs are mapped in <code>phase13w_full_1036_runtime_map.json</code>.
+            <strong>Phase 13Y Live Deployment (1,030 / 1,036 Sketchfab GLBs):</strong> 96 promoted GLBs (<code>/models/promoted/</code>) + 934 Blender 5.3.0 optimized WebP GLBs (<code>/models/sketchfab_opt/</code>, 450.85 MB, -97.1% from 15.75 GB raw) are mapped across all <strong>36 Indian State/UT regions</strong>, <strong>72 resource sites</strong>, Chennai districts, <strong>Wildarion HQ</strong> (116), <strong>Interiors</strong> (96), <strong>Moon</strong> (160), and <strong>Launch</strong> (94). 6 skipped with documented reasons (3 point clouds, 3 third-party IP flagged).
           </div>
         </div>
 

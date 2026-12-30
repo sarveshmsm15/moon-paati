@@ -7,6 +7,7 @@ import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js
 import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
 import PromotedSketchfabCluster from "@/components/game/PromotedSketchfabCluster";
+import Phase13YAssetCluster from "@/components/game/Phase13YAssetCluster";
 import ProceduralRegionalProps from "@/components/earth/ProceduralRegionalProps";
 import { getAssetPath } from "@/lib/assetPath";
 import type { RemotePlayerState } from "@moon-paati/shared-types";
@@ -907,6 +908,7 @@ function CitySchoolInteriorScene({
       </group>
 
       {/* Phase 13D: Licensed 3D Furniture & Living School NPCs */}
+      <Phase13YAssetCluster environment="interiors" zoneId="school_interior" maxItems={12} />
       {SCHOOL_FURNITURE_PROPS.map((prop) => (
         <Suspense key={prop.id} fallback={null}>
           <InteriorFurnitureProp prop={prop} floorHeight={SCHOOL_UPPER_FLOOR_Y} />
@@ -1071,6 +1073,7 @@ function TNagarMallInteriorScene({
       </mesh>
 
       {/* Phase 13D: Licensed 3D Furniture & Living Mall NPCs across GF/1F/2F */}
+      <Phase13YAssetCluster environment="interiors" zoneId="mall_interior" maxItems={14} />
       {MALL_FURNITURE_PROPS.map((prop) => (
         <Suspense key={prop.id} fallback={null}>
           <InteriorFurnitureProp prop={prop} floorHeight={MALL_FLOOR_HEIGHT} />
@@ -2058,6 +2061,7 @@ function EarthCityWorld({
           <group position={[28, 0, 42]}><Suspense fallback={null}><GlbModel file="ec3_apartments.glb" scale={1} /></Suspense></group>
           <group position={[18, 0, 96]}><Suspense fallback={null}><GlbModel file="ec4_tesla.glb" scale={1} /></Suspense></group>
           <group position={[-12, 0, -20]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="optimized/in_bus_stop.glb" scale={1} /></Suspense></group>
+          <Phase13YAssetCluster environment="earth" zoneId="chennai_adyar" maxItems={12} />
         </group>
       )}
 
@@ -2072,6 +2076,7 @@ function EarthCityWorld({
           <group position={[-104, 0, -82]}><Suspense fallback={null}><GlbModel file="ec2_treadmill.glb" scale={1} /></Suspense></group>
           <WalkingGlbNpc file="ec4_jane_walk.glb" startPos={[-104, 0, -48]} patrolRadius={5} speed={0.95} />
           <WalkingGlbNpc file="ec3_chibi_walk.glb" startPos={[-96, 0, -68]} patrolRadius={4.5} speed={1.1} />
+          <Phase13YAssetCluster environment="earth" zoneId="chennai_school" maxItems={10} />
         </group>
       )}
 
@@ -2096,6 +2101,7 @@ function EarthCityWorld({
               <Suspense fallback={null}><GlbModel file="ec_bench.glb" scale={1} /></Suspense>
             </group>
           ))}
+          <Phase13YAssetCluster environment="earth" zoneId="chennai_mylapore" maxItems={10} />
         </group>
       )}
 
@@ -2109,6 +2115,7 @@ function EarthCityWorld({
           <group position={[104, 0, -80]}><Suspense fallback={null}><GlbModel file="ec3_ice_cream.glb" scale={1} /></Suspense></group>
           <group position={[164, 0, 24]}><Suspense fallback={null}><GlbModel file="ec4_gas_station.glb" scale={1} /></Suspense></group>
           <group position={[110, 0, -28]}><Suspense fallback={null}><GlbModel file="ec3_city_bldgs.glb" scale={1} /></Suspense></group>
+          <Phase13YAssetCluster environment="earth" zoneId="chennai_tnagar" maxItems={12} />
         </group>
       )}
 
@@ -2120,6 +2127,7 @@ function EarthCityWorld({
           <group position={[-100, 0, -210]}><Suspense fallback={null}><GlbModel file="ec5_museum.glb" scale={1} /></Suspense></group>
           <group position={[-104, 0, -150]}><Suspense fallback={null}><GlbModel file="ec5_clock_tower.glb" scale={1} /></Suspense></group>
           <group position={[-142, 0, -168]}><Suspense fallback={null}><GlbModel file="ec5_ambulance.glb" scale={1} /></Suspense></group>
+          <Phase13YAssetCluster environment="earth" zoneId="chennai_egmore" maxItems={10} />
         </group>
       )}
 
@@ -2132,6 +2140,7 @@ function EarthCityWorld({
           <group position={[154, 0, -222]}><Suspense fallback={null}><GlbModel file="ec5_waterfall.glb" scale={1} /></Suspense></group>
           <group position={[104, 0.04, -162]}><Suspense fallback={null}><GlbModel file="ec5_tram.glb" scale={1} /></Suspense></group>
           <group position={[104, 0, -206]}><Suspense fallback={null}><GlbModel file="ec2_city_bus.glb" scale={1} /></Suspense></group>
+          <Phase13YAssetCluster environment="earth" zoneId="chennai_central" maxItems={12} />
         </group>
       )}
 
@@ -2159,6 +2168,8 @@ function EarthCityWorld({
           <PromotedSketchfabCluster zone="hq" position={[0, 0, -28]} offset={6} limit={6} scale={0.85} />
           <PromotedSketchfabCluster zone="interiors" position={[-22, 0, -18]} offset={0} limit={6} scale={0.8} />
           <PromotedSketchfabCluster zone="interiors" position={[22, 0, -18]} offset={6} limit={8} scale={0.8} />
+          <Phase13YAssetCluster environment="hq" zoneId="hq_district_7" maxItems={20} />
+          <Phase13YAssetCluster environment="interiors" zoneId="hq_interiors" maxItems={12} />
           <WalkingGlbNpc file="ec5_dr_mitu_sci.glb" startPos={[-5, 0, -10]} rotY={0.35} />
           <WalkingGlbNpc file="ec2_craftsman.glb" startPos={[0, 0, -8]} rotY={0.0} patrolRadius={3.2} speed={0.7} />
           <WalkingGlbNpc file="ec5_dr_scp.glb" startPos={[5, 0, -10]} rotY={-0.35} />
@@ -2176,6 +2187,7 @@ function EarthCityWorld({
           </group>
           <group position={[-28, 0, 8]}><Suspense fallback={null}><GlbModel file="ec2_helipad.glb" scale={1} /></Suspense></group>
           <group position={[-28, 0.3, 8]}><Suspense fallback={null}><GlbModel file="ec3_helicopter.glb" scale={1} /></Suspense></group>
+          <Phase13YAssetCluster environment="launch" zoneId="chennai_spaceport" maxItems={16} />
         </group>
       )}
 
@@ -2619,6 +2631,7 @@ function RegionalIndiaScene({
       <ProceduralRegionalProps archetype={archetype} accentColor={accentColor} />
       <PromotedSketchfabCluster zone="earth" seed={regionId} limit={8} scale={1.0} />
       <PromotedSketchfabCluster zone="earth" position={[0, 0, -56]} offset={16} seed={`${regionId}_north`} limit={6} scale={0.95} />
+      <Phase13YAssetCluster environment="earth" zoneId={regionId} maxItems={22} />
 
       {/* Region-specific unique architecture, landmark, props & vegetation */}
       <group position={[-34, 0, -24]}><Suspense fallback={null}><GlbModel file={worldCfg?.secondaryBuildingFile ?? "ec4_villa.glb"} scale={1} /></Suspense></group>

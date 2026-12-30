@@ -6,6 +6,7 @@ import { OrbitControls, Stars } from "@react-three/drei";
 import * as THREE from "three";
 import { GlbModel } from "@/components/game/GlbModel";
 import PromotedSketchfabCluster from "@/components/game/PromotedSketchfabCluster";
+import Phase13YAssetCluster from "@/components/game/Phase13YAssetCluster";
 
 export type LaunchCamMode = "pad" | "tower" | "wide" | "follow" | "free";
 export type CampaignSceneId = "recruitment" | "training" | "engineering" | "control" | "launch" | "log";
@@ -420,6 +421,7 @@ function SceneCameraAndWorld({
       <directionalLight position={[-35, 22, -45]} intensity={0.8} color="#38bdf8" />
       <PromotedSketchfabCluster zone="launch" position={[0, 0, 0]} offset={0} limit={6} scale={0.95} />
       <PromotedSketchfabCluster zone="launch" position={[0, 0, -28]} offset={6} limit={4} scale={0.95} />
+      <Phase13YAssetCluster environment="launch" zoneId="launch_complex" maxItems={20} />
     </group>
   );
 }
