@@ -128,8 +128,13 @@
 | 113 | Emergency Broadcast Network | VERIFIED | Sector distress & seismic EBN alerts + 3D Radio Mast (`EMERGENCY_BROADCASTS`, `broadcastEmergencyAlert`) |
 | 114 | Dynamic NPC Conversations | VERIFIED | Location & time-of-day reactive NPC dialogue (`getDynamicNpcLine`) |
 | 115 | NPC Daily Routines | VERIFIED | Morning/Afternoon/Night NPC schedules (`NPC_DAILY_SCHEDULES`) |
+| 116 | NPC Recognition | VERIFIED | Story-progress-aware NPC recognition ranks (`RECOGNITION_GREETINGS`) |
+| 117 | Companion Assistance | VERIFIED | Dr. Mitu, Gautham & LOSH support abilities + 3D Companion Drone (`COMPANION_ASSIST_PROFILES`) |
+| 118 | Friendship Missions | VERIFIED | Optional crew & City School friendship stories (`FRIENDSHIP_MISSIONS`, `completeFriendshipMission`) |
+| 119 | Facial Expression System | VERIFIED | 5 expressive facial presets for conversations (`FACIAL_EXPRESSION_PRESETS`) |
+| 120 | Environmental Voice Reactions | VERIFIED | Weather/hazard/ruin environmental voice reactions (`ENV_VOICE_REACTIONS`) |
 
-## PARTS E–K (PHASES 116–260)
+## PARTS E–K (PHASES 121–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

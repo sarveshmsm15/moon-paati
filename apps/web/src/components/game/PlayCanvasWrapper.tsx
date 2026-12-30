@@ -112,6 +112,7 @@ interface PlayCanvasWrapperProps {
   lipSyncActive?: boolean;
   exertionLevel?: import("@moon-paati/game-core").ExertionLevel;
   activeBroadcastId?: string | null;
+  activeCompanionId?: string;
 }
 
 function AdaptiveQualityMonitor({

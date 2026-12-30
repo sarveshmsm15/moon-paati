@@ -120,6 +120,9 @@ import {
   triggerCombatVoice,
   tuneMituRadio,
   broadcastEmergencyAlert,
+  ENV_VOICE_REACTIONS,
+  createInitialMoonBatch24State,
+  completeFriendshipMission,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -139,6 +142,7 @@ import {
   type MoonBatch21State,
   type MoonBatch22State,
   type MoonBatch23State,
+  type MoonBatch24State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -179,6 +183,7 @@ import { MoonEndgameArchiveModal } from "@/components/game/MoonEndgameArchiveMod
 import { MoonVoiceCommsModal } from "@/components/game/MoonVoiceCommsModal";
 import { MoonLocalizationAudioModal } from "@/components/game/MoonLocalizationAudioModal";
 import { MoonRadioRoutinesModal } from "@/components/game/MoonRadioRoutinesModal";
+import { MoonCompanionBondModal } from "@/components/game/MoonCompanionBondModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -321,6 +326,7 @@ export default function PlayPage() {
   const [showVoiceCommsModal, setShowVoiceCommsModal] = useState(false);
   const [showLocalizationModal, setShowLocalizationModal] = useState(false);
   const [showRadioRoutinesModal, setShowRadioRoutinesModal] = useState(false);
+  const [showCompanionBondModal, setShowCompanionBondModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -339,6 +345,7 @@ export default function PlayPage() {
   const [moonBatch21, setMoonBatch21] = useState<MoonBatch21State>(() => createInitialMoonBatch21State());
   const [moonBatch22, setMoonBatch22] = useState<MoonBatch22State>(() => createInitialMoonBatch22State());
   const [moonBatch23, setMoonBatch23] = useState<MoonBatch23State>(() => createInitialMoonBatch23State());
+  const [moonBatch24, setMoonBatch24] = useState<MoonBatch24State>(() => createInitialMoonBatch24State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1811,6 +1818,7 @@ export default function PlayPage() {
         lipSyncActive={moonBatch22.lipSyncActive}
         exertionLevel={moonBatch22.exertionLevel}
         activeBroadcastId={moonBatch23.activeBroadcastId}
+        activeCompanionId={moonBatch24.activeCompanionId}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2029,6 +2037,7 @@ export default function PlayPage() {
                   { label: "Voice Comms", color: "from-[#06b6d4] to-[#0284c7]", onClick: () => setShowVoiceCommsModal(true) },
                   { label: "Subtitles & Lang", color: "from-[#14b8a6] to-[#0f766e]", onClick: () => setShowLocalizationModal(true) },
                   { label: "Radio & NPC", color: "from-[#f59e0b] to-[#d97706]", onClick: () => setShowRadioRoutinesModal(true) },
+                  { label: "Companions", color: "from-[#a78bfa] to-[#7c3aed]", onClick: () => setShowCompanionBondModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3620,6 +3629,39 @@ export default function PlayPage() {
           showToast(`NPC Schedule: ${p}`);
         }}
         onClose={() => setShowRadioRoutinesModal(false)}
+      />
+
+      {/* PHASES 116–120: NPC RECOGNITION, COMPANIONS, FRIENDSHIP, EXPRESSIONS & ENV VOICE */}
+      <MoonCompanionBondModal
+        open={showCompanionBondModal}
+        state={moonBatch24}
+        onSetRank={(r) => {
+          setMoonBatch24((s) => ({ ...s, recognitionRank: r }));
+          showToast(`Recognition Rank: ${r}`);
+        }}
+        onSelectCompanion={(id) => {
+          setMoonBatch24((s) => ({ ...s, activeCompanionId: id }));
+          showToast("Companion Support Drone Assigned!");
+        }}
+        onCompleteFriendship={(id) => {
+          const res = completeFriendshipMission(moonBatch24, id);
+          if (res.ok && res.mission) {
+            setMoonBatch24(res.next);
+            showToast(`Friendship Bonded: ${res.mission.title}`);
+          }
+        }}
+        onSetExpression={(ex) => {
+          setMoonBatch24((s) => ({ ...s, expression: ex }));
+          showToast(`Facial Expression: ${ex}`);
+        }}
+        onTriggerEnvVoice={(id) => {
+          const ev = ENV_VOICE_REACTIONS.find((x) => x.id === id);
+          if (ev) {
+            setMoonBatch24((s) => ({ ...s, lastEnvReactionId: id }));
+            showToast(ev.line);
+          }
+        }}
+        onClose={() => setShowCompanionBondModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

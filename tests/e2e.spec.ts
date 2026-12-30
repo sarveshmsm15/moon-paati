@@ -253,6 +253,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await radModal.getByRole("button", { name: "Play", exact: true }).first().click();
     await expect(radModal.getByText("Played ✓")).toBeVisible();
     await radModal.getByRole("button", { name: "Close Radio & Routines" }).click();
+
+    // Verify Phases 116-120 Companions, Recognition & Friendship modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Companions" }).click();
+    const compModal = page.getByTestId("moon-companion-modal");
+    await expect(compModal).toBeVisible();
+    await compModal.getByRole("button", { name: "Lunar Hero" }).click();
+    await expect(compModal.getByText(/Commander Rex!/i)).toBeVisible();
+    await compModal.getByRole("button", { name: "Friendship", exact: true }).click();
+    await compModal.getByRole("button", { name: "Begin", exact: true }).first().click();
+    await expect(compModal.getByText("Bonded ✓")).toBeVisible();
+    await compModal.getByRole("button", { name: "Close Companions & Bonds" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

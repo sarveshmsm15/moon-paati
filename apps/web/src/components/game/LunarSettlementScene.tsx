@@ -113,6 +113,7 @@ import { MoonExpansionBatch20_3D } from "./MoonExpansionBatch20_3D";
 import { MoonExpansionBatch21_3D } from "./MoonExpansionBatch21_3D";
 import { MoonExpansionBatch22_3D } from "./MoonExpansionBatch22_3D";
 import { MoonExpansionBatch23_3D } from "./MoonExpansionBatch23_3D";
+import { MoonExpansionBatch24_3D } from "./MoonExpansionBatch24_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -335,6 +336,7 @@ interface LunarSettlementSceneProps {
   lipSyncActive?: boolean;
   exertionLevel?: import("@moon-paati/game-core").ExertionLevel;
   activeBroadcastId?: string | null;
+  activeCompanionId?: string;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -533,6 +535,7 @@ function LunarSettlementSceneInner({
   lipSyncActive = true,
   exertionLevel = "Resting",
   activeBroadcastId = null,
+  activeCompanionId = "comp_mitu",
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1263,6 +1266,8 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch22_3D lipSyncActive={lipSyncActive} exertionLevel={exertionLevel} />
       {/* Phases 111–115: Emergency Radio Mast */}
       <MoonExpansionBatch23_3D activeBroadcastId={activeBroadcastId} />
+      {/* Phases 116–120: Companion Assist Drone */}
+      <MoonExpansionBatch24_3D activeCompanionId={activeCompanionId} />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
       <DistanceCull center={[-290, 0, -280]} maxDist={230}>
