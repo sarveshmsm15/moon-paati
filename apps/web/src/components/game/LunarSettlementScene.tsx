@@ -125,6 +125,7 @@ import { MoonExpansionBatch32_3D } from "./MoonExpansionBatch32_3D";
 import { MoonExpansionBatch33_3D } from "./MoonExpansionBatch33_3D";
 import { MoonExpansionBatch34_3D } from "./MoonExpansionBatch34_3D";
 import { MoonExpansionBatch35_3D } from "./MoonExpansionBatch35_3D";
+import { MoonExpansionBatch36_3D } from "./MoonExpansionBatch36_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -373,6 +374,9 @@ interface LunarSettlementSceneProps {
   securityActiveCount?: number;
   curatedExhibitCount?: number;
   unlockedMilestoneCount?: number;
+  expeditionCount?: number;
+  bossEngagedCount?: number;
+  scienceEventCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -597,6 +601,9 @@ function LunarSettlementSceneInner({
   securityActiveCount = 1,
   curatedExhibitCount = 1,
   unlockedMilestoneCount = 1,
+  expeditionCount = 0,
+  bossEngagedCount = 0,
+  scienceEventCount = 0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1371,6 +1378,12 @@ function LunarSettlementSceneInner({
         securityActiveCount={securityActiveCount}
         curatedExhibitCount={curatedExhibitCount}
         unlockedMilestoneCount={unlockedMilestoneCount}
+      />
+      {/* Phases 176–180: Cooperative Expedition Uplink & Boss Scale Monolith */}
+      <MoonExpansionBatch36_3D
+        expeditionCount={expeditionCount}
+        bossEngagedCount={bossEngagedCount}
+        scienceEventCount={scienceEventCount}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

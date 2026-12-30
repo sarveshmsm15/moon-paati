@@ -398,6 +398,19 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await musModal.getByRole("button", { name: "Museum", exact: true }).click();
     await musModal.getByRole("button", { name: "Record", exact: true }).first().click();
     await musModal.getByRole("button", { name: "Close Museum & Security", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Co-op & Events", exact: true }).click();
+    const commModal = page.getByTestId("moon-community-events-modal");
+    await expect(commModal).toBeVisible();
+    await commModal.getByRole("button", { name: "Deploy Solo", exact: true }).first().click();
+    await expect(commModal.getByText("Deployed ✓").first()).toBeVisible();
+    await commModal.getByRole("button", { name: "Boss Scale", exact: true }).click();
+    await commModal.getByRole("button", { name: "Engage", exact: true }).first().click();
+    await commModal.getByRole("button", { name: "Science", exact: true }).click();
+    await commModal.getByRole("button", { name: "Run Event", exact: true }).first().click();
+    await expect(commModal.getByText("Completed ✓").first()).toBeVisible();
+    await commModal.getByRole("button", { name: "Close Community & Science", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

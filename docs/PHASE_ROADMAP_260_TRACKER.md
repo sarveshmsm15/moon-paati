@@ -188,8 +188,13 @@
 | 173 | Base Security | VERIFIED | Biometric airlock, perimeter LiDAR, drill & 3D sensor pylon (`activateSecuritySystem`) |
 | 174 | Discovery Exhibition | VERIFIED | Artefact/mineral display pedestals & 3D glass rotunda (`curateExhibitionDisplay`) |
 | 175 | Player Achievement Museum | VERIFIED | Persistent milestone plaques & 3D golden obelisk (`unlockMuseumMilestone`) |
+| 176 | Cooperative Expedition Architecture | VERIFIED | Solo-ready coop blueprints, 3D uplink dish & MP disabled (`launchSoloSimulatedExpedition`) |
+| 177 | Shared Alien Boss Encounters | VERIFIED | Squad-scaled boss shields & 3D warning monolith (`scaleBossShield`, `engageScaledBoss`) |
+| 178 | Community Exploration Challenges | VERIFIED | Offline-compatible sector/atlas contribution tracking (`contributeToChallenge`) |
+| 179 | Global Discovery Milestones | VERIFIED | Local milestone recording ready for future online sync (`claimGlobalMilestone`) |
+| 180 | Science Events | VERIFIED | Special eclipse/proton experiments & 3D science beacon (`completeScienceEvent`) |
 
-## PARTS H–K (PHASES 176–260)
+## PARTS H–K (PHASES 181–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).
