@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { List, LocateFixed, Maximize2, Minimize2, Minus, Navigation, Plus, Search, X } from "lucide-react";
 import {
+  CHENNAI_METRO_STATIONS,
   INDIA_BORDER_PROVENANCE,
   INDIA_NE10M_CENTROIDS,
   INDIA_REGIONS_36,
@@ -383,6 +384,33 @@ function EarthMinimapInner({
                   />
                 </>
               )}
+              {activeRegionId === "tn" && (
+                <>
+                  <line
+                    x1={toLocalPt(-26, -320).x}
+                    y1={toLocalPt(-26, -320).y}
+                    x2={toLocalPt(-26, 85).x}
+                    y2={toLocalPt(-26, 85).y}
+                    stroke="#38BDF8"
+                    strokeWidth="2.4"
+                    strokeDasharray="5 3"
+                  />
+                  {CHENNAI_METRO_STATIONS.map((ms) => {
+                    const mpt = toLocalPt(ms.pos[0], ms.pos[2]);
+                    return (
+                      <circle
+                        key={`ml_${ms.id}`}
+                        cx={mpt.x}
+                        cy={mpt.y}
+                        r="4.5"
+                        fill={ms.lineColor}
+                        stroke="#040814"
+                        strokeWidth="1.2"
+                      />
+                    );
+                  })}
+                </>
+              )}
               {wpPt && (
                 <line
                   x1={playerPt.x}
@@ -484,6 +512,33 @@ function EarthMinimapInner({
                     </button>
                   );
                 })}
+              {activeRegionId === "tn" && (
+                <>
+                  <line
+                    x1={toLocalPt(-26, -320).x}
+                    y1={toLocalPt(-26, -320).y}
+                    x2={toLocalPt(-26, 85).x}
+                    y2={toLocalPt(-26, 85).y}
+                    stroke="#38BDF8"
+                    strokeWidth="2.4"
+                    strokeDasharray="5 3"
+                  />
+                  {CHENNAI_METRO_STATIONS.map((ms) => {
+                    const mpt = toLocalPt(ms.pos[0], ms.pos[2]);
+                    return (
+                      <circle
+                        key={`ml_${ms.id}`}
+                        cx={mpt.x}
+                        cy={mpt.y}
+                        r="4.5"
+                        fill={ms.lineColor}
+                        stroke="#040814"
+                        strokeWidth="1.2"
+                      />
+                    );
+                  })}
+                </>
+              )}
               {wpPt && (
                 <div
                   style={{ left: wpPt.x, top: wpPt.y }}
@@ -905,6 +960,29 @@ function EarthMinimapInner({
                   strokeWidth={Math.max(1.8, 3.2 * zoom)}
                 />
               ))}
+              <line
+                x1={toMap(-26, -320).x}
+                y1={toMap(-26, -320).y}
+                x2={toMap(-26, 85).x}
+                y2={toMap(-26, 85).y}
+                stroke="rgba(56,189,248,0.65)"
+                strokeWidth="1.6"
+                strokeDasharray="3 2"
+              />
+              {CHENNAI_METRO_STATIONS.map((ms) => {
+                const mpt = toMap(ms.pos[0], ms.pos[2]);
+                return (
+                  <circle
+                    key={`mr_${ms.id}`}
+                    cx={mpt.x}
+                    cy={mpt.y}
+                    r="2.6"
+                    fill={ms.lineColor}
+                    stroke="#050914"
+                    strokeWidth="0.8"
+                  />
+                );
+              })}
               {buildings.map((b) => {
                 const pt = toMap(b.pos[0], b.pos[2]);
                 return (

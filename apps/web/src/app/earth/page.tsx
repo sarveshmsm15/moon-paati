@@ -8,6 +8,7 @@ import { EARTH_BUILDINGS, EARTH_STORY_OBJECTIVES, type EarthBuildingDef } from "
 import { EarthMinimap } from "@/components/earth/EarthMinimap";
 import { EarthSettingsModal } from "@/components/earth/EarthSettingsModal";
 import { EarthPauseModal } from "@/components/earth/EarthPauseModal";
+import { EarthTransitModal } from "@/components/earth/EarthTransitModal";
 import {
   DEFAULT_EARTH_HUD_SETTINGS,
   loadEarthHudSettings,
@@ -25,6 +26,7 @@ import {
   CHENNAI_CAMPAIGN_MISSIONS,
   CHENNAI_DISCOVERIES,
   CHENNAI_DISTRICTS_12,
+  CHENNAI_METRO_STATIONS,
   CHENNAI_NPC_DIALOGUES,
   CHENNAI_STORY_CHAPTERS,
   CHENNAI_WEATHER_PRESETS,
@@ -33,6 +35,12 @@ import {
   CITY_SIM_STORAGE_KEY,
   CITY_VENDORS,
   COLLECTION_METHODS_12,
+  createInitialAutonomousTaxi,
+  getCityTrafficTelemetry,
+  hailAutonomousTaxi,
+  resolveFuturisticDistrict,
+  stepAutonomousTaxi,
+  type AutonomousTaxiState,
   DEFAULT_AUDIO_PREFERENCES,
   DEFAULT_EXTENDED_CAMERA_PREFS,
   DR_MITU_GAUTHAM_DIALOGUES,
@@ -226,6 +234,9 @@ export default function EarthStoryPage() {
   const [settingsTab, setSettingsTab] = useState<"controls" | "camera" | "graphics" | "audio">("controls");
   const [showPauseModal, setShowPauseModal] = useState(false);
   const [showHudMenu, setShowHudMenu] = useState(false);
+  const [showTransitModal, setShowTransitModal] = useState(false);
+  const [taxiState, setTaxiState] = useState<AutonomousTaxiState>(() => createInitialAutonomousTaxi());
+  const [teleportTarget, setTeleportTarget] = useState<{ pos: [number, number]; seq: number } | null>(null);
   const [trackerCollapsed, setTrackerCollapsed] = useState(false);
   const [hudSettings, setHudSettings] = useState<EarthHudSettings>(DEFAULT_EARTH_HUD_SETTINGS);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
@@ -601,6 +612,30 @@ export default function EarthStoryPage() {
   const showTouchControls =
     hudSettings.touchControlsMode === "on" ||
     (hudSettings.touchControlsMode === "auto" && isTouchDevice);
+  const futuristicDistrict = useMemo(
+    () => resolveFuturisticDistrict(pos.x, pos.z),
+    [pos.x, pos.z]
+  );
+  const trafficTelemetry = useMemo(
+    () => getCityTrafficTelemetry(simClock.hour, Math.floor(simClock.hour * 3600)),
+    [simClock.hour]
+  );
+
+  useEffect(() => {
+    if (taxiState.status !== "en_route") return;
+    const iv = window.setInterval(() => {
+      setTaxiState((prev) => {
+        const next = stepAutonomousTaxi(prev, 0.1, 40);
+        if (next.status === "arrived") {
+          setTeleportTarget((t) => ({ pos: [next.targetX, next.targetZ], seq: (t?.seq ?? 0) + 1 }));
+          setDiscoveryToast(`EV Taxi arrived at ${next.targetName} (₹${next.fareInr})`);
+          window.setTimeout(() => setDiscoveryToast(null), 3500);
+        }
+        return next;
+      });
+    }, 100);
+    return () => window.clearInterval(iv);
+  }, [taxiState.status]);
 
   // Automatic single-award proximity discovery & rain/night exploration tracking
   useEffect(() => {
@@ -864,6 +899,8 @@ export default function EarthStoryPage() {
         remotePlayers={mpPlayers}
         syncedBus={mpState === "in_room" ? soloBus : null}
         aboardBus={isLocalAboardBus}
+        taxiState={taxiState}
+        teleportTarget={teleportTarget}
         activeBeacon={!insideBuilding && activeRegionId === "tn" ? activeBeacon : null}
         cameraPrefs={cameraPrefs}
         cameraResetTick={cameraResetTick}
@@ -974,7 +1011,7 @@ export default function EarthStoryPage() {
               </span>
             </div>
             <div className="text-[10px] font-mono text-[#BDD6E6]/85 truncate max-w-[190px]">
-              {activeRegionId === "tn" ? `Chennai • ${district}` : `${activeRegion.name} (${activeRegion.capital})`}
+              {activeRegionId === "tn" ? `${futuristicDistrict.name}` : `${activeRegion.name} (${activeRegion.capital})`}
             </div>
             <div className="w-36 h-1.5 bg-black/70 rounded-full overflow-hidden border border-white/15">
               <div
@@ -1020,6 +1057,7 @@ export default function EarthStoryPage() {
             {showHudMenu && (
               <div className="absolute right-0 top-full mt-2 w-60 sm:w-72 rounded-2xl bg-[#070b18]/95 border border-white/20 backdrop-blur-xl shadow-2xl p-2.5 grid grid-cols-2 gap-1.5 z-50">
                 {[
+                  { label: "Transit Hub", color: "from-[#22c55e] to-[#0ea5e9]", onClick: () => setShowTransitModal(true) },
                   { label: "India Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowIndiaMap(true) },
                   { label: "500 Parts", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => { setShowExpedition(true); setExpNotice(null); } },
                   { label: "Chai & Food", color: "from-[#ca8a04] to-[#facc15]", onClick: () => { setShowFoodModal(true); setFoodNotice(null); } },
@@ -2387,6 +2425,32 @@ export default function EarthStoryPage() {
           PHASE13Z_AUDIO.setMuted(next.muted);
         }}
         onClose={() => setShowSettingsModal(false)}
+      />
+
+      {/* Phases 001–005: Chennai Smart Transit Hub (Autonomous EV Taxis, City Bus, Elevated Metro) */}
+      <EarthTransitModal
+        open={showTransitModal}
+        playerPos={pos}
+        taxiState={taxiState}
+        busState={soloBus}
+        trafficLabel={trafficTelemetry.congestionLabel}
+        onHailTaxi={(destId) => {
+          const res = hailAutonomousTaxi(pos.x, pos.z, destId);
+          if (res.ok && res.state) {
+            setActiveRegionId("tn");
+            setTaxiState(res.state);
+          }
+        }}
+        onRideMetro={(stationId) => {
+          const st = CHENNAI_METRO_STATIONS.find((s) => s.id === stationId);
+          if (!st) return;
+          setActiveRegionId("tn");
+          setTeleportTarget((t) => ({ pos: [st.pos[0] + 6, st.pos[2]], seq: (t?.seq ?? 0) + 1 }));
+          setDiscoveryToast(`Chennai Metro arrived at ${st.name}`);
+          window.setTimeout(() => setDiscoveryToast(null), 3200);
+        }}
+        onOpenBusModal={() => { setShowBusModal(true); setBusNotice(null); }}
+        onClose={() => setShowTransitModal(false)}
       />
 
       {/* Unified Moon-Parity Earth Pause Menu */}

@@ -129,6 +129,17 @@ test.describe("Phase 13AF — Earth World Moon-Parity QA", () => {
     await expect(pauseModal).toBeVisible();
     await page.getByTestId("earth-resume-btn").click();
     await expect(pauseModal).toBeHidden();
+
+    // Phases 001–005: Chennai Smart Transit Hub (EV Taxi, Metro, Districts)
+    await page.getByTestId("earth-hud-menu-btn").click();
+    await page.getByRole("button", { name: "Transit Hub" }).click();
+    const transitModal = page.getByTestId("earth-transit-modal");
+    await expect(transitModal).toBeVisible();
+    await transitModal.getByRole("button", { name: "Districts" }).click();
+    await expect(transitModal.getByText("Wildarion Space Research Park")).toBeVisible();
+    await transitModal.getByRole("button", { name: "Metro" }).click();
+    await transitModal.getByRole("button", { name: /Wildarion Spaceport Metro/i }).click();
+    await expect(transitModal).toBeHidden();
   });
 
   for (const vp of PARITY_VIEWPORTS) {

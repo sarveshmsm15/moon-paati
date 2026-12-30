@@ -80,8 +80,13 @@ import {
   resolveEarthLightingPreset,
   resolveEarthSurfaceMaterial,
   stepBusRoute,
+  stepChennaiMetroTrain,
   stepInteriorNpc,
   stepVerticalPhysics,
+  CHENNAI_METRO_STATIONS,
+  FUTURISTIC_CHENNAI_DISTRICTS,
+  createInitialChennaiMetroTrain,
+  type AutonomousTaxiState,
   type BusRouteState,
   type DensityTier,
   type EarthColliderDef,
@@ -1501,6 +1506,124 @@ function CityBusRunner({
   );
 }
 
+function ChennaiMetroSystem3D() {
+  const trainRef = useRef<THREE.Group>(null);
+  const trainStateRef = useRef(createInitialChennaiMetroTrain());
+
+  useFrame((_, delta) => {
+    const next = stepChennaiMetroTrain(trainStateRef.current, Math.min(delta, 0.05), 24);
+    trainStateRef.current = next;
+    if (trainRef.current) {
+      trainRef.current.position.set(-26, 6.65, next.z);
+      trainRef.current.rotation.y = next.dir === 1 ? 0 : Math.PI;
+    }
+  });
+
+  const pillarZs = useMemo(() => [-300, -260, -220, -180, -140, -100, -60, -20, 20, 60], []);
+
+  return (
+    <group>
+      {/* Elevated Concrete & Cyan-Lit Metro Viaduct */}
+      <mesh position={[-26, 5.7, -118]} receiveShadow>
+        <boxGeometry args={[4.4, 0.65, 420]} />
+        <meshStandardMaterial color="#1e293b" roughness={0.65} metalness={0.35} />
+      </mesh>
+      <mesh position={[-23.75, 5.85, -118]}>
+        <boxGeometry args={[0.14, 0.16, 420]} />
+        <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1.6} />
+      </mesh>
+      <mesh position={[-28.25, 5.85, -118]}>
+        <boxGeometry args={[0.14, 0.16, 420]} />
+        <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1.6} />
+      </mesh>
+      {pillarZs.map((pz) => (
+        <mesh key={`mp_${pz}`} position={[-26, 2.85, pz]} castShadow>
+          <cylinderGeometry args={[0.75, 0.95, 5.7, 10]} />
+          <meshStandardMaterial color="#334155" roughness={0.75} metalness={0.25} />
+        </mesh>
+      ))}
+
+      {/* 4 Futuristic Sky-Stations */}
+      {CHENNAI_METRO_STATIONS.map((st) => (
+        <group key={st.id} position={[-26, 0, st.trackZ]}>
+          <mesh position={[3.4, 5.7, 0]}>
+            <boxGeometry args={[3.4, 0.45, 16]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.45} metalness={0.5} />
+          </mesh>
+          <mesh position={[3.4, 8.6, 0]}>
+            <boxGeometry args={[4.0, 0.25, 17]} />
+            <meshStandardMaterial color="#38bdf8" transparent opacity={0.45} roughness={0.15} metalness={0.7} />
+          </mesh>
+          <mesh position={[5.2, 0.12, 0]}>
+            <cylinderGeometry args={[2.2, 2.4, 0.24, 16]} />
+            <meshStandardMaterial color="#0f172a" emissive={st.lineColor} emissiveIntensity={0.45} />
+          </mesh>
+          <mesh position={[5.2, 2.4, -3.5]}>
+            <boxGeometry args={[0.35, 4.8, 0.35]} />
+            <meshStandardMaterial color="#1e293b" emissive={st.lineColor} emissiveIntensity={0.9} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Animated 2-Car Futuristic Metro Train */}
+      <group ref={trainRef} position={[-26, 6.65, 72]}>
+        <mesh castShadow>
+          <boxGeometry args={[2.6, 1.85, 13.5]} />
+          <meshStandardMaterial color="#e2e8f0" roughness={0.25} metalness={0.75} />
+        </mesh>
+        <mesh position={[0, 0.18, 0]}>
+          <boxGeometry args={[2.66, 0.55, 12.2]} />
+          <meshStandardMaterial color="#0ea5e9" emissive="#38bdf8" emissiveIntensity={1.4} />
+        </mesh>
+        <mesh position={[0, -0.45, 6.76]}>
+          <boxGeometry args={[1.8, 0.22, 0.1]} />
+          <meshStandardMaterial color="#fef08a" emissive="#fef08a" emissiveIntensity={2.2} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+function FuturisticDistrictBeacons3D() {
+  return (
+    <group>
+      {FUTURISTIC_CHENNAI_DISTRICTS.map((d) => (
+        <group key={d.id} position={[d.center[0], 0, d.center[2]]}>
+          <mesh position={[0, 12, 0]}>
+            <torusGeometry args={[2.2, 0.12, 8, 24]} />
+            <meshStandardMaterial color={d.accentHex} emissive={d.accentHex} emissiveIntensity={1.4} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function AutonomousTaxi3D({ taxi }: { taxi: AutonomousTaxiState | null | undefined }) {
+  const { camera } = useThree();
+  const posVec = useRef(new THREE.Vector3(16, 0, 96));
+  useFrame((_, delta) => {
+    if (!taxi || taxi.status !== "en_route") return;
+    const dt = Math.min(delta, 0.05);
+    posVec.current.set(taxi.posX, 4.2, taxi.posZ + 9.5);
+    camera.position.lerp(posVec.current, 1 - Math.exp(-7 * dt));
+    camera.lookAt(taxi.posX, 1.2, taxi.posZ);
+  });
+  if (!taxi || taxi.status !== "en_route") return null;
+  const yaw = Math.atan2(taxi.targetX - taxi.posX, taxi.targetZ - taxi.posZ);
+  return (
+    <group position={[taxi.posX, 0, taxi.posZ]} rotation={[0, yaw, 0]}>
+      <Suspense fallback={null}>
+        <GlbModel file="ec4_tesla.glb" scale={1} />
+      </Suspense>
+      <mesh position={[0, 1.85, 0]}>
+        <boxGeometry args={[0.9, 0.24, 0.45]} />
+        <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={1.8} />
+      </mesh>
+    </group>
+  );
+}
+
 function OutdoorPedestrianRunner({
   def,
   hour,
@@ -1631,6 +1754,8 @@ function EarthCityWorld({
   remotePlayers = [],
   syncedBus = null,
   aboardBus = false,
+  taxiState = null,
+  teleportTarget = null,
   activeBeacon = null,
   cameraPrefs = DEFAULT_EXTENDED_CAMERA_PREFS,
   cameraResetTick = 0,
@@ -1661,6 +1786,8 @@ function EarthCityWorld({
   remotePlayers?: RemotePlayerState[];
   syncedBus?: { z: number; dir: 1 | -1; speed: number; currentStopName?: string | null } | null;
   aboardBus?: boolean;
+  taxiState?: AutonomousTaxiState | null;
+  teleportTarget?: { pos: [number, number]; seq: number } | null;
   activeBeacon?: { x: number; z: number; color: string } | null;
   cameraPrefs?: ExtendedCameraPrefs;
   cameraResetTick?: number;
@@ -1693,6 +1820,13 @@ function EarthCityWorld({
   const streamedSet = useMemo(() => new Set(streamedDistricts), [streamedDistricts]);
 
   useEffect(() => {
+    if (!teleportTarget) return;
+    posRef.current.set(teleportTarget.pos[0], 0, teleportTarget.pos[1]);
+    velYRef.current = 0;
+    onPosUpdateRef.current(teleportTarget.pos[0], teleportTarget.pos[1], rotYRef.current);
+  }, [teleportTarget]);
+
+  useEffect(() => {
     const grid = gridRef.current;
     for (const col of CHENNAI_STATIC_COLLIDERS) {
       if (streamedSet.has(col.districtId)) {
@@ -1714,6 +1848,8 @@ function EarthCityWorld({
   pausedRef.current = paused;
   const walkMultRef = useRef(walkSpeedMult);
   walkMultRef.current = walkSpeedMult;
+  const onPosUpdateRef = useRef(onPosUpdate);
+  onPosUpdateRef.current = onPosUpdate;
   const lastCamDatasetRef = useRef({ yaw: 999, pitch: 999 });
 
   useEffect(() => {
@@ -1727,6 +1863,13 @@ function EarthCityWorld({
   useEffect(() => {
     targetZoom.current = cameraPrefs.distance;
   }, [cameraPrefs.distance]);
+
+  useEffect(() => {
+    if (!teleportTarget) return;
+    posRef.current.set(teleportTarget.pos[0], 0, teleportTarget.pos[1]);
+    velYRef.current = 0;
+    onPosUpdateRef.current(teleportTarget.pos[0], teleportTarget.pos[1], rotYRef.current);
+  }, [teleportTarget]);
   const lastMouse = useRef({ x: 0, y: 0 });
   const pinchDist = useRef<number | null>(null);
   const isMovingRef = useRef(false);
@@ -1962,7 +2105,7 @@ function EarthCityWorld({
       playerRef.current.rotation.y = rotYRef.current;
     }
 
-    if (!aboardBus) {
+    if (!aboardBus && taxiState?.status !== "en_route") {
       const cp = camPrefsRef.current;
       currentZoom.current += (targetZoom.current - currentZoom.current) * (1 - Math.exp(-9 * dt));
       const horiz = Math.cos(camPitch.current) * currentZoom.current;
@@ -2398,6 +2541,10 @@ function EarthCityWorld({
       <MovingTrafficCar id="dyn_conv" file="ec5_convertible.glb" axis="x" laneCoord={-176.5} startPos={120} dir={-1} minBound={-240} maxBound={200} maxSpeed={11.0} gridRef={gridRef} />
       {/* Active Phase 13E/13G Anna Salai City Bus Route + Shared Passenger Camera */}
       <CityBusRunner gridRef={gridRef} syncedBus={syncedBus} aboardLocal={aboardBus} />
+      {/* Phase 001 / 003 / 005: Futuristic District Beacons, Autonomous EV Taxi & Elevated Chennai Metro */}
+      <FuturisticDistrictBeacons3D />
+      <ChennaiMetroSystem3D />
+      <AutonomousTaxi3D taxi={taxiState} />
       <RemotePlayersGroup players={remotePlayers} />
       <ActiveObjectiveBeacon3D target={activeBeacon} />
 
@@ -2566,6 +2713,8 @@ function RegionalIndiaScene({
   pausedRef.current = paused;
   const walkMultRef = useRef(walkSpeedMult);
   walkMultRef.current = walkSpeedMult;
+  const onPosUpdateRef = useRef(onPosUpdate);
+  onPosUpdateRef.current = onPosUpdate;
   const lastCamDatasetRef = useRef({ yaw: 999, pitch: 999 });
 
   useEffect(() => {
@@ -2950,6 +3099,8 @@ export default function EarthWorldScene(props: {
   remotePlayers?: RemotePlayerState[];
   syncedBus?: { z: number; dir: 1 | -1; speed: number; currentStopName?: string | null } | null;
   aboardBus?: boolean;
+  taxiState?: AutonomousTaxiState | null;
+  teleportTarget?: { pos: [number, number]; seq: number } | null;
   activeBeacon?: { x: number; z: number; color: string } | null;
   cameraPrefs?: ExtendedCameraPrefs;
   cameraResetTick?: number;
@@ -3039,6 +3190,8 @@ export default function EarthWorldScene(props: {
           remotePlayers={props.remotePlayers}
           syncedBus={props.syncedBus}
           aboardBus={props.aboardBus}
+          taxiState={props.taxiState}
+          teleportTarget={props.teleportTarget}
           activeBeacon={props.activeBeacon}
           cameraPrefs={props.cameraPrefs}
           cameraResetTick={props.cameraResetTick}
