@@ -108,6 +108,7 @@ interface PlayCanvasWrapperProps {
   expeditionComplete?: boolean;
   legendaryCount?: number;
   postCampaignCount?: number;
+  activeSpeakerId?: "rex" | "mitu" | "gautham" | "losh" | "npc" | null;
 }
 
 function AdaptiveQualityMonitor({

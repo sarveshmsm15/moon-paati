@@ -29,6 +29,7 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
   });
 
   test("solo 3D game launches with GTA minimap, mission tracker, and inventory HUD", async ({ page }) => {
+    test.setTimeout(90_000);
     await page.goto("/play");
     await page.getByRole("button", { name: /Ananya/i }).click();
     await page.getByRole("button", { name: /Start Solo Adventure/i }).click();
@@ -225,6 +226,15 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await endgameModal.getByRole("button", { name: "Embark", exact: true }).first().click();
     await expect(endgameModal.getByText("Complete ✓")).toBeVisible();
     await endgameModal.getByRole("button", { name: "Close Endgame Archive" }).click();
+
+    // Verify Phases 101-105 Character Voices & NPC Voice Library modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Voice Comms" }).click();
+    const voiceModal = page.getByTestId("moon-voice-comms-modal");
+    await expect(voiceModal).toBeVisible();
+    await voiceModal.getByRole("button", { name: "Speak", exact: true }).first().click();
+    await expect(voiceModal.getByText("Replay ✓")).toBeVisible();
+    await voiceModal.getByRole("button", { name: "Close Voice Comms" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

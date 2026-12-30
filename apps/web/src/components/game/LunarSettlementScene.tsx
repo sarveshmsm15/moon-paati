@@ -110,6 +110,7 @@ import { MoonExpansionBatch17_3D } from "./MoonExpansionBatch17_3D";
 import { MoonExpansionBatch18_3D } from "./MoonExpansionBatch18_3D";
 import { MoonExpansionBatch19_3D } from "./MoonExpansionBatch19_3D";
 import { MoonExpansionBatch20_3D } from "./MoonExpansionBatch20_3D";
+import { MoonExpansionBatch21_3D } from "./MoonExpansionBatch21_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -328,6 +329,7 @@ interface LunarSettlementSceneProps {
   expeditionComplete?: boolean;
   legendaryCount?: number;
   postCampaignCount?: number;
+  activeSpeakerId?: "rex" | "mitu" | "gautham" | "losh" | "npc" | null;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -522,6 +524,7 @@ function LunarSettlementSceneInner({
   expeditionComplete = false,
   legendaryCount = 0,
   postCampaignCount = 0,
+  activeSpeakerId = null,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1246,6 +1249,8 @@ function LunarSettlementSceneInner({
       />
       {/* Phases 096–100: Loadout Prep Pad & Post-Campaign Jump Gate */}
       <MoonExpansionBatch20_3D postCampaignCount={postCampaignCount} />
+      {/* Phases 101–105: Acoustic Voice Telemetry Beacon */}
+      <MoonExpansionBatch21_3D activeSpeakerId={activeSpeakerId} />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
       <DistanceCull center={[-290, 0, -280]} maxDist={230}>

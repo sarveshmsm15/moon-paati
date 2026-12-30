@@ -110,6 +110,10 @@ import {
   replayArchivedMission,
   unlockSecretEnding,
   advancePostCampaign,
+  VOICE_IDENTITY_PROFILES,
+  createInitialMoonBatch21State,
+  triggerVoiceCue,
+  toggleVoiceMute,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -126,6 +130,7 @@ import {
   type MoonBatch18State,
   type MoonBatch19State,
   type MoonBatch20State,
+  type MoonBatch21State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -163,6 +168,7 @@ import { MoonMysteryNarrativeModal } from "@/components/game/MoonMysteryNarrativ
 import { MoonOperationsArcModal } from "@/components/game/MoonOperationsArcModal";
 import { MoonExpeditionTrustModal } from "@/components/game/MoonExpeditionTrustModal";
 import { MoonEndgameArchiveModal } from "@/components/game/MoonEndgameArchiveModal";
+import { MoonVoiceCommsModal } from "@/components/game/MoonVoiceCommsModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -302,6 +308,7 @@ export default function PlayPage() {
   const [showOpsArcModal, setShowOpsArcModal] = useState(false);
   const [showExpTrustModal, setShowExpTrustModal] = useState(false);
   const [showEndgameModal, setShowEndgameModal] = useState(false);
+  const [showVoiceCommsModal, setShowVoiceCommsModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -317,6 +324,7 @@ export default function PlayPage() {
   const [moonBatch18, setMoonBatch18] = useState<MoonBatch18State>(() => createInitialMoonBatch18State());
   const [moonBatch19, setMoonBatch19] = useState<MoonBatch19State>(() => createInitialMoonBatch19State());
   const [moonBatch20, setMoonBatch20] = useState<MoonBatch20State>(() => createInitialMoonBatch20State());
+  const [moonBatch21, setMoonBatch21] = useState<MoonBatch21State>(() => createInitialMoonBatch21State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1785,6 +1793,7 @@ export default function PlayPage() {
         expeditionComplete={moonBatch19.expeditionComplete}
         legendaryCount={moonBatch19.completedLegendaryIds.length}
         postCampaignCount={moonBatch20.completedPostCampaignIds.length}
+        activeSpeakerId={moonBatch21.activeSpeakerId}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2000,6 +2009,7 @@ export default function PlayPage() {
                   { label: "Arcs & Crew", color: "from-[#6366f1] to-[#4338ca]", onClick: () => setShowOpsArcModal(true) },
                   { label: "Trust & Exp", color: "from-[#eab308] to-[#ca8a04]", onClick: () => setShowExpTrustModal(true) },
                   { label: "Post-Story", color: "from-[#38bdf8] to-[#6366f1]", onClick: () => setShowEndgameModal(true) },
+                  { label: "Voice Comms", color: "from-[#06b6d4] to-[#0284c7]", onClick: () => setShowVoiceCommsModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3503,6 +3513,35 @@ export default function PlayPage() {
           }
         }}
         onClose={() => setShowEndgameModal(false)}
+      />
+
+      {/* PHASES 101–105: REX, DR. MITU, GAUTHAM, LOSH & NPC VOICE SYSTEMS */}
+      <MoonVoiceCommsModal
+        open={showVoiceCommsModal}
+        state={moonBatch21}
+        onPlayLine={(line) => {
+          const res = triggerVoiceCue(moonBatch21, line.id);
+          if (res.ok) {
+            setMoonBatch21(res.next);
+            showToast(`🎙️ ${line.speakerName}: "${line.text}"`);
+            try {
+              if (!moonBatch21.voiceMuted && typeof window !== "undefined" && "speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+                const utt = new SpeechSynthesisUtterance(line.text);
+                if (line.speakerId !== "npc") {
+                  const prof = VOICE_IDENTITY_PROFILES[line.speakerId];
+                  utt.pitch = prof.pitch;
+                  utt.rate = prof.rate;
+                }
+                window.speechSynthesis.speak(utt);
+              }
+            } catch {
+              // ignore speech synthesis restrictions in headless browsers
+            }
+          }
+        }}
+        onToggleMute={() => setMoonBatch21((s) => toggleVoiceMute(s))}
+        onClose={() => setShowVoiceCommsModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}
