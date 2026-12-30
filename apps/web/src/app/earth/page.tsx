@@ -120,6 +120,7 @@ import {
 } from "@moon-paati/game-core";
 import { playSfx } from "@/lib/audio";
 import { PHASE13Z_AUDIO } from "@/components/graphics/phase13zAudio";
+import { CinematicIntro } from "@/components/intro/CinematicIntro";
 import { cityAmbience } from "@/lib/cityAmbience";
 import { CityMultiplayerClient, type MpConnectionState } from "@/lib/cityMultiplayerClient";
 import type { CitySyncSnapshot } from "@moon-paati/game-core";
@@ -138,7 +139,6 @@ const ExtractionMinigameModal = dynamic(() => import("@/components/earth/Extract
 
 export default function EarthStoryPage() {
   const router = useRouter();
-  const [loadingPct, setLoadingPct] = useState(0);
   const [ready, setReady] = useState(false);
   const [step, setStep] = useState(1);
   const [certEarned, setCertEarned] = useState(false);
@@ -674,17 +674,7 @@ export default function EarthStoryPage() {
     window.addEventListener("pointerdown", onGesture, { once: true });
     window.addEventListener("keydown", onGesture, { once: true });
     window.addEventListener("keydown", onDebugKey);
-    const timer = setInterval(() => {
-      setLoadingPct((p) => {
-        if (p >= 100) {
-          clearInterval(timer);
-          return 100;
-        }
-        return Math.min(100, p + 14);
-      });
-    }, 80);
     return () => {
-      clearInterval(timer);
       window.removeEventListener("pointerdown", onGesture);
       window.removeEventListener("keydown", onGesture);
       window.removeEventListener("keydown", onDebugKey);
@@ -783,51 +773,9 @@ export default function EarthStoryPage() {
     [zoneFilter]
   );
 
-  // Opening Cinematic Title Card
+  // Phase 13AC — Luxury 15-Second Cinematic Opening Experience with Real Loading Progress
   if (!ready) {
-    return (
-      <div className="fixed inset-0 bg-[#040714] text-white flex flex-col items-center justify-center p-6 overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-65"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 42%, rgba(56,189,248,0.38), rgba(236,72,153,0.22) 38%, rgba(4,7,20,1) 75%)",
-          }}
-        />
-        <div className="relative z-10 max-w-xl text-center space-y-5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/50 text-[10px] font-bold uppercase tracking-[0.22em] text-sky-200">
-            <Heart className="w-3 h-3 fill-pink-400 text-pink-400" /> Chapter 1 • India (Chennai) • Gravity 1.0G
-          </div>
-          <h1 className="text-4xl sm:text-6xl font-black italic uppercase tracking-tight leading-none">
-            MOON <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-amber-300 to-pink-400">PAATI</span>
-          </h1>
-          <p className="text-sm sm:text-base font-medium text-white/85">
-            Play as <strong>Rex</strong> alongside <strong>LOSH</strong> — India Open World, Chennai City &amp; the Journey to the Moon.
-          </p>
-
-          <div className="max-w-xs mx-auto space-y-2 pt-2">
-            <div className="h-2 rounded-full bg-white/10 overflow-hidden border border-white/15">
-              <div
-                className="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-pink-500 transition-all duration-150"
-                style={{ width: `${Math.min(100, loadingPct)}%` }}
-              />
-            </div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-white/60">
-              {loadingPct < 100 ? `Loading Chennai & India Atlas... ${Math.min(100, loadingPct)}%` : "World Ready • 60 FPS"}
-            </div>
-          </div>
-
-          <button
-            type="button"
-            disabled={loadingPct < 100}
-            onClick={() => setReady(true)}
-            className="px-8 py-3.5 rounded-full bg-gradient-to-r from-sky-500 to-pink-500 disabled:opacity-40 text-white font-extrabold uppercase tracking-widest text-xs sm:text-sm shadow-[0_0_40px_rgba(56,189,248,0.45)] cursor-pointer hover:brightness-110 transition"
-          >
-            Start Earth Story →
-          </button>
-        </div>
-      </div>
-    );
+    return <CinematicIntro onEnter={() => setReady(true)} />;
   }
 
   return (

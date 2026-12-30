@@ -71,14 +71,19 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     expect(errors).toEqual([]);
   });
 
-  test("earth chapter shows Rex as protagonist with LOSH and loading bar", async ({ page }) => {
+  test("earth chapter launches luxury Wildarion cinematic intro with real loading gate", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
 
     await page.goto("/earth");
-    await expect(page.getByText(/Play as Rex/i).first()).toBeVisible();
-    await expect(page.getByText(/LOSH/i).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /Start Earth Story/i })).toBeVisible();
+    await expect(page.getByText(/WILDARION/i).first()).toBeVisible({ timeout: 6_000 });
+    const skipBtn = page.getByRole("button", { name: /Skip Intro/i });
+    await expect(skipBtn).toBeVisible({ timeout: 6_000 });
+    await skipBtn.click();
+    await expect(page.getByText(/MOON PAATI/i).first()).toBeVisible();
+    await expect(page.getByText(/REX: EARTH-TO-MOON ADVENTURE/i)).toBeVisible();
+    const enterBtn = page.getByRole("button", { name: /ENTER THE EXPEDITION/i });
+    await expect(enterBtn).toBeVisible({ timeout: 12_000 });
     expect(errors).toEqual([]);
   });
 });

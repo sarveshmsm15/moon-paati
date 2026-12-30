@@ -20,9 +20,15 @@ for (const vp of VIEWPORTS) {
     expect(overflowHome, `horizontal overflow on / at ${vp.name}`).toBe(false);
 
     await page.goto("/earth", { waitUntil: "domcontentloaded" });
-    await expect(page.getByText(/REX/i).first()).toBeVisible({ timeout: 10_000 });
-    // Ensure /earth loading screen actually reaches 100% and enables START EARTH STORY
-    await expect(page.getByRole("button", { name: /START EARTH STORY/i })).toBeEnabled({ timeout: 5_000 });
+    await expect(page.getByText(/WILDARION/i).first()).toBeVisible({ timeout: 10_000 });
+    const skipBtn = page.getByRole("button", { name: /Skip Intro/i });
+    await expect(skipBtn).toBeVisible({ timeout: 6_000 });
+    await skipBtn.click();
+    await expect(page.getByRole("button", { name: /ENTER THE EXPEDITION/i })).toBeEnabled({ timeout: 12_000 });
+    const overflowEarth = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 2
+    );
+    expect(overflowEarth, `horizontal overflow on /earth intro at ${vp.name}`).toBe(false);
     expect(errors, `runtime errors at ${vp.name}`).toEqual([]);
   });
 }
