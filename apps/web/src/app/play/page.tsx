@@ -74,6 +74,12 @@ import {
   engageZeroGEncounter,
   advanceDefenceStage,
   strikeLegendaryBoss,
+  createInitialMoonBatch15State,
+  captureOrganismNonLethal,
+  discoverEnemyWeakness,
+  completeOxygenMission,
+  archiveCivilisationRecord,
+  setEcosystemBalance,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -84,6 +90,7 @@ import {
   type MoonBatch12State,
   type MoonBatch13State,
   type MoonBatch14State,
+  type MoonBatch15State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -115,6 +122,7 @@ import { MoonAlienCombatModal } from "@/components/game/MoonAlienCombatModal";
 import { MoonDefenseRescueModal } from "@/components/game/MoonDefenseRescueModal";
 import { MoonXenobiologyModal } from "@/components/game/MoonXenobiologyModal";
 import { MoonTacticalOpsModal } from "@/components/game/MoonTacticalOpsModal";
+import { MoonResearchSurvivalModal } from "@/components/game/MoonResearchSurvivalModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -248,6 +256,7 @@ export default function PlayPage() {
   const [showDefenseModal, setShowDefenseModal] = useState(false);
   const [showXenoModal, setShowXenoModal] = useState(false);
   const [showTacticalModal, setShowTacticalModal] = useState(false);
+  const [showResearchSurvivalModal, setShowResearchSurvivalModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -257,6 +266,7 @@ export default function PlayPage() {
   const [moonBatch12, setMoonBatch12] = useState<MoonBatch12State>(() => createInitialMoonBatch12State());
   const [moonBatch13, setMoonBatch13] = useState<MoonBatch13State>(() => createInitialMoonBatch13State());
   const [moonBatch14, setMoonBatch14] = useState<MoonBatch14State>(() => createInitialMoonBatch14State());
+  const [moonBatch15, setMoonBatch15] = useState<MoonBatch15State>(() => createInitialMoonBatch15State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -1714,6 +1724,9 @@ export default function PlayPage() {
         clearedZeroGIds={moonBatch14.clearedZeroGIds}
         defenceCompleted={moonBatch14.defenceCompleted}
         legendaryBossDefeated={moonBatch14.legendaryBossDefeated}
+        capturedSpecimenIds={moonBatch15.capturedSpecimenIds}
+        completedO2MissionIds={moonBatch15.completedO2MissionIds}
+        ecosystemState={moonBatch15.ecosystemState}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -1923,6 +1936,7 @@ export default function PlayPage() {
                   { label: "Base Defense", color: "from-[#f59e0b] to-[#b45309]", onClick: () => setShowDefenseModal(true) },
                   { label: "Xenobiology", color: "from-[#a855f7] to-[#7e22ce]", onClick: () => setShowXenoModal(true) },
                   { label: "Tactical Ops", color: "from-[#0284c7] to-[#1d4ed8]", onClick: () => setShowTacticalModal(true) },
+                  { label: "Eco & Lore", color: "from-[#10b981] to-[#047857]", onClick: () => setShowResearchSurvivalModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -3189,6 +3203,45 @@ export default function PlayPage() {
           }
         }}
         onClose={() => setShowTacticalModal(false)}
+      />
+
+      {/* PHASES 071–075: NON-LETHAL TOOLS, WEAKNESSES, O2 MISSIONS, CIVILISATION & ECOSYSTEM */}
+      <MoonResearchSurvivalModal
+        open={showResearchSurvivalModal}
+        state={moonBatch15}
+        onCaptureNonLethal={(id) => {
+          const res = captureOrganismNonLethal(moonBatch15, id);
+          if (res.ok && res.tool) {
+            setMoonBatch15(res.next);
+            showToast(`Contained Specimen via ${res.tool.name}`);
+          }
+        }}
+        onDiscoverWeakness={(id) => {
+          const res = discoverEnemyWeakness(moonBatch15, id);
+          if (res.ok && res.weakness) {
+            setMoonBatch15(res.next);
+            showToast(`Weakness Discovered: ${res.weakness.enemyName} -> ${res.weakness.weakness}`);
+          }
+        }}
+        onCompleteO2Mission={(id) => {
+          const res = completeOxygenMission(moonBatch15, id);
+          if (res.ok && res.mission) {
+            setMoonBatch15(res.next);
+            showToast(`Completed O2 Mission: ${res.mission.name}`);
+          }
+        }}
+        onArchiveRecord={(id) => {
+          const res = archiveCivilisationRecord(moonBatch15, id);
+          if (res.ok && res.record) {
+            setMoonBatch15(res.next);
+            showToast(`Archived: ${res.record.title}`);
+          }
+        }}
+        onSetEcosystem={(b) => {
+          setMoonBatch15((s) => setEcosystemBalance(s, b));
+          showToast(`Ecosystem Simulation: ${b}`);
+        }}
+        onClose={() => setShowResearchSurvivalModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

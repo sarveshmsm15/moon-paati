@@ -104,6 +104,7 @@ import { MoonExpansionBatch11_3D } from "./MoonExpansionBatch11_3D";
 import { MoonExpansionBatch12_3D } from "./MoonExpansionBatch12_3D";
 import { MoonExpansionBatch13_3D } from "./MoonExpansionBatch13_3D";
 import { MoonExpansionBatch14_3D } from "./MoonExpansionBatch14_3D";
+import { MoonExpansionBatch15_3D } from "./MoonExpansionBatch15_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -311,6 +312,9 @@ interface LunarSettlementSceneProps {
   clearedZeroGIds?: string[];
   defenceCompleted?: boolean;
   legendaryBossDefeated?: boolean;
+  capturedSpecimenIds?: string[];
+  completedO2MissionIds?: string[];
+  ecosystemState?: import("@moon-paati/game-core").EcosystemBalanceState;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -494,6 +498,9 @@ function LunarSettlementSceneInner({
   clearedZeroGIds = [],
   defenceCompleted = false,
   legendaryBossDefeated = false,
+  capturedSpecimenIds = [],
+  completedO2MissionIds = [],
+  ecosystemState = "Balanced",
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1192,6 +1199,12 @@ function LunarSettlementSceneInner({
         clearedZeroGIds={clearedZeroGIds}
         defenceCompleted={defenceCompleted}
         legendaryBossDefeated={legendaryBossDefeated}
+      />
+      {/* Phases 071–075: Non-Lethal Pods, O2 Missions, Civilisation Stele & Ecosystem Spire */}
+      <MoonExpansionBatch15_3D
+        capturedSpecimenIds={capturedSpecimenIds}
+        completedO2MissionIds={completedO2MissionIds}
+        ecosystemState={ecosystemState}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

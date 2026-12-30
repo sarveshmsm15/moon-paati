@@ -154,6 +154,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await tacModal.getByRole("button", { name: /Fire Orbital Rail-Strike/i }).click();
     await expect(tacModal.getByText("Titan HP: 50%")).toBeVisible();
     await tacModal.getByRole("button", { name: "Close Tactical Ops" }).click();
+
+    // Verify Phases 071-075 Non-Lethal, Weaknesses, O2 Missions & Ecosystem modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Eco & Lore" }).click();
+    const ecoModal = page.getByTestId("moon-research-survival-modal");
+    await expect(ecoModal).toBeVisible();
+    await ecoModal.getByRole("button", { name: "Contain", exact: true }).first().click();
+    await expect(ecoModal.getByText("Contained ✓")).toBeVisible();
+    await ecoModal.getByRole("button", { name: "Weaknesses", exact: true }).click();
+    await ecoModal.getByRole("button", { name: "Analyze", exact: true }).first().click();
+    await expect(ecoModal.getByText("Logged ✓")).toBeVisible();
+    await ecoModal.getByRole("button", { name: "Close Research & Survival" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

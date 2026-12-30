@@ -83,8 +83,13 @@
 | 068 | Zero-Gravity Combat | VERIFIED | Floating Zero-G debris & magnetite rings (`ZERO_G_COMBAT_ZONES`, `engageZeroGEncounter`) |
 | 069 | Alien Defence Operations | VERIFIED | 3-stage Defence Operation & shield dome (`DEFENCE_OPERATION_STAGES`, `advanceDefenceStage`) |
 | 070 | Legendary Boss Encounters | VERIFIED | Astral Dreadnought Titan legendary boss with clearcoat rings (`strikeLegendaryBoss`) |
+| 071 | Non-Lethal Research Equipment | VERIFIED | Stasis Bio-Containment Pods with `MeshPhysicalMaterial` (`NON_LETHAL_TOOLS`, `captureOrganismNonLethal`) |
+| 072 | Enemy Weakness Discovery | VERIFIED | Enemy weakness analysis & multiplier profiles (`ENEMY_WEAKNESS_PROFILES`, `discoverEnemyWeakness`) |
+| 073 | Oxygen-Restricted Missions | VERIFIED | O2 survival route beacons & budget missions (`OXYGEN_SURVIVAL_MISSIONS`, `completeOxygenMission`) |
+| 074 | Alien Civilisation History | VERIFIED | Ancient Alien Civilisation Archive Stele & lore records (`CIVILISATION_RECORDS`, `archiveCivilisationRecord`) |
+| 075 | Alien Ecosystem Simulation | VERIFIED | Ecosystem Simulation Bio-Spire & dynamic balance states (`setEcosystemBalance`) |
 
-## PARTS C–K (PHASES 071–260)
+## PARTS D–K (PHASES 076–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

@@ -97,6 +97,9 @@ interface PlayCanvasWrapperProps {
   clearedZeroGIds?: string[];
   defenceCompleted?: boolean;
   legendaryBossDefeated?: boolean;
+  capturedSpecimenIds?: string[];
+  completedO2MissionIds?: string[];
+  ecosystemState?: import("@moon-paati/game-core").EcosystemBalanceState;
 }
 
 function AdaptiveQualityMonitor({
