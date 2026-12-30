@@ -138,8 +138,13 @@
 | 123 | Interactive AI NPC Dialogue | VERIFIED | Canon-safe optional AI Archivist Q&A (`queryOptionalAiNpc`) |
 | 124 | Mission Assistant | VERIFIED | Non-intrusive mission/O2/component guidance (`MISSION_ASSISTANT_TIPS`) |
 | 125 | Voice and Dialogue Management | VERIFIED | Central priority/cache/fallback dialogue DB (`CENTRAL_DIALOGUE_DB`, `resolveDialoguePlayback`) |
+| 126 | Futuristic Cars | VERIFIED | Aero-Sedan EV specs + 3D PBR clearcoat showcase bay (`GROUND_VEHICLE_FLEET`, `selectGroundVehicle`) |
+| 127 | Electric Motorcycles | VERIFIED | Volt-Streak E-Bike acceleration & suspension specs (`GROUND_VEHICLE_FLEET`) |
+| 128 | Futuristic Sports Cars | VERIFIED | Wildarion Apex GT 285 km/h hyper-coupe + sprint trial (`runSportsTimeTrial`) |
+| 129 | Autonomous Taxi Network | VERIFIED | Self-driving EV taxi pickup & destination booking (`AUTONOMOUS_TAXI_ROUTES`, `bookAutonomousTaxi`) |
+| 130 | Functional City Buses | VERIFIED | Scheduled city bus routes & boarding (`CITY_BUS_ROUTES`, `boardCityBus`) |
 
-## PARTS F–K (PHASES 126–260)
+## PARTS F–K (PHASES 131–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

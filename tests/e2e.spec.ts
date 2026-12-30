@@ -277,6 +277,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await aiModal.getByRole("button", { name: "Dispatch", exact: true }).first().click();
     await expect(aiModal.getByText("DB Playbacks: 1")).toBeVisible();
     await aiModal.getByRole("button", { name: "Close AI & Dialogue DB" }).click();
+
+    // Verify Phases 126-130 Futuristic Vehicles & Transit modal
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "EV Fleet" }).click();
+    const vehModal = page.getByTestId("moon-vehicles-transit-modal");
+    await expect(vehModal).toBeVisible();
+    await vehModal.getByRole("button", { name: "Select", exact: true }).first().click();
+    await expect(vehModal.getByText("Selected ✓").first()).toBeVisible();
+    await vehModal.getByRole("button", { name: "Sports GT", exact: true }).click();
+    await vehModal.getByRole("button", { name: /Run Sports GT Sprint/i }).click();
+    await expect(vehModal.getByText("1 Done")).toBeVisible();
+    await vehModal.getByRole("button", { name: "Close Vehicles & Transit" }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

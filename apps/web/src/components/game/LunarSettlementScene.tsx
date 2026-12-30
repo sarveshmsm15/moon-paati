@@ -115,6 +115,7 @@ import { MoonExpansionBatch22_3D } from "./MoonExpansionBatch22_3D";
 import { MoonExpansionBatch23_3D } from "./MoonExpansionBatch23_3D";
 import { MoonExpansionBatch24_3D } from "./MoonExpansionBatch24_3D";
 import { MoonExpansionBatch25_3D } from "./MoonExpansionBatch25_3D";
+import { MoonExpansionBatch26_3D } from "./MoonExpansionBatch26_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -339,6 +340,7 @@ interface LunarSettlementSceneProps {
   activeBroadcastId?: string | null;
   activeCompanionId?: string;
   lastAlienAudioId?: string | null;
+  activeGroundVehicleId?: string;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -539,6 +541,7 @@ function LunarSettlementSceneInner({
   activeBroadcastId = null,
   activeCompanionId = "comp_mitu",
   lastAlienAudioId = null,
+  activeGroundVehicleId = "veh_sedan",
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1273,6 +1276,8 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch24_3D activeCompanionId={activeCompanionId} />
       {/* Phases 121–125: Alien Acoustic Crystal */}
       <MoonExpansionBatch25_3D lastAlienAudioId={lastAlienAudioId} />
+      {/* Phases 126–130: Futuristic Vehicles & Transit Showcase Bay */}
+      <MoonExpansionBatch26_3D activeVehicleId={activeGroundVehicleId} />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}
       <DistanceCull center={[-290, 0, -280]} maxDist={230}>
