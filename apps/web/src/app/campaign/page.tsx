@@ -22,6 +22,10 @@ const LaunchVfxScene = dynamic(
     ),
   }
 );
+const SpacecraftAssemblyCinematic = dynamic(
+  () => import("@/components/earth/SpacecraftAssemblyCinematic"),
+  { ssr: false }
+);
 import {
   EXPEDITION_STORAGE_KEY,
   FAULT_SCENARIOS_15,
@@ -104,6 +108,7 @@ export default function WildarionCampaignPage() {
 
   // Auto-Launch sequence toggle
   const [autoLaunch, setAutoLaunch] = useState(false);
+  const [showAssemblyFilm, setShowAssemblyFilm] = useState(false);
 
   // Load persisted career state safely + check Rex's Earth Flight Certificate
   useEffect(() => {
@@ -374,6 +379,14 @@ export default function WildarionCampaignPage() {
 
   return (
     <main className="fixed inset-0 bg-[#030712] text-slate-100 overflow-hidden">
+      {/* 3D Spacecraft Assembly Film Replay */}
+      {showAssemblyFilm && (
+        <SpacecraftAssemblyCinematic
+          onProceedToCampaign={() => setShowAssemblyFilm(false)}
+          onClose={() => setShowAssemblyFilm(false)}
+        />
+      )}
+
       {/* FULL-SCREEN 3D WILDARION SPACES CAMPUS (scene-by-scene camera + 360° hand orbit) */}
       <div className="absolute inset-0 z-0">
         <LaunchVfxScene
@@ -409,9 +422,19 @@ export default function WildarionCampaignPage() {
               </span>
             )}
             {spacecraftGate.ok ? (
-              <span className="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[9px] font-bold uppercase">
-                Spacecraft 500/500 • 7/7 ✓
-              </span>
+              <>
+                <span className="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[9px] font-bold uppercase">
+                  Spacecraft 500/500 • 7/7 ✓
+                </span>
+                <button
+                  type="button"
+                  data-testid="campaign-replay-assembly-btn"
+                  onClick={() => setShowAssemblyFilm(true)}
+                  className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/45 text-amber-200 text-[9px] font-bold hover:bg-amber-500/35 cursor-pointer"
+                >
+                  🎬 Assembly Film
+                </button>
+              </>
             ) : (
               <Link
                 href="/earth"

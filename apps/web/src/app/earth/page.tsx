@@ -225,6 +225,9 @@ const EarthWorldScene = dynamic(() => import("@/components/earth/EarthWorldScene
 const SpacecraftAssemblyView = dynamic(() => import("@/components/earth/SpacecraftAssemblyView"), {
   ssr: false,
 });
+const SpacecraftAssemblyCinematic = dynamic(() => import("@/components/earth/SpacecraftAssemblyCinematic"), {
+  ssr: false,
+});
 const ExtractionMinigameModal = dynamic(() => import("@/components/earth/ExtractionMinigameModal"), {
   ssr: false,
 });
@@ -332,6 +335,8 @@ export default function EarthStoryPage() {
 
   // Phase 13N/13O: 36-Region Indian Expedition, 500-Component Manifest, Gautham PA & 7-Stage Spacecraft Assembly
   const [showExpedition, setShowExpedition] = useState(false);
+  const [showAssemblyCinematic, setShowAssemblyCinematic] = useState(false);
+  const [assemblyFilmWatched, setAssemblyFilmWatched] = useState(false);
   const LIVING_WORLD_STORAGE_KEY = "moonpaati_living_world_v1";
   const [livingWorld, setLivingWorld] = useState<LivingWorldSaveState>(createInitialLivingWorldState);
   const [livingWorldHydrated, setLivingWorldHydrated] = useState(false);
@@ -1033,12 +1038,17 @@ export default function EarthStoryPage() {
       return;
     }
     if (launcherCountdown <= 0) {
+      if (!assemblyFilmWatched) {
+        setLauncherCountdown(null);
+        setShowAssemblyCinematic(true);
+        return;
+      }
       router.push("/campaign");
       return;
     }
     const t = setTimeout(() => setLauncherCountdown((c) => (c !== null ? c - 1 : null)), 1000);
     return () => clearTimeout(t);
-  }, [launcherCountdown, launchGate.ok, launchGate.reason, router]);
+  }, [launcherCountdown, launchGate.ok, launchGate.reason, assemblyFilmWatched, router]);
 
   const currentObj = EARTH_STORY_OBJECTIVES[Math.min(step - 1, EARTH_STORY_OBJECTIVES.length - 1)];
   const dist = Math.round(Math.hypot(pos.x - currentObj.pos[0], pos.z - currentObj.pos[2]));
@@ -1525,12 +1535,23 @@ export default function EarthStoryPage() {
                 </div>
               )}
               {launchGate.ok && (
-                <Link
-                  href="/campaign"
-                  className="block text-center py-1 rounded bg-gradient-to-r from-amber-400 to-emerald-400 text-black text-[9px] font-extrabold uppercase"
-                >
-                  Wildarion Launch →
-                </Link>
+                assemblyFilmWatched ? (
+                  <Link
+                    href="/campaign"
+                    className="block text-center py-1 rounded bg-gradient-to-r from-amber-400 to-emerald-400 text-black text-[9px] font-extrabold uppercase"
+                  >
+                    Wildarion Launch →
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    data-testid="hud-launch-assembly-btn"
+                    onClick={() => setShowAssemblyCinematic(true)}
+                    className="w-full block text-center py-1 rounded bg-gradient-to-r from-amber-400 to-emerald-400 text-black text-[9px] font-extrabold uppercase cursor-pointer"
+                  >
+                    🎬 Assemble &amp; Launch →
+                  </button>
+                )
               )}
             </div>
           )}
@@ -3181,6 +3202,10 @@ export default function EarthStoryPage() {
                                   assembledStages: res.next.completedAssemblyStages.length,
                                   language: voiceLang,
                                 });
+                                if (res.next.spacecraftCompleted) {
+                                  setShowExpedition(false);
+                                  setShowAssemblyCinematic(true);
+                                }
                               } else {
                                 setExpNotice(res.error ?? "Requirements missing.");
                               }
@@ -3195,14 +3220,45 @@ export default function EarthStoryPage() {
                   })}
                 </div>
                 {expedition.spacecraftCompleted && (
-                  <Link href="/campaign" className="block w-full text-center py-2.5 rounded-full bg-sky-400 hover:bg-sky-300 text-black text-xs font-extrabold">
-                    Spacecraft Complete! Proceed to Wildarion Launch (/campaign) →
-                  </Link>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <button
+                      type="button"
+                      data-testid="open-assembly-film-btn"
+                      onClick={() => {
+                        setShowExpedition(false);
+                        setShowAssemblyCinematic(true);
+                      }}
+                      className="flex-1 text-center py-2.5 px-4 rounded-full bg-amber-400 hover:bg-amber-300 text-black text-xs font-extrabold cursor-pointer"
+                    >
+                      🎬 Watch 3D Spacecraft Assembly Film
+                    </button>
+                    <Link
+                      href="/campaign"
+                      className="flex-1 text-center py-2.5 px-4 rounded-full bg-sky-400 hover:bg-sky-300 text-black text-xs font-extrabold"
+                    >
+                      Proceed to Launch (/campaign) →
+                    </Link>
+                  </div>
                 )}
               </div>
             )}
           </div>
         </div>
+      )}
+
+      {/* 3D Spacecraft Assembly Cinematic (500 Components -> Dr. Mitu & Gautham -> /campaign) */}
+      {showAssemblyCinematic && (
+        <SpacecraftAssemblyCinematic
+          onProceedToCampaign={() => {
+            setAssemblyFilmWatched(true);
+            setShowAssemblyCinematic(false);
+            router.push("/campaign");
+          }}
+          onClose={() => {
+            setAssemblyFilmWatched(true);
+            setShowAssemblyCinematic(false);
+          }}
+        />
       )}
 
       {/* Phase 13Q/16: Interactive Resource Extraction Minigame Modal */}
