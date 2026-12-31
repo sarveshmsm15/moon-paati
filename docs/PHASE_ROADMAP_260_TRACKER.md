@@ -233,8 +233,13 @@
 | 218 | Helmet Visor Effects | VERIFIED | Toggleable visor fog/dust overlay & wipe action (`wipeVisorClean`) |
 | 219 | Spacesuit Damage Visuals | VERIFIED | Accessible suit damage state & seal repair (`repairSpacesuit`) |
 | 220 | Detailed Cockpit Instruments | VERIFIED | Flight/Power/Environment cockpit telemetry console (`setInstrumentMode`) |
+| 221 | Holographic Interfaces | VERIFIED | Interactive 3D holo-projector table & screen modes (`setActiveHoloScreen`) |
+| 222 | Environmental Storytelling | VERIFIED | Physical salvage clues & visual story logs (`discoverStoryClue`) |
+| 223 | Procedural Mission Variations | VERIFIED | Authored template-based mission variation generator (`generateControlledMission`) |
+| 224 | Future VR Architecture | VERIFIED | Modular VR comfort/snap-turn decoupling (`updateVrReadinessConfig`) |
+| 225 | Unified Immersion Framework | VERIFIED | Central immersion event bus for audio/lighting/weather (`emitImmersionEvent`) |
 
-## PARTS I–K (PHASES 221–260)
+## PARTS J–K (PHASES 226–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

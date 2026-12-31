@@ -497,6 +497,17 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await visorModal.getByRole("button", { name: "Repair Suit", exact: true }).click();
     await expect(visorModal.getByText("Intact ✓")).toBeVisible();
     await visorModal.getByRole("button", { name: "Close Visor & Instruments", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Holo & VR", exact: true }).click();
+    const holoModal = page.getByTestId("moon-holo-immersion-modal");
+    await expect(holoModal).toBeVisible();
+    await holoModal.getByRole("button", { name: "Env Clues", exact: true }).click();
+    await holoModal.getByRole("button", { name: "Examine", exact: true }).first().click();
+    await expect(holoModal.getByText("Logged ✓").first()).toBeVisible();
+    await holoModal.getByRole("button", { name: "Templates", exact: true }).click();
+    await holoModal.getByRole("button", { name: "Generate Controlled Mission", exact: true }).click();
+    await holoModal.getByRole("button", { name: "Close Holo & Immersion", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

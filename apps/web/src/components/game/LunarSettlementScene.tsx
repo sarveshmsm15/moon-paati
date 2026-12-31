@@ -134,6 +134,7 @@ import { MoonExpansionBatch41_3D } from "./MoonExpansionBatch41_3D";
 import { MoonExpansionBatch42_3D } from "./MoonExpansionBatch42_3D";
 import { MoonExpansionBatch43_3D } from "./MoonExpansionBatch43_3D";
 import { MoonExpansionBatch44_3D } from "./MoonExpansionBatch44_3D";
+import { MoonExpansionBatch45_3D } from "./MoonExpansionBatch45_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -408,6 +409,8 @@ interface LunarSettlementSceneProps {
   lastImpulseMeters?: number;
   visorCoatingId?: "gold-iri-shield" | "clear-quartz" | "polar-polarized";
   suitIntegrityPct?: number;
+  activeHoloScreen?: "research-telemetry" | "bharat-36-map" | "mission-ops-feed";
+  holoStoryClueCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -658,6 +661,8 @@ function LunarSettlementSceneInner({
   lastImpulseMeters = 0,
   visorCoatingId = "gold-iri-shield",
   suitIntegrityPct = 86,
+  activeHoloScreen = "research-telemetry",
+  holoStoryClueCount = 0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1485,6 +1490,11 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch44_3D
         visorCoatingId={visorCoatingId}
         suitIntegrityPct={suitIntegrityPct}
+      />
+      {/* Phases 221–225: Holographic Projector Table & Environmental Storytelling */}
+      <MoonExpansionBatch45_3D
+        activeHoloScreen={activeHoloScreen}
+        holoStoryClueCount={holoStoryClueCount}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

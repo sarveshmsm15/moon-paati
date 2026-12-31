@@ -244,6 +244,12 @@ import {
   wipeVisorClean,
   repairSpacesuit,
   setInstrumentMode,
+  createInitialMoonBatch45State,
+  setActiveHoloScreen,
+  discoverStoryClue,
+  generateControlledMission,
+  updateVrReadinessConfig,
+  emitImmersionEvent,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -284,6 +290,7 @@ import {
   type MoonBatch42State,
   type MoonBatch43State,
   type MoonBatch44State,
+  type MoonBatch45State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -345,6 +352,7 @@ import { MoonAtmosphereTechModal } from "@/components/game/MoonAtmosphereTechMod
 import { MoonPhysicsAudioModal } from "@/components/game/MoonPhysicsAudioModal";
 import { MoonEnvPhysicsModal } from "@/components/game/MoonEnvPhysicsModal";
 import { MoonVisorCockpitModal } from "@/components/game/MoonVisorCockpitModal";
+import { MoonHoloImmersionModal } from "@/components/game/MoonHoloImmersionModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -508,6 +516,7 @@ export default function PlayPage() {
   const [showPhysicsAudioModal, setShowPhysicsAudioModal] = useState(false);
   const [showEnvPhysicsModal, setShowEnvPhysicsModal] = useState(false);
   const [showVisorCockpitModal, setShowVisorCockpitModal] = useState(false);
+  const [showHoloImmersionModal, setShowHoloImmersionModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -547,6 +556,7 @@ export default function PlayPage() {
   const [moonBatch42, setMoonBatch42] = useState<MoonBatch42State>(() => createInitialMoonBatch42State());
   const [moonBatch43, setMoonBatch43] = useState<MoonBatch43State>(() => createInitialMoonBatch43State());
   const [moonBatch44, setMoonBatch44] = useState<MoonBatch44State>(() => createInitialMoonBatch44State());
+  const [moonBatch45, setMoonBatch45] = useState<MoonBatch45State>(() => createInitialMoonBatch45State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -2071,6 +2081,8 @@ export default function PlayPage() {
         lastImpulseMeters={moonBatch43.lastImpulseMeters}
         visorCoatingId={moonBatch44.visorCoatingId}
         suitIntegrityPct={moonBatch44.suitIntegrityPct}
+        activeHoloScreen={moonBatch45.activeHoloScreen}
+        holoStoryClueCount={moonBatch45.discoveredClueIds.length}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2268,7 +2280,7 @@ export default function PlayPage() {
             </button>
 
             {showHudMenu && (
-              <div className="absolute right-0 top-full mt-2 w-60 sm:w-72 rounded-2xl bg-[#070b18]/95 border border-white/20 backdrop-blur-xl shadow-2xl p-2.5 grid grid-cols-2 gap-1.5 z-50">
+              <div className="absolute right-0 top-full mt-2 w-60 sm:w-72 max-h-[72svh] overflow-y-auto rounded-2xl bg-[#070b18]/95 border border-white/20 backdrop-blur-xl shadow-2xl p-2.5 grid grid-cols-2 gap-1.5 z-50">
                 {[
                   { label: "Craft", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => setShowCraftModal(true) },
                   { label: "Deep Moon", color: "from-[#06b6d4] to-[#3b82f6]", onClick: () => setShowDeepMoonModal(true) },
@@ -2310,6 +2322,7 @@ export default function PlayPage() {
                   { label: "Physics & Audio", color: "from-[#0284c7] to-[#1d4ed8]", onClick: () => setShowPhysicsAudioModal(true) },
                   { label: "Flora & Shadows", color: "from-[#10b981] to-[#047857]", onClick: () => setShowEnvPhysicsModal(true) },
                   { label: "Visor & Gauges", color: "from-[#06b6d4] to-[#2563eb]", onClick: () => setShowVisorCockpitModal(true) },
+                  { label: "Holo & VR", color: "from-[#22d3ee] to-[#0284c7]", onClick: () => setShowHoloImmersionModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -4247,6 +4260,17 @@ export default function PlayPage() {
         onRepairSuit={() => setMoonBatch44((prev) => repairSpacesuit(prev))}
         onSetInstrumentMode={(m) => setMoonBatch44((prev) => setInstrumentMode(prev, m))}
         onClose={() => setShowVisorCockpitModal(false)}
+      />
+
+      <MoonHoloImmersionModal
+        open={showHoloImmersionModal}
+        state={moonBatch45}
+        onSetHoloScreen={(s) => setMoonBatch45((prev) => setActiveHoloScreen(prev, s))}
+        onDiscoverClue={(id) => setMoonBatch45((prev) => discoverStoryClue(prev, id))}
+        onGenerateMission={(seed) => setMoonBatch45((prev) => generateControlledMission(prev, seed))}
+        onUpdateVr={(c, deg) => setMoonBatch45((prev) => updateVrReadinessConfig(prev, c, deg))}
+        onEmitEvent={(ev) => setMoonBatch45((prev) => emitImmersionEvent(prev, ev))}
+        onClose={() => setShowHoloImmersionModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

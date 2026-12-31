@@ -164,6 +164,8 @@ interface PlayCanvasWrapperProps {
   lastImpulseMeters?: number;
   visorCoatingId?: "gold-iri-shield" | "clear-quartz" | "polar-polarized";
   suitIntegrityPct?: number;
+  activeHoloScreen?: "research-telemetry" | "bharat-36-map" | "mission-ops-feed";
+  holoStoryClueCount?: number;
 }
 
 function AdaptiveQualityMonitor({
