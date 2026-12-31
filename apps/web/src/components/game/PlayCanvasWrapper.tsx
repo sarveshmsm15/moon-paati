@@ -177,6 +177,8 @@ interface PlayCanvasWrapperProps {
   curatedHallCount?: number;
   interplanetaryCount?: number;
   universeSectorCount?: number;
+  hostingEnv?: "development" | "testing" | "production";
+  bundleCacheGeneration?: number;
 }
 
 function AdaptiveQualityMonitor({

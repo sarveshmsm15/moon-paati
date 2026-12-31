@@ -563,6 +563,16 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await mastModal.getByRole("button", { name: "Launch", exact: true }).first().click();
     await expect(mastModal.getByText("Charted ✓").first()).toBeVisible();
     await mastModal.getByRole("button", { name: "Close Mastery & Universe", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Host & Cloud", exact: true }).click();
+    const hostModal = page.getByTestId("moon-hosting-ops-modal");
+    await expect(hostModal).toBeVisible();
+    await hostModal.getByRole("button", { name: "CDN", exact: true }).click();
+    await hostModal.getByRole("button", { name: "Invalidate Cache", exact: true }).click();
+    await hostModal.getByRole("button", { name: "Backup", exact: true }).click();
+    await hostModal.getByRole("button", { name: "Sync (Keep Newer Local)", exact: true }).click();
+    await hostModal.getByRole("button", { name: "Close Hosting & Cloud", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

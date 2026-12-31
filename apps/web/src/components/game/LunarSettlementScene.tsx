@@ -140,6 +140,7 @@ import { MoonExpansionBatch47_3D } from "./MoonExpansionBatch47_3D";
 import { MoonExpansionBatch48_3D } from "./MoonExpansionBatch48_3D";
 import { MoonExpansionBatch49_3D } from "./MoonExpansionBatch49_3D";
 import { MoonExpansionBatch50_3D } from "./MoonExpansionBatch50_3D";
+import { MoonExpansionBatch51_3D } from "./MoonExpansionBatch51_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -427,6 +428,8 @@ interface LunarSettlementSceneProps {
   curatedHallCount?: number;
   interplanetaryCount?: number;
   universeSectorCount?: number;
+  hostingEnv?: "development" | "testing" | "production";
+  bundleCacheGeneration?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -690,6 +693,8 @@ function LunarSettlementSceneInner({
   curatedHallCount = 1,
   interplanetaryCount = 0,
   universeSectorCount = 2,
+  hostingEnv = "production",
+  bundleCacheGeneration = 1,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1548,6 +1553,11 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch50_3D
         interplanetaryCount={interplanetaryCount}
         universeSectorCount={universeSectorCount}
+      />
+      {/* Phases 251–255: Production CDN & Cloud Backup Telemetry Relay */}
+      <MoonExpansionBatch51_3D
+        activeEnv={hostingEnv}
+        bundleCacheGeneration={bundleCacheGeneration}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

@@ -265,6 +265,16 @@
 | 250 | Evolving Universe System | VERIFIED | Scalable planet/story/community expansion registry (`registerUniverseExpansion`) |
 
 ## PART K — HOSTING & LIVE-OPERATIONS (PHASES 251–260)
+
+| Phase | Title | Status | Notes |
+|---|---|---|---|
+| 251 | Production Hosting Architecture | VERIFIED | Dev/test/prod separation, GitHub Pages static host & zero paid services (`selectHostingEnvironment`) |
+| 252 | Optimized Asset Hosting and CDN | VERIFIED | Versioned Draco/WebP bundles excluding 15.69 GB raw library (`invalidateCdnBundles`) |
+| 253 | Backend API Foundation | VERIFIED | Versioned `/api` policies & rate-limit validator (`validateApiRequestCount`) |
+| 254 | Player Account and Authentication System | VERIFIED | Offline-ready auth & zero client credentials (`setAccountPrivacyMode`) |
+| 255 | Cloud Save and Backup System | VERIFIED | Conflict-safe backup preserving newer local progress (`resolveSaveConflictSafe`) |
+
+## PART K — FINAL PHASES (256–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).
