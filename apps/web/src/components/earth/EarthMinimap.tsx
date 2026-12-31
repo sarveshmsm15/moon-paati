@@ -4,12 +4,17 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { List, LocateFixed, MapPin, Maximize2, Minimize2, Minus, Navigation, Plus, Search, X } from "lucide-react";
 import {
+  ALL_RESOURCE_SITES_72,
   CHENNAI_METRO_STATIONS,
   INDIA_NE10M_CENTROIDS,
   INDIA_REGIONS_36,
+  SPACECRAFT_COMPONENTS_12,
+  TOTAL_REQUIRED_COMPONENTS,
   type IndiaRegionDef,
   type IndiaZone,
   type ResourceSiteDef,
+  type ResourceSiteStatus,
+  type SpacecraftComponentId,
 } from "@moon-paati/game-core";
 import {
   atlasScreenToWorld,
@@ -27,6 +32,14 @@ export interface EarthBuildingPin {
   color: string;
 }
 
+export interface ExpeditionRadarSummary {
+  collected: number;
+  carried: number;
+  deposited: number;
+  consumed: number;
+  remaining: number;
+}
+
 export interface EarthMinimapProps {
   playerPos: { x: number; z: number };
   playerRotY: number;
@@ -38,15 +51,64 @@ export interface EarthMinimapProps {
   buildings: EarthBuildingPin[];
   regionSites: ResourceSiteDef[];
   extractedSiteIds: string[];
+  visitedSiteIds?: string[];
+  siteCollectedCounts?: Record<string, number>;
   completedRegionIds: string[];
+  expeditionSummary?: ExpeditionRadarSummary;
   expanded: boolean;
   onToggleExpand: () => void;
   onSelectRegionTravel: (region: IndiaRegionDef) => void;
   onSelectLocalWaypoint?: (pos: [number, number, number] | null, label?: string) => void;
+  onTrackResourceSite?: (site: ResourceSiteDef) => void;
+  onTrackHQ?: () => void;
 }
 
 type AtlasViewMode = "india" | "local";
 type LocalFilter = "all" | "places" | "sites";
+type DrawerTab = "places" | "sites72";
+type SiteStatusFilter = "all" | ResourceSiteStatus;
+
+const SITE_STATUS_STYLE: Record<
+  ResourceSiteStatus,
+  { color: string; label: string; badgeClass: string }
+> = {
+  completed: {
+    color: "#22C55E",
+    label: "COMPLETED",
+    badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+  },
+  partial: {
+    color: "#F59E0B",
+    label: "PARTIAL",
+    badgeClass: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+  },
+  available: {
+    color: "#38BDF8",
+    label: "AVAILABLE",
+    badgeClass: "bg-sky-500/20 text-sky-300 border-sky-400/40",
+  },
+  unvisited: {
+    color: "#94A3B8",
+    label: "UNVISITED",
+    badgeClass: "bg-white/10 text-white/70 border-white/20",
+  },
+};
+
+function resolveSiteState(
+  site: ResourceSiteDef,
+  extractedSiteIds: string[],
+  siteCollectedCounts: Record<string, number>,
+  visitedSiteIds: string[]
+): { status: ResourceSiteStatus; collected: number; remaining: number } {
+  const collected = extractedSiteIds.includes(site.id)
+    ? site.quantity
+    : Math.min(site.quantity, Math.max(0, Math.floor(siteCollectedCounts[site.id] ?? 0)));
+  const remaining = Math.max(0, site.quantity - collected);
+  if (remaining === 0) return { status: "completed", collected: site.quantity, remaining: 0 };
+  if (collected > 0) return { status: "partial", collected, remaining };
+  if (visitedSiteIds.includes(site.id)) return { status: "available", collected: 0, remaining };
+  return { status: "unvisited", collected: 0, remaining };
+}
 
 function EarthMinimapInner({
   playerPos,
@@ -59,11 +121,16 @@ function EarthMinimapInner({
   buildings,
   regionSites,
   extractedSiteIds,
+  visitedSiteIds = [],
+  siteCollectedCounts = {},
   completedRegionIds,
+  expeditionSummary,
   expanded,
   onToggleExpand,
   onSelectRegionTravel,
   onSelectLocalWaypoint,
+  onTrackResourceSite,
+  onTrackHQ,
 }: EarthMinimapProps) {
   const [zoom, setZoom] = useState(1);
   const [atlasMode, setAtlasMode] = useState<AtlasViewMode>("local");
@@ -71,6 +138,10 @@ function EarthMinimapInner({
   const [pan, setPan] = useState({ x: 50, y: 50 }); // in india mode: 0..100; in local mode: world meters
   const [zoneFilter, setZoneFilter] = useState<"All" | IndiaZone>("All");
   const [localFilter, setLocalFilter] = useState<LocalFilter>("all");
+  const [drawerTab, setDrawerTab] = useState<DrawerTab>("places");
+  const [siteRegionFilter, setSiteRegionFilter] = useState<string>("all");
+  const [siteTypeFilter, setSiteTypeFilter] = useState<"all" | SpacecraftComponentId>("all");
+  const [siteStatusFilter, setSiteStatusFilter] = useState<SiteStatusFilter>("all");
   const [selectedRegion, setSelectedRegion] = useState<IndiaRegionDef>(activeRegion);
   const [pinnedIds, setPinnedIds] = useState<string[]>(() => {
     if (typeof window === "undefined") return ["tn", "bldg_spaceport"];
@@ -193,19 +264,51 @@ function EarthMinimapInner({
       if (q && !s.name.toLowerCase().includes(q)) continue;
       const dx = s.x - playerPos.x;
       const dz = s.z - playerPos.z;
-      const done = extractedSiteIds.includes(s.id);
+      const st = resolveSiteState(s, extractedSiteIds, siteCollectedCounts, visitedSiteIds);
       items.push({
         id: s.id,
-        name: s.name,
+        name: `${s.name} (${st.remaining}/${s.quantity})`,
         pos: [s.x, 0, s.z],
-        color: done ? "#22C55E" : "#38BDF8",
-        badge: done ? "DONE" : "SITE",
+        color: SITE_STATUS_STYLE[st.status].color,
+        badge: SITE_STATUS_STYLE[st.status].label,
         dist: Math.round(Math.hypot(dx, dz)),
         dir: getCardinalDirection(dx, dz),
       });
     }
     return items.sort((a, b) => a.dist - b.dist);
-  }, [activeRegionId, activeRegion.capital, buildings, regionSites, extractedSiteIds, search, playerPos.x, playerPos.z]);
+  }, [activeRegionId, activeRegion.capital, buildings, regionSites, extractedSiteIds, siteCollectedCounts, visitedSiteIds, search, playerPos.x, playerPos.z]);
+
+  const filteredAllSites72 = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return ALL_RESOURCE_SITES_72.filter((s) => {
+      if (siteRegionFilter !== "all" && s.regionId !== siteRegionFilter) return false;
+      if (siteTypeFilter !== "all" && s.componentId !== siteTypeFilter) return false;
+      const st = resolveSiteState(s, extractedSiteIds, siteCollectedCounts, visitedSiteIds);
+      if (siteStatusFilter !== "all" && st.status !== siteStatusFilter) return false;
+      if (q) {
+        const reg = INDIA_REGIONS_36.find((r) => r.id === s.regionId);
+        const comp = SPACECRAFT_COMPONENTS_12.find((c) => c.id === s.componentId);
+        const hay = `${s.name} ${s.id} ${reg?.name ?? ""} ${reg?.capital ?? ""} ${comp?.name ?? s.componentId}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [search, siteRegionFilter, siteTypeFilter, siteStatusFilter, extractedSiteIds, siteCollectedCounts, visitedSiteIds]);
+
+  const computedSummary = useMemo<ExpeditionRadarSummary>(() => {
+    if (expeditionSummary) return expeditionSummary;
+    const collected = ALL_RESOURCE_SITES_72.reduce(
+      (sum, s) => sum + resolveSiteState(s, extractedSiteIds, siteCollectedCounts, visitedSiteIds).collected,
+      0
+    );
+    return {
+      collected,
+      carried: 0,
+      deposited: 0,
+      consumed: 0,
+      remaining: Math.max(0, TOTAL_REQUIRED_COMPONENTS - collected),
+    };
+  }, [expeditionSummary, extractedSiteIds, siteCollectedCounts, visitedSiteIds]);
 
   // ==========================================================
   // FULL-SCREEN INTERACTIVE BHARAT & LOCAL ATLAS (Matches Moon Minimap)
@@ -542,26 +645,28 @@ function EarthMinimapInner({
               {(localFilter === "all" || localFilter === "sites") &&
                 regionSites.map((s) => {
                   const pt = toLocalPt(s.x, s.z);
-                  const done = extractedSiteIds.includes(s.id);
+                  const st = resolveSiteState(s, extractedSiteIds, siteCollectedCounts, visitedSiteIds);
+                  const stColor = SITE_STATUS_STYLE[st.status].color;
                   return (
                     <button
                       key={s.id}
                       type="button"
                       onClick={() => {
+                        onTrackResourceSite?.(s);
                         onSelectLocalWaypoint?.([s.x, 0, s.z], s.name);
                         onToggleExpand();
                       }}
                       style={{ left: pt.x, top: pt.y }}
                       className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer group z-10"
+                      title={`${s.name} • ${st.remaining}/${s.quantity} left (${SITE_STATUS_STYLE[st.status].label})`}
                     >
                       <span
-                        className={`w-3 h-3 rotate-45 border border-[#040814] shadow-md group-hover:scale-125 transition-transform ${
-                          done ? "bg-[#22C55E]" : "bg-[#38BDF8]"
-                        }`}
+                        className="w-3.5 h-3.5 rotate-45 border border-[#040814] shadow-md group-hover:scale-125 transition-transform"
+                        style={{ backgroundColor: stColor }}
                       />
                       {fullZoom >= 1.1 && (
                         <span className="mt-0.5 px-1 rounded bg-[#050914]/85 text-[8px] font-mono text-sky-200 whitespace-nowrap">
-                          {s.name}
+                          {s.name} ({st.remaining}/{s.quantity})
                         </span>
                       )}
                     </button>
@@ -650,10 +755,25 @@ function EarthMinimapInner({
               type="button"
               onClick={() => setAtlasMode("local")}
               className={`px-2.5 py-1 rounded-lg font-display font-bold text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
-                !isIndia ? "bg-[#FFE71C] text-black" : "text-white/75 hover:bg-white/10"
+                !isIndia && !(drawerOpen && drawerTab === "sites72") ? "bg-[#FFE71C] text-black" : "text-white/75 hover:bg-white/10"
               }`}
             >
               Place Radar
+            </button>
+            <button
+              type="button"
+              data-testid="atlas-tab-sites72"
+              onClick={() => {
+                setDrawerOpen(true);
+                setDrawerTab("sites72");
+              }}
+              className={`px-2.5 py-1 rounded-lg font-display font-bold text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
+                drawerOpen && drawerTab === "sites72"
+                  ? "bg-amber-400 text-black"
+                  : "text-amber-300/90 hover:bg-white/10"
+              }`}
+            >
+              72 Sites ({computedSummary.collected}/500)
             </button>
             {!isIndia && (
               <>
@@ -704,38 +824,143 @@ function EarthMinimapInner({
         {drawerOpen && (
           <aside
             data-atlas-ui
-            className="fixed top-16 right-3 bottom-16 w-[276px] max-w-[84vw] z-40 flex flex-col rounded-2xl bg-[#050914]/90 backdrop-blur-lg border border-white/15 shadow-2xl overflow-hidden pointer-events-auto"
+            className="fixed top-16 right-3 bottom-16 w-[296px] max-w-[88vw] z-40 flex flex-col rounded-2xl bg-[#050914]/92 backdrop-blur-lg border border-white/15 shadow-2xl overflow-hidden pointer-events-auto"
           >
             <div className="p-2.5 border-b border-white/10 flex flex-col gap-2">
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-white/5 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setDrawerTab("places")}
+                  className={`py-1 rounded-md text-[10px] font-display font-bold uppercase cursor-pointer ${
+                    drawerTab === "places" ? "bg-[#38BDF8] text-black" : "text-white/75 hover:text-white"
+                  }`}
+                >
+                  {isIndia ? "36 Regions" : "Local Places"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDrawerTab("sites72")}
+                  className={`py-1 rounded-md text-[10px] font-display font-bold uppercase cursor-pointer ${
+                    drawerTab === "sites72" ? "bg-amber-400 text-black" : "text-white/75 hover:text-white"
+                  }`}
+                >
+                  72 Sites ({ALL_RESOURCE_SITES_72.length})
+                </button>
+              </div>
+              <div className="grid grid-cols-4 gap-1 rounded-lg bg-white/5 border border-white/10 px-1.5 py-1 text-center font-mono">
+                <div>
+                  <div className="text-[10px] font-extrabold text-emerald-300">{computedSummary.collected}</div>
+                  <div className="text-[8px] text-white/50">COLLECTED</div>
+                </div>
+                <div>
+                  <div className="text-[10px] font-extrabold text-amber-300">{computedSummary.carried}</div>
+                  <div className="text-[8px] text-white/50">CARRIED</div>
+                </div>
+                <div>
+                  <div className="text-[10px] font-extrabold text-sky-300">{computedSummary.deposited}</div>
+                  <div className="text-[8px] text-white/50">AT HQ</div>
+                </div>
+                <div>
+                  <div className="text-[10px] font-extrabold text-white">{computedSummary.remaining}</div>
+                  <div className="text-[8px] text-white/50">LEFT</div>
+                </div>
+              </div>
+              {onTrackHQ && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onTrackHQ();
+                    onToggleExpand();
+                  }}
+                  className="w-full py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-[10px] font-bold uppercase text-sky-200 cursor-pointer flex items-center justify-center gap-1"
+                >
+                  <Navigation className="w-3 h-3" /> Route to Wildarion HQ (Dr. Mitu)
+                </button>
+              )}
               <div className="relative">
                 <Search className="w-3.5 h-3.5 text-white/45 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder={isIndia ? "Find state, UT, capital..." : "Find landmark or site..."}
+                  placeholder={
+                    drawerTab === "sites72"
+                      ? "Search 72 sites, region, or part..."
+                      : isIndia
+                        ? "Find state, UT, capital..."
+                        : "Find landmark or site..."
+                  }
                   className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#38BDF8]"
                 />
               </div>
-              {isIndia && (
-                <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
-                  {(["All", "South", "North", "West", "East", "Central", "Northeast", "Islands"] as const).map((z) => (
-                    <button
-                      key={z}
-                      type="button"
-                      onClick={() => setZoneFilter(z)}
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-display font-bold uppercase whitespace-nowrap cursor-pointer ${
-                        zoneFilter === z ? "bg-[#38BDF8] text-black" : "bg-white/5 text-white/70 hover:bg-white/10"
-                      }`}
+              {drawerTab === "sites72" ? (
+                <div className="space-y-1.5">
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <select
+                      aria-label="Filter sites by region"
+                      value={siteRegionFilter}
+                      onChange={(e) => setSiteRegionFilter(e.target.value)}
+                      className="px-2 py-1 rounded-lg bg-[#0d1628] border border-white/15 text-[10px] text-white"
                     >
-                      {z}
-                    </button>
-                  ))}
+                      <option value="all">All 36 Regions</option>
+                      {INDIA_REGIONS_36.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.id.toUpperCase()} • {r.name}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label="Filter sites by component type"
+                      value={siteTypeFilter}
+                      onChange={(e) => setSiteTypeFilter(e.target.value as "all" | SpacecraftComponentId)}
+                      className="px-2 py-1 rounded-lg bg-[#0d1628] border border-white/15 text-[10px] text-white"
+                    >
+                      <option value="all">All 12 Components</option>
+                      {SPACECRAFT_COMPONENTS_12.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1 pb-0.5">
+                    {(["all", "unvisited", "available", "partial", "completed"] as const).map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setSiteStatusFilter(st)}
+                        className={`px-1.5 py-0.5 rounded-md text-[9px] font-display font-bold uppercase whitespace-nowrap cursor-pointer ${
+                          siteStatusFilter === st
+                            ? "bg-amber-400 text-black"
+                            : "bg-white/5 text-white/70 hover:bg-white/10"
+                        }`}
+                      >
+                        {st}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+              ) : (
+                isIndia && (
+                  <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+                    {(["All", "South", "North", "West", "East", "Central", "Northeast", "Islands"] as const).map((z) => (
+                      <button
+                        key={z}
+                        type="button"
+                        onClick={() => setZoneFilter(z)}
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-display font-bold uppercase whitespace-nowrap cursor-pointer ${
+                          zoneFilter === z ? "bg-[#38BDF8] text-black" : "bg-white/5 text-white/70 hover:bg-white/10"
+                        }`}
+                      >
+                        {z}
+                      </button>
+                    ))}
+                  </div>
+                )
               )}
             </div>
 
-            {isIndia && (
+            {drawerTab === "places" && isIndia && (
               <div className="p-2.5 border-b border-white/10 bg-white/5 space-y-1.5">
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase text-amber-300">
                   <span>{selectedRegion.kind === "ut" ? "Union Territory" : "State"} • {selectedRegion.zone}</span>
@@ -787,8 +1012,66 @@ function EarthMinimapInner({
             )}
 
             <div className="flex-1 overflow-y-auto overscroll-contain p-1.5 space-y-1">
-              {isIndia
-                ? filteredRegions.map((reg) => {
+              {drawerTab === "sites72"
+                ? filteredAllSites72.map((site) => {
+                    const reg = INDIA_REGIONS_36.find((r) => r.id === site.regionId);
+                    const st = resolveSiteState(site, extractedSiteIds, siteCollectedCounts, visitedSiteIds);
+                    const stMeta = SITE_STATUS_STYLE[st.status];
+                    const comp = SPACECRAFT_COMPONENTS_12.find((c) => c.id === site.componentId);
+                    return (
+                      <div
+                        key={site.id}
+                        data-testid={`radar-site-${site.id}`}
+                        className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 hover:bg-white/10 border border-white/5"
+                      >
+                        <span
+                          className="w-2.5 h-2.5 rotate-45 shrink-0"
+                          style={{ backgroundColor: stMeta.color }}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-[11px] font-semibold text-white truncate">{site.name}</span>
+                            <span className={`px-1 py-0.2 rounded border text-[8px] font-mono ${stMeta.badgeClass}`}>
+                              {stMeta.label}
+                            </span>
+                          </div>
+                          <div className="text-[9px] font-mono text-white/60 truncate">
+                            {reg?.id.toUpperCase()} • {comp?.name ?? site.componentId} • {st.remaining}/{site.quantity} left
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label={`Pin ${site.name}`}
+                          onClick={() => togglePin(site.id)}
+                          className={`p-1.5 rounded-md transition-colors shrink-0 cursor-pointer ${
+                            pinnedIds.includes(site.id)
+                              ? "bg-rose-500 text-white"
+                              : "bg-white/5 text-white/60 hover:bg-white/15"
+                          }`}
+                        >
+                          <MapPin className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Track site ${site.name}`}
+                          onClick={() => {
+                            if (onTrackResourceSite) {
+                              onTrackResourceSite(site);
+                            } else {
+                              if (reg && reg.id !== activeRegionId) onSelectRegionTravel(reg);
+                              onSelectLocalWaypoint?.([site.x, 0, site.z], site.name);
+                            }
+                            onToggleExpand();
+                          }}
+                          className="p-1.5 rounded-md bg-white/5 text-[#FFE71C] hover:bg-[#FFE71C] hover:text-black transition-colors shrink-0 cursor-pointer"
+                        >
+                          <Navigation className="w-3 h-3" />
+                        </button>
+                      </div>
+                    );
+                  })
+                : isIndia
+                  ? filteredRegions.map((reg) => {
                     const isAct = reg.id === activeRegionId;
                     const isSel = reg.id === selectedRegion.id;
                     return (
@@ -955,18 +1238,21 @@ function EarthMinimapInner({
           className="fixed bottom-4 left-4 z-50 flex flex-wrap items-center gap-x-3 gap-y-1 bg-[#050914]/90 backdrop-blur-md border border-white/15 rounded-xl px-3 py-1.5 text-[10px] font-mono uppercase text-white/80 shadow-xl max-w-[72vw]"
         >
           <span className="inline-flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-[#38BDF8]" /> Rex
+            <span className="w-2 h-2 rounded-full bg-[#38BDF8]" /> Rex / Available
           </span>
           <span className="inline-flex items-center gap-1 text-emerald-300">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" /> Active Region
+            <span className="w-2 h-2 rounded-full bg-emerald-400" /> Completed
           </span>
-          <span className="inline-flex items-center gap-1 text-[#FFE71C]">
-            <span className="w-2 h-2 rounded-full bg-[#FFE71C]" /> Selected
+          <span className="inline-flex items-center gap-1 text-amber-300">
+            <span className="w-2 h-2 rounded-full bg-amber-400" /> Partial
+          </span>
+          <span className="inline-flex items-center gap-1 text-white/60">
+            <span className="w-2 h-2 rounded-full bg-slate-400" /> Unvisited
           </span>
           <span className="text-[#FFE71C] font-bold">
             {wpDist !== null && wpDir
-              ? `${activeWaypointLabel ?? "WP"}: ${wpDist}M ${wpDir}`
-              : `${activeRegion.name} • ${districtLabel}`}
+              ? `${activeWaypointLabel ?? "WP"}: ${wpDist}M ${wpDir} (${computedSummary.collected}/500)`
+              : `${activeRegion.name} • ${computedSummary.collected}/500`}
           </span>
         </div>
       </div>
@@ -1139,14 +1425,14 @@ function EarthMinimapInner({
           {/* Regional 72-site extraction beacons */}
           {regionSites.map((s) => {
             const pt = toMap(s.x, s.z);
-            const done = extractedSiteIds.includes(s.id);
+            const st = resolveSiteState(s, extractedSiteIds, siteCollectedCounts, visitedSiteIds);
             return (
               <circle
                 key={s.id}
                 cx={pt.x}
                 cy={pt.y}
-                r="2.8"
-                fill={done ? "#22C55E" : "#38BDF8"}
+                r="2.9"
+                fill={SITE_STATUS_STYLE[st.status].color}
                 stroke="#050914"
                 strokeWidth="0.7"
               />

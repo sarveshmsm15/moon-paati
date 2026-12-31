@@ -8,9 +8,11 @@ import type { EarthColliderDef } from "./earthCollision";
 import { INDIA_REGIONS_36 } from "./indiaWorld";
 import {
   REGIONAL_EXPEDITIONS_36,
+  collectPartialResourceBatch,
   collectResourceSite,
   type PersistedExpeditionState,
   type ResourceSiteDef,
+  type SiteInteractionContext,
   type SpacecraftComponentId,
 } from "./phase13n";
 import type { RegionalTerrainArchetype } from "./phase13o";
@@ -203,7 +205,8 @@ export function getSiteExtractionSpec(site: ResourceSiteDef): {
 export function completeResourceExtraction(
   state: PersistedExpeditionState,
   siteId: string,
-  passed: boolean
+  passed: boolean,
+  ctx?: SiteInteractionContext
 ): { ok: boolean; error?: string; awarded?: { componentId: SpacecraftComponentId; quantity: number }; next: PersistedExpeditionState } {
   if (!passed) {
     return {
@@ -212,7 +215,26 @@ export function completeResourceExtraction(
       next: state,
     };
   }
-  return collectResourceSite(state, siteId);
+  return collectResourceSite(state, siteId, ctx);
+}
+
+export function completePartialResourceExtraction(
+  state: PersistedExpeditionState,
+  siteId: string,
+  requestedUnits: number,
+  passed: boolean,
+  ctx?: SiteInteractionContext
+) {
+  if (!passed) {
+    return {
+      ok: false,
+      collectedNow: 0,
+      completedSite: false,
+      error: "Extraction incomplete — no components awarded.",
+      next: state,
+    };
+  }
+  return collectPartialResourceBatch(state, siteId, requestedUnits, ctx);
 }
 
 // ============================================================================
@@ -432,13 +454,17 @@ export function buildRegionalColliders(regionId: string): EarthColliderDef[] {
     label,
   });
 
+  const regExp = REGIONAL_EXPEDITIONS_36.find((r) => r.regionId === regionId);
+  const siteColliders = (regExp?.sites ?? []).map((site, i) =>
+    mkBox(`depot_crate_${i}`, site.x - 1.55, site.z - 1.35, 1.75, 0.95, 1.4, site.name)
+  );
+
   return [
     mkBox("secondary_bldg", -34, -24, 6.5, 6.5, 8, "Regional Hub Building"),
     mkBox("facility_bldg", 36, -28, 7.0, 7.0, 8, "Wildarion Field Facility"),
     mkBox("accent_prop", 28, 24, 4.5, 4.5, 5, "Regional Structure"),
     mkBox("landmark_west", -32, 26, 4.5, 4.5, 9, "Regional Landmark"),
     mkBox("landmark_north", 0, -68, 4.8, 4.8, 9, "Primary Landmark"),
-    mkBox("depot_a", -24, 4, 4.2, 3.2, 2.2, "Resource Depot A"),
-    mkBox("depot_b", 26, -4, 4.2, 3.2, 2.2, "Resource Depot B"),
+    ...siteColliders,
   ];
 }

@@ -48,6 +48,7 @@ import {
   CHENNAI_TRAFFIC_INTERSECTIONS,
   CITY_SCHOOL_ROOMS,
   DEFAULT_EXTENDED_CAMERA_PREFS,
+  EXTRACTION_INTERACTION_RADIUS_M,
   MALL_FURNITURE_PROPS,
   MALL_FLOOR_HEIGHT,
   MALL_NPCS,
@@ -2691,20 +2692,38 @@ function OutdoorPedestrianRunner({
 function PhysicalResourceSitePad({
   site,
   collected,
+  partial = false,
+  inRange = false,
   isTarget,
 }: {
   site: ResourceSiteDef;
   collected: boolean;
+  partial?: boolean;
+  inRange?: boolean;
   isTarget: boolean;
 }) {
   const rotorRef = useRef<THREE.Mesh>(null);
+  const beamRef = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
     if (rotorRef.current) {
-      rotorRef.current.rotation.y = clock.getElapsedTime() * 1.6;
-      rotorRef.current.position.y = 2.8 + Math.sin(clock.getElapsedTime() * 2.5) * 0.25;
+      rotorRef.current.rotation.y = t * (inRange ? 3.2 : 1.6);
+      rotorRef.current.position.y = 2.8 + Math.sin(t * (inRange ? 4.2 : 2.5)) * 0.25;
+    }
+    if (beamRef.current) {
+      const mat = beamRef.current.material as THREE.MeshBasicMaterial;
+      mat.opacity = 0.2 + Math.sin(t * 5) * 0.1;
     }
   });
-  const padColor = collected ? "#22c55e" : isTarget ? "#facc15" : "#38bdf8";
+  const padColor = collected
+    ? "#22c55e"
+    : partial
+      ? "#f59e0b"
+      : inRange
+        ? "#facc15"
+        : isTarget
+          ? "#38bdf8"
+          : "#94a3b8";
   return (
     <group position={[site.x, 0, site.z]}>
       <mesh position={[0, 0.06, 0]} receiveShadow>
@@ -2715,13 +2734,19 @@ function PhysicalResourceSitePad({
         <ringGeometry args={[3.4, 3.9, 28]} />
         <meshBasicMaterial color={padColor} side={THREE.DoubleSide} />
       </mesh>
+      {inRange && !collected && (
+        <mesh ref={beamRef} position={[0, 1.8, 0]}>
+          <cylinderGeometry args={[3.4, 3.7, 3.4, 24, 1, true]} />
+          <meshBasicMaterial color={padColor} transparent opacity={0.22} side={THREE.DoubleSide} depthWrite={false} />
+        </mesh>
+      )}
       <mesh position={[-2.4, 0.68, -1.2]} castShadow>
         <boxGeometry args={[1.4, 1.15, 1.4]} />
-        <meshStandardMaterial color={collected ? "#166534" : "#d97706"} roughness={0.45} metalness={0.35} />
+        <meshStandardMaterial color={collected ? "#166534" : partial ? "#ea580c" : "#d97706"} roughness={0.45} metalness={0.35} />
       </mesh>
       <mesh position={[-0.7, 0.58, -1.5]} castShadow>
         <boxGeometry args={[1.15, 0.95, 1.15]} />
-        <meshStandardMaterial color="#0284c7" roughness={0.4} metalness={0.45} />
+        <meshStandardMaterial color={collected ? "#15803d" : "#0284c7"} roughness={0.4} metalness={0.45} />
       </mesh>
       <mesh position={[2.3, 0.78, 1.2]} castShadow>
         <cylinderGeometry args={[0.52, 0.58, 1.35, 12]} />
@@ -2729,7 +2754,7 @@ function PhysicalResourceSitePad({
       </mesh>
       <mesh ref={rotorRef} position={[0, 2.8, 0]}>
         <octahedronGeometry args={[0.62, 0]} />
-        <meshStandardMaterial color={padColor} emissive={padColor} emissiveIntensity={1.5} />
+        <meshStandardMaterial color={padColor} emissive={padColor} emissiveIntensity={inRange ? 2.2 : 1.5} />
       </mesh>
     </group>
   );
@@ -2808,6 +2833,7 @@ function EarthCityWorld({
   paused = false,
   initialPos,
   collectedSiteIds = [],
+  siteCollectedCounts = {},
   onPosUpdate,
   onNearBuilding,
   onNearResourceSite,
@@ -2844,6 +2870,7 @@ function EarthCityWorld({
   paused?: boolean;
   initialPos: [number, number];
   collectedSiteIds?: string[];
+  siteCollectedCounts?: Record<string, number>;
   onPosUpdate: (x: number, z: number, rotY?: number) => void;
   onNearBuilding: (b: EarthBuildingDef | null) => void;
   onNearResourceSite?: (site: ResourceSiteDef | null) => void;
@@ -3122,7 +3149,10 @@ function EarthCityWorld({
     if (tnExp && onNearResourceSite) {
       let nearS: ResourceSiteDef | null = null;
       for (const s of tnExp.sites) {
-        if (!collectedSiteIds.includes(s.id) && Math.hypot(posRef.current.x - s.x, posRef.current.z - s.z) < 9.5) {
+        if (
+          !collectedSiteIds.includes(s.id) &&
+          Math.hypot(posRef.current.x - s.x, posRef.current.z - s.z) <= EXTRACTION_INTERACTION_RADIUS_M
+        ) {
           nearS = s;
           break;
         }
@@ -3668,14 +3698,21 @@ function EarthCityWorld({
         </group>
       ))}
       {/* Tamil Nadu Physical 72-Site Resource Compounds (Rex physically travels here to extract!) */}
-      {tnExp?.sites.map((site) => (
-        <PhysicalResourceSitePad
-          key={site.id}
-          site={site}
-          collected={collectedSiteIds.includes(site.id)}
-          isTarget={!collectedSiteIds.includes(site.id)}
-        />
-      ))}
+      {tnExp?.sites.map((site) => {
+        const col = collectedSiteIds.includes(site.id);
+        const partialCount = siteCollectedCounts[site.id] ?? 0;
+        const inRange = !col && lastNearSiteId.current === site.id;
+        return (
+          <PhysicalResourceSitePad
+            key={site.id}
+            site={site}
+            collected={col}
+            partial={!col && partialCount > 0}
+            inRange={inRange}
+            isTarget={!col}
+          />
+        );
+      })}
       {/* Phase 001 / 003 / 005 / 006 / 007 / 009 / 010: Districts, Metro, EV Taxi, Airport, Port, Holograms & Robots */}
       <FuturisticDistrictBeacons3D />
       <ChennaiMetroSystem3D />
@@ -3828,6 +3865,7 @@ function RegionalIndiaScene({
   activeStep = 3,
   loshFollowing = false,
   collectedSiteIds = [],
+  siteCollectedCounts = {},
   cameraPrefs = DEFAULT_EXTENDED_CAMERA_PREFS,
   cameraResetTick = 0,
   walkSpeedMult = 1.0,
@@ -3843,6 +3881,7 @@ function RegionalIndiaScene({
   activeStep?: number;
   loshFollowing?: boolean;
   collectedSiteIds?: string[];
+  siteCollectedCounts?: Record<string, number>;
   cameraPrefs?: ExtendedCameraPrefs;
   cameraResetTick?: number;
   walkSpeedMult?: number;
@@ -4057,7 +4096,10 @@ function RegionalIndiaScene({
     if (regExp && onNearResourceSite) {
       let nearS: ResourceSiteDef | null = null;
       for (const s of regExp.sites) {
-        if (!collectedSiteIds.includes(s.id) && Math.hypot(posRef.current.x - s.x, posRef.current.z - s.z) < 9.5) {
+        if (
+          !collectedSiteIds.includes(s.id) &&
+          Math.hypot(posRef.current.x - s.x, posRef.current.z - s.z) <= EXTRACTION_INTERACTION_RADIUS_M
+        ) {
           nearS = s;
           break;
         }
@@ -4213,14 +4255,21 @@ function RegionalIndiaScene({
       ))}
 
       {/* Physical 72-Site Resource Collection Compounds positioned identically to Radar/Atlas Coordinates */}
-      {regExp?.sites.map((site) => (
-        <PhysicalResourceSitePad
-          key={site.id}
-          site={site}
-          collected={collectedSiteIds.includes(site.id)}
-          isTarget={!collectedSiteIds.includes(site.id)}
-        />
-      ))}
+      {regExp?.sites.map((site) => {
+        const col = collectedSiteIds.includes(site.id);
+        const partialCount = siteCollectedCounts[site.id] ?? 0;
+        const inRange = !col && lastNearSiteId.current === site.id;
+        return (
+          <PhysicalResourceSitePad
+            key={site.id}
+            site={site}
+            collected={col}
+            partial={!col && partialCount > 0}
+            inRange={inRange}
+            isTarget={!col}
+          />
+        );
+      })}
 
       <group ref={playerRef} position={[0, 0, 24]}>
         <Suspense fallback={null}>
@@ -4302,6 +4351,7 @@ export default function EarthWorldScene(props: {
   onMeetLoshInSchool?: () => void;
   onTriggerInteriorActivity?: (act: string) => void;
   collectedSiteIds?: string[];
+  siteCollectedCounts?: Record<string, number>;
   onPosUpdate: (x: number, z: number, rotY?: number) => void;
   onNearBuilding?: (b: EarthBuildingDef | null) => void;
   onNearResourceSite?: (site: ResourceSiteDef | null) => void;
@@ -4393,6 +4443,7 @@ export default function EarthWorldScene(props: {
           paused={props.paused}
           initialPos={props.initialPos ?? [16, 108]}
           collectedSiteIds={props.collectedSiteIds}
+          siteCollectedCounts={props.siteCollectedCounts}
           onPosUpdate={props.onPosUpdate}
           onNearBuilding={props.onNearBuilding ?? (() => { })}
           onNearResourceSite={props.onNearResourceSite}
@@ -4410,6 +4461,7 @@ export default function EarthWorldScene(props: {
           activeStep={props.activeStep}
           loshFollowing={props.loshFollowing}
           collectedSiteIds={props.collectedSiteIds}
+          siteCollectedCounts={props.siteCollectedCounts}
           cameraPrefs={props.cameraPrefs}
           cameraResetTick={props.cameraResetTick}
           walkSpeedMult={props.walkSpeedMult}

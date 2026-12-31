@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -50,7 +50,11 @@ import {
   DR_MITU_GAUTHAM_DIALOGUES,
   DYNAMIC_CITY_MISSIONS,
   EXPEDITION_STORAGE_KEY,
+  EXTRACTION_INTERACTION_RADIUS_M,
   FOOD_COURT_SEATS,
+  HQ_INTERACTION_POS,
+  HQ_INTERACTION_RADIUS_M,
+  HQ_REGION_ID,
   INDIA_BORDER_PROVENANCE,
   INDIA_FESTIVALS,
   INDIA_NE10M_CENTROIDS,
@@ -81,6 +85,8 @@ import {
   attendFestivalMarket,
   boardCityBus,
   buildGauthamBriefing,
+  canInteractWithResourceSite,
+  canInteractWithWildarionHQ,
   canRunAssemblyStage,
   canStartLaunch,
   checkInAirportFlight,
@@ -91,6 +97,7 @@ import {
   completeAssemblyStage,
   completeHospitalMission,
   completeLabExperiment,
+  completePartialResourceExtraction,
   completeResourceExtraction,
   completeSchoolActivity,
   completeWeatherMission,
@@ -118,6 +125,10 @@ import {
   getCampaignStageStatus,
   getFieldOfficerDialogue,
   getGauthamScheduleEntry,
+  getResourceSiteStatus,
+  getSiteCollectedCount,
+  getSiteRemainingQuantity,
+  visitResourceSite,
   getLoshRelationshipStage,
   getMissionStatus,
   getTotalAccountedComponents,
@@ -329,16 +340,26 @@ export default function EarthStoryPage() {
     return DR_MITU_GAUTHAM_DIALOGUES[0];
   }, [expedition.spacecraftCompleted, gauthamBriefing.remainingToCollect]);
 
+  const expeditionLoadedRef = useRef(false);
+  const expeditionRef = useRef(expedition);
+  expeditionRef.current = expedition;
+  const extractionLockRef = useRef(false);
+
   useEffect(() => {
     try {
       const raw = JSON.parse(localStorage.getItem(EXPEDITION_STORAGE_KEY) ?? "null");
-      setExpedition(migratePersistedExpedition(raw));
+      const hydrated = migratePersistedExpedition(raw);
+      expeditionRef.current = hydrated;
+      setExpedition(hydrated);
     } catch {
-      // ignore
+      // ignore invalid stored payload safely
+    } finally {
+      expeditionLoadedRef.current = true;
     }
   }, []);
 
   useEffect(() => {
+    if (!expeditionLoadedRef.current) return;
     try {
       localStorage.setItem(EXPEDITION_STORAGE_KEY, JSON.stringify(expedition));
     } catch {
@@ -611,9 +632,56 @@ export default function EarthStoryPage() {
   const [showIndiaMap, setShowIndiaMap] = useState(false);
   const [zoneFilter, setZoneFilter] = useState<"All" | IndiaZone>("All");
   const [activeRegionId, setActiveRegionId] = useState<string>("tn");
+
+  useEffect(() => {
+    setNearBuilding(null);
+    setNearResourceSite(null);
+  }, [activeRegionId]);
   const [selectedRegion, setSelectedRegion] = useState<IndiaRegionDef>(
     INDIA_REGIONS_36.find((r) => r.id === "tn") ?? INDIA_REGIONS_36[0]
   );
+
+  const hqProximity = useMemo(
+    () => canInteractWithWildarionHQ(activeRegionId, pos, HQ_INTERACTION_RADIUS_M),
+    [activeRegionId, pos]
+  );
+
+  const expeditionSummary = useMemo(() => {
+    const accounted = getTotalAccountedComponents(expedition);
+    return {
+      collected: accounted,
+      carried: sumCounts(expedition.carried),
+      deposited: sumCounts(expedition.deposited),
+      consumed: sumCounts(expedition.consumed),
+      remaining: Math.max(0, TOTAL_REQUIRED_COMPONENTS - accounted),
+    };
+  }, [expedition]);
+
+  const openResourceExtraction = (site: ResourceSiteDef) => {
+    const prox = canInteractWithResourceSite(
+      site,
+      activeRegionId,
+      pos,
+      EXTRACTION_INTERACTION_RADIUS_M
+    );
+    if (!prox.ok) {
+      setExpNotice(prox.error ?? "Move closer to the resource site to extract.");
+      setDialogue({
+        speaker: "GAUTHAM",
+        title: "Out of Extraction Range",
+        text: prox.error ?? "Move closer to the resource compound to begin extraction.",
+        stepNum: step,
+        mood: "warning",
+      });
+      return;
+    }
+    if (expeditionRef.current.collectedSiteIds.includes(site.id)) {
+      setExpNotice(`${site.name} has already been fully extracted.`);
+      return;
+    }
+    extractionLockRef.current = false;
+    setActiveExtractSite(site);
+  };
 
   // Support direct ?region=<id> deep links into any of the 36 State/UT worlds
   useEffect(() => {
@@ -904,7 +972,7 @@ export default function EarthStoryPage() {
       if (k === "c") setCrawlActive((c) => !c);
       if (k === "v") setRideActive((r) => !r);
       if (k === "b") setDebugColliders((d) => !d);
-      if (k === "f" && nearResourceSite) setActiveExtractSite(nearResourceSite);
+      if (k === "f" && nearResourceSite) openResourceExtraction(nearResourceSite);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -1029,13 +1097,16 @@ export default function EarthStoryPage() {
         initialPos={savedOutdoorPos}
         insideBuilding={insideBuilding}
         collectedSiteIds={expedition.collectedSiteIds}
+        siteCollectedCounts={expedition.siteCollectedCounts}
         onExitInterior={() => setInsideBuilding(null)}
         onNearResourceSite={(site) => {
           setNearResourceSite(site);
           if (site) {
+            setExpedition((prev) => visitResourceSite(prev, site.id));
+            const remaining = getSiteRemainingQuantity(expeditionRef.current, site.id);
             speakCharacterLine(
               "GAUTHAM",
-              `Approaching ${site.name}. Press F or tap Extract to recover ${site.quantity} ${site.componentId.replace(/_/g, " ")}.`,
+              `Approaching ${site.name}. Press F or tap Extract to recover ${remaining} ${site.componentId.replace(/_/g, " ")}.`,
               audioPrefs.muted,
               "normal",
               voiceLang,
@@ -1116,7 +1187,10 @@ export default function EarthStoryPage() {
           }))}
           regionSites={activeRegionSites}
           extractedSiteIds={expedition.collectedSiteIds}
+          visitedSiteIds={expedition.visitedSiteIds}
+          siteCollectedCounts={expedition.siteCollectedCounts}
           completedRegionIds={completedRegionIds}
+          expeditionSummary={expeditionSummary}
           expanded={showIndiaMap}
           onToggleExpand={() => setShowIndiaMap((v) => !v)}
           onSelectRegionTravel={(reg) => {
@@ -1139,6 +1213,39 @@ export default function EarthStoryPage() {
               return;
             }
             setLocalWaypoint({ pos: wpos, label: label ?? "Waypoint" });
+          }}
+          onTrackResourceSite={(site) => {
+            const reg = INDIA_REGIONS_36.find((r) => r.id === site.regionId);
+            if (reg && reg.id !== activeRegionId) {
+              setSelectedRegion(reg);
+              setActiveRegionId(reg.id);
+            }
+            setLocalWaypoint({ pos: [site.x, 0, site.z], label: site.name });
+            setDialogue({
+              speaker: "GAUTHAM",
+              title: `Tracking ${site.name}`,
+              text: `Radar locked on ${site.name} in ${reg?.name ?? site.regionId}. Follow the gold beacon to collect ${getSiteRemainingQuantity(expeditionRef.current, site.id)} units.`,
+              stepNum: step,
+              mood: "normal",
+            });
+          }}
+          onTrackHQ={() => {
+            const tnReg = INDIA_REGIONS_36.find((r) => r.id === HQ_REGION_ID);
+            if (tnReg && activeRegionId !== HQ_REGION_ID) {
+              setSelectedRegion(tnReg);
+              setActiveRegionId(HQ_REGION_ID);
+            }
+            setLocalWaypoint({
+              pos: [HQ_INTERACTION_POS.x, 0, HQ_INTERACTION_POS.z],
+              label: "Wildarion Spaceport HQ",
+            });
+            setDialogue({
+              speaker: "DR. MITU",
+              title: "Return to Wildarion HQ",
+              text: "Bring recovered components to Wildarion Spaceport HQ on North Anna Salai for verification and spacecraft assembly.",
+              stepNum: step,
+              mood: "normal",
+            });
           }}
         />
 
@@ -1641,15 +1748,16 @@ export default function EarthStoryPage() {
       {/* Action Controls Strip: bottom-center in landscape, lifted above thumb controls on portrait, bottom-right on desktop */}
       {/* Centered Bottom Action Commands with Character Voice */}
       <div
-        className="fixed z-20 left-3 right-3 [@media(max-height:540px)]:left-32 [@media(max-height:540px)]:right-36 [@media(max-height:540px)]:bottom-2 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto bottom-[calc(env(safe-area-inset-bottom)+7.6rem)] sm:bottom-3 flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible items-center justify-start sm:justify-center gap-2 pb-1 sm:pb-0 [scrollbar-width:none]"
+        className="fixed z-20 left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto [@media(max-height:540px)]:!left-36 [@media(max-height:540px)]:!right-40 [@media(max-height:540px)]:!translate-x-0 [@media(max-height:540px)]:!bottom-2 bottom-[calc(env(safe-area-inset-bottom)+7.6rem)] sm:bottom-3 flex flex-nowrap sm:flex-wrap [@media(max-height:540px)]:!flex-nowrap overflow-x-auto sm:overflow-visible [@media(max-height:540px)]:!overflow-x-auto items-center justify-start sm:justify-center [@media(max-height:540px)]:!justify-start gap-2 pb-1 sm:pb-0 [scrollbar-width:none]"
       >
         {nearResourceSite && !insideBuilding && (
           <button
             type="button"
-            onClick={() => setActiveExtractSite(nearResourceSite)}
+            data-testid="earth-extract-btn"
+            onClick={() => openResourceExtraction(nearResourceSite)}
             className="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer animate-pulse"
           >
-            🔧 Extract {nearResourceSite.name} ({nearResourceSite.quantity}×) [F]
+            🔧 Extract {nearResourceSite.name} ({getSiteRemainingQuantity(expedition, nearResourceSite.id)}/{nearResourceSite.quantity}×) [F]
           </button>
         )}
         {nearBuilding && !insideBuilding && (
@@ -2349,7 +2457,12 @@ export default function EarthStoryPage() {
                   COLLECTED: {totalCollected500} / {TOTAL_REQUIRED_COMPONENTS} • REGIONS: {expedition.completedRegionIds.length} / 36 • ASSEMBLY: {expedition.completedAssemblyStages.length} / 7
                 </p>
               </div>
-              <button type="button" onClick={() => setShowExpedition(false)} className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer">
+              <button
+                type="button"
+                aria-label="Close expedition drawer"
+                onClick={() => setShowExpedition(false)}
+                className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -2435,12 +2548,23 @@ export default function EarthStoryPage() {
                       )}
                       <div className="space-y-1">
                         {exp.sites.map((site) => {
-                          const collected = expedition.collectedSiteIds.includes(site.id);
-                          const isAtSite = nearResourceSite?.id === site.id && activeRegionId === exp.regionId;
+                          const st = getResourceSiteStatus(expedition, site.id);
+                          const rem = getSiteRemainingQuantity(expedition, site.id);
+                          const collected = st === "completed";
+                          const isAtSite =
+                            !collected &&
+                            canInteractWithResourceSite(
+                              site,
+                              activeRegionId,
+                              pos,
+                              EXTRACTION_INTERACTION_RADIUS_M
+                            ).ok;
                           return (
                             <div key={site.id} className="bg-black/30 rounded-xl px-2.5 py-1.5 text-[10px] space-y-0.5">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="truncate font-semibold">{site.name} ({site.quantity}× {site.componentId})</span>
+                                <span className="truncate font-semibold">
+                                  {site.name} ({rem}/{site.quantity}× {site.componentId})
+                                </span>
                                 {collected ? (
                                   <span className="text-emerald-300 font-bold shrink-0">Collected ✓</span>
                                 ) : isAtSite ? (
@@ -2448,11 +2572,11 @@ export default function EarthStoryPage() {
                                     type="button"
                                     onClick={() => {
                                       setShowExpedition(false);
-                                      setActiveExtractSite(site);
+                                      openResourceExtraction(site);
                                     }}
                                     className="px-2.5 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-black font-extrabold shrink-0 cursor-pointer"
                                   >
-                                    Extract Here
+                                    {st === "partial" ? "Finish Extraction" : "Extract Here"}
                                   </button>
                                 ) : (
                                   <button
@@ -2506,12 +2630,45 @@ export default function EarthStoryPage() {
                   <div className="rounded-2xl bg-white/5 p-3"><div className="text-sky-300 text-lg font-extrabold">{sumCounts(expedition.deposited)}</div><div className="text-[10px] text-white/65">At HQ Storage</div></div>
                   <div className="rounded-2xl bg-white/5 p-3"><div className="text-emerald-300 text-lg font-extrabold">{sumCounts(expedition.consumed)}</div><div className="text-[10px] text-white/65">Assembled</div></div>
                 </div>
+                {!hqProximity.ok && (
+                  <div className="rounded-xl border border-amber-400/35 bg-amber-500/10 p-2.5 flex items-center justify-between gap-2 text-[11px] text-amber-200">
+                    <span>{hqProximity.error}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const tnReg = INDIA_REGIONS_36.find((r) => r.id === HQ_REGION_ID);
+                        if (tnReg && activeRegionId !== HQ_REGION_ID) {
+                          setSelectedRegion(tnReg);
+                          setActiveRegionId(HQ_REGION_ID);
+                        }
+                        setLocalWaypoint({
+                          pos: [HQ_INTERACTION_POS.x, 0, HQ_INTERACTION_POS.z],
+                          label: "Wildarion Spaceport HQ",
+                        });
+                        setShowExpedition(false);
+                      }}
+                      className="px-2.5 py-1 rounded-full bg-amber-400 hover:bg-amber-300 text-black text-[10px] font-extrabold shrink-0 cursor-pointer"
+                    >
+                      Track HQ →
+                    </button>
+                  </div>
+                )}
                 <button
                   type="button"
-                  disabled={sumCounts(expedition.carried) === 0}
+                  disabled={!hqProximity.ok || sumCounts(expedition.carried) === 0}
+                  title={!hqProximity.ok ? hqProximity.error : undefined}
                   onClick={() => {
-                    const res = depositCarriedAtHQ(expedition);
+                    const res = depositCarriedAtHQ(expedition, {
+                      regionId: activeRegionId,
+                      playerPos: pos,
+                      radiusM: HQ_INTERACTION_RADIUS_M,
+                    });
+                    if (res.error) {
+                      setExpNotice(res.error);
+                      return;
+                    }
                     if (res.depositedCount > 0) {
+                      expeditionRef.current = res.next;
                       setExpedition(res.next);
                       playSfx("success");
                       setExpNotice(`Deposited ${res.depositedCount} components to Dr. Mitu at Wildarion HQ!`);
@@ -2623,11 +2780,16 @@ export default function EarthStoryPage() {
                         ) : (
                           <button
                             type="button"
-                            disabled={!check.ok}
-                            title={check.error}
+                            disabled={!hqProximity.ok || !check.ok}
+                            title={!hqProximity.ok ? hqProximity.error : check.error}
                             onClick={() => {
-                              const res = completeAssemblyStage(expedition, st.stage);
+                              const res = completeAssemblyStage(expedition, st.stage, {
+                                regionId: activeRegionId,
+                                playerPos: pos,
+                                radiusM: HQ_INTERACTION_RADIUS_M,
+                              });
                               if (res.ok) {
+                                expeditionRef.current = res.next;
                                 setExpedition(res.next);
                                 playSfx("success");
                                 setExpNotice(`Stage ${st.stage} Complete: ${st.drMituLine}`);
@@ -2655,18 +2817,46 @@ export default function EarthStoryPage() {
         </div>
       )}
 
-      {/* Phase 13Q: Interactive Resource Extraction Minigame Modal */}
+      {/* Phase 13Q/16: Interactive Resource Extraction Minigame Modal */}
       {activeExtractSite && (
         <ExtractionMinigameModal
           site={activeExtractSite}
+          collectedCount={getSiteCollectedCount(expedition, activeExtractSite.id)}
+          onPartialCollect={(units) => {
+            if (extractionLockRef.current) return;
+            const res = completePartialResourceExtraction(
+              expeditionRef.current,
+              activeExtractSite.id,
+              units,
+              true,
+              { regionId: activeRegionId, playerPos: pos, radiusM: EXTRACTION_INTERACTION_RADIUS_M }
+            );
+            if (res.ok && res.collectedNow > 0) {
+              expeditionRef.current = res.next;
+              setExpedition(res.next);
+              playSfx("collect");
+              setExpNotice(
+                `Partial recovery: +${res.collectedNow} at ${activeExtractSite.name} (${getSiteRemainingQuantity(res.next, activeExtractSite.id)} left).`
+              );
+            }
+          }}
           onComplete={(passed) => {
-            const res = completeResourceExtraction(expedition, activeExtractSite.id, passed);
+            if (extractionLockRef.current) return;
+            extractionLockRef.current = true;
+            const res = completeResourceExtraction(
+              expeditionRef.current,
+              activeExtractSite.id,
+              passed,
+              { regionId: activeRegionId, playerPos: pos, radiusM: EXTRACTION_INTERACTION_RADIUS_M }
+            );
             if (res.ok && res.awarded) {
+              expeditionRef.current = res.next;
               setExpedition(res.next);
               setNearResourceSite(null);
               playSfx("collect");
               PHASE13Z_AUDIO.playCue("collect");
-              const msg = `Recovered ${res.awarded.quantity} ${res.awarded.componentId.replace(/_/g, " ")} at ${activeExtractSite.name}! Total: ${getTotalAccountedComponents(res.next)} of ${TOTAL_REQUIRED_COMPONENTS}.`;
+              const siteTotal = activeExtractSite.quantity;
+              const msg = `Recovered ${siteTotal} ${res.awarded.componentId.replace(/_/g, " ")} at ${activeExtractSite.name}! Total: ${getTotalAccountedComponents(res.next)} of ${TOTAL_REQUIRED_COMPONENTS}.`;
               setExpNotice(msg);
               setDialogue({
                 speaker: "DR. MITU",
@@ -2676,6 +2866,7 @@ export default function EarthStoryPage() {
                 mood: "excited",
               });
             } else if (!passed) {
+              extractionLockRef.current = false;
               const failMsg = res.error ?? "Extraction calibration missed — try again.";
               setExpNotice(failMsg);
               setDialogue({
@@ -2687,7 +2878,10 @@ export default function EarthStoryPage() {
               });
             }
           }}
-          onClose={() => setActiveExtractSite(null)}
+          onClose={() => {
+            extractionLockRef.current = false;
+            setActiveExtractSite(null);
+          }}
         />
       )}
 

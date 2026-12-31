@@ -152,8 +152,8 @@ function buildRegionalExpeditions36(): RegionalExpeditionDef[] {
       kind: k1,
       componentId: slotA.componentId,
       quantity: slotA.quantity,
-      x: -24 + (idx % 5) * 6,
-      z: -18 - (idx % 4) * 5,
+      x: reg.id === "tn" ? -24 : -18 - (idx % 4) * 3,
+      z: reg.id === "tn" ? -18 : -42 - (idx % 3) * 5,
       fictional: true,
     };
     const site2: ResourceSiteDef = {
@@ -163,8 +163,8 @@ function buildRegionalExpeditions36(): RegionalExpeditionDef[] {
       kind: k2,
       componentId: slotB.componentId,
       quantity: slotB.quantity,
-      x: 22 - (idx % 4) * 5,
-      z: 16 + (idx % 3) * 6,
+      x: reg.id === "tn" ? 22 : 18 + (idx % 4) * 3,
+      z: reg.id === "tn" ? 16 : 38 + (idx % 3) * 5,
       fictional: true,
     };
 
@@ -272,12 +272,23 @@ export const SPACECRAFT_ASSEMBLY_STAGES: SpacecraftAssemblyStageDef[] = [
 // ============================================================================
 
 export const EXPEDITION_STORAGE_KEY = "moonpaati_expedition_500_v1";
+export const EXTRACTION_INTERACTION_RADIUS_M = 11;
+export const HQ_REGION_ID = "tn";
+export const HQ_INTERACTION_POS = { x: 0, z: -320 } as const;
+export const HQ_INTERACTION_RADIUS_M = 48;
 
+export const ALL_RESOURCE_SITES_72: ResourceSiteDef[] = REGIONAL_EXPEDITIONS_36.flatMap(
+  (r) => r.sites
+);
+
+export type ResourceSiteStatus = "unvisited" | "available" | "partial" | "completed";
 export type ComponentCounts = Partial<Record<SpacecraftComponentId, number>>;
 
 export interface PersistedExpeditionState {
   version: 1;
   started: boolean;
+  visitedSiteIds: string[];
+  siteCollectedCounts: Record<string, number>;
   collectedSiteIds: string[];
   completedRegionIds: string[];
   carried: ComponentCounts;
@@ -291,6 +302,8 @@ export interface PersistedExpeditionState {
 export const INITIAL_EXPEDITION_STATE: PersistedExpeditionState = {
   version: 1,
   started: false,
+  visitedSiteIds: [],
+  siteCollectedCounts: {},
   collectedSiteIds: [],
   completedRegionIds: [],
   carried: {},
@@ -313,23 +326,163 @@ export function getTotalAccountedComponents(st: PersistedExpeditionState): numbe
   return sumCounts(st.carried) + sumCounts(st.deposited) + sumCounts(st.consumed);
 }
 
-export function collectResourceSite(
+export function findResourceSite(
+  siteId: string
+): { region: RegionalExpeditionDef; site: ResourceSiteDef } | null {
+  for (const region of REGIONAL_EXPEDITIONS_36) {
+    const site = region.sites.find((s) => s.id === siteId);
+    if (site) return { region, site };
+  }
+  return null;
+}
+
+export function getSiteCollectedCount(
   state: PersistedExpeditionState,
   siteId: string
-): { ok: boolean; error?: string; next: PersistedExpeditionState; awarded?: { componentId: SpacecraftComponentId; quantity: number } } {
-  if (state.collectedSiteIds.includes(siteId)) {
-    return { ok: false, error: "Resource site already collected.", next: state };
+): number {
+  const found = findResourceSite(siteId);
+  if (!found) return 0;
+  if (state.collectedSiteIds.includes(siteId)) return found.site.quantity;
+  const raw = state.siteCollectedCounts?.[siteId] ?? 0;
+  if (!Number.isFinite(raw) || raw <= 0) return 0;
+  return Math.min(found.site.quantity, Math.floor(raw));
+}
+
+export function getSiteRemainingQuantity(
+  state: PersistedExpeditionState,
+  siteId: string
+): number {
+  const found = findResourceSite(siteId);
+  if (!found) return 0;
+  return Math.max(0, found.site.quantity - getSiteCollectedCount(state, siteId));
+}
+
+export function getResourceSiteStatus(
+  state: PersistedExpeditionState,
+  siteId: string
+): ResourceSiteStatus {
+  const found = findResourceSite(siteId);
+  if (!found) return "unvisited";
+  const collected = getSiteCollectedCount(state, siteId);
+  if (collected >= found.site.quantity) return "completed";
+  if (collected > 0) return "partial";
+  if (state.visitedSiteIds?.includes(siteId)) return "available";
+  return "unvisited";
+}
+
+export function visitResourceSite(
+  state: PersistedExpeditionState,
+  siteId: string
+): PersistedExpeditionState {
+  if (!findResourceSite(siteId)) return state;
+  const existingVisited = state.visitedSiteIds ?? [];
+  if (existingVisited.includes(siteId)) return state;
+  return {
+    ...state,
+    visitedSiteIds: [...existingVisited, siteId],
+  };
+}
+
+export interface SiteInteractionContext {
+  regionId?: string;
+  playerPos?: { x: number; z: number };
+  radiusM?: number;
+}
+
+export function canInteractWithResourceSite(
+  site: ResourceSiteDef,
+  playerRegionId: string,
+  playerPos: { x: number; z: number },
+  radiusM = EXTRACTION_INTERACTION_RADIUS_M
+): { ok: boolean; distanceM: number; error?: string } {
+  if (playerRegionId !== site.regionId) {
+    return {
+      ok: false,
+      distanceM: Infinity,
+      error: `Travel to ${site.regionId.toUpperCase()} first to collect ${site.name}.`,
+    };
   }
-  const region = REGIONAL_EXPEDITIONS_36.find((r) => r.sites.some((s) => s.id === siteId));
-  const site = region?.sites.find((s) => s.id === siteId);
-  if (!region || !site) {
-    return { ok: false, error: "Resource site not found.", next: state };
+  const dist = Math.hypot(playerPos.x - site.x, playerPos.z - site.z);
+  if (dist > radiusM) {
+    return {
+      ok: false,
+      distanceM: dist,
+      error: `Move within ${radiusM}m of ${site.name} (${Math.round(dist)}m away).`,
+    };
+  }
+  return { ok: true, distanceM: dist };
+}
+
+export function canInteractWithWildarionHQ(
+  playerRegionId: string,
+  playerPos: { x: number; z: number },
+  radiusM = HQ_INTERACTION_RADIUS_M
+): { ok: boolean; distanceM: number; error?: string } {
+  if (playerRegionId !== HQ_REGION_ID) {
+    return {
+      ok: false,
+      distanceM: Infinity,
+      error: "Return to Chennai (Tamil Nadu) Wildarion Spaceport HQ first.",
+    };
+  }
+  const dist = Math.hypot(
+    playerPos.x - HQ_INTERACTION_POS.x,
+    playerPos.z - HQ_INTERACTION_POS.z
+  );
+  if (dist > radiusM) {
+    return {
+      ok: false,
+      distanceM: dist,
+      error: `Travel to Wildarion Spaceport HQ (Z=${HQ_INTERACTION_POS.z}, ${Math.round(dist)}m away) to meet Dr. Mitu.`,
+    };
+  }
+  return { ok: true, distanceM: dist };
+}
+
+export function collectPartialResourceBatch(
+  state: PersistedExpeditionState,
+  siteId: string,
+  requestedUnits: number,
+  ctx?: SiteInteractionContext
+): {
+  ok: boolean;
+  collectedNow: number;
+  completedSite: boolean;
+  error?: string;
+  next: PersistedExpeditionState;
+} {
+  const found = findResourceSite(siteId);
+  if (!found) {
+    return { ok: false, collectedNow: 0, completedSite: false, error: "Resource site not found.", next: state };
+  }
+  const { region, site } = found;
+  if (ctx?.regionId && ctx?.playerPos) {
+    const prox = canInteractWithResourceSite(site, ctx.regionId, ctx.playerPos, ctx.radiusM);
+    if (!prox.ok) {
+      return { ok: false, collectedNow: 0, completedSite: false, error: prox.error, next: state };
+    }
+  }
+  if (state.collectedSiteIds.includes(site.id)) {
+    return { ok: false, collectedNow: 0, completedSite: true, error: "Resource site already collected.", next: state };
+  }
+  const already = getSiteCollectedCount(state, site.id);
+  const remaining = Math.max(0, site.quantity - already);
+  const batch = Math.max(0, Math.min(remaining, Math.floor(requestedUnits)));
+  if (remaining <= 0 || batch <= 0) {
+    return { ok: false, collectedNow: 0, completedSite: remaining === 0, error: "No remaining units to extract.", next: state };
   }
 
-  const nextCollectedSites = [...state.collectedSiteIds, site.id];
+  const nextSiteTotal = already + batch;
+  const completedSite = nextSiteTotal >= site.quantity;
+  const nextSiteCounts = { ...(state.siteCollectedCounts ?? {}), [site.id]: nextSiteTotal };
+  const visitedBase = state.visitedSiteIds ?? [];
+  const nextVisited = visitedBase.includes(site.id) ? visitedBase : [...visitedBase, site.id];
+  const nextCollectedSites = completedSite
+    ? Array.from(new Set([...state.collectedSiteIds, site.id]))
+    : state.collectedSiteIds;
   const nextCarried: ComponentCounts = {
     ...state.carried,
-    [site.componentId]: (state.carried[site.componentId] ?? 0) + site.quantity,
+    [site.componentId]: (state.carried[site.componentId] ?? 0) + batch,
   };
   const regionDone = region.sites.every((s) => nextCollectedSites.includes(s.id));
   const nextCompletedRegions =
@@ -339,10 +492,64 @@ export function collectResourceSite(
 
   return {
     ok: true,
-    awarded: { componentId: site.componentId, quantity: site.quantity },
+    collectedNow: batch,
+    completedSite,
     next: {
       ...state,
       started: true,
+      visitedSiteIds: nextVisited,
+      siteCollectedCounts: nextSiteCounts,
+      collectedSiteIds: nextCollectedSites,
+      completedRegionIds: nextCompletedRegions,
+      carried: nextCarried,
+    },
+  };
+}
+
+export function collectResourceSite(
+  state: PersistedExpeditionState,
+  siteId: string,
+  ctx?: SiteInteractionContext
+): { ok: boolean; error?: string; next: PersistedExpeditionState; awarded?: { componentId: SpacecraftComponentId; quantity: number } } {
+  if (state.collectedSiteIds.includes(siteId)) {
+    return { ok: false, error: "Resource site already collected.", next: state };
+  }
+  const found = findResourceSite(siteId);
+  if (!found) {
+    return { ok: false, error: "Resource site not found.", next: state };
+  }
+  const { region, site } = found;
+  if (ctx?.regionId && ctx?.playerPos) {
+    const prox = canInteractWithResourceSite(site, ctx.regionId, ctx.playerPos, ctx.radiusM);
+    if (!prox.ok) {
+      return { ok: false, error: prox.error, next: state };
+    }
+  }
+
+  const already = getSiteCollectedCount(state, site.id);
+  const remaining = Math.max(0, site.quantity - already);
+  const nextCollectedSites = [...state.collectedSiteIds, site.id];
+  const visitedBase = state.visitedSiteIds ?? [];
+  const nextVisited = visitedBase.includes(site.id) ? visitedBase : [...visitedBase, site.id];
+  const nextSiteCounts = { ...(state.siteCollectedCounts ?? {}), [site.id]: site.quantity };
+  const nextCarried: ComponentCounts = {
+    ...state.carried,
+    [site.componentId]: (state.carried[site.componentId] ?? 0) + remaining,
+  };
+  const regionDone = region.sites.every((s) => nextCollectedSites.includes(s.id));
+  const nextCompletedRegions =
+    regionDone && !state.completedRegionIds.includes(region.regionId)
+      ? [...state.completedRegionIds, region.regionId]
+      : state.completedRegionIds;
+
+  return {
+    ok: true,
+    awarded: { componentId: site.componentId, quantity: remaining },
+    next: {
+      ...state,
+      started: true,
+      visitedSiteIds: nextVisited,
+      siteCollectedCounts: nextSiteCounts,
       collectedSiteIds: nextCollectedSites,
       completedRegionIds: nextCompletedRegions,
       carried: nextCarried,
@@ -351,8 +558,15 @@ export function collectResourceSite(
 }
 
 export function depositCarriedAtHQ(
-  state: PersistedExpeditionState
-): { depositedCount: number; next: PersistedExpeditionState } {
+  state: PersistedExpeditionState,
+  ctx?: SiteInteractionContext
+): { depositedCount: number; error?: string; next: PersistedExpeditionState } {
+  if (ctx?.regionId && ctx?.playerPos) {
+    const prox = canInteractWithWildarionHQ(ctx.regionId, ctx.playerPos, ctx.radiusM);
+    if (!prox.ok) {
+      return { depositedCount: 0, error: prox.error, next: state };
+    }
+  }
   const carriedTotal = sumCounts(state.carried);
   if (carriedTotal <= 0) {
     return { depositedCount: 0, next: state };
@@ -399,8 +613,13 @@ export function canRunAssemblyStage(
 
 export function completeAssemblyStage(
   state: PersistedExpeditionState,
-  stageNum: number
+  stageNum: number,
+  ctx?: SiteInteractionContext
 ): { ok: boolean; error?: string; next: PersistedExpeditionState } {
+  if (ctx?.regionId && ctx?.playerPos) {
+    const prox = canInteractWithWildarionHQ(ctx.regionId, ctx.playerPos, ctx.radiusM);
+    if (!prox.ok) return { ok: false, error: prox.error, next: state };
+  }
   const check = canRunAssemblyStage(state, stageNum);
   if (!check.ok) return { ok: false, error: check.error, next: state };
   const stageDef = SPACECRAFT_ASSEMBLY_STAGES.find((s) => s.stage === stageNum)!;
@@ -431,6 +650,8 @@ export function migratePersistedExpedition(raw: unknown): PersistedExpeditionSta
   if (!raw || typeof raw !== "object") {
     return {
       ...INITIAL_EXPEDITION_STATE,
+      visitedSiteIds: [],
+      siteCollectedCounts: {},
       collectedSiteIds: [],
       completedRegionIds: [],
       carried: {},
@@ -440,33 +661,88 @@ export function migratePersistedExpedition(raw: unknown): PersistedExpeditionSta
     };
   }
   const o = raw as Partial<PersistedExpeditionState>;
+  const validComponentIds = new Set(SPACECRAFT_COMPONENTS_12.map((c) => c.id));
   const cleanCounts = (c: unknown): ComponentCounts => {
     const out: ComponentCounts = {};
     if (c && typeof c === "object") {
       for (const [k, v] of Object.entries(c)) {
-        if (typeof v === "number" && Number.isFinite(v) && v >= 0) {
+        if (
+          validComponentIds.has(k as SpacecraftComponentId) &&
+          typeof v === "number" &&
+          Number.isFinite(v) &&
+          v > 0
+        ) {
           out[k as SpacecraftComponentId] = Math.floor(v);
         }
       }
     }
     return out;
   };
+  const rawCollected = Array.isArray(o.collectedSiteIds)
+    ? Array.from(new Set(o.collectedSiteIds.filter((x): x is string => typeof x === "string" && findResourceSite(x) !== null)))
+    : [];
+  const cleanSiteCounts: Record<string, number> = {};
+  if (o.siteCollectedCounts && typeof o.siteCollectedCounts === "object") {
+    for (const [k, v] of Object.entries(o.siteCollectedCounts)) {
+      const found = findResourceSite(k);
+      if (found && typeof v === "number" && Number.isFinite(v) && v > 0) {
+        cleanSiteCounts[k] = Math.min(found.site.quantity, Math.floor(v));
+      }
+    }
+  }
+  for (const sid of rawCollected) {
+    const found = findResourceSite(sid);
+    if (found) cleanSiteCounts[sid] = found.site.quantity;
+  }
+  const finalCollectedSites = Array.from(
+    new Set([
+      ...rawCollected,
+      ...Object.entries(cleanSiteCounts)
+        .filter(([sid, qty]) => {
+          const found = findResourceSite(sid);
+          return found ? qty >= found.site.quantity : false;
+        })
+        .map(([sid]) => sid),
+    ])
+  );
+  const visitedSet = new Set<string>(
+    Array.isArray(o.visitedSiteIds)
+      ? o.visitedSiteIds.filter((x): x is string => typeof x === "string" && findResourceSite(x) !== null)
+      : []
+  );
+  for (const sid of finalCollectedSites) visitedSet.add(sid);
+  for (const sid of Object.keys(cleanSiteCounts)) visitedSet.add(sid);
+
+  const completedRegionsDerived = REGIONAL_EXPEDITIONS_36.filter((reg) =>
+    reg.sites.every((s) => finalCollectedSites.includes(s.id))
+  ).map((reg) => reg.regionId);
+  const existingRegions = Array.isArray(o.completedRegionIds)
+    ? o.completedRegionIds.filter((x): x is string => typeof x === "string" && REGIONAL_EXPEDITIONS_36.some((r) => r.regionId === x))
+    : [];
+  const finalRegions = Array.from(new Set([...completedRegionsDerived, ...existingRegions]));
+
+  const cleanStages = Array.isArray(o.completedAssemblyStages)
+    ? Array.from(
+        new Set(
+          o.completedAssemblyStages.filter(
+            (n): n is number => typeof n === "number" && Number.isInteger(n) && n >= 1 && n <= SPACECRAFT_ASSEMBLY_STAGES.length
+          )
+        )
+      ).sort((a, b) => a - b)
+    : [];
+
   return {
     version: 1,
-    started: Boolean(o.started),
-    collectedSiteIds: Array.isArray(o.collectedSiteIds)
-      ? Array.from(new Set(o.collectedSiteIds.filter((x): x is string => typeof x === "string")))
-      : [],
-    completedRegionIds: Array.isArray(o.completedRegionIds)
-      ? Array.from(new Set(o.completedRegionIds.filter((x): x is string => typeof x === "string")))
-      : [],
+    started: Boolean(o.started || finalCollectedSites.length > 0 || Object.keys(cleanSiteCounts).length > 0),
+    visitedSiteIds: Array.from(visitedSet),
+    siteCollectedCounts: cleanSiteCounts,
+    collectedSiteIds: finalCollectedSites,
+    completedRegionIds: finalRegions,
     carried: cleanCounts(o.carried),
     deposited: cleanCounts(o.deposited),
     consumed: cleanCounts(o.consumed),
-    completedAssemblyStages: Array.isArray(o.completedAssemblyStages)
-      ? Array.from(new Set(o.completedAssemblyStages.filter((n): n is number => typeof n === "number" && n >= 1 && n <= 7))).sort((a, b) => a - b)
-      : [],
-    spacecraftCompleted: Boolean(o.spacecraftCompleted),
+    completedAssemblyStages: cleanStages,
+    spacecraftCompleted: Boolean(o.spacecraftCompleted && cleanStages.length === SPACECRAFT_ASSEMBLY_STAGES.length),
     drMituIntroduced: Boolean(o.drMituIntroduced),
   };
 }

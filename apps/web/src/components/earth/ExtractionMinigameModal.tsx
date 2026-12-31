@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   getSiteExtractionSpec,
   type ResourceSiteDef,
@@ -9,16 +9,25 @@ import { CheckCircle2, Radio, ShieldAlert, Wrench, X } from "lucide-react";
 
 interface ExtractionMinigameModalProps {
   site: ResourceSiteDef;
+  collectedCount?: number;
+  onPartialCollect?: (units: number) => void;
   onComplete: (passed: boolean) => void;
   onClose: () => void;
 }
 
 export default function ExtractionMinigameModal({
   site,
+  collectedCount = 0,
+  onPartialCollect,
   onComplete,
   onClose,
 }: ExtractionMinigameModalProps) {
   const { meta, method } = useMemo(() => getSiteExtractionSpec(site), [site]);
+  const [alreadyCollected] = useState(() =>
+    Math.min(site.quantity, Math.max(0, Math.floor(collectedCount)))
+  );
+  const [sessionBatch, setSessionBatch] = useState(0);
+  const remainingQty = Math.max(0, site.quantity - Math.min(site.quantity, alreadyCollected + sessionBatch));
 
   // Shared state across the 4 reusable minigame mechanics
   const [freq, setFreq] = useState(50);
@@ -27,6 +36,7 @@ export default function ExtractionMinigameModal({
   const [seqStep, setSeqStep] = useState(0);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<"playing" | "success" | "fail">("playing");
+  const submittedRef = useRef(false);
 
   const sequenceSteps = useMemo(
     () => ["Verify Containment", "Calibrate Sensor", "Scan Serial Tag", "Seal Batch Crate"],
@@ -38,22 +48,27 @@ export default function ExtractionMinigameModal({
   );
 
   const handleSuccess = (msg: string) => {
+    if (submittedRef.current || outcome !== "playing") return;
+    submittedRef.current = true;
     setFeedback(msg);
     setOutcome("success");
     onComplete(true);
   };
 
   const handleFailAttempt = (msg: string) => {
+    if (submittedRef.current || outcome !== "playing") return;
     const next = attemptsLeft - 1;
     setAttemptsLeft(next);
     setFeedback(msg);
     if (next <= 0) {
+      submittedRef.current = true;
       setOutcome("fail");
       onComplete(false);
     }
   };
 
   const checkScannerLock = () => {
+    if (submittedRef.current || outcome !== "playing") return;
     const diff = Math.abs(freq - meta.targetFreq);
     if (diff <= 7) {
       handleSuccess(`Frequency locked (±${diff} Hz)! Batch verified.`);
@@ -66,25 +81,49 @@ export default function ExtractionMinigameModal({
     }
   };
 
+  const awardStepBatch = (stepsRemaining: number) => {
+    if (!onPartialCollect || remainingQty <= 1 || stepsRemaining <= 0) return 0;
+    const chunk = Math.min(
+      remainingQty - 1,
+      Math.max(1, Math.floor(site.quantity / meta.targetCount))
+    );
+    if (chunk > 0) {
+      setSessionBatch((b) => b + chunk);
+      onPartialCollect(chunk);
+    }
+    return chunk;
+  };
+
   const tapNode = (id: number) => {
-    if (hitIds.includes(id)) return;
+    if (submittedRef.current || outcome !== "playing" || hitIds.includes(id)) return;
     const next = [...hitIds, id];
     setHitIds(next);
     if (next.length >= meta.targetCount) {
       handleSuccess(`All ${meta.targetCount} targets verified cleanly!`);
     } else {
-      setFeedback(`${next.length} / ${meta.targetCount} targets confirmed.`);
+      const gained = awardStepBatch(meta.targetCount - next.length);
+      setFeedback(
+        gained > 0
+          ? `${next.length} / ${meta.targetCount} confirmed (+${gained} units recovered).`
+          : `${next.length} / ${meta.targetCount} targets confirmed.`
+      );
     }
   };
 
   const tapSequence = (idx: number) => {
+    if (submittedRef.current || outcome !== "playing") return;
     if (idx === seqStep) {
       const next = seqStep + 1;
       setSeqStep(next);
       if (next >= sequenceSteps.length) {
         handleSuccess("Diagnostic sequence complete! Crate cleared for transport.");
       } else {
-        setFeedback(`Step ${next} verified. Next: ${sequenceSteps[next]}.`);
+        const gained = awardStepBatch(sequenceSteps.length - next);
+        setFeedback(
+          gained > 0
+            ? `Step ${next} verified (+${gained} units). Next: ${sequenceSteps[next]}.`
+            : `Step ${next} verified. Next: ${sequenceSteps[next]}.`
+        );
       }
     } else {
       handleFailAttempt(`Out of order — select "${sequenceSteps[seqStep]}" next.`);
@@ -101,7 +140,7 @@ export default function ExtractionMinigameModal({
             </div>
             <h3 className="text-sm font-extrabold mt-0.5">{site.name}</h3>
             <p className="text-[11px] text-white/65 font-mono">
-              Target Batch: {site.quantity}× {site.componentId}
+              Remaining: {remainingQty} / {site.quantity}× {site.componentId}
             </p>
           </div>
           <button

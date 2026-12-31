@@ -13,6 +13,7 @@ import {
   REGIONAL_WILDLIFE_BY_ARCHETYPE,
   RESOURCE_SITE_EXTRACTION_MAP,
   buildRegionalColliders,
+  completePartialResourceExtraction,
   completeResourceExtraction,
   getFieldOfficerDialogue,
   getSiteExtractionSpec,
@@ -98,6 +99,38 @@ describe("Phase 13Q — Interactive Resource Extraction, Facilities, Officers & 
     expect(d2.collectedInRegion).toBe(2);
     expect(d2.guidance).toContain("Gautham");
     expect(d2.guidance).toContain("Dr. Mitu");
+  });
+
+  it("blocks rewards on failed partial extraction and matches depot colliders to region sites", () => {
+    const apExp = REGIONAL_EXPEDITIONS_36.find((r) => r.regionId === "ap")!;
+    const site = apExp.sites[0];
+    const failPartial = completePartialResourceExtraction(
+      INITIAL_EXPEDITION_STATE,
+      site.id,
+      2,
+      false,
+      { regionId: site.regionId, playerPos: { x: site.x, z: site.z } }
+    );
+    expect(failPartial.ok).toBe(false);
+    expect(failPartial.collectedNow).toBe(0);
+    expect(getTotalAccountedComponents(failPartial.next)).toBe(0);
+
+    const okPartial = completePartialResourceExtraction(
+      INITIAL_EXPEDITION_STATE,
+      site.id,
+      2,
+      true,
+      { regionId: site.regionId, playerPos: { x: site.x, z: site.z } }
+    );
+    expect(okPartial.ok).toBe(true);
+    expect(okPartial.collectedNow).toBe(Math.min(2, site.quantity));
+
+    // Verify depot colliders center around ap's real site offsets rather than stale (-24, 4)
+    const colliders = buildRegionalColliders("ap");
+    const depot0 = colliders.find((c) => c.id === "ap_depot_crate_0");
+    expect(depot0).toBeDefined();
+    expect(depot0!.minX).toBeLessThan(site.x);
+    expect(depot0!.maxX).toBeGreaterThan(site.x - 3);
   });
 
   it("defines wildlife for all 10 archetypes and positive-extent colliders for all 36 regions", () => {
