@@ -124,7 +124,7 @@ test.describe("Phase 18 — Complete Campaign, All 36 Regions, 20 Rocket Stages,
     await page.screenshot({ path: `${SHOT_DIR}/phase18_orbit_cockpit.png` });
 
     await page.getByRole("button", { name: /RCS • RCS Thruster Quads/i }).click();
-    await page.getByRole("button", { name: /Missions \(6\)/i }).click();
+    await page.getByRole("button", { name: /Missions/i }).click();
     await page.getByRole("link", { name: /Enter Moon|TLI Burn/i }).click();
     await expect(page).toHaveURL(/\/play/);
 

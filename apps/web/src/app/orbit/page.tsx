@@ -303,7 +303,7 @@ export default function OrbitPage() {
           <div className="grid grid-cols-5 gap-1 p-1.5 border-b border-white/10 bg-black/40">
             {([
               { id: "cockpit", label: "Cockpit", icon: Gauge },
-              { id: "missions", label: "Missions (6)", icon: Compass },
+              { id: "missions", label: "Missions", icon: Compass },
               { id: "crew", label: "Crew", icon: Users },
               { id: "base", label: "Base", icon: ShieldAlert },
               { id: "mystery", label: "Mystery", icon: Sparkles },
