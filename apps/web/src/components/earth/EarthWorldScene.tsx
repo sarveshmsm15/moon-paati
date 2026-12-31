@@ -32,6 +32,13 @@ import {
 import { PHASE13Z_AUDIO } from "@/components/graphics/phase13zAudio";
 import ProceduralRegionalProps from "@/components/earth/ProceduralRegionalProps";
 import { getAssetPath } from "@/lib/assetPath";
+import { cityAmbience } from "@/lib/cityAmbience";
+import {
+  collectProceduralHumanLimbs,
+  computeHumanRigNormalization,
+  getVehicleOrientationSpec,
+  type ProceduralHumanLimbs,
+} from "@/components/earth/earthCharacterAndVehicleRigs";
 import type { RemotePlayerState } from "@moon-paati/shared-types";
 import {
   ANNA_SALAI_BUS_STOPS,
@@ -83,6 +90,7 @@ import {
   stepChennaiMetroTrain,
   stepInteriorNpc,
   stepVerticalPhysics,
+  type ResourceSiteDef,
   CHENNAI_AIRPORT_POS,
   CHENNAI_HOSPITAL_POS,
   CHENNAI_METRO_STATIONS,
@@ -239,6 +247,101 @@ export const EARTH_STORY_OBJECTIVES: EarthStoryObjective[] = [
   },
 ];
 
+function NormalizedVehicleMesh({
+  file,
+  wheelSpinRef,
+  steerRef,
+  braking = false,
+  headlightsOn = true,
+  accentColor = "#38bdf8",
+}: {
+  file: string;
+  wheelSpinRef?: React.MutableRefObject<number>;
+  steerRef?: React.MutableRefObject<number>;
+  braking?: boolean;
+  headlightsOn?: boolean;
+  accentColor?: string;
+}) {
+  const { scene } = useGLTF(getAssetPath(`/models/${file}`));
+  const spec = useMemo(() => getVehicleOrientationSpec(file), [file]);
+
+  const { model, groundY, nativeWheels } = useMemo(() => {
+    const c = scene.clone(true);
+    c.rotation.y = spec.forwardYawOffset;
+    c.updateMatrixWorld(true);
+    c.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      }
+    });
+    const box = new THREE.Box3().setFromObject(c);
+    const sz = box.getSize(new THREE.Vector3());
+    const len = sz.z > 0.2 ? sz.z : spec.targetLengthM;
+    const baseScale = THREE.MathUtils.clamp(spec.targetLengthM / len, 0.35, 3.5);
+    const sX = baseScale * spec.widthFactor;
+    c.scale.set(sX, baseScale, baseScale);
+    c.updateMatrixWorld(true);
+    const groundedBox = new THREE.Box3().setFromObject(c);
+    const offY = Number.isFinite(groundedBox.min.y) ? -groundedBox.min.y : 0;
+    const foundWheels: THREE.Object3D[] = [];
+    c.traverse((obj) => {
+      if (/wheel|tire|tyre|felga/i.test(obj.name || "")) {
+        foundWheels.push(obj);
+      }
+    });
+    return { model: c, groundY: offY, nativeWheels: foundWheels };
+  }, [scene, spec]);
+
+  useFrame(() => {
+    const spin = wheelSpinRef?.current ?? 0;
+    const steer = steerRef?.current ?? 0;
+    nativeWheels.forEach((w) => {
+      w.rotation.x = spin;
+    });
+    void steer;
+  });
+
+  const hw = spec.wheelHalfWidth;
+
+  return (
+    <group>
+      <group position={[0, groundY, 0]}>
+        <primitive object={model} />
+      </group>
+      {headlightsOn && (
+        <>
+          {hw === 0 ? (
+            <mesh position={[0, spec.headlightY, spec.targetLengthM * 0.45]}>
+              <sphereGeometry args={[0.11, 10, 10]} />
+              <meshBasicMaterial color="#fef9c3" />
+            </mesh>
+          ) : (
+            <>
+              <mesh position={[-hw * 0.68, spec.headlightY, spec.targetLengthM * 0.46]}>
+                <boxGeometry args={[0.28, 0.11, 0.08]} />
+                <meshBasicMaterial color="#fef08a" />
+              </mesh>
+              <mesh position={[hw * 0.68, spec.headlightY, spec.targetLengthM * 0.46]}>
+                <boxGeometry args={[0.28, 0.11, 0.08]} />
+                <meshBasicMaterial color="#fef08a" />
+              </mesh>
+            </>
+          )}
+        </>
+      )}
+      <mesh position={[0, spec.headlightY + 0.04, -spec.targetLengthM * 0.46]}>
+        <boxGeometry args={[Math.max(0.28, hw * 1.45), 0.1, 0.07]} />
+        <meshStandardMaterial
+          color="#ef4444"
+          emissive={braking ? "#ff2222" : accentColor === "#ef4444" ? "#ef4444" : "#991b1b"}
+          emissiveIntensity={braking ? 3.2 : 1.0}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 function RexHumanController({
   isMoving,
   isSprinting,
@@ -246,6 +349,8 @@ function RexHumanController({
   isCrawling,
   isRiding,
   loshInCar = false,
+  steerRef,
+  driveSpeedRef,
   surfaceRef,
 }: {
   isMoving: boolean;
@@ -254,6 +359,8 @@ function RexHumanController({
   isCrawling: boolean;
   isRiding: boolean;
   loshInCar?: boolean;
+  steerRef?: React.MutableRefObject<number>;
+  driveSpeedRef?: React.MutableRefObject<number>;
   surfaceRef?: React.MutableRefObject<SurfaceMaterial13AB>;
 }) {
   const wasFootDownRef = useRef(true);
@@ -322,8 +429,6 @@ function RexHumanController({
     };
   }, [cloned, animations]);
 
-  // Note: ec3_lp_man.glb's "Run" clip rotates lowerBody_01 by +96 deg X (upside-down),
-  // so we intentionally use upright "Walk" with scaled playback speed for both walking and sprinting.
   useEffect(() => {
     const map = actionsRef.current;
     if (!Object.keys(map).length) return;
@@ -347,25 +452,62 @@ function RexHumanController({
     }
   }, [isMoving, isSprinting, isJumping]);
 
-  // Phase 13N: Continuous, parent-relative animated foot-ground contact solver.
-  // Fixes the root cause where JSX `position={[0, ..., 0]}` reset the one-shot Y offset on re-render
-  // and where world-space minFootY subtracted raised-sidewalk height permanently.
+  const wheelSpinRef = useRef(0);
+  const internalSteerRef = useRef(0);
+  const steeringWheelRef = useRef<THREE.Mesh>(null);
+  const carChassisRef = useRef<THREE.Group>(null);
+  const activeSteerRef = steerRef ?? internalSteerRef;
+
+  const { scene: loshWalkScene, animations: loshWalkAnims } = useGLTF(getAssetPath("/models/ec4_losh_walk.glb"));
+  const { loshCarRig, loshNorm } = useMemo(() => {
+    const c = cloneSkinned(loshWalkScene) as THREE.Object3D;
+    let m: THREE.AnimationMixer | null = null;
+    if (loshWalkAnims && loshWalkAnims.length > 0) {
+      m = new THREE.AnimationMixer(c);
+      const act = m.clipAction(loshWalkAnims[0]);
+      act.play();
+      m.update(0.05);
+      act.paused = true;
+    }
+    const norm = computeHumanRigNormalization(c, 1.56);
+    m?.stopAllAction();
+    return { loshCarRig: c, loshNorm: norm };
+  }, [loshWalkScene, loshWalkAnims]);
+
   useFrame((_, delta) => {
     const safeDt = Math.min(delta, 0.05);
     if (mixerRef.current) {
       mixerRef.current.update(safeDt);
     }
+    if (isRiding) {
+      const spd = driveSpeedRef?.current ?? (isMoving ? 24 : 0);
+      wheelSpinRef.current += (spd / 0.36) * safeDt;
+      if (steeringWheelRef.current) {
+        steeringWheelRef.current.rotation.z = -(activeSteerRef.current || 0) * 1.15;
+      }
+      if (carChassisRef.current) {
+        carChassisRef.current.rotation.z = THREE.MathUtils.lerp(
+          carChassisRef.current.rotation.z,
+          -(activeSteerRef.current || 0) * 0.035,
+          1 - Math.exp(-8 * safeDt)
+        );
+        carChassisRef.current.rotation.x = THREE.MathUtils.lerp(
+          carChassisRef.current.rotation.x,
+          spd > 2 ? -0.018 : 0.01,
+          1 - Math.exp(-8 * safeDt)
+        );
+      }
+    }
     const wrapper = wrapperRef.current;
     if (!wrapper) return;
 
     if (isRiding) {
-      footOffsetRef.current += (0.45 - footOffsetRef.current) * (1 - Math.exp(-16 * safeDt));
+      footOffsetRef.current += (0.28 - footOffsetRef.current) * (1 - Math.exp(-16 * safeDt));
       wrapper.position.y = footOffsetRef.current;
       return;
     }
 
     if (isJumping) {
-      // Preserve last grounded offset while airborne (no ground snapping mid-jump)
       wrapper.position.y = footOffsetRef.current;
       return;
     }
@@ -385,7 +527,6 @@ function RexHumanController({
     }
 
     if (Number.isFinite(minFootLocalY)) {
-      // Phase 13AB: Trigger surface-aware footstep strictly from skeletal foot-bone strike phase
       if (isMoving && !isJumping && !isRiding) {
         const footNowDown = minFootLocalY <= 0.085;
         if (footNowDown && !wasFootDownRef.current) {
@@ -410,27 +551,60 @@ function RexHumanController({
     }
   });
 
-  const loshCarModel = useGLTF(getAssetPath("/models/ec_losh_girl.glb"));
-  const loshCarClone = useMemo(() => loshCarModel.scene.clone(true), [loshCarModel.scene]);
-
   return (
     <group>
-      {/* Visual wrapper intentionally omits JSX `position` prop so R3F never resets the live foot-ground offset */}
       <group
         ref={wrapperRef}
-        position={isRiding ? [-0.42, 0.24, 0.05] : undefined}
+        position={isRiding ? [-0.46, 0.28, -0.15] : undefined}
+        rotation={isRiding ? [-0.14, 0, 0] : undefined}
         scale={isRiding ? 1.15 : isCrawling ? [1.55, 0.85, 1.55] : 1.55}
       >
         <primitive object={cloned} />
       </group>
       {isRiding && (
-        <group position={[0, 0, 0]}>
+        <group ref={carChassisRef} position={[0, 0, 0]}>
           <Suspense fallback={null}>
-            <GlbModel file="ec5_convertible.glb" scale={1.1} groundToZero />
+            <NormalizedVehicleMesh
+              file="ec2_sports_car.glb"
+              wheelSpinRef={wheelSpinRef}
+              steerRef={activeSteerRef}
+              braking={!isMoving}
+              headlightsOn
+            />
           </Suspense>
+          <mesh position={[0, 0.72, 0.56]} rotation={[0.18, 0, 0]}>
+            <boxGeometry args={[1.42, 0.22, 0.36]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.4} metalness={0.65} />
+          </mesh>
+          <mesh position={[0, 0.82, 0.5]} rotation={[0.25, 0, 0]}>
+            <boxGeometry args={[0.64, 0.11, 0.05]} />
+            <meshBasicMaterial color="#38bdf8" />
+          </mesh>
+          <mesh ref={steeringWheelRef} position={[-0.42, 0.82, 0.36]} rotation={[-0.35, 0, 0]}>
+            <torusGeometry args={[0.15, 0.025, 8, 18]} />
+            <meshStandardMaterial color="#cbd5e1" metalness={0.8} roughness={0.25} />
+          </mesh>
+          {[-0.42, 0.42].map((sx, si) => (
+            <group key={`seat_${si}`} position={[sx, 0.38, -0.2]}>
+              <mesh position={[0, 0.22, -0.15]} rotation={[-0.18, 0, 0]}>
+                <boxGeometry args={[0.42, 0.52, 0.1]} />
+                <meshStandardMaterial color="#1e293b" roughness={0.7} />
+              </mesh>
+              <mesh position={[0, -0.02, 0.04]}>
+                <boxGeometry args={[0.42, 0.1, 0.4]} />
+                <meshStandardMaterial color="#1e293b" roughness={0.7} />
+              </mesh>
+            </group>
+          ))}
           {loshInCar && (
-            <group position={[0.42, 0.24, 0.05]} scale={1.05}>
-              <primitive object={loshCarClone} />
+            <group position={[0.42, 0.3, -0.12]} rotation={[-0.1, -0.14, 0]}>
+              <group
+                position={[0, loshNorm.groundOffsetY * 0.72, 0]}
+                rotation={[loshNorm.rotX, 0, loshNorm.rotZ]}
+                scale={loshNorm.scale * 0.86}
+              >
+                <primitive object={loshCarRig} />
+              </group>
             </group>
           )}
         </group>
@@ -452,65 +626,85 @@ function LoshPartnerNpc({
   rexPosRef: React.MutableRefObject<THREE.Vector3>;
   rexRotYRef: React.MutableRefObject<number>;
 }) {
-  const { scene } = useGLTF(getAssetPath("/models/ec_losh_girl.glb"));
-  const cloned = useMemo(() => scene.clone(true), [scene]);
+  const { scene, animations } = useGLTF(getAssetPath("/models/ec4_losh_walk.glb"));
+  const { cloned, norm, limbs } = useMemo(() => {
+    const c = cloneSkinned(scene) as THREE.Object3D;
+    let tempMix: THREE.AnimationMixer | null = null;
+    if (animations && animations.length > 0) {
+      tempMix = new THREE.AnimationMixer(c);
+      const act = tempMix.clipAction(animations[0]);
+      act.play();
+      tempMix.update(0.05);
+    }
+    const n = computeHumanRigNormalization(c, 1.64);
+    const l = collectProceduralHumanLimbs(c);
+    tempMix?.stopAllAction();
+    return { cloned: c, norm: n, limbs: l };
+  }, [scene, animations]);
+
+  const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+  const walkActionRef = useRef<THREE.AnimationAction | null>(null);
   const rootRef = useRef<THREE.Group>(null);
-  const bodyRef = useRef<THREE.Group>(null);
   const posRef = useRef(new THREE.Vector3(...SCHOOL_LOSH_POS));
   const rotYRef = useRef(0.35);
-  const stridePhase = useRef(0);
+
+  useEffect(() => {
+    if (!animations || animations.length === 0) return;
+    const mixer = new THREE.AnimationMixer(cloned);
+    mixerRef.current = mixer;
+    const walkAction = mixer.clipAction(animations[0]);
+    walkAction.play();
+    walkAction.timeScale = 0;
+    walkActionRef.current = walkAction;
+    return () => {
+      mixer.stopAllAction();
+      mixerRef.current = null;
+      walkActionRef.current = null;
+    };
+  }, [cloned, animations]);
 
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
+    let movingNow = false;
+    let speedRatio = 0;
 
     if (!hasJoinedRex) {
-      // Wait at City School until Rex arrives and talks to her!
       posRef.current.set(...SCHOOL_LOSH_POS);
       const dxToRex = rexPosRef.current.x - posRef.current.x;
       const dzToRex = rexPosRef.current.z - posRef.current.z;
       if (Math.hypot(dxToRex, dzToRex) < 28) {
         rotYRef.current = Math.atan2(dxToRex, dzToRex);
       }
-      if (rootRef.current) {
-        rootRef.current.position.copy(posRef.current);
-        rootRef.current.rotation.y = rotYRef.current;
-      }
-      if (bodyRef.current) {
-        bodyRef.current.position.y = Math.sin(clock.getElapsedTime() * 2.0) * 0.015;
-        bodyRef.current.rotation.z *= 0.85;
-        bodyRef.current.rotation.x *= 0.85;
-      }
-      return;
-    }
-
-    const rx = rexPosRef.current.x;
-    const rz = rexPosRef.current.z;
-    const rRot = rexRotYRef.current;
-
-    // Follow 2.1m behind Rex smoothly once they meet at School
-    const targetX = rx - Math.sin(rRot) * 2.1;
-    const targetZ = rz - Math.cos(rRot) * 2.1;
-    const dx = targetX - posRef.current.x;
-    const dz = targetZ - posRef.current.z;
-    const dist = Math.hypot(dx, dz);
-
-    const isFollowing = dist > 0.25;
-    if (isFollowing) {
-      const moveSpeed = Math.min(18.0, Math.max(4.0, dist * 5.2));
-      const step = Math.min(dist, moveSpeed * dt);
-      posRef.current.x += (dx / dist) * step;
-      posRef.current.z += (dz / dist) * step;
-
-      const targetYaw = Math.atan2(dx, dz);
-      let diff = targetYaw - rotYRef.current;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      rotYRef.current += diff * (1 - Math.exp(-10 * dt));
     } else {
-      let diff = rRot - rotYRef.current;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      rotYRef.current += diff * (1 - Math.exp(-6 * dt));
+      const rx = rexPosRef.current.x;
+      const rz = rexPosRef.current.z;
+      const rRot = rexRotYRef.current;
+
+      const targetX = rx - Math.sin(rRot) * 1.9 + Math.cos(rRot) * 0.85;
+      const targetZ = rz - Math.cos(rRot) * 1.9 - Math.sin(rRot) * 0.85;
+      const dx = targetX - posRef.current.x;
+      const dz = targetZ - posRef.current.z;
+      const dist = Math.hypot(dx, dz);
+
+      movingNow = dist > 0.35;
+      if (movingNow) {
+        const moveSpeed = Math.min(18.0, Math.max(3.6, dist * 5.0));
+        speedRatio = THREE.MathUtils.clamp(moveSpeed / 4.2, 0.7, 1.85);
+        const step = Math.min(dist, moveSpeed * dt);
+        posRef.current.x += (dx / dist) * step;
+        posRef.current.z += (dz / dist) * step;
+
+        const targetYaw = Math.atan2(dx, dz);
+        let diff = targetYaw - rotYRef.current;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        rotYRef.current += diff * (1 - Math.exp(-10 * dt));
+      } else {
+        let diff = rRot - rotYRef.current;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        rotYRef.current += diff * (1 - Math.exp(-6 * dt));
+      }
     }
 
     if (rootRef.current) {
@@ -518,18 +712,15 @@ function LoshPartnerNpc({
       rootRef.current.rotation.y = rotYRef.current;
     }
 
-    if (bodyRef.current) {
-      if (isFollowing) {
-        const freq = dist > 3.5 ? 12.5 : 9.4;
-        stridePhase.current += dt * freq;
-        bodyRef.current.position.y = Math.abs(Math.sin(stridePhase.current)) * 0.06;
-        bodyRef.current.rotation.z = Math.sin(stridePhase.current) * 0.05;
-        bodyRef.current.rotation.x = 0.065;
-      } else {
-        const t = clock.getElapsedTime();
-        bodyRef.current.position.y = Math.sin(t * 2.0) * 0.015;
-        bodyRef.current.rotation.z *= 0.85;
-        bodyRef.current.rotation.x *= 0.85;
+    if (mixerRef.current && walkActionRef.current) {
+      walkActionRef.current.timeScale = movingNow ? speedRatio : 0;
+      mixerRef.current.update(dt);
+    }
+
+    if (!movingNow && limbs.head) {
+      const baseHead = limbs.baseRotations.get(limbs.head);
+      if (baseHead) {
+        limbs.head.rotation.y = baseHead.y + Math.sin(clock.getElapsedTime() * 1.1) * 0.14;
       }
     }
   });
@@ -540,7 +731,11 @@ function LoshPartnerNpc({
 
   return (
     <group ref={rootRef} position={SCHOOL_LOSH_POS} rotation={[0, 0.35, 0]}>
-      <group ref={bodyRef}>
+      <group
+        position={[0, norm.groundOffsetY, 0]}
+        rotation={[norm.rotX, 0, norm.rotZ]}
+        scale={norm.scale}
+      >
         <primitive object={cloned} />
       </group>
     </group>
@@ -553,33 +748,40 @@ function WalkingGlbNpc({
   patrolRadius = 0,
   speed = 1,
   rotY = 0,
+  playerPosRef,
+  targetHeight = 1.68,
 }: {
   file: string;
   startPos: [number, number, number];
   patrolRadius?: number;
   speed?: number;
   rotY?: number;
+  playerPosRef?: React.MutableRefObject<THREE.Vector3>;
+  targetHeight?: number;
 }) {
   const ref = useRef<THREE.Group>(null);
   const { scene, animations } = useGLTF(getAssetPath(`/models/${file}`));
-  const cloned = useMemo(() => {
+  const { cloned, norm, limbs } = useMemo(() => {
     const copy = cloneSkinned(scene) as THREE.Object3D;
-    copy.traverse((obj) => {
-      if (/armature/i.test(obj.name)) {
-        obj.rotation.x = 0;
-      }
-      if ((obj as THREE.Mesh).isMesh) {
-        obj.castShadow = true;
-        obj.receiveShadow = true;
-      }
-    });
-    const box = new THREE.Box3().setFromObject(copy);
-    if (Number.isFinite(box.min.y)) {
-      copy.position.y -= box.min.y;
+    let m: THREE.AnimationMixer | null = null;
+    if (animations && animations.length > 0) {
+      m = new THREE.AnimationMixer(copy);
+      const clip =
+        (patrolRadius > 0
+          ? animations.find((c) => /walk|run|anim|mixamo|base/i.test(c.name))
+          : animations.find((c) => /idle/i.test(c.name))) ?? animations[0];
+      m.clipAction(clip).play();
+      m.update(0.05);
     }
-    return copy;
-  }, [scene]);
+    const desiredH = /chibi|kaelen/i.test(file) ? 1.45 : targetHeight;
+    const n = computeHumanRigNormalization(copy, desiredH);
+    const l: ProceduralHumanLimbs = collectProceduralHumanLimbs(copy);
+    m?.stopAllAction();
+    return { cloned: copy, norm: n, limbs: l };
+  }, [scene, animations, file, patrolRadius, targetHeight]);
+
   const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+  const actionRef = useRef<THREE.AnimationAction | null>(null);
 
   useEffect(() => {
     if (!animations || animations.length === 0) return;
@@ -589,28 +791,85 @@ function WalkingGlbNpc({
       (patrolRadius > 0
         ? animations.find((c) => /walk|run|anim|mixamo|base/i.test(c.name))
         : animations.find((c) => /idle/i.test(c.name))) ?? animations[0];
-    mixer.clipAction(clip).play();
+    const act = mixer.clipAction(clip);
+    act.play();
+    actionRef.current = act;
     return () => {
       mixer.stopAllAction();
       mixerRef.current = null;
+      actionRef.current = null;
     };
   }, [cloned, animations, patrolRadius]);
 
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
+    const t = clock.getElapsedTime();
+    let isNearRex = false;
+    if (playerPosRef && ref.current) {
+      const distRex = Math.hypot(
+        playerPosRef.current.x - ref.current.position.x,
+        playerPosRef.current.z - ref.current.position.z
+      );
+      isNearRex = distRex < 3.5;
+    }
+
+    if (actionRef.current) {
+      actionRef.current.timeScale = patrolRadius > 0 && !isNearRex ? speed : 0;
+    }
     if (mixerRef.current) mixerRef.current.update(dt);
-    if (!ref.current || patrolRadius <= 0) return;
-    const t = clock.getElapsedTime() * speed;
-    ref.current.position.set(
-      startPos[0] + Math.cos(t * 0.45) * patrolRadius,
-      0,
-      startPos[2] + Math.sin(t * 0.45) * patrolRadius
-    );
-    ref.current.rotation.y = -t * 0.45;
+
+    if (ref.current) {
+      if (isNearRex && playerPosRef) {
+        const yawToRex = Math.atan2(
+          playerPosRef.current.x - ref.current.position.x,
+          playerPosRef.current.z - ref.current.position.z
+        );
+        ref.current.rotation.y = yawToRex;
+      } else if (patrolRadius > 0) {
+        const phase = t * speed;
+        ref.current.position.set(
+          startPos[0] + Math.cos(phase * 0.45) * patrolRadius,
+          0,
+          startPos[2] + Math.sin(phase * 0.45) * patrolRadius
+        );
+        ref.current.rotation.y = -phase * 0.45;
+      }
+    }
+
+    if (!animations || animations.length === 0) {
+      const swing = patrolRadius > 0 && !isNearRex ? Math.sin(t * 4.5 * speed) * 0.35 : 0;
+      if (limbs.leftArm && limbs.baseRotations.has(limbs.leftArm)) {
+        limbs.leftArm.rotation.x = limbs.baseRotations.get(limbs.leftArm)!.x + swing;
+      }
+      if (limbs.rightArm && limbs.baseRotations.has(limbs.rightArm)) {
+        limbs.rightArm.rotation.x = limbs.baseRotations.get(limbs.rightArm)!.x - swing;
+      }
+      if (limbs.leftLeg && limbs.baseRotations.has(limbs.leftLeg)) {
+        limbs.leftLeg.rotation.x = limbs.baseRotations.get(limbs.leftLeg)!.x - swing * 0.9;
+      }
+      if (limbs.rightLeg && limbs.baseRotations.has(limbs.rightLeg)) {
+        limbs.rightLeg.rotation.x = limbs.baseRotations.get(limbs.rightLeg)!.x + swing * 0.9;
+      }
+      if (limbs.head && limbs.baseRotations.has(limbs.head)) {
+        limbs.head.rotation.y =
+          limbs.baseRotations.get(limbs.head)!.y + Math.sin(t * 1.4) * (isNearRex ? 0.2 : 0.1);
+      }
+      if (limbs.spine && limbs.baseRotations.has(limbs.spine)) {
+        limbs.spine.rotation.x =
+          limbs.baseRotations.get(limbs.spine)!.x + Math.sin(t * 2.1) * 0.025;
+      }
+    }
   });
+
   return (
     <group ref={ref} position={startPos} rotation={[0, rotY, 0]}>
-      <primitive object={cloned} />
+      <group
+        position={[0, norm.groundOffsetY, 0]}
+        rotation={[norm.rotX, 0, norm.rotZ]}
+        scale={norm.scale}
+      >
+        <primitive object={cloned} />
+      </group>
     </group>
   );
 }
@@ -664,6 +923,7 @@ function MovingTrafficCar({
   maxBound = 160,
   maxSpeed = 12,
   gridRef,
+  playerPosRef,
   intersections = CHENNAI_TRAFFIC_INTERSECTIONS,
 }: {
   id: string;
@@ -676,25 +936,61 @@ function MovingTrafficCar({
   maxBound?: number;
   maxSpeed?: number;
   gridRef?: React.MutableRefObject<SpatialColliderGrid>;
+  playerPosRef?: React.MutableRefObject<THREE.Vector3>;
   intersections?: TrafficIntersectionDef[];
 }) {
   const ref = useRef<THREE.Group>(null);
   const stateRef = useRef({ pos: startPos, speed: maxSpeed * 0.5, dir });
+  const wheelSpinRef = useRef(0);
+  const [isBraking, setIsBraking] = React.useState(false);
 
   useFrame(({ clock }, delta) => {
     if (!ref.current) return;
-    const { next } = computeTrafficVehicleStep({
-      vehicle: stateRef.current,
-      dt: Math.min(delta, 0.05),
-      maxSpeed,
-      accel: 5.5,
-      decel: 7.5,
-      minBound,
-      maxBound,
-      axis: axis === "z" ? "ns" : "ew",
-      intersections,
-      elapsedSec: clock.getElapsedTime(),
-    });
+    const dt = Math.min(delta, 0.05);
+
+    // Yield safely if Rex/LOSH is directly ahead in the travel lane
+    let yieldToPlayer = false;
+    if (playerPosRef) {
+      const px = playerPosRef.current.x;
+      const pz = playerPosRef.current.z;
+      const latDist = axis === "z" ? Math.abs(px - laneCoord) : Math.abs(pz - laneCoord);
+      const ahead =
+        axis === "z"
+          ? (pz - stateRef.current.pos) * stateRef.current.dir
+          : (px - stateRef.current.pos) * stateRef.current.dir;
+      if (latDist < 2.25 && ahead > 0.5 && ahead < 9.5) {
+        yieldToPlayer = true;
+      }
+    }
+
+    const { next } = yieldToPlayer
+      ? {
+          next: {
+            ...stateRef.current,
+            speed: Math.max(0, stateRef.current.speed - 14.0 * dt),
+            pos: stateRef.current.pos + stateRef.current.dir * Math.max(0, stateRef.current.speed - 14.0 * dt) * dt,
+          },
+        }
+      : computeTrafficVehicleStep({
+          vehicle: stateRef.current,
+          dt,
+          maxSpeed,
+          accel: 5.5,
+          decel: 7.5,
+          minBound,
+          maxBound,
+          axis: axis === "z" ? "ns" : "ew",
+          intersections,
+          elapsedSec: clock.getElapsedTime(),
+        });
+
+    if (yieldToPlayer && stateRef.current.speed > 2.5) {
+      cityAmbience.playSoftHorn();
+    }
+    const brakingNow = next.speed < 2.0 || yieldToPlayer;
+    if (brakingNow !== isBraking) setIsBraking(brakingNow);
+
+    wheelSpinRef.current += (next.speed / 0.36) * dt;
     stateRef.current = next;
 
     const cx = axis === "z" ? laneCoord : next.pos;
@@ -724,16 +1020,13 @@ function MovingTrafficCar({
   return (
     <group ref={ref}>
       <Suspense fallback={null}>
-        <GlbModel file={file} scale={1} groundToZero />
+        <NormalizedVehicleMesh
+          file={file}
+          wheelSpinRef={wheelSpinRef}
+          braking={isBraking}
+          headlightsOn
+        />
       </Suspense>
-      <mesh position={[-0.65, 0.65, 2.05]}>
-        <sphereGeometry args={[0.11, 8, 8]} />
-        <meshBasicMaterial color="#fef08a" />
-      </mesh>
-      <mesh position={[0.65, 0.65, 2.05]}>
-        <sphereGeometry args={[0.11, 8, 8]} />
-        <meshBasicMaterial color="#fef08a" />
-      </mesh>
     </group>
   );
 }
@@ -745,6 +1038,7 @@ function MovingElectricBike({
   minBound = -320,
   maxBound = 150,
   speed = 14.5,
+  playerPosRef,
 }: {
   laneCoord: number;
   startPos: number;
@@ -752,63 +1046,77 @@ function MovingElectricBike({
   minBound?: number;
   maxBound?: number;
   speed?: number;
+  playerPosRef?: React.MutableRefObject<THREE.Vector3>;
 }) {
   const ref = useRef<THREE.Group>(null);
-  const frontWheelRef = useRef<THREE.Mesh>(null);
-  const rearWheelRef = useRef<THREE.Mesh>(null);
+  const wheelSpinRef = useRef(0);
   const zRef = useRef(startPos);
+  const curSpeedRef = useRef(speed);
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
-    zRef.current += dir * speed * dt;
+    let blocked = false;
+    if (playerPosRef) {
+      const ahead = (playerPosRef.current.z - zRef.current) * dir;
+      if (Math.abs(playerPosRef.current.x - laneCoord) < 1.8 && ahead > 0.5 && ahead < 8.5) {
+        blocked = true;
+      }
+    }
+    const targetSpd = blocked ? 0 : speed;
+    curSpeedRef.current = THREE.MathUtils.lerp(curSpeedRef.current, targetSpd, 1 - Math.exp(-7 * dt));
+    zRef.current += dir * curSpeedRef.current * dt;
     if (dir > 0 && zRef.current > maxBound) zRef.current = minBound;
     if (dir < 0 && zRef.current < minBound) zRef.current = maxBound;
+    wheelSpinRef.current += (curSpeedRef.current / 0.34) * dt;
     if (ref.current) {
       ref.current.position.set(laneCoord, 0, zRef.current);
       ref.current.rotation.y = dir > 0 ? 0 : Math.PI;
+      ref.current.rotation.z = Math.sin(clock.getElapsedTime() * 1.8 + startPos) * (curSpeedRef.current > 2 ? 0.04 : 0);
     }
-    if (frontWheelRef.current) frontWheelRef.current.rotation.x += speed * dt * 2.4;
-    if (rearWheelRef.current) rearWheelRef.current.rotation.x += speed * dt * 2.4;
   });
 
   return (
     <group ref={ref} position={[laneCoord, 0, startPos]}>
-      {/* Rear & Front Wheels */}
-      <mesh ref={rearWheelRef} position={[0, 0.34, -0.68]} rotation={[0, 0, Math.PI / 2]} castShadow>
-        <cylinderGeometry args={[0.34, 0.34, 0.16, 16]} />
-        <meshStandardMaterial color="#0f172a" roughness={0.75} />
-      </mesh>
-      <mesh ref={frontWheelRef} position={[0, 0.34, 0.72]} rotation={[0, 0, Math.PI / 2]} castShadow>
-        <cylinderGeometry args={[0.34, 0.34, 0.14, 16]} />
-        <meshStandardMaterial color="#0f172a" roughness={0.75} />
-      </mesh>
-      {/* Sleek Aero Frame & Tank */}
-      <mesh position={[0, 0.62, 0.02]} castShadow>
-        <boxGeometry args={[0.34, 0.34, 1.35]} />
-        <meshStandardMaterial color="#0284c7" metalness={0.7} roughness={0.25} />
-      </mesh>
-      <mesh position={[0, 0.84, 0.48]} rotation={[-0.45, 0, 0]} castShadow>
-        <boxGeometry args={[0.32, 0.28, 0.56]} />
-        <meshStandardMaterial color="#38bdf8" metalness={0.65} roughness={0.2} />
-      </mesh>
-      {/* Headlight & Taillight */}
-      <mesh position={[0, 0.82, 0.82]}>
-        <sphereGeometry args={[0.1, 10, 10]} />
-        <meshBasicMaterial color="#fef9c3" />
-      </mesh>
-      <mesh position={[0, 0.72, -0.78]}>
-        <boxGeometry args={[0.22, 0.08, 0.06]} />
-        <meshBasicMaterial color="#ef4444" />
-      </mesh>
-      {/* Rider Torso & Helmet */}
-      <mesh position={[0, 1.15, -0.05]} rotation={[0.25, 0, 0]} castShadow>
-        <capsuleGeometry args={[0.18, 0.45, 6, 10]} />
-        <meshStandardMaterial color="#1e293b" roughness={0.6} />
-      </mesh>
-      <mesh position={[0, 1.56, 0.08]} castShadow>
-        <sphereGeometry args={[0.17, 12, 12]} />
-        <meshStandardMaterial color="#f8fafc" metalness={0.5} roughness={0.2} />
-      </mesh>
+      <Suspense fallback={null}>
+        <NormalizedVehicleMesh
+          file="ec2_motorcycle.glb"
+          wheelSpinRef={wheelSpinRef}
+          braking={curSpeedRef.current < 2}
+          headlightsOn
+        />
+      </Suspense>
+      {/* Realistic Helmeted Rider gripping handlebars */}
+      <group position={[0, 0.72, -0.05]}>
+        <mesh position={[-0.18, -0.18, 0.06]} rotation={[0.45, 0, 0.1]}>
+          <capsuleGeometry args={[0.075, 0.34, 6, 8]} />
+          <meshStandardMaterial color="#0f172a" roughness={0.7} />
+        </mesh>
+        <mesh position={[0.18, -0.18, 0.06]} rotation={[0.45, 0, -0.1]}>
+          <capsuleGeometry args={[0.075, 0.34, 6, 8]} />
+          <meshStandardMaterial color="#0f172a" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 0.22, -0.06]} rotation={[0.28, 0, 0]} castShadow>
+          <capsuleGeometry args={[0.16, 0.38, 8, 12]} />
+          <meshStandardMaterial color="#1e293b" roughness={0.5} />
+        </mesh>
+        <mesh position={[-0.17, 0.3, 0.22]} rotation={[1.05, 0, -0.15]}>
+          <capsuleGeometry args={[0.055, 0.34, 6, 8]} />
+          <meshStandardMaterial color="#0284c7" roughness={0.45} />
+        </mesh>
+        <mesh position={[0.17, 0.3, 0.22]} rotation={[1.05, 0, 0.15]}>
+          <capsuleGeometry args={[0.055, 0.34, 6, 8]} />
+          <meshStandardMaterial color="#0284c7" roughness={0.45} />
+        </mesh>
+        {/* Helmet & Visor */}
+        <mesh position={[0, 0.58, 0.06]} castShadow>
+          <sphereGeometry args={[0.16, 14, 14]} />
+          <meshStandardMaterial color="#f8fafc" metalness={0.45} roughness={0.2} />
+        </mesh>
+        <mesh position={[0, 0.58, 0.16]}>
+          <boxGeometry args={[0.22, 0.09, 0.12]} />
+          <meshStandardMaterial color="#0ea5e9" metalness={0.85} roughness={0.1} />
+        </mesh>
+      </group>
     </group>
   );
 }
@@ -1580,6 +1888,8 @@ function CityBusRunner({
 }) {
   const { camera } = useThree();
   const ref = useRef<THREE.Group>(null);
+  const wheelSpinRef = useRef(0);
+  const [stoppedAtStop, setStoppedAtStop] = React.useState(false);
   const stateRef = useRef<BusRouteState>({
     z: ANNA_SALAI_BUS_STOPS[0].z,
     speed: 9.0,
@@ -1589,6 +1899,7 @@ function CityBusRunner({
   });
 
   useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
     if (syncedBus) {
       stateRef.current.z = syncedBus.z;
       stateRef.current.dir = syncedBus.dir;
@@ -1598,15 +1909,18 @@ function CityBusRunner({
       stateRef.current = stepBusRoute(stateRef.current, delta, 9.2);
     }
     const next = stateRef.current;
+    wheelSpinRef.current += ((next.speed || 0) / 0.52) * dt;
+    const isStopped = next.speed < 0.5;
+    if (isStopped !== stoppedAtStop) setStoppedAtStop(isStopped);
+
     const laneX = next.dir === -1 ? -5.8 : 5.8;
     if (ref.current) {
       ref.current.position.set(laneX, 0, next.z);
       ref.current.rotation.y = next.dir === -1 ? Math.PI : 0;
     }
-    // Passenger camera smoothly rides with the moving bus when boarded!
     if (aboardLocal) {
       const targetCam = new THREE.Vector3(laneX + 6.5, 4.2, next.z - next.dir * 8.5);
-      camera.position.lerp(targetCam, 1 - Math.exp(-6 * Math.min(delta, 0.05)));
+      camera.position.lerp(targetCam, 1 - Math.exp(-6 * dt));
       camera.lookAt(laneX, 1.5, next.z + next.dir * 4.0);
     }
     gridRef.current.updateDynamic({
@@ -1629,7 +1943,12 @@ function CityBusRunner({
   return (
     <group ref={ref}>
       <Suspense fallback={null}>
-        <GlbModel file="ec2_city_bus.glb" scale={1} />
+        <NormalizedVehicleMesh
+          file="ec2_city_bus.glb"
+          wheelSpinRef={wheelSpinRef}
+          braking={stoppedAtStop}
+          headlightsOn
+        />
       </Suspense>
     </group>
   );
@@ -1637,16 +1956,25 @@ function CityBusRunner({
 
 function ChennaiMetroSystem3D() {
   const trainRef = useRef<THREE.Group>(null);
+  const doorRefs = useRef<Array<THREE.Mesh | null>>([]);
   const trainStateRef = useRef(createInitialChennaiMetroTrain());
   const metroCorridorX = 56;
 
   useFrame((_, delta) => {
-    const next = stepChennaiMetroTrain(trainStateRef.current, Math.min(delta, 0.05), 24);
+    const dt = Math.min(delta, 0.05);
+    const next = stepChennaiMetroTrain(trainStateRef.current, dt, 24);
     trainStateRef.current = next;
     if (trainRef.current) {
       trainRef.current.position.set(metroCorridorX, 6.65, next.z);
       trainRef.current.rotation.y = next.dir === 1 ? 0 : Math.PI;
     }
+    const targetOpen = next.dwellTimer > 0.25 ? 0.85 : 0;
+    doorRefs.current.forEach((door, di) => {
+      if (!door) return;
+      const baseZ = di < 2 ? -7.2 : 7.2;
+      const sideSign = di % 2 === 0 ? -1 : 1;
+      door.position.z = THREE.MathUtils.lerp(door.position.z, baseZ + sideSign * targetOpen, 1 - Math.exp(-9 * dt));
+    });
   });
 
   const pillarZs = useMemo(() => [-300, -260, -220, -180, -140, -100, -60, -20, 20, 60], []);
@@ -1701,26 +2029,35 @@ function ChennaiMetroSystem3D() {
         </group>
       ))}
 
-      {/* Animated 2-Car Aerodynamic Futuristic Metro Train */}
+      {/* Animated 2-Car Aerodynamic Futuristic Metro Train with Sliding Platform Doors */}
       <group ref={trainRef} position={[metroCorridorX, 6.65, 72]}>
         {[-7.2, 7.2].map((carZ, ci) => (
           <group key={`mcar_${ci}`} position={[0, 0, carZ]}>
-            {/* Main Coach Body */}
             <mesh castShadow>
               <boxGeometry args={[2.65, 1.95, 12.6]} />
               <meshStandardMaterial color="#f1f5f9" roughness={0.22} metalness={0.78} />
             </mesh>
-            {/* Cyan Livery Stripe */}
             <mesh position={[0, -0.35, 0]}>
               <boxGeometry args={[2.69, 0.28, 12.4]} />
               <meshStandardMaterial color="#0284c7" emissive="#38bdf8" emissiveIntensity={1.2} />
             </mesh>
-            {/* Panoramic Tinted Windows */}
             <mesh position={[0, 0.28, 0]}>
               <boxGeometry args={[2.68, 0.72, 11.4]} />
-              <meshStandardMaterial color="#0f172a" roughness={0.1} metalness={0.9} />
+              <meshStandardMaterial color="#0f172a" emissive="#38bdf8" emissiveIntensity={0.15} roughness={0.1} metalness={0.9} />
             </mesh>
-            {/* Roof HVAC Pods */}
+            {/* Animated Sliding Doors */}
+            {[0, 1].map((di) => (
+              <mesh
+                key={`mdoor_${ci}_${di}`}
+                ref={(el) => {
+                  doorRefs.current[ci * 2 + di] = el;
+                }}
+                position={[1.34, 0.05, carZ]}
+              >
+                <boxGeometry args={[0.08, 1.5, 1.1]} />
+                <meshStandardMaterial color="#7dd3fc" emissive="#0284c7" emissiveIntensity={0.8} transparent opacity={0.85} />
+              </mesh>
+            ))}
             <mesh position={[0, 1.08, -2.5]}>
               <boxGeometry args={[1.6, 0.22, 3.2]} />
               <meshStandardMaterial color="#94a3b8" metalness={0.5} roughness={0.4} />
@@ -1729,7 +2066,6 @@ function ChennaiMetroSystem3D() {
               <boxGeometry args={[1.6, 0.22, 3.2]} />
               <meshStandardMaterial color="#94a3b8" metalness={0.5} roughness={0.4} />
             </mesh>
-            {/* Bogies / Wheels */}
             {[-4.2, 4.2].map((bz) => (
               <mesh key={`bogie_${bz}`} position={[0, -0.82, bz]}>
                 <boxGeometry args={[2.1, 0.35, 2.0]} />
@@ -2160,9 +2496,11 @@ function CityServiceRobots3D() {
 function AutonomousTaxi3D({ taxi }: { taxi: AutonomousTaxiState | null | undefined }) {
   const { camera } = useThree();
   const posVec = useRef(new THREE.Vector3(16, 0, 96));
+  const wheelSpinRef = useRef(0);
   useFrame((_, delta) => {
     if (!taxi || taxi.status !== "en_route") return;
     const dt = Math.min(delta, 0.05);
+    wheelSpinRef.current += (18 / 0.36) * dt;
     posVec.current.set(taxi.posX, 4.2, taxi.posZ + 9.5);
     camera.position.lerp(posVec.current, 1 - Math.exp(-7 * dt));
     camera.lookAt(taxi.posX, 1.2, taxi.posZ);
@@ -2172,10 +2510,10 @@ function AutonomousTaxi3D({ taxi }: { taxi: AutonomousTaxiState | null | undefin
   return (
     <group position={[taxi.posX, 0, taxi.posZ]} rotation={[0, yaw, 0]}>
       <Suspense fallback={null}>
-        <GlbModel file="ec4_tesla.glb" scale={1} />
+        <NormalizedVehicleMesh file="ec4_tesla.glb" wheelSpinRef={wheelSpinRef} headlightsOn />
       </Suspense>
-      <mesh position={[0, 1.85, 0]}>
-        <boxGeometry args={[0.9, 0.24, 0.45]} />
+      <mesh position={[0, 1.65, 0]}>
+        <boxGeometry args={[0.9, 0.22, 0.44]} />
         <meshStandardMaterial color="#22c55e" emissive="#22c55e" emissiveIntensity={1.8} />
       </mesh>
     </group>
@@ -2186,29 +2524,37 @@ function OutdoorPedestrianRunner({
   def,
   hour,
   rainIntensity,
+  playerPosRef,
+  onGreet,
 }: {
   def: OutdoorPedestrianDef;
   hour: number;
   rainIntensity: number;
+  playerPosRef?: React.MutableRefObject<THREE.Vector3>;
+  onGreet?: (speaker: string, greeting: string) => void;
 }) {
   const gltf = useGLTF(getAssetPath(def.modelPath));
-  const clone = useMemo(() => {
+  const { clone, norm, limbs } = useMemo(() => {
     const c = cloneSkinned(gltf.scene);
-    c.traverse((obj) => {
-      if (/armature/i.test(obj.name)) {
-        obj.rotation.x = 0;
+    let m: THREE.AnimationMixer | null = null;
+    if (gltf.animations && gltf.animations.length > 0) {
+      m = new THREE.AnimationMixer(c);
+      const walkClip =
+        gltf.animations.find((a) => /walk|run|stride|move/i.test(a.name)) ?? gltf.animations[0];
+      if (walkClip) {
+        m.clipAction(walkClip).play();
+        m.update(0.05);
       }
-      if ((obj as THREE.Mesh).isMesh) {
-        (obj as THREE.Mesh).castShadow = false;
-      }
-    });
-    const box = new THREE.Box3().setFromObject(c);
-    if (Number.isFinite(box.min.y)) {
-      c.position.y -= box.min.y;
     }
-    return c;
-  }, [gltf.scene]);
+    const desiredH = /chibi|kaelen|boy|student/i.test(def.modelPath + def.role) ? 1.46 : 1.68;
+    const n = computeHumanRigNormalization(c, desiredH);
+    const l = collectProceduralHumanLimbs(c);
+    m?.stopAllAction();
+    return { clone: c, norm: n, limbs: l };
+  }, [gltf.scene, gltf.animations, def.modelPath, def.role]);
+
   const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+  const actionRef = useRef<THREE.AnimationAction | null>(null);
 
   useEffect(() => {
     if (!gltf.animations || gltf.animations.length === 0) return;
@@ -2217,18 +2563,22 @@ function OutdoorPedestrianRunner({
     const walkClip =
       gltf.animations.find((a) => /walk|run|stride|move/i.test(a.name)) ?? gltf.animations[0];
     if (walkClip) {
-      mixer.clipAction(walkClip).play();
+      const act = mixer.clipAction(walkClip);
+      act.play();
+      actionRef.current = act;
     }
     return () => {
       mixer.stopAllAction();
       mixerRef.current = null;
+      actionRef.current = null;
     };
   }, [clone, gltf.animations]);
 
   const groupRef = useRef<THREE.Group>(null);
   const wpRef = useRef(0);
   const posRef = useRef(new THREE.Vector3(def.waypoints[0].x, 0, def.waypoints[0].z));
-  const phaseRef = useRef(Math.random() * 6);
+  const dwellRef = useRef(0);
+  const lastGreetRef = useRef(-999);
 
   const visible = useMemo(() => {
     const density = getScheduleDensityMultiplier(def.locationType, hour, rainIntensity);
@@ -2238,39 +2588,149 @@ function OutdoorPedestrianRunner({
   useFrame(({ clock }, delta) => {
     if (!visible || !groupRef.current || def.waypoints.length < 2) return;
     const dt = Math.min(delta, 0.05);
-    if (mixerRef.current) mixerRef.current.update(dt);
+    const t = clock.getElapsedTime();
 
-    // Signal-safe crossing check before entering Anna Salai zebra crossing
+    // Check daily routine dwell, crosswalk safety & player greeting
+    let stoppedForSignal = false;
     if (def.crossingIntersectionId && def.crossingAxis) {
       const intr = CHENNAI_TRAFFIC_INTERSECTIONS.find((i) => i.id === def.crossingIntersectionId);
       const nearCenter = Math.abs(posRef.current.x) > 7.5 && Math.abs(posRef.current.x) < 10.5;
-      if (intr && nearCenter && !canPedestrianCrossSafely(intr, def.crossingAxis, clock.getElapsedTime())) {
-        groupRef.current.position.set(posRef.current.x, 0.06, posRef.current.z);
-        return; // safely wait on sidewalk curb!
+      if (intr && nearCenter && !canPedestrianCrossSafely(intr, def.crossingAxis, t)) {
+        stoppedForSignal = true;
       }
     }
 
-    const target = def.waypoints[wpRef.current];
-    const dx = target.x - posRef.current.x;
-    const dz = target.z - posRef.current.z;
-    const dist = Math.hypot(dx, dz);
-    if (dist < 0.25) {
-      wpRef.current = (wpRef.current + 1) % def.waypoints.length;
-    } else {
-      const step = Math.min(dist, def.speed * dt);
-      posRef.current.x += (dx / dist) * step;
-      posRef.current.z += (dz / dist) * step;
-      groupRef.current.rotation.y = Math.atan2(dx, dz);
+    let greetingRex = false;
+    if (playerPosRef) {
+      const dxR = playerPosRef.current.x - posRef.current.x;
+      const dzR = playerPosRef.current.z - posRef.current.z;
+      const dR = Math.hypot(dxR, dzR);
+      if (dR < 2.8) {
+        greetingRex = true;
+        groupRef.current.rotation.y = Math.atan2(dxR, dzR);
+        if (onGreet && t - lastGreetRef.current > 22) {
+          lastGreetRef.current = t;
+          onGreet(def.name, def.greeting);
+        }
+      }
     }
-    phaseRef.current += dt * 7.8;
-    const bob = mixerRef.current ? 0 : Math.abs(Math.sin(phaseRef.current)) * 0.035;
-    groupRef.current.position.set(posRef.current.x, 0.06 + bob, posRef.current.z);
+
+    if (dwellRef.current > 0) {
+      dwellRef.current = Math.max(0, dwellRef.current - dt);
+    }
+
+    const isWalking = !stoppedForSignal && !greetingRex && dwellRef.current <= 0;
+    if (actionRef.current) {
+      actionRef.current.timeScale = isWalking ? THREE.MathUtils.clamp(def.speed / 1.15, 0.75, 1.4) : 0;
+    }
+    if (mixerRef.current) mixerRef.current.update(dt);
+
+    if (isWalking) {
+      const target = def.waypoints[wpRef.current];
+      const dx = target.x - posRef.current.x;
+      const dz = target.z - posRef.current.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 0.28) {
+        wpRef.current = (wpRef.current + 1) % def.waypoints.length;
+        dwellRef.current = 1.4; // natural pause at corner / bus stop / destination
+      } else {
+        const step = Math.min(dist, def.speed * dt);
+        posRef.current.x += (dx / dist) * step;
+        posRef.current.z += (dz / dist) * step;
+        const targetYaw = Math.atan2(dx, dz);
+        let diff = targetYaw - groupRef.current.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        groupRef.current.rotation.y += diff * (1 - Math.exp(-8 * dt));
+      }
+    }
+
+    // Procedural walking & breathing fallback for non-animated pedestrian GLBs
+    if (!gltf.animations || gltf.animations.length === 0) {
+      const swing = isWalking ? Math.sin(t * 6.2 * def.speed) * 0.4 : 0;
+      if (limbs.leftArm && limbs.baseRotations.has(limbs.leftArm)) {
+        limbs.leftArm.rotation.x = limbs.baseRotations.get(limbs.leftArm)!.x + swing;
+      }
+      if (limbs.rightArm && limbs.baseRotations.has(limbs.rightArm)) {
+        limbs.rightArm.rotation.x = limbs.baseRotations.get(limbs.rightArm)!.x - swing;
+      }
+      if (limbs.leftLeg && limbs.baseRotations.has(limbs.leftLeg)) {
+        limbs.leftLeg.rotation.x = limbs.baseRotations.get(limbs.leftLeg)!.x - swing * 0.9;
+      }
+      if (limbs.rightLeg && limbs.baseRotations.has(limbs.rightLeg)) {
+        limbs.rightLeg.rotation.x = limbs.baseRotations.get(limbs.rightLeg)!.x + swing * 0.9;
+      }
+      if (limbs.head && limbs.baseRotations.has(limbs.head)) {
+        limbs.head.rotation.y =
+          limbs.baseRotations.get(limbs.head)!.y + Math.sin(t * 1.8) * (greetingRex ? 0.22 : 0.08);
+      }
+      if (limbs.spine && limbs.baseRotations.has(limbs.spine)) {
+        limbs.spine.rotation.x =
+          limbs.baseRotations.get(limbs.spine)!.x + Math.sin(t * 2.2) * 0.025;
+      }
+    }
+
+    const groundBase = getSidewalkElevation(posRef.current.x, posRef.current.z);
+    groupRef.current.position.set(posRef.current.x, groundBase, posRef.current.z);
   });
 
   if (!visible) return null;
   return (
     <group ref={groupRef} position={[def.waypoints[0].x, 0.06, def.waypoints[0].z]}>
-      <primitive object={clone} />
+      <group
+        position={[0, norm.groundOffsetY, 0]}
+        rotation={[norm.rotX, 0, norm.rotZ]}
+        scale={norm.scale}
+      >
+        <primitive object={clone} />
+      </group>
+    </group>
+  );
+}
+
+function PhysicalResourceSitePad({
+  site,
+  collected,
+  isTarget,
+}: {
+  site: ResourceSiteDef;
+  collected: boolean;
+  isTarget: boolean;
+}) {
+  const rotorRef = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    if (rotorRef.current) {
+      rotorRef.current.rotation.y = clock.getElapsedTime() * 1.6;
+      rotorRef.current.position.y = 2.8 + Math.sin(clock.getElapsedTime() * 2.5) * 0.25;
+    }
+  });
+  const padColor = collected ? "#22c55e" : isTarget ? "#facc15" : "#38bdf8";
+  return (
+    <group position={[site.x, 0, site.z]}>
+      <mesh position={[0, 0.06, 0]} receiveShadow>
+        <boxGeometry args={[9.5, 0.12, 7.5]} />
+        <meshStandardMaterial color="#1e293b" roughness={0.65} metalness={0.4} />
+      </mesh>
+      <mesh position={[0, 0.13, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[3.4, 3.9, 28]} />
+        <meshBasicMaterial color={padColor} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh position={[-2.4, 0.68, -1.2]} castShadow>
+        <boxGeometry args={[1.4, 1.15, 1.4]} />
+        <meshStandardMaterial color={collected ? "#166534" : "#d97706"} roughness={0.45} metalness={0.35} />
+      </mesh>
+      <mesh position={[-0.7, 0.58, -1.5]} castShadow>
+        <boxGeometry args={[1.15, 0.95, 1.15]} />
+        <meshStandardMaterial color="#0284c7" roughness={0.4} metalness={0.45} />
+      </mesh>
+      <mesh position={[2.3, 0.78, 1.2]} castShadow>
+        <cylinderGeometry args={[0.52, 0.58, 1.35, 12]} />
+        <meshStandardMaterial color="#475569" metalness={0.75} roughness={0.28} />
+      </mesh>
+      <mesh ref={rotorRef} position={[0, 2.8, 0]}>
+        <octahedronGeometry args={[0.62, 0]} />
+        <meshStandardMaterial color={padColor} emissive={padColor} emissiveIntensity={1.5} />
+      </mesh>
     </group>
   );
 }
@@ -2347,8 +2807,11 @@ function EarthCityWorld({
   walkSpeedMult = 1.0,
   paused = false,
   initialPos,
+  collectedSiteIds = [],
   onPosUpdate,
   onNearBuilding,
+  onNearResourceSite,
+  onPedestrianGreet,
   onStreamUpdate,
   onReachObjective,
 }: {
@@ -2380,8 +2843,11 @@ function EarthCityWorld({
   walkSpeedMult?: number;
   paused?: boolean;
   initialPos: [number, number];
+  collectedSiteIds?: string[];
   onPosUpdate: (x: number, z: number, rotY?: number) => void;
   onNearBuilding: (b: EarthBuildingDef | null) => void;
+  onNearResourceSite?: (site: ResourceSiteDef | null) => void;
+  onPedestrianGreet?: (speaker: string, greeting: string) => void;
   onStreamUpdate: (districts: string[]) => void;
   onReachObjective: (step: number) => void;
 }) {
@@ -2397,6 +2863,10 @@ function EarthCityWorld({
   const posRef = useRef(new THREE.Vector3(initialPos[0], 0, initialPos[1]));
   const velYRef = useRef(0);
   const rotYRef = useRef(Math.PI);
+  const steerRef = useRef(0);
+  const driveSpeedRef = useRef(0);
+  const lastNearSiteId = useRef<string | null>(null);
+  const tnExp = useMemo(() => REGIONAL_EXPEDITIONS_36.find((e) => e.regionId === "tn"), []);
   const syncRef = useRef(0);
   const beaconRef = useRef<THREE.Mesh>(null);
   const gridRef = useRef(new SpatialColliderGrid(24));
@@ -2608,9 +3078,22 @@ function EarthCityWorld({
       isSprintingRef.current = sprinting;
       setAnimSprinting(sprinting);
     }
-    const speed = (rideActive ? 26.0 : crawlActive ? 4.8 : sprinting ? 18.0 : 10.5) * walkMultRef.current;
-    if (moving) {
-      _earthMoveVec.set(mx, 0, mz).normalize().applyAxisAngle(_earthUpAxis, camYaw.current);
+    const desiredSpeed = moving
+      ? (rideActive ? 26.0 : crawlActive ? 4.8 : sprinting ? 18.0 : 10.5) * walkMultRef.current
+      : 0;
+    driveSpeedRef.current = THREE.MathUtils.lerp(
+      driveSpeedRef.current,
+      desiredSpeed,
+      1 - Math.exp(-(rideActive ? 5.5 : 14) * dt)
+    );
+    const speed = rideActive ? driveSpeedRef.current : desiredSpeed;
+
+    if (moving || (rideActive && driveSpeedRef.current > 0.4)) {
+      if (moving) {
+        _earthMoveVec.set(mx, 0, mz).normalize().applyAxisAngle(_earthUpAxis, camYaw.current);
+      } else {
+        _earthMoveVec.set(Math.sin(rotYRef.current), 0, Math.cos(rotYRef.current));
+      }
       const rawX = THREE.MathUtils.clamp(posRef.current.x + _earthMoveVec.x * speed * dt, -340, 340);
       const rawZ = THREE.MathUtils.clamp(posRef.current.z + _earthMoveVec.z * speed * dt, -480, 200);
       const resolved = resolveAxisSeparatedCollision(
@@ -2618,7 +3101,7 @@ function EarthCityWorld({
         posRef.current.z,
         rawX,
         rawZ,
-        0.55,
+        rideActive ? 1.05 : 0.55,
         gridRef.current
       );
       posRef.current.x = resolved.x;
@@ -2627,7 +3110,28 @@ function EarthCityWorld({
       let diff = targetRot - rotYRef.current;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      rotYRef.current += diff * (1 - Math.exp(-14 * dt));
+      steerRef.current = THREE.MathUtils.clamp(diff, -0.7, 0.7);
+      rotYRef.current += diff * (1 - Math.exp(-(rideActive ? 6.5 : 14) * dt));
+    } else {
+      steerRef.current = THREE.MathUtils.lerp(steerRef.current, 0, 1 - Math.exp(-10 * dt));
+    }
+
+    cityAmbience.setDrivingHum(rideActive, THREE.MathUtils.clamp(driveSpeedRef.current / 26.0, 0, 1));
+
+    // Detect proximity to Tamil Nadu 72-site physical extraction compounds
+    if (tnExp && onNearResourceSite) {
+      let nearS: ResourceSiteDef | null = null;
+      for (const s of tnExp.sites) {
+        if (!collectedSiteIds.includes(s.id) && Math.hypot(posRef.current.x - s.x, posRef.current.z - s.z) < 9.5) {
+          nearS = s;
+          break;
+        }
+      }
+      const sid = nearS?.id ?? null;
+      if (sid !== lastNearSiteId.current) {
+        lastNearSiteId.current = sid;
+        onNearResourceSite(nearS);
+      }
     }
 
     // Detect nearby enterable/climbable building
@@ -2693,7 +3197,8 @@ function EarthCityWorld({
 
     if (!aboardBus && taxiState?.status !== "en_route") {
       const cp = camPrefsRef.current;
-      currentZoom.current += (targetZoom.current - currentZoom.current) * (1 - Math.exp(-9 * dt));
+      const driveZoomBoost = rideActive ? 2.4 : 0;
+      currentZoom.current += (targetZoom.current + driveZoomBoost - currentZoom.current) * (1 - Math.exp(-7 * dt));
       const horiz = Math.cos(camPitch.current) * currentZoom.current;
       const desiredX = posRef.current.x + Math.sin(camYaw.current) * horiz;
       const desiredY = posRef.current.y + Math.sin(camPitch.current) * currentZoom.current + (cp.height - 2.6);
@@ -2923,6 +3428,8 @@ function EarthCityWorld({
             isCrawling={crawlActive}
             isRiding={rideActive}
             loshInCar={activeStep >= 3 && loshFollowing}
+            steerRef={steerRef}
+            driveSpeedRef={driveSpeedRef}
             surfaceRef={rexSurfaceRef}
           />
         </Suspense>
@@ -2942,9 +3449,9 @@ function EarthCityWorld({
           <group position={[-28, 0, 40]}><Suspense fallback={null}><GlbModel file="ec2_coffee_shop.glb" scale={1} /></Suspense></group>
           <group position={[-22, 0, 44]}><Suspense fallback={null}><GlbModel file="ec4_cafe_table.glb" scale={1} /></Suspense></group>
           <group position={[28, 0, 42]}><Suspense fallback={null}><GlbModel file="ec3_apartments.glb" scale={1} /></Suspense></group>
-          <group position={[17.35, 0, 95]} rotation={[0, Math.PI / 2, 0]}><Suspense fallback={null}><GlbModel file="ec4_tesla.glb" scale={1} groundToZero /></Suspense></group>
+          <group position={[22.4, 0, 98]} rotation={[0, Math.PI, 0]}><Suspense fallback={null}><GlbModel file="ec4_tesla.glb" scale={1} groundToZero /></Suspense></group>
           <group position={[-12, 0, -20]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="optimized/in_bus_stop.glb" scale={1} /></Suspense></group>
-          <Phase13YAssetCluster environment="earth" zoneId="chennai_adyar" position={[-38, 0, 88]} maxItems={10} />
+          <Phase13YAssetCluster environment="earth" zoneId="chennai_adyar" position={[-28, 0, 0]} maxItems={8} />
         </group>
       )}
 
@@ -2984,7 +3491,7 @@ function EarthCityWorld({
               <Suspense fallback={null}><GlbModel file="ec_bench.glb" scale={1} /></Suspense>
             </group>
           ))}
-          <Phase13YAssetCluster environment="earth" zoneId="chennai_mylapore" position={[36, 0, -114]} maxItems={8} />
+          <Phase13YAssetCluster environment="earth" zoneId="chennai_mylapore" position={[48, 0, 0]} maxItems={8} />
         </group>
       )}
 
@@ -3076,21 +3583,30 @@ function EarthCityWorld({
         </group>
       )}
 
-      {/* Palm Boulevards & Street Lights */}
+      {/* Avenue Trees & Sleek Wildarion Smart LED Streetlights (Replaces broken ec_street_light Sphere_9 purple orb) */}
       {palms.map(([x, z], i) => (
         <group key={`p_${i}`} position={[x, 0, z]} rotation={[0, i * 0.9, 0]}>
-          <Suspense fallback={null}><GlbModel file="ec_palm_tree.glb" scale={1} /></Suspense>
+          <Suspense fallback={null}><GlbModel file={i % 2 === 0 ? "ec3_tree.glb" : "optimized/in_banyan_tree_lod.glb"} scale={1} autoFitMaxDim={6.2} groundToZero /></Suspense>
         </group>
       ))}
       {[[-11, 30], [11, 30], [-11, -30], [11, -30], [-11, -90], [11, -90], [-11, -150], [11, -150], [-11, -240], [11, -240]].map(([x, z], i) => (
-        <group key={`l_${i}`} position={[x, 0, z]} rotation={[0, i % 2 === 0 ? 0 : Math.PI, 0]}>
-          <Suspense fallback={null}><GlbModel file="ec_street_light.glb" scale={1} /></Suspense>
-          {lighting.streetlightsOn && (
-            <mesh position={[0, 5.2, 0.9]}>
-              <sphereGeometry args={[0.28, 8, 8]} />
-              <meshBasicMaterial color="#fef08a" />
-            </mesh>
-          )}
+        <group key={`l_${i}`} position={[x, 0, z]} rotation={[0, x < 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
+          <mesh position={[0, 2.75, 0]} castShadow>
+            <cylinderGeometry args={[0.07, 0.12, 5.5, 10]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.75} roughness={0.28} />
+          </mesh>
+          <mesh position={[0, 5.45, 0.65]} rotation={[0.18, 0, 0]}>
+            <boxGeometry args={[0.12, 0.1, 1.4]} />
+            <meshStandardMaterial color="#334155" metalness={0.75} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, 5.32, 1.2]}>
+            <boxGeometry args={[0.32, 0.08, 0.52]} />
+            <meshStandardMaterial
+              color={lighting.streetlightsOn ? "#fef08a" : "#cbd5e1"}
+              emissive={lighting.streetlightsOn ? "#fde047" : "#38bdf8"}
+              emissiveIntensity={lighting.streetlightsOn ? 2.2 : 0.25}
+            />
+          </mesh>
         </group>
       ))}
       {/* Single warm fill light near player when streetlights are active at night */}
@@ -3120,16 +3636,46 @@ function EarthCityWorld({
         <meshStandardMaterial color="#334155" roughness={0.85} />
       </mesh>
 
-      {/* Moving Indian Left-Side Traffic obeying live Traffic Signals & Queue Spacing */}
-      <MovingTrafficCar id="dyn_auto" file="in_auto_rickshaw.glb" axis="z" laneCoord={-4.0} startPos={95} dir={-1} minBound={-360} maxBound={160} maxSpeed={10.5} gridRef={gridRef} />
-      <MovingTrafficCar id="dyn_taxi" file="ec3_taxi.glb" axis="z" laneCoord={-4.2} startPos={-20} dir={-1} minBound={-360} maxBound={160} maxSpeed={12.0} gridRef={gridRef} />
-      <MovingTrafficCar id="dyn_scifi" file="ec_scifi_car.glb" axis="z" laneCoord={4.2} startPos={-140} dir={1} minBound={-360} maxBound={160} maxSpeed={13.0} gridRef={gridRef} />
-      <MovingTrafficCar id="dyn_tesla" file="ec4_tesla.glb" axis="x" laneCoord={-63.5} startPos={-140} dir={1} minBound={-240} maxBound={200} maxSpeed={11.5} gridRef={gridRef} />
-      <MovingTrafficCar id="dyn_conv" file="ec5_convertible.glb" axis="x" laneCoord={-176.5} startPos={120} dir={-1} minBound={-240} maxBound={200} maxSpeed={11.0} gridRef={gridRef} />
-      <MovingElectricBike laneCoord={-6.4} startPos={45} dir={-1} speed={14.5} />
-      <MovingElectricBike laneCoord={6.4} startPos={-95} dir={1} speed={15.2} />
+      {/* Moving Indian Left-Side Traffic obeying Signal Lights, Lane Spacing & Player Safety */}
+      <MovingTrafficCar id="dyn_auto" file="in_auto_rickshaw.glb" axis="z" laneCoord={-4.0} startPos={95} dir={-1} minBound={-360} maxBound={160} maxSpeed={10.5} gridRef={gridRef} playerPosRef={posRef} />
+      <MovingTrafficCar id="dyn_taxi" file="ec3_taxi.glb" axis="z" laneCoord={-4.2} startPos={-20} dir={-1} minBound={-360} maxBound={160} maxSpeed={12.0} gridRef={gridRef} playerPosRef={posRef} />
+      <MovingTrafficCar id="dyn_scifi" file="ec_scifi_car.glb" axis="z" laneCoord={4.2} startPos={-140} dir={1} minBound={-360} maxBound={160} maxSpeed={13.0} gridRef={gridRef} playerPosRef={posRef} />
+      <MovingTrafficCar id="dyn_tesla" file="ec4_tesla.glb" axis="x" laneCoord={-63.5} startPos={-140} dir={1} minBound={-240} maxBound={200} maxSpeed={11.5} gridRef={gridRef} playerPosRef={posRef} />
+      <MovingTrafficCar id="dyn_conv" file="ec2_sports_car.glb" axis="x" laneCoord={-176.5} startPos={120} dir={-1} minBound={-240} maxBound={200} maxSpeed={11.0} gridRef={gridRef} playerPosRef={posRef} />
+      <MovingElectricBike laneCoord={-6.4} startPos={45} dir={-1} speed={14.5} playerPosRef={posRef} />
+      <MovingElectricBike laneCoord={6.4} startPos={-95} dir={1} speed={15.2} playerPosRef={posRef} />
       {/* Active Phase 13E/13G Anna Salai City Bus Route + Shared Passenger Camera */}
       <CityBusRunner gridRef={gridRef} syncedBus={syncedBus} aboardLocal={aboardBus} />
+      {/* Futuristic Anna Salai Holographic Highway Signage Gantries */}
+      {[20, -88, -240].map((gz, gi) => (
+        <group key={`gantry_${gi}`} position={[0, 0, gz]}>
+          <mesh position={[-11.2, 3.6, 0]} castShadow>
+            <cylinderGeometry args={[0.22, 0.28, 7.2, 10]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.7} roughness={0.3} />
+          </mesh>
+          <mesh position={[11.2, 3.6, 0]} castShadow>
+            <cylinderGeometry args={[0.22, 0.28, 7.2, 10]} />
+            <meshStandardMaterial color="#1e293b" metalness={0.7} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 6.9, 0]}>
+            <boxGeometry args={[22.8, 1.15, 0.35]} />
+            <meshStandardMaterial color="#0f172a" emissive="#0284c7" emissiveIntensity={0.45} metalness={0.6} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 6.9, 0.2]}>
+            <boxGeometry args={[18.5, 0.16, 0.05]} />
+            <meshBasicMaterial color={gi === 2 ? "#22c55e" : "#38bdf8"} />
+          </mesh>
+        </group>
+      ))}
+      {/* Tamil Nadu Physical 72-Site Resource Compounds (Rex physically travels here to extract!) */}
+      {tnExp?.sites.map((site) => (
+        <PhysicalResourceSitePad
+          key={site.id}
+          site={site}
+          collected={collectedSiteIds.includes(site.id)}
+          isTarget={!collectedSiteIds.includes(site.id)}
+        />
+      ))}
       {/* Phase 001 / 003 / 005 / 006 / 007 / 009 / 010: Districts, Metro, EV Taxi, Airport, Port, Holograms & Robots */}
       <FuturisticDistrictBeacons3D />
       <ChennaiMetroSystem3D />
@@ -3143,20 +3689,27 @@ function EarthCityWorld({
       <RemotePlayersGroup players={remotePlayers} />
       <ActiveObjectiveBeacon3D target={activeBeacon} />
 
-      {/* District-streamed Outdoor Living Pedestrians with safe signal crossing */}
+      {/* District-streamed Outdoor Living Pedestrians with safe signal crossing & greeting */}
       {OUTDOOR_PEDESTRIANS.filter(
         (p) => streamedSet.has(p.districtId) && qualityRank[p.minQuality] <= qualityRank[weatherQuality]
       ).map((ped) => (
         <Suspense key={ped.id} fallback={null}>
-          <OutdoorPedestrianRunner def={ped} hour={simHour} rainIntensity={rainIntensity} />
+          <OutdoorPedestrianRunner
+            def={ped}
+            hour={simHour}
+            rainIntensity={rainIntensity}
+            playerPosRef={posRef}
+            onGreet={onPedestrianGreet}
+          />
         </Suspense>
       ))}
 
       {debugColliders && <ColliderDebugOverlay grid={gridRef.current} />}
 
       {/* Friendly Citizens & Pups */}
-      <WalkingGlbNpc file="ec3_couple_walk.glb" startPos={[18, 0, -110]} patrolRadius={4.5} speed={0.85} />
-      <WalkingGlbNpc file="ec2_city_girl_3.glb" startPos={[-18, 0, -110]} patrolRadius={4.2} speed={0.95} />
+      <WalkingGlbNpc file="ec3_couple_walk.glb" startPos={[18, 0, -110]} patrolRadius={4.5} speed={0.85} playerPosRef={posRef} />
+      <WalkingGlbNpc file="ec2_city_girl_3.glb" startPos={[-18, 0, -110]} patrolRadius={4.2} speed={0.95} playerPosRef={posRef} />
+      <WalkingGlbNpc file="ec2_craftsman.glb" startPos={[-16, 0, 52]} patrolRadius={2.2} speed={0.7} playerPosRef={posRef} />
       <PartyPup pos={[12, 0, 96]} speed={1.3} />
       <PartyPup pos={[-98, 0, -48]} speed={1.2} />
 
@@ -3271,21 +3824,31 @@ function RegionalIndiaScene({
   touchMove,
   touchJump,
   touchSprint = false,
+  rideActive = false,
+  activeStep = 3,
+  loshFollowing = false,
+  collectedSiteIds = [],
   cameraPrefs = DEFAULT_EXTENDED_CAMERA_PREFS,
   cameraResetTick = 0,
   walkSpeedMult = 1.0,
   paused = false,
   onPosUpdate,
+  onNearResourceSite,
 }: {
   regionId: string;
   touchMove: { x: number; z: number };
   touchJump: boolean;
   touchSprint?: boolean;
+  rideActive?: boolean;
+  activeStep?: number;
+  loshFollowing?: boolean;
+  collectedSiteIds?: string[];
   cameraPrefs?: ExtendedCameraPrefs;
   cameraResetTick?: number;
   walkSpeedMult?: number;
   paused?: boolean;
   onPosUpdate: (x: number, z: number, rotY?: number) => void;
+  onNearResourceSite?: (site: ResourceSiteDef | null) => void;
 }) {
   const { camera, gl } = useThree();
   const keys = useRef<Record<string, boolean>>({});
@@ -3293,6 +3856,9 @@ function RegionalIndiaScene({
   const posRef = useRef(new THREE.Vector3(0, 0, 24));
   const velYRef = useRef(0);
   const rotYRef = useRef(Math.PI);
+  const steerRef = useRef(0);
+  const driveSpeedRef = useRef(0);
+  const lastNearSiteId = useRef<string | null>(null);
   const syncRef = useRef(0);
   const camYaw = useRef(0);
   const camPitch = useRef(0.32);
@@ -3448,19 +4014,59 @@ function RegionalIndiaScene({
     const sprinting = Boolean(k["shift"]) || touchSprint;
     if (moving !== isMovingRef.current) { isMovingRef.current = moving; setAnimMoving(moving); }
     if (sprinting !== isSprintingRef.current) { isSprintingRef.current = sprinting; setAnimSprinting(sprinting); }
-    const speed = (sprinting ? 18.0 : 10.5) * walkMultRef.current;
-    if (moving) {
-      _earthMoveVec.set(mx, 0, mz).normalize().applyAxisAngle(_earthUpAxis, camYaw.current);
+    const desiredSpeed = moving
+      ? (rideActive ? 25.0 : sprinting ? 18.0 : 10.5) * walkMultRef.current
+      : 0;
+    driveSpeedRef.current = THREE.MathUtils.lerp(
+      driveSpeedRef.current,
+      desiredSpeed,
+      1 - Math.exp(-(rideActive ? 5.5 : 14) * dt)
+    );
+    const speed = rideActive ? driveSpeedRef.current : desiredSpeed;
+
+    if (moving || (rideActive && driveSpeedRef.current > 0.4)) {
+      if (moving) {
+        _earthMoveVec.set(mx, 0, mz).normalize().applyAxisAngle(_earthUpAxis, camYaw.current);
+      } else {
+        _earthMoveVec.set(Math.sin(rotYRef.current), 0, Math.cos(rotYRef.current));
+      }
       const nx = THREE.MathUtils.clamp(posRef.current.x + _earthMoveVec.x * speed * dt, -180, 180);
       const nz = THREE.MathUtils.clamp(posRef.current.z + _earthMoveVec.z * speed * dt, -180, 180);
-      const resolved = resolveAxisSeparatedCollision(posRef.current.x, posRef.current.z, nx, nz, 0.55, regionalGrid);
+      const resolved = resolveAxisSeparatedCollision(
+        posRef.current.x,
+        posRef.current.z,
+        nx,
+        nz,
+        rideActive ? 1.0 : 0.55,
+        regionalGrid
+      );
       posRef.current.x = resolved.x;
       posRef.current.z = resolved.z;
       const targetRot = Math.atan2(_earthMoveVec.x, _earthMoveVec.z);
       let diff = targetRot - rotYRef.current;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      rotYRef.current += diff * (1 - Math.exp(-14 * dt));
+      steerRef.current = THREE.MathUtils.clamp(diff, -0.7, 0.7);
+      rotYRef.current += diff * (1 - Math.exp(-(rideActive ? 6.5 : 14) * dt));
+    } else {
+      steerRef.current = THREE.MathUtils.lerp(steerRef.current, 0, 1 - Math.exp(-10 * dt));
+    }
+
+    cityAmbience.setDrivingHum(rideActive, THREE.MathUtils.clamp(driveSpeedRef.current / 25.0, 0, 1));
+
+    if (regExp && onNearResourceSite) {
+      let nearS: ResourceSiteDef | null = null;
+      for (const s of regExp.sites) {
+        if (!collectedSiteIds.includes(s.id) && Math.hypot(posRef.current.x - s.x, posRef.current.z - s.z) < 9.5) {
+          nearS = s;
+          break;
+        }
+      }
+      const sid = nearS?.id ?? null;
+      if (sid !== lastNearSiteId.current) {
+        lastNearSiteId.current = sid;
+        onNearResourceSite(nearS);
+      }
     }
     const regPhys = stepVerticalPhysics({
       state: {
@@ -3606,30 +4212,14 @@ function RegionalIndiaScene({
         </group>
       ))}
 
-      {/* 2 Physical Resource Collection Site Compounds (depot pad + stacked crates + beacon) */}
-      {regExp?.sites.map((site, si) => (
-        <group key={site.id} position={[si === 0 ? -24 : 26, 0, si === 0 ? 4 : -4]}>
-          <mesh position={[0, 0.05, 0]} receiveShadow>
-            <boxGeometry args={[9, 0.1, 7]} />
-            <meshStandardMaterial color="#334155" roughness={0.8} metalness={0.25} />
-          </mesh>
-          <mesh position={[0, 0.11, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[3.4, 3.8, 24]} />
-            <meshBasicMaterial color="#f59e0b" side={THREE.DoubleSide} />
-          </mesh>
-          <mesh position={[-2.2, 0.65, -1.2]}>
-            <boxGeometry args={[1.3, 1.1, 1.3]} />
-            <meshStandardMaterial color="#d97706" roughness={0.5} metalness={0.3} />
-          </mesh>
-          <mesh position={[-0.7, 0.55, -1.4]}>
-            <boxGeometry args={[1.1, 0.9, 1.1]} />
-            <meshStandardMaterial color="#0284c7" roughness={0.45} metalness={0.35} />
-          </mesh>
-          <mesh position={[2.2, 0.75, 1.2]}>
-            <cylinderGeometry args={[0.5, 0.55, 1.3, 10]} />
-            <meshStandardMaterial color="#475569" metalness={0.7} roughness={0.3} />
-          </mesh>
-        </group>
+      {/* Physical 72-Site Resource Collection Compounds positioned identically to Radar/Atlas Coordinates */}
+      {regExp?.sites.map((site) => (
+        <PhysicalResourceSitePad
+          key={site.id}
+          site={site}
+          collected={collectedSiteIds.includes(site.id)}
+          isTarget={!collectedSiteIds.includes(site.id)}
+        />
       ))}
 
       <group ref={playerRef} position={[0, 0, 24]}>
@@ -3639,14 +4229,18 @@ function RegionalIndiaScene({
             isSprinting={animSprinting}
             isJumping={animJumping}
             isCrawling={false}
-            isRiding={false}
+            isRiding={rideActive}
+            loshInCar={activeStep >= 3 && loshFollowing}
+            steerRef={steerRef}
+            driveSpeedRef={driveSpeedRef}
             surfaceRef={regSurfaceRef}
           />
         </Suspense>
       </group>
+      <LoshPartnerNpc hasJoinedRex={activeStep >= 3 && loshFollowing} isRiding={rideActive} rexPosRef={posRef} rexRotYRef={rotYRef} />
 
       {/* Region-specific NPC Field Officer & Lightweight Ambient Wildlife */}
-      <WalkingGlbNpc file={npcFile} startPos={worldCfg?.npcProfile.position ?? [-14, 0, -14]} patrolRadius={3.4} speed={0.75} />
+      <WalkingGlbNpc file={npcFile} startPos={worldCfg?.npcProfile.position ?? [-14, 0, -14]} patrolRadius={3.4} speed={0.75} playerPosRef={posRef} />
       <RegionalWildlifeGroup archetype={archetype} playerPosRef={posRef} />
       <ProceduralRegionalProps archetype={archetype} accentColor={accentColor} />
       <PromotedSketchfabCluster zone="earth" seed={regionId} limit={8} scale={1.0} />
@@ -3707,8 +4301,11 @@ export default function EarthWorldScene(props: {
   onExitInterior?: () => void;
   onMeetLoshInSchool?: () => void;
   onTriggerInteriorActivity?: (act: string) => void;
+  collectedSiteIds?: string[];
   onPosUpdate: (x: number, z: number, rotY?: number) => void;
   onNearBuilding?: (b: EarthBuildingDef | null) => void;
+  onNearResourceSite?: (site: ResourceSiteDef | null) => void;
+  onPedestrianGreet?: (speaker: string, greeting: string) => void;
   onStreamUpdate?: (districts: string[]) => void;
   onReachObjective: (step: number) => void;
 }) {
@@ -3795,8 +4392,11 @@ export default function EarthWorldScene(props: {
           walkSpeedMult={props.walkSpeedMult}
           paused={props.paused}
           initialPos={props.initialPos ?? [16, 108]}
+          collectedSiteIds={props.collectedSiteIds}
           onPosUpdate={props.onPosUpdate}
           onNearBuilding={props.onNearBuilding ?? (() => { })}
+          onNearResourceSite={props.onNearResourceSite}
+          onPedestrianGreet={props.onPedestrianGreet}
           onStreamUpdate={props.onStreamUpdate ?? (() => { })}
           onReachObjective={props.onReachObjective}
         />
@@ -3806,11 +4406,16 @@ export default function EarthWorldScene(props: {
           touchMove={props.touchMove}
           touchJump={props.touchJump}
           touchSprint={props.touchSprint}
+          rideActive={Boolean(props.rideActive)}
+          activeStep={props.activeStep}
+          loshFollowing={props.loshFollowing}
+          collectedSiteIds={props.collectedSiteIds}
           cameraPrefs={props.cameraPrefs}
           cameraResetTick={props.cameraResetTick}
           walkSpeedMult={props.walkSpeedMult}
           paused={props.paused}
           onPosUpdate={props.onPosUpdate}
+          onNearResourceSite={props.onNearResourceSite}
         />
       )}
     </Canvas>

@@ -15,6 +15,9 @@ class CityAmbienceEngine {
   private rainGain: GainNode | null = null;
   private trafficGain: GainNode | null = null;
   private rainFilter: BiquadFilterNode | null = null;
+  private driveOsc: OscillatorNode | null = null;
+  private driveGain: GainNode | null = null;
+  private lastHornAt = 0;
   private prefs: AudioPreferences = { ...DEFAULT_AUDIO_PREFERENCES };
   private unlocked = false;
   private initialized = false;
@@ -82,6 +85,22 @@ class CityAmbienceEngine {
     trafSrc.start();
     this.trafficGain = trafGain;
 
+    // Futuristic EV Roadster drive hum (silent unless Rex & LOSH are driving)
+    const driveOsc = ctx.createOscillator();
+    driveOsc.type = "triangle";
+    driveOsc.frequency.value = 68;
+    const driveFilter = ctx.createBiquadFilter();
+    driveFilter.type = "lowpass";
+    driveFilter.frequency.value = 210;
+    const driveGain = ctx.createGain();
+    driveGain.gain.value = 0;
+    driveOsc.connect(driveFilter);
+    driveFilter.connect(driveGain);
+    driveGain.connect(master);
+    driveOsc.start();
+    this.driveOsc = driveOsc;
+    this.driveGain = driveGain;
+
     this.initialized = true;
   }
 
@@ -139,6 +158,36 @@ class CityAmbienceEngine {
     osc.stop(now + 2.0);
   }
 
+  public setDrivingHum(active: boolean, speedNorm = 0) {
+    if (!this.ctx || !this.driveOsc || !this.driveGain) return;
+    const now = this.ctx.currentTime;
+    const clamped = Math.max(0, Math.min(1, speedNorm));
+    const gain = !active || this.prefs.muted ? 0 : (0.04 + clamped * 0.055) * this.prefs.effectsVolume;
+    const freq = 64 + clamped * 68;
+    this.driveGain.gain.setTargetAtTime(gain, now, 0.12);
+    this.driveOsc.frequency.setTargetAtTime(freq, now, 0.12);
+  }
+
+  public playSoftHorn() {
+    if (!this.ctx || !this.masterGain || this.prefs.muted) return;
+    const wallNow = Date.now();
+    if (wallNow - this.lastHornAt < 4500) return;
+    this.lastHornAt = wallNow;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(370, now);
+    const peak = 0.05 * this.prefs.effectsVolume;
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(peak, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.24);
+  }
+
   public dispose() {
     if (this.ctx) {
       this.ctx.close().catch(() => {});
@@ -148,6 +197,8 @@ class CityAmbienceEngine {
       this.rainGain = null;
       this.trafficGain = null;
       this.rainFilter = null;
+      this.driveOsc = null;
+      this.driveGain = null;
     }
   }
 }

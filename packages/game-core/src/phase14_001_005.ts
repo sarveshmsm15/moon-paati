@@ -286,10 +286,10 @@ export interface ChennaiMetroStation {
 }
 
 export const CHENNAI_METRO_STATIONS: ChennaiMetroStation[] = [
-  { id: "metro_adyar", code: "M1", name: "Adyar Metro Sky-Station", pos: [-26, 0, 72], trackZ: 72, lineColor: "#38BDF8" },
-  { id: "metro_school", code: "M2", name: "City School Metro", pos: [-26, 0, -54], trackZ: -54, lineColor: "#38BDF8" },
-  { id: "metro_tnagar", code: "M3", name: "T. Nagar Central Metro", pos: [-26, 0, -180], trackZ: -180, lineColor: "#38BDF8" },
-  { id: "metro_hq", code: "M4", name: "Wildarion Spaceport Metro", pos: [-26, 0, -310], trackZ: -310, lineColor: "#22C55E" },
+  { id: "metro_adyar", code: "M1", name: "Adyar Metro Sky-Station", pos: [56, 0, 72], trackZ: 72, lineColor: "#38BDF8" },
+  { id: "metro_school", code: "M2", name: "City School Metro", pos: [56, 0, -54], trackZ: -54, lineColor: "#38BDF8" },
+  { id: "metro_tnagar", code: "M3", name: "T. Nagar Central Metro", pos: [56, 0, -180], trackZ: -180, lineColor: "#38BDF8" },
+  { id: "metro_hq", code: "M4", name: "Wildarion Spaceport Metro", pos: [56, 0, -310], trackZ: -310, lineColor: "#22C55E" },
 ];
 
 export interface ChennaiMetroTrainState {

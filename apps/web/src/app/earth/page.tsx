@@ -171,35 +171,24 @@ import {
 } from "@moon-paati/game-core";
 import { playSfx } from "@/lib/audio";
 import { PHASE13Z_AUDIO } from "@/components/graphics/phase13zAudio";
+import {
+  EARTH_VOICE_ENGINE,
+  EARTH_VOICE_CONFIGS,
+  formatSubtitleDisplayText,
+  resolveCharacterIdFromSpeaker,
+  type VoiceLanguage,
+  type VoiceMood,
+} from "@/lib/earthVoiceSystem";
 
-function speakCharacterLine(speaker: string, text: string, muted: boolean) {
-  if (muted || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  try {
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    const upper = speaker.toUpperCase();
-    if (upper.includes("LOSH") && !upper.includes("REX")) {
-      utter.pitch = 1.24;
-      utter.rate = 1.02;
-    } else if (upper.includes("MITU")) {
-      utter.pitch = 1.14;
-      utter.rate = 0.98;
-    } else if (upper.includes("GAUTHAM")) {
-      utter.pitch = 0.94;
-      utter.rate = 1.04;
-    } else if (upper.includes("COMMAND") || upper.includes("WILDARION")) {
-      utter.pitch = 0.85;
-      utter.rate = 0.96;
-    } else {
-      utter.pitch = 1.0;
-      utter.rate = 1.02;
-    }
-    utter.volume = 0.88;
-    synth.speak(utter);
-  } catch {
-    // ignore speech synthesis restrictions before user gesture
-  }
+function speakCharacterLine(
+  speaker: string,
+  text: string,
+  muted: boolean,
+  mood: VoiceMood = "normal",
+  lang: VoiceLanguage = "en",
+  volume = 0.9
+) {
+  EARTH_VOICE_ENGINE.speak({ speaker, text, mood, lang, muted, volume });
 }
 import { CinematicIntro } from "@/components/intro/CinematicIntro";
 import { cityAmbience } from "@/lib/cityAmbience";
@@ -234,6 +223,9 @@ export default function EarthStoryPage() {
   const [rideActive, setRideActive] = useState(false);
   const [climbTrigger, setClimbTrigger] = useState(0);
   const [nearBuilding, setNearBuilding] = useState<EarthBuildingDef | null>(null);
+  const [nearResourceSite, setNearResourceSite] = useState<ResourceSiteDef | null>(null);
+  const [voiceLang, setVoiceLang] = useState<VoiceLanguage>("en");
+  const lastDrivingCueRef = React.useRef<string>("");
   const [insideBuilding, setInsideBuilding] = useState<EarthBuildingDef | null>(null);
   const [savedOutdoorPos, setSavedOutdoorPos] = useState<[number, number]>([16, 108]);
   const [debugColliders, setDebugColliders] = useState(false);
@@ -682,6 +674,15 @@ export default function EarthStoryPage() {
       ).map((r) => r.regionId),
     [expedition.collectedSiteIds]
   );
+  const nextPendingSite = useMemo(() => {
+    const localNext = activeRegionSites.find((s) => !expedition.collectedSiteIds.includes(s.id));
+    if (localNext) return localNext;
+    for (const exp of REGIONAL_EXPEDITIONS_36) {
+      const hit = exp.sites.find((s) => !expedition.collectedSiteIds.includes(s.id));
+      if (hit) return hit;
+    }
+    return null;
+  }, [activeRegionSites, expedition.collectedSiteIds]);
   const showTouchControls =
     hudSettings.touchControlsMode === "on" ||
     (hudSettings.touchControlsMode === "auto" && isTouchDevice);
@@ -765,17 +766,56 @@ export default function EarthStoryPage() {
     title: string;
     text: string;
     stepNum: number;
+    mood?: VoiceMood;
   } | null>({
     speaker: "DR. MITU • SPACEPORT",
     title: "Mission: Spaceport & 500 Components",
-    text: "Rex! Report to Wildarion Spaceport HQ to collect the 500 spacecraft components across 72 Indian sites — and meet LOSH at City School on the way!",
+    text: "Rex, report to Wildarion Spaceport HQ. We need 500 spacecraft components from 72 Indian locations — meet LOSH at City School on the way!",
     stepNum: 0,
+    mood: "normal",
   });
 
   useEffect(() => {
     if (!dialogue) return;
-    speakCharacterLine(dialogue.speaker, dialogue.text, audioPrefs.muted);
-  }, [dialogue, audioPrefs.muted]);
+    speakCharacterLine(
+      dialogue.speaker,
+      dialogue.text,
+      audioPrefs.muted,
+      dialogue.mood ?? "normal",
+      voiceLang,
+      audioPrefs.masterVolume
+    );
+  }, [dialogue, audioPrefs.muted, audioPrefs.masterVolume, voiceLang]);
+
+  // Contextual LOSH passenger voice lines while driving together past Chennai landmarks
+  useEffect(() => {
+    if (!rideActive || activeRegionId !== "tn" || !(step >= 3 && loshFollowing)) return;
+    let cueId = "";
+    let line = "";
+    if (pos.z < -360) {
+      cueId = "drive_spaceport";
+      line = "Look ahead Rex, Wildarion Spaceport Pad! Dr. Mitu and the team are waiting for us.";
+    } else if (pos.z < -265) {
+      cueId = "drive_hq";
+      line = "Approaching Wildarion Space HQ. We can hand over recovered components to Dr. Mitu here.";
+    } else if (pos.x > 165) {
+      cueId = "drive_marina";
+      line = "The Bay of Bengal sparkles along Marina Road! Driving out here feels so peaceful.";
+    } else if (pos.z > -155 && pos.z < -95 && Math.abs(pos.x) < 60) {
+      cueId = "drive_mylapore";
+      line = "Look at Mylapore Temple and the plaza fountains beside Anna Salai, Rex!";
+    }
+    if (cueId && lastDrivingCueRef.current !== cueId) {
+      lastDrivingCueRef.current = cueId;
+      setDialogue({
+        speaker: "LOSH",
+        title: "Driving With LOSH",
+        text: line,
+        stepNum: step,
+        mood: "driving",
+      });
+    }
+  }, [rideActive, activeRegionId, step, loshFollowing, pos.x, pos.z]);
 
   useEffect(() => {
     setHudSettings(loadEarthHudSettings());
@@ -857,17 +897,18 @@ export default function EarthStoryPage() {
     };
   }, []);
 
-  // Keyboard shortcuts for Crawl (C), Ride Auto-Rickshaw (V), and Collider Debug (B)
+  // Keyboard shortcuts: Crawl (C), Drive Car (V), Collider Debug (B), Extract Resource (F)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase();
       if (k === "c") setCrawlActive((c) => !c);
       if (k === "v") setRideActive((r) => !r);
       if (k === "b") setDebugColliders((d) => !d);
+      if (k === "f" && nearResourceSite) setActiveExtractSite(nearResourceSite);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [nearResourceSite]);
 
   // In-scene Wildarion Launcher auto-redirect directly to /campaign ONLY after full 500 + 7-stage completion
   useEffect(() => {
@@ -987,7 +1028,30 @@ export default function EarthStoryPage() {
         paused={showPauseModal || showIndiaMap || showSettingsModal}
         initialPos={savedOutdoorPos}
         insideBuilding={insideBuilding}
+        collectedSiteIds={expedition.collectedSiteIds}
         onExitInterior={() => setInsideBuilding(null)}
+        onNearResourceSite={(site) => {
+          setNearResourceSite(site);
+          if (site) {
+            speakCharacterLine(
+              "GAUTHAM",
+              `Approaching ${site.name}. Press F or tap Extract to recover ${site.quantity} ${site.componentId.replace(/_/g, " ")}.`,
+              audioPrefs.muted,
+              "normal",
+              voiceLang,
+              audioPrefs.masterVolume
+            );
+          }
+        }}
+        onPedestrianGreet={(speaker, greeting) => {
+          setDialogue({
+            speaker,
+            title: "Chennai Street",
+            text: greeting,
+            stepNum: step,
+            mood: "normal",
+          });
+        }}
         onMeetLoshInSchool={() => {
           if (schoolFlags.loshFirstMeetingCompleted) return;
           const nextFlags: SchoolStoryFlags = {
@@ -1248,6 +1312,44 @@ export default function EarthStoryPage() {
                   )}
                 </div>
               )}
+              {nextPendingSite && (
+                <div className="flex items-center gap-1 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (nextPendingSite.regionId !== activeRegionId) {
+                        const targetReg = INDIA_REGIONS_36.find((r) => r.id === nextPendingSite.regionId);
+                        if (targetReg) {
+                          setSelectedRegion(targetReg);
+                          setActiveRegionId(targetReg.id);
+                        }
+                      }
+                      setLocalWaypoint({
+                        pos: [nextPendingSite.x, 0, nextPendingSite.z],
+                        label: `${nextPendingSite.name} (${nextPendingSite.quantity}×)`,
+                      });
+                      setDialogue({
+                        speaker: "GAUTHAM",
+                        title: "Resource Tracking Active",
+                        text: `Radar locked on ${nextPendingSite.name}. Travel to the site beacon and press F to extract ${nextPendingSite.quantity} units.`,
+                        stepNum: step,
+                        mood: "normal",
+                      });
+                    }}
+                    className="flex-1 py-1 px-2 rounded bg-sky-500/25 hover:bg-sky-500/40 text-sky-200 text-[9px] font-bold uppercase truncate cursor-pointer"
+                  >
+                    🎯 Track Part ({expedition.collectedSiteIds.length}/72)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVoiceLang((l) => (l === "en" ? "ta" : "en"))}
+                    className="px-1.5 py-1 rounded bg-white/10 hover:bg-white/20 text-[9px] font-mono font-bold text-amber-300 cursor-pointer"
+                    title="Toggle English / Tamil Voice Subtitles"
+                  >
+                    {voiceLang.toUpperCase()}
+                  </button>
+                </div>
+              )}
               {launchGate.ok && (
                 <Link
                   href="/campaign"
@@ -1325,35 +1427,50 @@ export default function EarthStoryPage() {
         </div>
       )}
 
-      {/* Centered Bottom Content-Text & Character Voice Overlay */}
-      {dialogue && (
-        <div
-          data-testid="earth-story-overlay"
-          className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+11rem)] [@media(max-height:540px)]:bottom-14 sm:bottom-14 z-40 flex justify-center px-3 sm:px-6 animate-in fade-in slide-in-from-bottom-2 duration-300"
-        >
-          <div className="pointer-events-auto max-w-2xl rounded-full border border-[#38BDF8]/35 bg-[#040812]/80 backdrop-blur-md px-4 py-1.5 sm:px-5 sm:py-2 text-center text-white shadow-[0_8px_30px_rgba(0,0,0,0.65)] flex items-center justify-center gap-3">
-            <span className="shrink-0 px-2 py-0.5 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/40 text-[9px] font-display font-bold uppercase tracking-widest text-[#7DD3FC]">
-              🔊 {dialogue.speaker}
+      {/* Phase 15 Box-Free Centered Cinematic Subtitles & Character Voice Line (No dark panel/border!) */}
+      {dialogue && (() => {
+        const charId = resolveCharacterIdFromSpeaker(dialogue.speaker);
+        const charColor = EARTH_VOICE_CONFIGS[charId]?.accentHex ?? "#7DD3FC";
+        const shownText = formatSubtitleDisplayText(dialogue.text, charId, voiceLang);
+        return (
+          <div
+            data-testid="earth-story-overlay"
+            className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+10.6rem)] [@media(max-height:540px)]:bottom-13 sm:bottom-14 z-40 flex flex-col items-center justify-end px-4 sm:px-8 text-center animate-in fade-in duration-300"
+          >
+            <span
+              className="text-[10px] sm:text-[11px] font-display font-extrabold uppercase tracking-[0.2em]"
+              style={{
+                color: charColor,
+                textShadow: "0 2px 8px rgba(0,0,0,0.95), 0 0 14px rgba(0,0,0,0.85)",
+              }}
+            >
+              {dialogue.speaker}
             </span>
-            <p className="text-[11px] sm:text-xs text-[#F4EFE6] font-medium leading-snug line-clamp-2">
-              {dialogue.text}
+            <p
+              className="mt-0.5 max-w-2xl text-xs sm:text-sm md:text-base font-medium text-white leading-snug"
+              style={{
+                textShadow: "0 2px 10px rgba(0,0,0,0.98), 0 0 20px rgba(0,0,0,0.9)",
+              }}
+            >
+              {shownText}
             </p>
             <button
               type="button"
               data-testid="earth-story-continue"
               onClick={() => {
-                if (typeof window !== "undefined" && "speechSynthesis" in window) {
-                  window.speechSynthesis.cancel();
-                }
+                EARTH_VOICE_ENGINE.stop();
                 setDialogue(null);
               }}
-              className="shrink-0 px-3 py-1 rounded-full bg-[#38BDF8]/25 hover:bg-[#38BDF8]/45 border border-[#38BDF8]/50 text-[#7DD3FC] text-[9px] font-display font-extrabold uppercase tracking-wider cursor-pointer transition"
+              className="pointer-events-auto mt-1 text-[9px] font-display font-bold uppercase tracking-[0.18em] text-white/75 hover:text-white cursor-pointer transition"
+              style={{
+                textShadow: "0 1px 6px rgba(0,0,0,0.95)",
+              }}
             >
-              OK
+              Dismiss
             </button>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Walkable 3D Building Interior HUD Overlay (Keeps 3D Room Visible!) */}
       {insideBuilding && (
@@ -1526,6 +1643,15 @@ export default function EarthStoryPage() {
       <div
         className="fixed z-20 left-3 right-3 [@media(max-height:540px)]:left-32 [@media(max-height:540px)]:right-36 [@media(max-height:540px)]:bottom-2 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto bottom-[calc(env(safe-area-inset-bottom)+7.6rem)] sm:bottom-3 flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible items-center justify-start sm:justify-center gap-2 pb-1 sm:pb-0 [scrollbar-width:none]"
       >
+        {nearResourceSite && !insideBuilding && (
+          <button
+            type="button"
+            onClick={() => setActiveExtractSite(nearResourceSite)}
+            className="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer animate-pulse"
+          >
+            🔧 Extract {nearResourceSite.name} ({nearResourceSite.quantity}×) [F]
+          </button>
+        )}
         {nearBuilding && !insideBuilding && (
           <>
             <button
@@ -2310,19 +2436,46 @@ export default function EarthStoryPage() {
                       <div className="space-y-1">
                         {exp.sites.map((site) => {
                           const collected = expedition.collectedSiteIds.includes(site.id);
+                          const isAtSite = nearResourceSite?.id === site.id && activeRegionId === exp.regionId;
                           return (
                             <div key={site.id} className="bg-black/30 rounded-xl px-2.5 py-1.5 text-[10px] space-y-0.5">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="truncate font-semibold">{site.name} ({site.quantity}× {site.componentId})</span>
                                 {collected ? (
-                                  <span className="text-emerald-300 font-bold shrink-0">Scanned ✓</span>
+                                  <span className="text-emerald-300 font-bold shrink-0">Collected ✓</span>
+                                ) : isAtSite ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setShowExpedition(false);
+                                      setActiveExtractSite(site);
+                                    }}
+                                    className="px-2.5 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-black font-extrabold shrink-0 cursor-pointer"
+                                  >
+                                    Extract Here
+                                  </button>
                                 ) : (
                                   <button
                                     type="button"
-                                    onClick={() => setActiveExtractSite(site)}
-                                    className="px-2.5 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-black font-extrabold shrink-0 cursor-pointer"
+                                    onClick={() => {
+                                      const reg = INDIA_REGIONS_36.find((r) => r.id === exp.regionId);
+                                      if (reg && activeRegionId !== exp.regionId) {
+                                        setSelectedRegion(reg);
+                                        setActiveRegionId(reg.id);
+                                      }
+                                      setLocalWaypoint({ pos: [site.x, 0, site.z], label: site.name });
+                                      setShowExpedition(false);
+                                      setDialogue({
+                                        speaker: "GAUTHAM",
+                                        title: "Site Locked on Radar",
+                                        text: `Navigate to the gold beacon at ${site.name} in ${exp.title} to collect ${site.quantity} units.`,
+                                        stepNum: step,
+                                        mood: "normal",
+                                      });
+                                    }}
+                                    className="px-2.5 py-0.5 rounded-full bg-sky-400/25 hover:bg-sky-400/40 text-sky-200 font-extrabold shrink-0 cursor-pointer"
                                   >
-                                    Extract
+                                    Track &amp; Go →
                                   </button>
                                 )}
                               </div>
@@ -2362,6 +2515,13 @@ export default function EarthStoryPage() {
                       setExpedition(res.next);
                       playSfx("success");
                       setExpNotice(`Deposited ${res.depositedCount} components to Dr. Mitu at Wildarion HQ!`);
+                      setDialogue({
+                        speaker: "DR. MITU",
+                        title: "Components Received at HQ",
+                        text: `Thank you Rex! Received ${res.depositedCount} spacecraft components into our assembly bay.`,
+                        stepNum: step,
+                        mood: "excited",
+                      });
                     }
                   }}
                   className="w-full py-2.5 rounded-full bg-emerald-400 hover:bg-emerald-300 disabled:opacity-40 text-black text-xs font-extrabold cursor-pointer"
@@ -2503,11 +2663,28 @@ export default function EarthStoryPage() {
             const res = completeResourceExtraction(expedition, activeExtractSite.id, passed);
             if (res.ok && res.awarded) {
               setExpedition(res.next);
+              setNearResourceSite(null);
               playSfx("collect");
               PHASE13Z_AUDIO.playCue("collect");
-              setExpNotice(`Extracted ${res.awarded.quantity}× ${res.awarded.componentId} from ${activeExtractSite.name}!`);
+              const msg = `Recovered ${res.awarded.quantity} ${res.awarded.componentId.replace(/_/g, " ")} at ${activeExtractSite.name}! Total: ${getTotalAccountedComponents(res.next)} of ${TOTAL_REQUIRED_COMPONENTS}.`;
+              setExpNotice(msg);
+              setDialogue({
+                speaker: "DR. MITU",
+                title: "Component Batch Recovered",
+                text: msg,
+                stepNum: step,
+                mood: "excited",
+              });
             } else if (!passed) {
-              setExpNotice(res.error ?? "Extraction failed — zero components awarded.");
+              const failMsg = res.error ?? "Extraction calibration missed — try again.";
+              setExpNotice(failMsg);
+              setDialogue({
+                speaker: "GAUTHAM",
+                title: "Retry Calibration",
+                text: failMsg,
+                stepNum: step,
+                mood: "warning",
+              });
             }
           }}
           onClose={() => setActiveExtractSite(null)}

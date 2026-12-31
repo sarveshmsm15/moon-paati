@@ -5,10 +5,8 @@ import { createPortal } from "react-dom";
 import { List, LocateFixed, MapPin, Maximize2, Minimize2, Minus, Navigation, Plus, Search, X } from "lucide-react";
 import {
   CHENNAI_METRO_STATIONS,
-  INDIA_BORDER_PROVENANCE,
   INDIA_NE10M_CENTROIDS,
   INDIA_REGIONS_36,
-  INDIA_STATE_BORDER_PATHS,
   type IndiaRegionDef,
   type IndiaZone,
   type ResourceSiteDef,
@@ -632,8 +630,8 @@ function EarthMinimapInner({
               </span>
               <span className="hidden sm:inline text-[9px] font-mono uppercase text-white/55 tracking-wider">
                 {isIndia
-                  ? `36 STATES & UTs • ${INDIA_BORDER_PROVENANCE.dataset} • Drag / Scroll / Pinch`
-                  : `${activeRegion.capital} • Drag / Scroll / Pinch • Click to set waypoint`}
+                  ? `36 STATES & UTs • WILDARION PLACE NETWORK • Pin / Track / Travel`
+                  : `${activeRegion.capital} • Drag / Scroll / Pinch • Click map or item to track`}
               </span>
             </div>
           </div>

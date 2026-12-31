@@ -438,7 +438,7 @@ export const OUTDOOR_PEDESTRIANS: OutdoorPedestrianDef[] = [
     locationType: "residential",
     modelPath: "/models/ec2_city_girl_3.glb",
     speed: 1.15,
-    waypoints: [{ x: 12.2, z: 112 }, { x: 12.2, z: 86 }],
+    waypoints: [{ x: 12.2, z: 92 }, { x: 12.2, z: 66 }],
     greeting: "Morning walk along Adyar lane, Rex! Have a great day at school.",
     minQuality: "low",
   },
