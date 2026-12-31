@@ -368,16 +368,20 @@ export default function EarthStoryPage() {
     }
   }, [expedition]);
 
+  const cameraLoadedRef = useRef(false);
   useEffect(() => {
     try {
       const raw = JSON.parse(localStorage.getItem(CAMERA_PREFS_STORAGE_KEY) ?? "null");
       setCameraPrefs(migrateExtendedCameraPrefs(raw));
     } catch {
       // ignore
+    } finally {
+      cameraLoadedRef.current = true;
     }
   }, []);
 
   useEffect(() => {
+    if (!cameraLoadedRef.current) return;
     try {
       localStorage.setItem(CAMERA_PREFS_STORAGE_KEY, JSON.stringify(cameraPrefs));
     } catch {
@@ -507,16 +511,20 @@ export default function EarthStoryPage() {
   }, []);
 
   // Phase 13I: Load & save Chennai Exploration Journal (preserves all earlier save keys)
+  const journalLoadedRef = useRef(false);
   useEffect(() => {
     try {
       const raw = JSON.parse(localStorage.getItem(JOURNAL_STORAGE_KEY) ?? "null");
       setJournal(migratePersistedJournal(raw));
     } catch {
       // ignore
+    } finally {
+      journalLoadedRef.current = true;
     }
   }, []);
 
   useEffect(() => {
+    if (!journalLoadedRef.current) return;
     try {
       localStorage.setItem(JOURNAL_STORAGE_KEY, JSON.stringify(journal));
     } catch {
@@ -561,16 +569,20 @@ export default function EarthStoryPage() {
     return () => window.clearInterval(id);
   }, []);
 
+  const cityActLoadedRef = useRef(false);
   useEffect(() => {
     try {
       const raw = JSON.parse(localStorage.getItem(CITY_ACTIVITY_STORAGE_KEY) ?? "null");
       setCityActivities(migratePersistedCityActivities(raw));
     } catch {
       // ignore
+    } finally {
+      cityActLoadedRef.current = true;
     }
   }, []);
 
   useEffect(() => {
+    if (!cityActLoadedRef.current) return;
     try {
       localStorage.setItem(CITY_ACTIVITY_STORAGE_KEY, JSON.stringify(cityActivities));
     } catch {

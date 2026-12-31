@@ -622,3 +622,9 @@ body {
 .mp-enter-btn:hover::before {
   background-position: -40% 0;
 }
+
+.mp-3d-canvas-wrap canvas ~ div,
+.mp-3d-canvas-wrap [style*="translate3d"],
+.mp-3d-canvas-wrap [style*="matrix3d"] {
+  display: none !important;
+}

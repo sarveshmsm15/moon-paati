@@ -6,13 +6,17 @@ import dynamic from "next/dynamic";
 import {
   BASE_MODULES_10,
   COCKPIT_SYSTEMS_8,
+  EXPEDITION_STORAGE_KEY,
   GAME_CHAPTERS_5,
   INITIAL_SPACE_EXPANSION_STATE,
   MYSTERY_CLUES_11,
   ORBITAL_MISSIONS_6,
   RIVAL_ASTRONAUT,
+  TOTAL_REQUIRED_COMPONENTS,
   WILDARION_NPCS,
   applyTrustDelta,
+  getTotalAccountedComponents,
+  migratePersistedExpedition,
   selectDynamicScenario,
   type SpaceExpansionSaveState,
 } from "@moon-paati/game-core";
@@ -22,6 +26,17 @@ import { ArrowRight, CheckCircle2, Compass, Eye, Gauge, Rocket, ShieldAlert, Spa
 
 const CockpitScene = dynamic(() => import("@/components/campaign/CockpitScene"), {
   ssr: false,
+  loading: () => (
+    <div
+      data-testid="orbit-cockpit-loading"
+      className="w-full h-full flex flex-col items-center justify-center bg-[#020512] text-white/80 gap-2"
+    >
+      <div className="w-8 h-8 rounded-full border-2 border-[#facc15] border-t-transparent animate-spin" />
+      <span className="text-xs font-mono uppercase tracking-widest text-[#facc15]">
+        Initializing Orbital Cockpit Telemetry...
+      </span>
+    </div>
+  ),
 });
 
 type OrbitTab = "cockpit" | "missions" | "crew" | "base" | "mystery";
@@ -38,6 +53,7 @@ export default function OrbitPage() {
   const [toast, setToast] = useState<string | null>(null);
   const [rcsOffset, setRcsOffset] = useState<{ x: number; y: number }>({ x: 24, y: -18 });
   const [glyphPickIdx, setGlyphPickIdx] = useState<number>(0);
+  const [earthBadge, setEarthBadge] = useState({ collected: 0, complete: false });
 
   useEffect(() => {
     try {
@@ -51,6 +67,12 @@ export default function OrbitPage() {
           builtBaseModules: { ...prev.builtBaseModules, ...(parsed.builtBaseModules ?? {}) },
         }));
       }
+      const expRaw = JSON.parse(localStorage.getItem(EXPEDITION_STORAGE_KEY) ?? "null");
+      const exp = migratePersistedExpedition(expRaw);
+      setEarthBadge({
+        collected: getTotalAccountedComponents(exp),
+        complete: exp.spacecraftCompleted,
+      });
     } catch {
       // ignore corrupted save
     }
@@ -207,7 +229,9 @@ export default function OrbitPage() {
             </Link>
           </div>
           <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-[10px] font-bold text-sky-200">
-            REX • 210 km Orbit • O2 98%{camMode === "eva" ? " • Tether Locked" : ""}
+            REX • 210 km Orbit • {earthBadge.collected}/{TOTAL_REQUIRED_COMPONENTS}
+            {earthBadge.complete ? " ✓" : ""}
+            {camMode === "eva" ? " • Tether Locked" : ""}
           </span>
           <button
             type="button"

@@ -9,7 +9,17 @@ import AssetStreamHud from "@/components/game/AssetStreamHud";
 
 const LaunchVfxScene = dynamic(
   () => import("@/components/campaign/LaunchVfxScene").then((m) => m.LaunchVfxScene),
-  { ssr: false }
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-full flex flex-col items-center justify-center bg-[#030712] text-white/80 gap-2">
+        <div className="w-8 h-8 rounded-full border-2 border-[#d4af37] border-t-transparent animate-spin" />
+        <span className="text-xs font-mono uppercase tracking-widest text-[#d4af37]">
+          Preparing Wildarion Launch Pad 3D Complex...
+        </span>
+      </div>
+    ),
+  }
 );
 import {
   EXPEDITION_STORAGE_KEY,
@@ -282,12 +292,12 @@ export default function WildarionCampaignPage() {
         missionLog: appendLog(
           prev.missionLog,
           "LAUNCH",
-          "Touchdown Confirmed — South Pole Sector 7",
-          "WILDARION SPACES expedition arrived safely on the Moon. Paati awaits!"
+          "Orbital Insertion — Trans-Lunar Trajectory Set",
+          "WILDARION SPACES rocket reached lunar orbit. Complete Orbit checks to descend to Moon World!"
         ),
       }));
       playSfx("success");
-      router.push("/play?mode=solo");
+      router.push("/orbit");
       return;
     }
     setLaunchStepIdx((i) => i + 1);

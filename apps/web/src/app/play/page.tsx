@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAssetPath } from "@/lib/assetPath";
 import { EARTH_VOICE_ENGINE } from "@/lib/earthVoiceSystem";
@@ -480,7 +479,6 @@ const PlayCanvasWrapper = dynamic(() => import("@/components/game/PlayCanvasWrap
 });
 
 export default function PlayPage() {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const { data: meData, isLoading: meLoading } = useQuery({
     queryKey: ["auth-me"],
@@ -637,6 +635,13 @@ export default function PlayPage() {
   const [moonBatch51, setMoonBatch51] = useState<MoonBatch51State>(() => createInitialMoonBatch51State());
   const [moonBatch52, setMoonBatch52] = useState<MoonBatch52State>(() => createInitialMoonBatch52State());
   const [showHudMenu, setShowHudMenu] = useState(false);
+  const navigateWorld = useCallback((path: string) => {
+    setPaused(false);
+    setShowHudMenu(false);
+    if (typeof window !== "undefined") {
+      window.location.assign(getAssetPath(path));
+    }
+  }, []);
   const [earthExpSummary, setEarthExpSummary] = useState({
     collected: 0,
     stages: 0,
@@ -914,6 +919,13 @@ export default function PlayPage() {
   }, []);
 
   // Load & persist guest progression (XP, coins, achievements) across sessions
+  const progressLoadedRef = useRef(false);
+  const phase10LoadedRef = useRef(false);
+  const lifeLoadedRef = useRef(false);
+  const phase9LoadedRef = useRef(false);
+  const phase8LoadedRef = useRef(false);
+  const phase7LoadedRef = useRef(false);
+
   useEffect(() => {
     try {
       const raw = localStorage.getItem("moonpaati_progress_v1");
@@ -925,10 +937,13 @@ export default function PlayPage() {
       }
     } catch {
       // ignore storage errors
+    } finally {
+      progressLoadedRef.current = true;
     }
   }, []);
 
   useEffect(() => {
+    if (!progressLoadedRef.current) return;
     try {
       localStorage.setItem(
         "moonpaati_progress_v1",
@@ -995,10 +1010,13 @@ export default function PlayPage() {
       }
     } catch {
       // ignore
+    } finally {
+      phase10LoadedRef.current = true;
     }
   }, []);
 
   useEffect(() => {
+    if (!phase10LoadedRef.current) return;
     try {
       localStorage.setItem(
         "moonpaati_phase10_v1",
@@ -1024,10 +1042,13 @@ export default function PlayPage() {
       }
     } catch {
       // ignore
+    } finally {
+      lifeLoadedRef.current = true;
     }
   }, []);
 
   useEffect(() => {
+    if (!lifeLoadedRef.current) return;
     try {
       localStorage.setItem(
         "moonpaati_phase9_life_v1",
@@ -1057,10 +1078,13 @@ export default function PlayPage() {
       }
     } catch {
       // ignore
+    } finally {
+      phase9LoadedRef.current = true;
     }
   }, []);
 
   useEffect(() => {
+    if (!phase9LoadedRef.current) return;
     try {
       localStorage.setItem(
         "moonpaati_phase9_v1",
@@ -1071,7 +1095,7 @@ export default function PlayPage() {
     }
   }, [quality, timeMode, weather, vehicleStyle]);
 
-  // Persist Phase 7 progression (reputation, restaurant upgrades, bot mode)
+  // Persist Phase 8 & Phase 7 progression safely (post-hydration)
   useEffect(() => {
     try {
       const raw = localStorage.getItem("moonpaati_phase8_v1");
@@ -1097,10 +1121,13 @@ export default function PlayPage() {
       }
     } catch {
       // ignore storage errors
+    } finally {
+      phase8LoadedRef.current = true;
     }
   }, []);
 
   useEffect(() => {
+    if (!phase8LoadedRef.current) return;
     try {
       localStorage.setItem(
         "moonpaati_phase8_v1",
@@ -1157,110 +1184,6 @@ export default function PlayPage() {
     }
   }, [expeditions, openedChestIds, playerPos.x, playerPos.z, showToast]);
 
-  useEffect(() => {
-    try {
-      const mRaw = localStorage.getItem("moonpaati_m79_v1");
-      if (mRaw) {
-        const parsed = JSON.parse(mRaw) as { claimed?: string[]; bestLapSec?: number | null };
-        if (Array.isArray(parsed.claimed)) setClaimedExpAchievements(parsed.claimed);
-        if (typeof parsed.bestLapSec === "number") setBestLapSec(parsed.bestLapSec);
-      }
-      const wRaw = localStorage.getItem("moonpaati_world100k_v1");
-      if (wRaw) {
-        const parsed = JSON.parse(wRaw) as string[];
-        if (Array.isArray(parsed) && parsed.length > 0) setDiscoveredSectors(parsed);
-      }
-      const hRaw = localStorage.getItem("moonpaati_hunt_v1");
-      if (hRaw) {
-        const parsed = JSON.parse(hRaw) as HuntProgressState;
-        if (parsed && Array.isArray(parsed.completedChapterIds)) {
-          setHuntProgress({ ...INITIAL_HUNT_PROGRESS, ...parsed });
-        }
-      }
-      const bRaw = localStorage.getItem("moonpaati_phase10_v1");
-      if (bRaw) {
-        const b = JSON.parse(bRaw) as { botUpgrades?: string[]; exploredPlanets?: string[] };
-        if (Array.isArray(b.botUpgrades)) setBotUpgrades(b.botUpgrades);
-        if (Array.isArray(b.exploredPlanets)) setExploredPlanets(b.exploredPlanets);
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        "moonpaati_phase10_v1",
-        JSON.stringify({ botUpgrades, exploredPlanets })
-      );
-    } catch {
-      // ignore
-    }
-  }, [botUpgrades, exploredPlanets]);
-
-  useEffect(() => {
-    try {
-      const lifeRaw = localStorage.getItem("moonpaati_phase9_life_v1");
-      if (lifeRaw) {
-        const l = JSON.parse(lifeRaw) as {
-          photoIds?: string[];
-          completedChapters?: string[];
-          businesses?: Record<string, BusinessState>;
-        };
-        if (Array.isArray(l.photoIds)) setPhotoIds(l.photoIds);
-        if (Array.isArray(l.completedChapters)) setCompletedChapters(l.completedChapters);
-        if (l.businesses) setBusinesses(l.businesses);
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        "moonpaati_phase9_life_v1",
-        JSON.stringify({ photoIds, completedChapters, businesses })
-      );
-    } catch {
-      // ignore
-    }
-  }, [photoIds, completedChapters, businesses]);
-
-  useEffect(() => {
-    try {
-      const p = localStorage.getItem("moonpaati_painting_v1");
-      if (p) setSavedPainting(p);
-      const env = localStorage.getItem("moonpaati_phase9_v1");
-      if (env) {
-        const parsed = JSON.parse(env) as {
-          quality?: QualityTier;
-          timeMode?: TimeOfDayMode;
-          weather?: WeatherMode;
-          vehicleStyle?: VehicleStyle;
-        };
-        if (parsed.quality) setQuality(parsed.quality);
-        if (parsed.timeMode) setTimeMode(parsed.timeMode);
-        if (parsed.weather) setWeather(parsed.weather);
-        if (parsed.vehicleStyle) setVehicleStyle(parsed.vehicleStyle);
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        "moonpaati_phase9_v1",
-        JSON.stringify({ quality, timeMode, weather, vehicleStyle })
-      );
-    } catch {
-      // ignore
-    }
-  }, [quality, timeMode, weather, vehicleStyle]);
-
   // Persist Phase 7 progression (reputation, restaurant upgrades, bot mode)
   useEffect(() => {
     try {
@@ -1273,10 +1196,13 @@ export default function PlayPage() {
       }
     } catch {
       // ignore storage errors
+    } finally {
+      phase7LoadedRef.current = true;
     }
   }, []);
 
   useEffect(() => {
+    if (!phase7LoadedRef.current) return;
     try {
       localStorage.setItem(
         "moonpaati_phase7_v1",
@@ -2453,9 +2379,9 @@ export default function PlayPage() {
                   { label: "World Hub", color: "from-[#0284c7] to-[#38bdf8]", onClick: () => { setWorldHubTab("missions"); setShowWorldHub(true); } },
                   { label: activeDelivery ? `Deliver ${deliveryTimeLeft}s` : "Delivery", color: "from-[#b45309] to-[#f59e0b]", onClick: () => setShowDeliveryModal(true) },
                   { label: "Party Games", color: "from-[#7c3aed] to-[#a855f7]", onClick: () => setShowPartyModal(true) },
-                  { label: "Earth World", color: "from-[#0284c7] to-[#22c55e]", onClick: () => router.push("/earth") },
-                  { label: "Launch Pad", color: "from-[#d4af37] to-[#f59e0b]", onClick: () => router.push("/campaign") },
-                  { label: "Orbit Shuttle", color: "from-[#4f46e5] to-[#06b6d4]", onClick: () => router.push("/orbit") },
+                  { label: "Earth World", color: "from-[#0284c7] to-[#22c55e]", onClick: () => navigateWorld("/earth") },
+                  { label: "Launch Pad", color: "from-[#d4af37] to-[#f59e0b]", onClick: () => navigateWorld("/campaign") },
+                  { label: "Orbit Shuttle", color: "from-[#4f46e5] to-[#06b6d4]", onClick: () => navigateWorld("/orbit") },
                 ].map((item) => (
                   <button
                     key={item.label}
@@ -2494,6 +2420,10 @@ export default function PlayPage() {
           </button>
           <Link
             href="/profile"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateWorld("/profile");
+            }}
             className="px-2 lg:px-3 py-0.5 lg:py-1 bg-white/10 hover:bg-white/20 rounded-full text-[9px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 transition-colors"
           >
             <LogOut className="w-3 h-3 lg:w-3.5 lg:h-3.5" /> Exit
@@ -4768,14 +4698,6 @@ export default function PlayPage() {
         />
       )}
 
-      {/* Hide all floating 3D HTML wording labels; grounded 3D name_board_for_prinu.glb signboards show names instead */}
-      <style jsx global>{`
-        .mp-3d-canvas-wrap canvas ~ div,
-        .mp-3d-canvas-wrap [style*="translate3d"],
-        .mp-3d-canvas-wrap [style*="matrix3d"] {
-          display: none !important;
-        }
-      `}</style>
       {paused && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
           <div className="bg-[#111726] border border-[#DE8435] max-w-sm w-full p-6 text-center space-y-4">
@@ -4794,17 +4716,45 @@ export default function PlayPage() {
                 Resume
               </button>
               <div className="grid grid-cols-3 gap-1.5">
-                <Link href="/earth" className="py-2 border border-sky-400/40 bg-sky-500/15 text-[10px] font-condensed uppercase font-bold text-sky-200">
+                <Link
+                  href="/earth"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateWorld("/earth");
+                  }}
+                  className="py-2 border border-sky-400/40 bg-sky-500/15 text-[10px] font-condensed uppercase font-bold text-sky-200"
+                >
                   Earth World
                 </Link>
-                <Link href="/campaign" className="py-2 border border-amber-400/40 bg-amber-500/15 text-[10px] font-condensed uppercase font-bold text-amber-200">
+                <Link
+                  href="/campaign"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateWorld("/campaign");
+                  }}
+                  className="py-2 border border-amber-400/40 bg-amber-500/15 text-[10px] font-condensed uppercase font-bold text-amber-200"
+                >
                   Launch Pad
                 </Link>
-                <Link href="/orbit" className="py-2 border border-purple-400/40 bg-purple-500/15 text-[10px] font-condensed uppercase font-bold text-purple-200">
+                <Link
+                  href="/orbit"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateWorld("/orbit");
+                  }}
+                  className="py-2 border border-purple-400/40 bg-purple-500/15 text-[10px] font-condensed uppercase font-bold text-purple-200"
+                >
                   Orbit
                 </Link>
               </div>
-              <Link href="/profile" className="py-2 border border-[#BDD6E6]/30 text-xs font-condensed uppercase text-[#F4EFE6]">
+              <Link
+                href="/profile"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateWorld("/profile");
+                }}
+                className="py-2 border border-[#BDD6E6]/30 text-xs font-condensed uppercase text-[#F4EFE6]"
+              >
                 Exit to Profile
               </Link>
             </div>
