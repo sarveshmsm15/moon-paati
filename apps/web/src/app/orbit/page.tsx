@@ -206,19 +206,37 @@ export default function OrbitPage() {
           </span>
         </div>
         <div className="hidden lg:flex items-center gap-1.5 text-[10px]">
-          {GAME_CHAPTERS_5.map((ch) => (
-            <Link
-              key={ch.id}
-              href={ch.route}
-              className={`px-2.5 py-1 rounded-full font-bold uppercase tracking-wider border ${
-                ch.id === "orbit"
-                  ? "bg-[#facc15] text-black border-[#facc15]"
-                  : "bg-white/5 text-white/75 border-white/15 hover:bg-white/10"
-              }`}
-            >
-              Ch.{ch.number} {ch.id}
-            </Link>
-          ))}
+          {GAME_CHAPTERS_5.map((ch) =>
+            ch.id === "beyond" ? (
+              <button
+                key={ch.id}
+                type="button"
+                onClick={() => {
+                  setTab("mystery");
+                  setConsoleOpen(true);
+                }}
+                className={`px-2.5 py-1 rounded-full font-bold uppercase tracking-wider border cursor-pointer ${
+                  tab === "mystery"
+                    ? "bg-purple-500 text-white border-purple-400"
+                    : "bg-white/5 text-white/75 border-white/15 hover:bg-white/10"
+                }`}
+              >
+                Ch.{ch.number} {ch.id}
+              </button>
+            ) : (
+              <Link
+                key={ch.id}
+                href={ch.route}
+                className={`px-2.5 py-1 rounded-full font-bold uppercase tracking-wider border ${
+                  ch.id === "orbit"
+                    ? "bg-[#facc15] text-black border-[#facc15]"
+                    : "bg-white/5 text-white/75 border-white/15 hover:bg-white/10"
+                }`}
+              >
+                Ch.{ch.number} {ch.id}
+              </Link>
+            )
+          )}
         </div>
         <div className="flex items-center gap-1.5 flex-wrap">
           <div className="flex lg:hidden items-center gap-1">
@@ -299,8 +317,11 @@ export default function OrbitPage() {
         </div>
 
         {consoleOpen && (
-        <div className="pointer-events-auto w-full max-w-[420px] max-h-full flex flex-col rounded-2xl border border-white/15 bg-[#050914]/90 backdrop-blur-md shadow-2xl overflow-hidden transition-all duration-300 ml-auto">
-          <div className="grid grid-cols-5 gap-1 p-1.5 border-b border-white/10 bg-black/40">
+        <aside
+          data-testid="orbit-right-sidebar"
+          className="pointer-events-auto w-full sm:w-[376px] lg:w-[392px] h-full flex flex-col rounded-2xl border border-sky-400/25 bg-[#050914]/92 backdrop-blur-xl shadow-2xl overflow-hidden transition-all duration-300 ml-auto"
+        >
+          <div className="grid grid-cols-5 gap-1 p-2 border-b border-white/10 bg-black/45 shrink-0">
             {([
               { id: "cockpit", label: "Cockpit", icon: Gauge },
               { id: "missions", label: "Missions", icon: Compass },
@@ -613,7 +634,29 @@ export default function OrbitPage() {
               </div>
             )}
           </div>
-        </div>
+
+          {/* Connected World & Chapter Quick-Links Footer */}
+          <div className="grid grid-cols-3 gap-1.5 p-2.5 border-t border-white/10 bg-black/45 shrink-0 text-[10px] font-bold uppercase">
+            <Link
+              href="/earth"
+              className="py-1.5 rounded-xl bg-white/5 hover:bg-sky-500/20 border border-white/10 text-center text-sky-200 transition"
+            >
+              ← Earth HQ
+            </Link>
+            <Link
+              href="/campaign"
+              className="py-1.5 rounded-xl bg-white/5 hover:bg-amber-500/20 border border-white/10 text-center text-amber-200 transition"
+            >
+              Launch Pad
+            </Link>
+            <Link
+              href="/play?mode=solo"
+              className="py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-center text-emerald-200 transition"
+            >
+              Moon World →
+            </Link>
+          </div>
+        </aside>
         )}
       </div>
 
