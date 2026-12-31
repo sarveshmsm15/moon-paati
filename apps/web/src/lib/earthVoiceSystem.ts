@@ -9,7 +9,7 @@
 
 export type EarthCharacterVoiceId = "rex" | "losh" | "mitu" | "gautham" | "command" | "npc";
 export type VoiceMood = "normal" | "excited" | "driving" | "warning" | "emotional";
-export type VoiceLanguage = "en" | "ta";
+export type VoiceLanguage = "en";
 
 export interface VoiceLike {
   name: string;
@@ -159,9 +159,9 @@ export function selectBestVoiceForCharacter<T extends VoiceLike>(
     const vLang = (v.lang || "").toLowerCase();
     let score = 0;
 
-    if (lang === "ta" && vLang.startsWith("ta")) score += 60;
-    else if (vLang.includes("en-in")) score += 28;
+    if (vLang.includes("en-in")) score += 28;
     else if (vLang.startsWith("en")) score += 22;
+    else score -= 80;
 
     if (/natural|neural|online|enhanced|premium|google/i.test(lower)) score += 16;
 
@@ -252,18 +252,7 @@ export function formatSpeechWithPauses(raw: string): string {
     .trim();
 }
 
-const TAMIL_PREFIX_GREETINGS: Partial<Record<EarthCharacterVoiceId, string>> = {
-  losh: "வணக்கம் ரெக்ஸ் — ",
-  mitu: "ரெக்ஸ், கவனம் — ",
-  gautham: "மிஷன் அப்டேட் — ",
-  rex: "",
-};
-
-export function formatSubtitleDisplayText(text: string, characterId: EarthCharacterVoiceId, lang: VoiceLanguage): string {
-  if (lang === "ta") {
-    const prefix = TAMIL_PREFIX_GREETINGS[characterId] ?? "";
-    return `${prefix}${text}`;
-  }
+export function formatSubtitleDisplayText(text: string, _characterId: EarthCharacterVoiceId, _lang: VoiceLanguage = "en"): string {
   return text;
 }
 
@@ -494,9 +483,9 @@ class EarthVoiceEngine {
       const utter = new SpeechSynthesisUtterance(cleanText);
       if (voice) {
         utter.voice = voice;
-        utter.lang = voice.lang || (lang === "ta" ? "ta-IN" : "en-IN");
+        utter.lang = voice.lang || "en-IN";
       } else {
-        utter.lang = lang === "ta" ? "ta-IN" : "en-IN";
+        utter.lang = "en-IN";
       }
       utter.pitch = params.pitch;
       utter.rate = Math.max(0.75, Math.min(1.35, +(params.rate * this.settings.dialogueSpeed).toFixed(2)));
@@ -568,16 +557,16 @@ class EarthVoiceEngine {
 
   public previewCharacterVoice(charId: EarthCharacterVoiceId) {
     this.ensureInitialized();
-    const samples: Record<EarthCharacterVoiceId, { en: string; ta: string; mood: VoiceMood }> = {
-      rex: { en: "Rex reporting in. Ready for the Earth-to-Moon expedition.", ta: "ரெக்ஸ் தயார் நிலையில் உள்ளேன்.", mood: "normal" },
-      losh: { en: "Hey Rex! I'm right beside you—let's explore together.", ta: "வணக்கம் ரெக்ஸ்! ஒன்றாகப் பயணிப்போம்.", mood: "excited" },
-      mitu: { en: "Dr. Mitu here. Keep every spacecraft component accounted for.", ta: "டாக்டர் மிது பேசுகிறேன். அனைத்து பாகங்களையும் சரிபார்க்கவும்.", mood: "normal" },
-      gautham: { en: "Gautham checking telemetry. All Chennai routes are green.", ta: "கௌதம் பேசுகிறேன். அனைத்து வழித்தடங்களும் சீராக உள்ளன.", mood: "normal" },
-      command: { en: "Wildarion Command online. Launch corridor verified.", ta: "வில்டாரியன் கட்டளை மையம் தயார்.", mood: "warning" },
-      npc: { en: "Greetings Explorer! Safe journey to the stars.", ta: "நல்வாழ்த்துக்கள்!", mood: "normal" },
+    const samples: Record<EarthCharacterVoiceId, { en: string; mood: VoiceMood }> = {
+      rex: { en: "Rex reporting in. Ready for the Earth-to-Moon expedition.", mood: "normal" },
+      losh: { en: "Hey Rex! I'm right beside you—let's explore together.", mood: "excited" },
+      mitu: { en: "Dr. Mitu here. Keep every spacecraft component accounted for.", mood: "normal" },
+      gautham: { en: "Gautham checking telemetry. All Chennai routes are green.", mood: "normal" },
+      command: { en: "Wildarion Command online. Launch corridor verified.", mood: "warning" },
+      npc: { en: "Greetings Explorer! Safe journey to the stars.", mood: "normal" },
     };
     const s = samples[charId] ?? samples.rex;
-    const text = this.settings.language === "ta" ? s.ta : s.en;
+    const text = s.en;
     const cfg = EARTH_VOICE_CONFIGS[charId];
     this.speakResolved({
       commandId: `preview.${charId}`,
@@ -587,7 +576,6 @@ class EarthVoiceEngine {
       mood: s.mood,
       text,
       enText: s.en,
-      taText: s.ta,
       dedupeKey: `preview.${charId}:${Date.now()}`,
       dedupeWindowMs: 0,
     });
@@ -623,7 +611,6 @@ class EarthVoiceEngine {
       mood: opts.mood ?? "normal",
       text: cleanText,
       enText: cleanText,
-      taText: cleanText,
       dedupeKey: `direct:${cleanText}`,
       dedupeWindowMs: opts.force ? 0 : 3600,
     };

@@ -24,15 +24,15 @@ export const LOCALIZED_DIALOGUE_BANK: LocalizedDialogueEntry[] = [
     id: "loc_greeting",
     speaker: "Dr. Mitu",
     en: "Welcome to Lunar Polar Base, Rex. All sensors are nominal.",
-    ta: "சந்திர துருவ தளத்திற்கு வரவேற்கிறோம், ரெக்ஸ். அனைத்து சென்சார்களும் சீராக உள்ளன.",
-    hi: "चंद्र ध्रुवीय बेस में स्वागत है, रेक्स। सभी सेंसर सामान्य हैं।",
+    ta: "Welcome to Lunar Polar Base, Rex. All sensors are nominal.",
+    hi: "Welcome to Lunar Polar Base, Rex. All sensors are nominal.",
   },
   {
     id: "loc_storm",
     speaker: "Rex",
     en: "Electrostatic dust rising—switching helmet visor to amber filter.",
-    ta: "மின்னியல் தூசி உயர்கிறது—ஹெல்மெட் வைசரை ஆம்பர் வடிகட்டிக்கு மாற்றுகிறேன்.",
-    hi: "धूल का तूफान बढ़ रहा है—हेलमेट वाइज़र को एम्बर फ़िल्टर पर स्विच कर रहा हूँ।",
+    ta: "Electrostatic dust rising—switching helmet visor to amber filter.",
+    hi: "Electrostatic dust rising—switching helmet visor to amber filter.",
   },
 ];
 

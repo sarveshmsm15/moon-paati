@@ -572,17 +572,12 @@ export function EarthSettingsModal({
                     >
                       Ambient: {voiceHud.settings.ambientMuted ? "MUTED" : "ON"}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        EARTH_VOICE_ENGINE.updateSettings({
-                          language: voiceHud.settings.language === "en" ? "ta" : "en",
-                        })
-                      }
-                      className="py-1.5 px-2 rounded-lg text-[10px] font-bold border bg-indigo-500/20 border-indigo-400/60 text-indigo-200 cursor-pointer"
+                    <div
+                      data-testid="voice-language-indicator"
+                      className="py-1.5 px-2 rounded-lg text-[10px] font-bold border bg-indigo-500/20 border-indigo-400/60 text-indigo-200 text-center"
                     >
-                      Lang: {voiceHud.settings.language.toUpperCase()}
-                    </button>
+                      Lang: EN (English)
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

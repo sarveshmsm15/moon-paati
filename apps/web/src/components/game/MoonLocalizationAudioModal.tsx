@@ -96,25 +96,20 @@ export function MoonLocalizationAudioModal({
             <div className="space-y-3">
               <div className="p-3 rounded-xl bg-[#111726] border border-teal-400/30 space-y-2">
                 <div className="font-bold text-teal-200 flex items-center gap-1.5">
-                  <Languages className="w-3.5 h-3.5" /> Regional Language (Phase 106)
+                  <Languages className="w-3.5 h-3.5" /> Voice &amp; Subtitle Language
                 </div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {(
-                    [
-                      { id: "en", label: "English" },
-                      { id: "ta", label: "தமிழ் (Tamil)" },
-                      { id: "hi", label: "हिन्दी (Hindi)" },
-                    ] as const
-                  ).map((l) => (
+                <div className="rounded-lg bg-[#2DD4BF]/20 border border-[#2DD4BF]/50 px-3 py-1.5 text-[11px] font-bold text-[#2DD4BF]">
+                  English (EN) — Only Supported Language
+                </div>
+                <div className="hidden">
+                  {([
+                    { id: "en", label: "English" },
+                  ] as const).map((l) => (
                     <button
                       key={l.id}
                       type="button"
                       onClick={() => onChangeLanguage(l.id)}
-                      className={`py-1.5 rounded-lg text-[10px] font-bold cursor-pointer ${
-                        state.language === l.id
-                          ? "bg-[#2DD4BF] text-black"
-                          : "bg-black/40 text-[#BDD6E6]"
-                      }`}
+                      className="hidden"
                     >
                       {l.label}
                     </button>

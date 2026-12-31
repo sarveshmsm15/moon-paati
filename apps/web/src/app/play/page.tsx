@@ -3901,7 +3901,7 @@ export default function PlayPage() {
               speaker: line.speakerName,
               text: line.text,
               mood: "normal",
-              lang: moonBatch22.language === "ta" ? "ta" : "en",
+              lang: "en",
               muted: moonBatch21.voiceMuted,
             });
           }

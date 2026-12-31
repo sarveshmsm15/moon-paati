@@ -246,7 +246,7 @@ export default function EarthStoryPage() {
   const [climbTrigger, setClimbTrigger] = useState(0);
   const [nearBuilding, setNearBuilding] = useState<EarthBuildingDef | null>(null);
   const [nearResourceSite, setNearResourceSite] = useState<ResourceSiteDef | null>(null);
-  const [voiceLang, setVoiceLang] = useState<VoiceLanguage>("en");
+  const voiceLang: VoiceLanguage = "en";
   const lastDrivingCueRef = React.useRef<string>("");
   const [insideBuilding, setInsideBuilding] = useState<EarthBuildingDef | null>(null);
   const [savedOutdoorPos, setSavedOutdoorPos] = useState<[number, number]>([16, 108]);
@@ -1511,14 +1511,12 @@ export default function EarthStoryPage() {
                   >
                     🎯 Track Part ({expedition.collectedSiteIds.length}/72)
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setVoiceLang((l) => (l === "en" ? "ta" : "en"))}
-                    className="px-1.5 py-1 rounded bg-white/10 hover:bg-white/20 text-[9px] font-mono font-bold text-amber-300 cursor-pointer"
-                    title="Toggle English / Tamil Voice Subtitles"
+                  <span
+                    className="px-1.5 py-1 rounded bg-white/10 text-[9px] font-mono font-bold text-amber-300"
+                    title="English Voice & Subtitles"
                   >
-                    {voiceLang.toUpperCase()}
-                  </button>
+                    EN
+                  </span>
                 </div>
               )}
               {launchGate.ok && (

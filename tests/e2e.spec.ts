@@ -241,8 +241,8 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await page.getByRole("button", { name: "Subtitles & Lang" }).click();
     const locModal = page.getByTestId("moon-localization-modal");
     await expect(locModal).toBeVisible();
-    await locModal.getByRole("button", { name: /Tamil/i }).click();
-    await expect(locModal.getByText("Lang: TA")).toBeVisible();
+    await expect(locModal.getByText(/English \(EN\) — Only Supported Language/i)).toBeVisible();
+    await expect(locModal.getByText("Lang: EN")).toBeVisible();
     await locModal.getByRole("button", { name: "Close Subtitles & Audio" }).click();
 
     // Verify Phases 111-115 Radio Network & NPC Routines modal

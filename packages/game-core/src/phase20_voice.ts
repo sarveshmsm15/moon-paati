@@ -1,8 +1,8 @@
 /**
- * PHASE 20 — CENTRAL VOICE COMMAND REGISTRY, INTELLIGENT RESOLVER & PRIORITY QUEUE
+ * PHASE 20.1 — ENGLISH-ONLY CENTRAL VOICE COMMAND REGISTRY, RESOLVER & PRIORITY QUEUE
  * - Covers Earth, Moon, Expedition, Launch Pad, Orbit, Living World & System commands
  * - Distinct speaker identities: Rex, LOSH, Dr. Mitu, Gautham, Wildarion Command, NPC
- * - Context-aware EN/TA response generation (never announces uncompleted progress)
+ * - English-only context-aware response generation (never announces uncompleted progress)
  * - Priority queue with duplicate suppression & interruption rules
  * - Persistent Voice & Communication settings + automated coverage audit
  */
@@ -41,7 +41,7 @@ export interface VoiceCommandContext {
   settingLabel?: string;
   hour?: number;
   loshMet?: boolean;
-  language?: "en" | "ta";
+  language?: "en";
 }
 
 export interface VoiceCommandDef {
@@ -53,7 +53,6 @@ export interface VoiceCommandDef {
   dedupeWindowMs: number;
   mood: "normal" | "excited" | "driving" | "warning" | "emotional";
   enTemplate: (ctx: VoiceCommandContext) => string;
-  taTemplate: (ctx: VoiceCommandContext) => string;
   fallbackText: string;
 }
 
@@ -65,7 +64,6 @@ export interface ResolvedVoiceCommand {
   mood: "normal" | "excited" | "driving" | "warning" | "emotional";
   text: string;
   enText: string;
-  taText: string;
   dedupeKey: string;
   dedupeWindowMs: number;
 }
@@ -91,8 +89,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     mood: "normal",
     enTemplate: (c) =>
       `Rex, Wildarion Spaceport needs all 500 components from 72 sites. We have ${c.deposited ?? 0} deposited so far.`,
-    taTemplate: (c) =>
-      `ரெக்ஸ், 72 தளங்களிலிருந்து 500 பாகங்கள் தேவை. இதுவரை ${c.deposited ?? 0} சேமிக்கப்பட்டுள்ளன.`,
     fallbackText: "Expedition briefing started.",
   },
   {
@@ -104,7 +100,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 2500,
     mood: "normal",
     enTemplate: () => "Place Radar and India Atlas online. Select a destination or resource site.",
-    taTemplate: () => "பிளேஸ் ரேடார் மற்றும் இந்தியா வரைபடம் தயார். இலக்கைத் தேர்ந்தெடுக்கவும்.",
     fallbackText: "Navigation map opened.",
   },
   {
@@ -119,10 +114,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
       c.locationName
         ? `Route locked for ${c.locationName}. Follow the navigation marker.`
         : "Resource site confirmed. Follow the navigation marker.",
-    taTemplate: (c) =>
-      c.locationName
-        ? `${c.locationName} வழித்தடம் உறுதி செய்யப்பட்டது. வழிகாட்டியைப் பின்தொடரவும்.`
-        : "வழித்தடம் உறுதி செய்யப்பட்டது.",
     fallbackText: "Destination tracked.",
   },
   {
@@ -135,8 +126,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     mood: "excited",
     enTemplate: (c) =>
       c.locationName ? `We have reached ${c.locationName}.` : "We have reached the extraction point.",
-    taTemplate: (c) =>
-      c.locationName ? `நாம் ${c.locationName} இடத்தை அடைந்துவிட்டோம்.` : "நாம் இலக்கை அடைந்துவிட்டோம்.",
     fallbackText: "Destination reached.",
   },
   {
@@ -149,8 +138,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     mood: "normal",
     enTemplate: (c) =>
       c.buildingName ? `Stepping inside ${c.buildingName}.` : "Entering facility.",
-    taTemplate: (c) =>
-      c.buildingName ? `${c.buildingName} உள்ளே செல்கிறேன்.` : "கட்டிடத்திற்குள் செல்கிறேன்.",
     fallbackText: "Entered building.",
   },
   {
@@ -162,7 +149,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 3000,
     mood: "normal",
     enTemplate: () => "Back outside in Chennai.",
-    taTemplate: () => "மீண்டும் சென்னை வீதியில்.",
     fallbackText: "Exited building.",
   },
   {
@@ -177,7 +163,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
       c.loshMet
         ? `Buckled in with you, Rex! Driving ${c.vehicleName ?? "the EV"} together.`
         : `Vehicle engaged: ${c.vehicleName ?? "EV Cruiser"}. Drive safely!`,
-    taTemplate: () => "வாகனம் இயக்கத்தில் உள்ளது. பாதுகாப்பாகச் செல்லுங்கள்!",
     fallbackText: "Driving mode engaged.",
   },
   {
@@ -189,7 +174,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 3000,
     mood: "normal",
     enTemplate: () => "Parked safely. Continuing on foot.",
-    taTemplate: () => "வாகனம் நிறுத்தப்பட்டது. நடந்து செல்கிறேன்.",
     fallbackText: "Exited vehicle.",
   },
   {
@@ -202,7 +186,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     mood: "normal",
     enTemplate: (c) =>
       `Chennai transit confirmed: ${c.vehicleName ?? "Metro & City Bus"} en route to ${c.locationName ?? "next hub"}.`,
-    taTemplate: () => "சென்னை பொது போக்குவரத்து பயணம் உறுதி செய்யப்பட்டது.",
     fallbackText: "Transit route active.",
   },
   {
@@ -215,8 +198,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     mood: "normal",
     enTemplate: (c) =>
       `${c.npcName ?? "Citizen"}: Safe travels on the Wildarion expedition, Rex!`,
-    taTemplate: (c) =>
-      `${c.npcName ?? "குடிமகன்"}: நல்வாழ்த்துக்கள் ரெக்ஸ்!`,
     fallbackText: "Citizen greeted Rex.",
   },
   {
@@ -228,7 +209,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 3000,
     mood: "normal",
     enTemplate: () => "Here are our Living World events and crew check-ins, Rex.",
-    taTemplate: () => "நிகழ்வுகள் மற்றும் குழு தொடர்புகள் இங்கே உள்ளன, ரெக்ஸ்.",
     fallbackText: "Living World opened.",
   },
   {
@@ -241,8 +221,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     mood: "excited",
     enTemplate: (c) =>
       `Awesome job completing ${c.eventName ?? "that city event"}, Rex!`,
-    taTemplate: (c) =>
-      `${c.eventName ?? "நிகழ்வு"} வெற்றிகரமாக முடிந்தது, ரெக்ஸ்!`,
     fallbackText: "Optional world event completed.",
   },
 
@@ -257,7 +235,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     mood: "normal",
     enTemplate: (c) =>
       `Starting component extraction at ${c.locationName ?? "the resource site"}.`,
-    taTemplate: () => "பாகம் சேகரிப்பு தொடங்குகிறது.",
     fallbackText: "Starting component extraction.",
   },
   {
@@ -270,8 +247,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     mood: "normal",
     enTemplate: (c) =>
       `Batch secured. Total collected is now ${c.collected ?? 0} of 500.`,
-    taTemplate: (c) =>
-      `பாகங்கள் சேகரிக்கப்பட்டன. மொத்தம் ${c.collected ?? 0} / 500.`,
     fallbackText: "Partial batch collected.",
   },
   {
@@ -284,8 +259,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     mood: "excited",
     enTemplate: (c) =>
       `Nice work, Rex! Site cleared—we are at ${c.collected ?? 0} of 500 components.`,
-    taTemplate: (c) =>
-      `அருமை ரெக்ஸ்! தளம் முடிந்தது — ${c.collected ?? 0} / 500 பாகங்கள்.`,
     fallbackText: "Site extraction complete.",
   },
   {
@@ -297,7 +270,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 5000,
     mood: "warning",
     enTemplate: () => "Cargo capacity limit reached. Deposit components with Dr. Mitu at HQ.",
-    taTemplate: () => "சரக்கு கொள்ளளவு நிரம்பியது. HQ-வில் ஒப்படைக்கவும்.",
     fallbackText: "Inventory capacity warning.",
   },
   {
@@ -310,8 +282,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     mood: "normal",
     enTemplate: (c) =>
       `Manifest open: ${c.collected ?? 0} of 500 collected, ${c.deposited ?? 0} deposited at HQ.`,
-    taTemplate: (c) =>
-      `பட்டியல்: ${c.collected ?? 0}/500 சேகரிப்பு, ${c.deposited ?? 0} ஒப்படைப்பு.`,
     fallbackText: "Expedition manifest opened.",
   },
   {
@@ -324,8 +294,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     mood: "normal",
     enTemplate: (c) =>
       `Excellent, Rex. Components verified—${c.deposited ?? 0} of 500 now logged in HQ assembly bay.`,
-    taTemplate: (c) =>
-      `சிறப்பு ரெக்ஸ். ${c.deposited ?? 0} / 500 பாகங்கள் HQ-வில் சரிபார்க்கப்பட்டன.`,
     fallbackText: "Components deposited at HQ.",
   },
   {
@@ -338,8 +306,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     mood: "excited",
     enTemplate: (c) =>
       `Stage ${c.assembledStages ?? 1} of 7 complete! Spacecraft systems are coming together, Rex.`,
-    taTemplate: (c) =>
-      `நிலை ${c.assembledStages ?? 1}/7 நிறைவடைந்தது! விண்கலம் தயாராகிறது.`,
     fallbackText: "Spacecraft assembly stage complete.",
   },
 
@@ -353,7 +319,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 4000,
     mood: "normal",
     enTemplate: () => "Wildarion Launch Complex active. Complete training, fault checks, and countdown.",
-    taTemplate: () => "வில்டாரியன் ஏவுதளம் தயார் நிலையில் உள்ளது.",
     fallbackText: "Launch complex active.",
   },
   {
@@ -365,7 +330,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 3000,
     mood: "normal",
     enTemplate: () => "Launching astronaut qualification simulation. Stay sharp, Rex.",
-    taTemplate: () => "விண்வெளி வீரர் பயிற்சி தொடங்குகிறது.",
     fallbackText: "Training simulation started.",
   },
   {
@@ -377,7 +341,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 4000,
     mood: "excited",
     enTemplate: () => "Qualification passed! Flight telemetry looks rock solid, Rex.",
-    taTemplate: () => "தகுதித் தேர்வு வெற்றி! டெலிமெட்ரி சிறப்பாக உள்ளது.",
     fallbackText: "Qualification challenge completed.",
   },
   {
@@ -390,7 +353,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     mood: "warning",
     enTemplate: (c) =>
       `Warning. Critical launch fault detected${c.faultName ? `: ${c.faultName}` : ""}. Inspect and repair immediately.`,
-    taTemplate: () => "எச்சரிக்கை! ஏவுதளத்தில் முக்கிய கோளாறு கண்டறியப்பட்டது.",
     fallbackText: "Critical launch fault detected.",
   },
   {
@@ -403,7 +365,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     mood: "normal",
     enTemplate: (c) =>
       `Fault cleared${c.faultName ? `: ${c.faultName}` : ""}. Pad systems nominal.`,
-    taTemplate: () => "கோளாறு சரிசெய்யப்பட்டது. அமைப்புகள் சீராக உள்ளன.",
     fallbackText: "Launch fault repaired.",
   },
   {
@@ -415,7 +376,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 4500,
     mood: "excited",
     enTemplate: () => "All systems green. Initiating Wildarion rocket launch sequence!",
-    taTemplate: () => "அனைத்து அமைப்புகளும் தயார். ராக்கெட் ஏவுதல் தொடங்குகிறது!",
     fallbackText: "Launch sequence initiated.",
   },
   {
@@ -426,10 +386,7 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     priority: "mission",
     dedupeWindowMs: 2200,
     mood: "normal",
-    enTemplate: (c) =>
-      `Launch stage ${c.launchStage ?? 1} of 20 confirmed.`,
-    taTemplate: (c) =>
-      `ஏவுதல் நிலை ${c.launchStage ?? 1} / 20 உறுதி செய்யப்பட்டது.`,
+    enTemplate: (c) => `Launch stage ${c.launchStage ?? 1} of 20 confirmed.`,
     fallbackText: "Launch stage confirmed.",
   },
 
@@ -443,7 +400,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 4500,
     mood: "normal",
     enTemplate: () => "Orbital insertion complete. Welcome to the Wildarion command cockpit, Rex.",
-    taTemplate: () => "சுற்றுப்பாதை நுழைவு நிறைவு. காக்பிட்டிற்கு வரவேற்கிறோம், ரெக்ஸ்.",
     fallbackText: "Entered Orbit cockpit.",
   },
   {
@@ -454,10 +410,7 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     priority: "command",
     dedupeWindowMs: 2500,
     mood: "normal",
-    enTemplate: (c) =>
-      `Flight system engaged: ${c.settingLabel ?? "RCS Thrusters"}.`,
-    taTemplate: (c) =>
-      `விமானக் கட்டுப்பாடு இயக்கப்பட்டது: ${c.settingLabel ?? "RCS"}.`,
+    enTemplate: (c) => `Flight system engaged: ${c.settingLabel ?? "RCS Thrusters"}.`,
     fallbackText: "Orbit flight control active.",
   },
   {
@@ -469,7 +422,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 3500,
     mood: "excited",
     enTemplate: () => "Orbital telemetry verified! Trans-Lunar Injection corridor is clear.",
-    taTemplate: () => "சுற்றுப்பாதை இலக்கு முடிந்தது! நிலவுப் பாதை தயார்.",
     fallbackText: "Orbit objective completed.",
   },
 
@@ -483,7 +435,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 5000,
     mood: "normal",
     enTemplate: () => "Touchdown confirmed at the 2400-meter Lunar Settlement. Suit oxygen nominal.",
-    taTemplate: () => "நிலவு தளத்தில் தரையிறக்கம் உறுதி செய்யப்பட்டது.",
     fallbackText: "Entered Moon World.",
   },
   {
@@ -495,7 +446,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 3000,
     mood: "driving",
     enTemplate: () => "Low-gravity EVA thrusters engaged.",
-    taTemplate: () => "குறைந்த ஈர்ப்பு உந்துதல் இயக்கப்பட்டது.",
     fallbackText: "Lunar thrusters active.",
   },
   {
@@ -506,9 +456,7 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     priority: "command",
     dedupeWindowMs: 2500,
     mood: "excited",
-    enTemplate: (c) =>
-      `Lunar sample secured${c.locationName ? `: ${c.locationName}` : ""}.`,
-    taTemplate: () => "நிலவு வளம் சேகரிக்கப்பட்டது.",
+    enTemplate: (c) => `Lunar sample secured${c.locationName ? `: ${c.locationName}` : ""}.`,
     fallbackText: "Lunar resource collected.",
   },
   {
@@ -519,10 +467,7 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     priority: "dialogue",
     dedupeWindowMs: 3500,
     mood: "excited",
-    enTemplate: (c) =>
-      `Paati's kitchen smells amazing! ${c.dishName ?? "Fresh lunar dish"} is ready.`,
-    taTemplate: (c) =>
-      `பாட்டியின் சமையலறையில் ${c.dishName ?? "சிறப்பு உணவு"} தயார்!`,
+    enTemplate: (c) => `Paati's kitchen smells amazing! ${c.dishName ?? "Fresh lunar dish"} is ready.`,
     fallbackText: "Lunar dish cooked.",
   },
   {
@@ -534,7 +479,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 3500,
     mood: "normal",
     enTemplate: () => "Your lunar companion is happy and energized!",
-    taTemplate: () => "உங்கள் நிலவு தோழன் மகிழ்ச்சியாக உள்ளான்!",
     fallbackText: "Pet interaction complete.",
   },
   {
@@ -546,7 +490,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 6000,
     mood: "warning",
     enTemplate: () => "Alert! Check oxygen and suit energy levels.",
-    taTemplate: () => "எச்சரிக்கை! ஆக்ஸிஜன் மற்றும் சக்தி அளவை சரிபார்க்கவும்.",
     fallbackText: "Lunar survival alert.",
   },
 
@@ -560,7 +503,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 2500,
     mood: "normal",
     enTemplate: () => "Command menu open.",
-    taTemplate: () => "கட்டளைப் பட்டியல் திறக்கப்பட்டது.",
     fallbackText: "Menu opened.",
   },
   {
@@ -572,7 +514,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 2500,
     mood: "normal",
     enTemplate: () => "Expedition paused.",
-    taTemplate: () => "பயணம் இடைநிறுத்தப்பட்டது.",
     fallbackText: "Game paused.",
   },
   {
@@ -584,7 +525,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 2500,
     mood: "normal",
     enTemplate: () => "Expedition resumed. Back in action.",
-    taTemplate: () => "பயணம் தொடர்கிறது.",
     fallbackText: "Expedition resumed.",
   },
   {
@@ -595,10 +535,7 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     priority: "command",
     dedupeWindowMs: 2000,
     mood: "normal",
-    enTemplate: (c) =>
-      `Updated ${c.settingLabel ?? "preferences"} and saved to your profile.`,
-    taTemplate: (c) =>
-      `${c.settingLabel ?? "அமைப்புகள்"} சேமிக்கப்பட்டன.`,
+    enTemplate: (c) => `Updated ${c.settingLabel ?? "preferences"} and saved to your profile.`,
     fallbackText: "Settings updated.",
   },
   {
@@ -610,7 +547,6 @@ export const VOICE_COMMAND_REGISTRY: ReadonlyArray<VoiceCommandDef> = [
     dedupeWindowMs: 1500,
     mood: "normal",
     enTemplate: (c) => `Voice feedback ${c.settingLabel ?? "updated"}.`,
-    taTemplate: (c) => `குரல் உதவி ${c.settingLabel ?? "மாற்றப்பட்டது"}.`,
     fallbackText: "Voice feedback toggled.",
   },
 ];
@@ -621,20 +557,16 @@ export function resolveVoiceCommandResponse(
 ): ResolvedVoiceCommand | null {
   const def = VOICE_COMMAND_REGISTRY.find((c) => c.id === commandId);
   if (!def) return null;
-  const lang = ctx.language ?? "en";
   const enText = def.enTemplate(ctx).trim() || def.fallbackText;
-  const taText = def.taTemplate(ctx).trim() || enText;
-  const text = lang === "ta" ? taText : enText;
   return {
     commandId: def.id,
     speakerId: def.speakerId,
     speakerLabel: SPEAKER_DISPLAY_LABELS[def.speakerId],
     priority: def.priority,
     mood: def.mood,
-    text,
+    text: enText,
     enText,
-    taText,
-    dedupeKey: `${def.id}:${text}`,
+    dedupeKey: `${def.id}:${enText}`,
     dedupeWindowMs: def.dedupeWindowMs,
   };
 }
@@ -682,7 +614,6 @@ export class VoiceDialogueQueue {
       return { action: "speak_now", interruptCurrent: true, item };
     }
 
-    // Never queue low-priority chatter behind mission/dialogue bursts if queue already has >= 2 items
     if (cmd.priority === "chatter" && this.queue.length >= 1) {
       return { action: "suppressed", interruptCurrent: false };
     }
@@ -721,7 +652,7 @@ export class VoiceDialogueQueue {
 }
 
 // ============================================================================
-// PERSISTENT VOICE & COMMUNICATION SETTINGS
+// PERSISTENT VOICE & COMMUNICATION SETTINGS (ENGLISH-ONLY)
 // ============================================================================
 
 export const VOICE_SETTINGS_STORAGE_KEY = "moonpaati_voice_settings_v1";
@@ -730,7 +661,7 @@ export interface VoiceSettingsState {
   voiceFeedbackEnabled: boolean;
   subtitlesEnabled: boolean;
   ambientMuted: boolean;
-  language: "en" | "ta";
+  language: "en";
   masterVoiceVolume: number;
   dialogueVolume: number;
   commandVolume: number;
@@ -760,7 +691,7 @@ export function migrateVoiceSettings(raw: unknown): VoiceSettingsState {
     voiceFeedbackEnabled: typeof r.voiceFeedbackEnabled === "boolean" ? r.voiceFeedbackEnabled : def.voiceFeedbackEnabled,
     subtitlesEnabled: typeof r.subtitlesEnabled === "boolean" ? r.subtitlesEnabled : def.subtitlesEnabled,
     ambientMuted: typeof r.ambientMuted === "boolean" ? r.ambientMuted : def.ambientMuted,
-    language: r.language === "ta" ? "ta" : "en",
+    language: "en",
     masterVoiceVolume: clamp01(r.masterVoiceVolume, def.masterVoiceVolume),
     dialogueVolume: clamp01(r.dialogueVolume, def.dialogueVolume),
     commandVolume: clamp01(r.commandVolume, def.commandVolume),
@@ -805,8 +736,7 @@ export function auditVoiceCommandCoverage(
     byWorld[cmd.world] = (byWorld[cmd.world] ?? 0) + 1;
     bySpeaker[cmd.speakerId] = (bySpeaker[cmd.speakerId] ?? 0) + 1;
     const en = cmd.enTemplate({}).trim();
-    const ta = cmd.taTemplate({}).trim();
-    if (en.length > 0 && ta.length > 0 && cmd.fallbackText.length > 0) {
+    if (en.length > 0 && cmd.fallbackText.length > 0) {
       coveredCommands += 1;
       catSet.add(cmd.category);
     }
