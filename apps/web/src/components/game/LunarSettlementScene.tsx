@@ -138,6 +138,7 @@ import { MoonExpansionBatch45_3D } from "./MoonExpansionBatch45_3D";
 import { MoonExpansionBatch46_3D } from "./MoonExpansionBatch46_3D";
 import { MoonExpansionBatch47_3D } from "./MoonExpansionBatch47_3D";
 import { MoonExpansionBatch48_3D } from "./MoonExpansionBatch48_3D";
+import { MoonExpansionBatch49_3D } from "./MoonExpansionBatch49_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -421,6 +422,8 @@ interface LunarSettlementSceneProps {
   survivalModeActive?: boolean;
   permadeathOptIn?: boolean;
   activeQuarterlyCount?: number;
+  catalogedAlienCount?: number;
+  curatedHallCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -680,6 +683,8 @@ function LunarSettlementSceneInner({
   survivalModeActive = false,
   permadeathOptIn = false,
   activeQuarterlyCount = 1,
+  catalogedAlienCount = 0,
+  curatedHallCount = 1,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1528,6 +1533,11 @@ function LunarSettlementSceneInner({
         survivalModeActive={survivalModeActive}
         permadeathOptIn={permadeathOptIn}
         activeQuarterlyCount={activeQuarterlyCount}
+      />
+      {/* Phases 241–245: Grand Discovery Museum Wing & Rare Alien Hologram */}
+      <MoonExpansionBatch49_3D
+        catalogedAlienCount={catalogedAlienCount}
+        curatedHallCount={curatedHallCount}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

@@ -173,6 +173,8 @@ interface PlayCanvasWrapperProps {
   survivalModeActive?: boolean;
   permadeathOptIn?: boolean;
   activeQuarterlyCount?: number;
+  catalogedAlienCount?: number;
+  curatedHallCount?: number;
 }
 
 function AdaptiveQualityMonitor({

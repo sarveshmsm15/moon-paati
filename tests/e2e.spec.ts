@@ -542,6 +542,16 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await survExpModal.getByRole("button", { name: "Complete", exact: true }).first().click();
     await expect(survExpModal.getByText("Claimed ✓").first()).toBeVisible();
     await survExpModal.getByRole("button", { name: "Close Survival & Expansions", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Journal & Hall", exact: true }).click();
+    const jourModal = page.getByTestId("moon-journal-museum-modal");
+    await expect(jourModal).toBeVisible();
+    await jourModal.getByRole("button", { name: "Participate", exact: true }).first().click();
+    await jourModal.getByRole("button", { name: "Rare Aliens", exact: true }).click();
+    await jourModal.getByRole("button", { name: "Scan", exact: true }).first().click();
+    await expect(jourModal.getByText("Cataloged ✓").first()).toBeVisible();
+    await jourModal.getByRole("button", { name: "Close Journal & Museum", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

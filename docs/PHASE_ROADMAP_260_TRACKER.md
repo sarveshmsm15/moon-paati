@@ -253,8 +253,13 @@
 | 238 | Weekly Rotating Challenges | VERIFIED | Exploration/research/driving/survival rotating pool (`claimRotatingChallenge`) |
 | 239 | Monthly Story Chapters | VERIFIED | Expandable chapter dialogue & discovery structure (`unlockMonthlyChapter`) |
 | 240 | Quarterly Major Expansions | VERIFIED | Lava Tube & Far-Side quarterly expansion gates (`activateQuarterlyExpansion`) |
+| 241 | Seasonal World Events | VERIFIED | Fair-reward seasonal world events (`joinSeasonalWorldEvent`) |
+| 242 | Dynamic Environmental Mysteries | VERIFIED | Multi-stage seismic/magnetic mysteries (`investigateMysteryStage`) |
+| 243 | Rare Alien Encounters | VERIFIED | Bioluminescent Selenite & Strider 3D hologram (`catalogRareAlien`) |
+| 244 | Planetary Discovery Journal | VERIFIED | Regions/landmarks/species/resources/tech journal (`recordJournalEntry`) |
+| 245 | Complete Discovery Museum | VERIFIED | Grand 4-hall museum & 3D glass pavilion (`curateMuseumHall`) |
 
-## PARTS J–K (PHASES 241–260)
+## PARTS J–K (PHASES 246–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

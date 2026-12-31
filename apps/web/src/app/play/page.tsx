@@ -268,6 +268,12 @@ import {
   claimRotatingChallenge,
   unlockMonthlyChapter,
   activateQuarterlyExpansion,
+  createInitialMoonBatch49State,
+  joinSeasonalWorldEvent,
+  investigateMysteryStage,
+  catalogRareAlien,
+  recordJournalEntry,
+  curateMuseumHall,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -312,6 +318,7 @@ import {
   type MoonBatch46State,
   type MoonBatch47State,
   type MoonBatch48State,
+  type MoonBatch49State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -377,6 +384,7 @@ import { MoonHoloImmersionModal } from "@/components/game/MoonHoloImmersionModal
 import { MoonEndgame36Modal } from "@/components/game/MoonEndgame36Modal";
 import { MoonArchiveFlagshipModal } from "@/components/game/MoonArchiveFlagshipModal";
 import { MoonSurvivalExpansionsModal } from "@/components/game/MoonSurvivalExpansionsModal";
+import { MoonJournalMuseumModal } from "@/components/game/MoonJournalMuseumModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -544,6 +552,7 @@ export default function PlayPage() {
   const [showEndgame36Modal, setShowEndgame36Modal] = useState(false);
   const [showArchiveFlagshipModal, setShowArchiveFlagshipModal] = useState(false);
   const [showSurvivalExpansionsModal, setShowSurvivalExpansionsModal] = useState(false);
+  const [showJournalMuseumModal, setShowJournalMuseumModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -587,6 +596,7 @@ export default function PlayPage() {
   const [moonBatch46, setMoonBatch46] = useState<MoonBatch46State>(() => createInitialMoonBatch46State());
   const [moonBatch47, setMoonBatch47] = useState<MoonBatch47State>(() => createInitialMoonBatch47State());
   const [moonBatch48, setMoonBatch48] = useState<MoonBatch48State>(() => createInitialMoonBatch48State());
+  const [moonBatch49, setMoonBatch49] = useState<MoonBatch49State>(() => createInitialMoonBatch49State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -2120,6 +2130,8 @@ export default function PlayPage() {
         survivalModeActive={moonBatch48.survivalModeActive}
         permadeathOptIn={moonBatch48.permadeathOptIn}
         activeQuarterlyCount={moonBatch48.activeQuarterlyIds.length}
+        catalogedAlienCount={moonBatch49.catalogedAlienIds.length}
+        curatedHallCount={moonBatch49.curatedHallIds.length}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2363,6 +2375,7 @@ export default function PlayPage() {
                   { label: "36M Journey", color: "from-[#f59e0b] to-[#b45309]", onClick: () => setShowEndgame36Modal(true) },
                   { label: "Archive & NG+", color: "from-[#a855f7] to-[#7e22ce]", onClick: () => setShowArchiveFlagshipModal(true) },
                   { label: "Survival & Qtr", color: "from-[#f43f5e] to-[#be123c]", onClick: () => setShowSurvivalExpansionsModal(true) },
+                  { label: "Journal & Hall", color: "from-[#22d3ee] to-[#0891b2]", onClick: () => setShowJournalMuseumModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -4344,6 +4357,17 @@ export default function PlayPage() {
         onUnlockMonthly={(id) => setMoonBatch48((prev) => unlockMonthlyChapter(prev, id))}
         onActivateQuarterly={(id) => setMoonBatch48((prev) => activateQuarterlyExpansion(prev, id))}
         onClose={() => setShowSurvivalExpansionsModal(false)}
+      />
+
+      <MoonJournalMuseumModal
+        open={showJournalMuseumModal}
+        state={moonBatch49}
+        onJoinEvent={(id) => setMoonBatch49((prev) => joinSeasonalWorldEvent(prev, id))}
+        onInvestigateMystery={(id) => setMoonBatch49((prev) => investigateMysteryStage(prev, id))}
+        onCatalogAlien={(id) => setMoonBatch49((prev) => catalogRareAlien(prev, id))}
+        onRecordJournal={(id) => setMoonBatch49((prev) => recordJournalEntry(prev, id))}
+        onCurateHall={(id) => setMoonBatch49((prev) => curateMuseumHall(prev, id))}
+        onClose={() => setShowJournalMuseumModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}
