@@ -520,6 +520,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await end36Modal.getByRole("button", { name: "Decode", exact: true }).first().click();
     await expect(end36Modal.getByText("Unlocked ✓").first()).toBeVisible();
     await end36Modal.getByRole("button", { name: "Close 36-Month Endgame", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Archive & NG+", exact: true }).click();
+    const archModal = page.getByTestId("moon-archive-flagship-modal");
+    await expect(archModal).toBeVisible();
+    await archModal.getByRole("button", { name: "Translate", exact: true }).first().click();
+    await expect(archModal.getByText("Decoded ✓").first()).toBeVisible();
+    await archModal.getByRole("button", { name: "Flagship", exact: true }).click();
+    await archModal.getByRole("button", { name: "Build Next Stage", exact: true }).click();
+    await archModal.getByRole("button", { name: "NG+", exact: true }).click();
+    await archModal.getByRole("button", { name: "Veteran", exact: true }).click();
+    await archModal.getByRole("button", { name: "Close Archive & Flagship", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

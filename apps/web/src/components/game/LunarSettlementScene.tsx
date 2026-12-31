@@ -136,6 +136,7 @@ import { MoonExpansionBatch43_3D } from "./MoonExpansionBatch43_3D";
 import { MoonExpansionBatch44_3D } from "./MoonExpansionBatch44_3D";
 import { MoonExpansionBatch45_3D } from "./MoonExpansionBatch45_3D";
 import { MoonExpansionBatch46_3D } from "./MoonExpansionBatch46_3D";
+import { MoonExpansionBatch47_3D } from "./MoonExpansionBatch47_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -414,6 +415,8 @@ interface LunarSettlementSceneProps {
   holoStoryClueCount?: number;
   masteryRank36?: number;
   alienTechCount36?: number;
+  decodedArchiveCount?: number;
+  legendaryCraftStage?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -668,6 +671,8 @@ function LunarSettlementSceneInner({
   holoStoryClueCount = 0,
   masteryRank36 = 1,
   alienTechCount36 = 0,
+  decodedArchiveCount = 0,
+  legendaryCraftStage = 0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1505,6 +1510,11 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch46_3D
         masteryRank={masteryRank36}
         alienTechCount={alienTechCount36}
+      />
+      {/* Phases 231–235: Ancient Civilisation Archive Stele & Flagship Drydock */}
+      <MoonExpansionBatch47_3D
+        decodedArchiveCount={decodedArchiveCount}
+        legendaryCraftStage={legendaryCraftStage}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

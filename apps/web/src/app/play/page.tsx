@@ -256,6 +256,12 @@ import {
   collectRegionalDiscovery,
   collectLegendaryItem,
   unlockAlienTechItem,
+  createInitialMoonBatch47State,
+  decodeArchiveRecord,
+  completeMasteryResearch,
+  advanceLegendaryCraftStage,
+  launchPostExpedition,
+  startNewGamePlusRun,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -298,6 +304,7 @@ import {
   type MoonBatch44State,
   type MoonBatch45State,
   type MoonBatch46State,
+  type MoonBatch47State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -361,6 +368,7 @@ import { MoonEnvPhysicsModal } from "@/components/game/MoonEnvPhysicsModal";
 import { MoonVisorCockpitModal } from "@/components/game/MoonVisorCockpitModal";
 import { MoonHoloImmersionModal } from "@/components/game/MoonHoloImmersionModal";
 import { MoonEndgame36Modal } from "@/components/game/MoonEndgame36Modal";
+import { MoonArchiveFlagshipModal } from "@/components/game/MoonArchiveFlagshipModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -526,6 +534,7 @@ export default function PlayPage() {
   const [showVisorCockpitModal, setShowVisorCockpitModal] = useState(false);
   const [showHoloImmersionModal, setShowHoloImmersionModal] = useState(false);
   const [showEndgame36Modal, setShowEndgame36Modal] = useState(false);
+  const [showArchiveFlagshipModal, setShowArchiveFlagshipModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -567,6 +576,7 @@ export default function PlayPage() {
   const [moonBatch44, setMoonBatch44] = useState<MoonBatch44State>(() => createInitialMoonBatch44State());
   const [moonBatch45, setMoonBatch45] = useState<MoonBatch45State>(() => createInitialMoonBatch45State());
   const [moonBatch46, setMoonBatch46] = useState<MoonBatch46State>(() => createInitialMoonBatch46State());
+  const [moonBatch47, setMoonBatch47] = useState<MoonBatch47State>(() => createInitialMoonBatch47State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -2095,6 +2105,8 @@ export default function PlayPage() {
         holoStoryClueCount={moonBatch45.discoveredClueIds.length}
         masteryRank36={moonBatch46.unlockedMasteryRank}
         alienTechCount36={moonBatch46.unlockedAlienTechIds.length}
+        decodedArchiveCount={moonBatch47.decodedArchiveIds.length}
+        legendaryCraftStage={moonBatch47.legendaryCraftStage}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2336,6 +2348,7 @@ export default function PlayPage() {
                   { label: "Visor & Gauges", color: "from-[#06b6d4] to-[#2563eb]", onClick: () => setShowVisorCockpitModal(true) },
                   { label: "Holo & VR", color: "from-[#22d3ee] to-[#0284c7]", onClick: () => setShowHoloImmersionModal(true) },
                   { label: "36M Journey", color: "from-[#f59e0b] to-[#b45309]", onClick: () => setShowEndgame36Modal(true) },
+                  { label: "Archive & NG+", color: "from-[#a855f7] to-[#7e22ce]", onClick: () => setShowArchiveFlagshipModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -4295,6 +4308,17 @@ export default function PlayPage() {
         onCollectLegendary={(id) => setMoonBatch46((prev) => collectLegendaryItem(prev, id))}
         onUnlockAlienTech={(id) => setMoonBatch46((prev) => unlockAlienTechItem(prev, id))}
         onClose={() => setShowEndgame36Modal(false)}
+      />
+
+      <MoonArchiveFlagshipModal
+        open={showArchiveFlagshipModal}
+        state={moonBatch47}
+        onDecodeArchive={(id) => setMoonBatch47((prev) => decodeArchiveRecord(prev, id))}
+        onCompleteMastery={(id) => setMoonBatch47((prev) => completeMasteryResearch(prev, id))}
+        onAdvanceFlagship={() => setMoonBatch47((prev) => advanceLegendaryCraftStage(prev))}
+        onLaunchPostExp={(id) => setMoonBatch47((prev) => launchPostExpedition(prev, id))}
+        onStartNgPlus={(diff) => setMoonBatch47((prev) => startNewGamePlusRun(prev, diff))}
+        onClose={() => setShowArchiveFlagshipModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

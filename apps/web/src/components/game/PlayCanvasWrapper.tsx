@@ -168,6 +168,8 @@ interface PlayCanvasWrapperProps {
   holoStoryClueCount?: number;
   masteryRank36?: number;
   alienTechCount36?: number;
+  decodedArchiveCount?: number;
+  legendaryCraftStage?: number;
 }
 
 function AdaptiveQualityMonitor({
