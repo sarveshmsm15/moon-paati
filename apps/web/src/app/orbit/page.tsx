@@ -49,6 +49,7 @@ export default function OrbitPage() {
   const [tab, setTab] = useState<OrbitTab>("cockpit");
   const [camMode, setCamMode] = useState<CockpitCamMode>("first_person");
   const [selectedMissionId, setSelectedMissionId] = useState(ORBITAL_MISSIONS_6[0].id);
+  const [consoleOpen, setConsoleOpen] = useState(true);
   const [scenarioSeed, setScenarioSeed] = useState(101);
   const [resolvedCondIds, setResolvedCondIds] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
@@ -241,6 +242,13 @@ export default function OrbitPage() {
           </span>
           <button
             type="button"
+            onClick={() => setConsoleOpen((o) => !o)}
+            className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-bold uppercase cursor-pointer"
+          >
+            {consoleOpen ? "Hide Console" : "Show Console"}
+          </button>
+          <button
+            type="button"
             onClick={() =>
               setCamMode((m) =>
                 m === "first_person" ? "cabin" : m === "cabin" ? "eva" : "first_person"
@@ -264,15 +272,40 @@ export default function OrbitPage() {
         </div>
       </div>
 
-      {/* Main Overlay Side Drawer */}
-      <div className="relative z-10 flex-1 overflow-hidden flex justify-end p-3 sm:p-4 pointer-events-none">
-        <div className="pointer-events-auto w-full max-w-md max-h-full flex flex-col rounded-2xl border border-white/15 bg-[#050914]/90 backdrop-blur-md shadow-2xl overflow-hidden">
-          <div className="flex gap-1 p-2 border-b border-white/10 overflow-x-auto bg-black/30">
+      {/* Main Overlay: Bottom-Left Orbital Telemetry + Right Console Drawer */}
+      <div className="relative z-10 flex-1 overflow-hidden flex items-end sm:items-stretch justify-between gap-3 p-3 sm:p-4 pointer-events-none">
+        <div
+          data-testid="orbit-telemetry-hud"
+          className="hidden sm:flex pointer-events-auto self-end flex-col gap-1.5 rounded-2xl border border-sky-400/35 bg-[#050914]/85 backdrop-blur-md px-3.5 py-2.5 shadow-2xl"
+        >
+          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-sky-300">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            Orbital Flight Telemetry
+          </div>
+          <div className="grid grid-cols-3 gap-3 text-[11px] font-mono">
+            <div>
+              <div className="text-[9px] text-white/50">ALTITUDE</div>
+              <div className="font-bold text-white">210.4 km</div>
+            </div>
+            <div>
+              <div className="text-[9px] text-white/50">VELOCITY</div>
+              <div className="font-bold text-sky-300">7.67 km/s</div>
+            </div>
+            <div>
+              <div className="text-[9px] text-white/50">SYSTEMS</div>
+              <div className="font-bold text-emerald-300">{state.activeCockpitSystems.length}/8</div>
+            </div>
+          </div>
+        </div>
+
+        {consoleOpen && (
+        <div className="pointer-events-auto w-full max-w-[420px] max-h-full flex flex-col rounded-2xl border border-white/15 bg-[#050914]/90 backdrop-blur-md shadow-2xl overflow-hidden transition-all duration-300 ml-auto">
+          <div className="grid grid-cols-5 gap-1 p-1.5 border-b border-white/10 bg-black/40">
             {([
               { id: "cockpit", label: "Cockpit", icon: Gauge },
               { id: "missions", label: "Missions (6)", icon: Compass },
-              { id: "crew", label: "Crew Trust", icon: Users },
-              { id: "base", label: "Moon Base", icon: ShieldAlert },
+              { id: "crew", label: "Crew", icon: Users },
+              { id: "base", label: "Base", icon: ShieldAlert },
               { id: "mystery", label: "Mystery", icon: Sparkles },
             ] as const).map((t) => {
               const Icon = t.icon;
@@ -281,11 +314,12 @@ export default function OrbitPage() {
                   key={t.id}
                   type="button"
                   onClick={() => setTab(t.id)}
-                  className={`px-2.5 py-1.5 rounded-full text-[10px] font-bold whitespace-nowrap flex items-center gap-1 cursor-pointer ${
-                    tab === t.id ? "bg-[#facc15] text-black" : "bg-white/5 text-white/75"
+                  className={`px-1.5 py-1.5 rounded-xl text-[9px] sm:text-[10px] font-bold whitespace-nowrap flex items-center justify-center gap-1 cursor-pointer transition ${
+                    tab === t.id ? "bg-[#facc15] text-black shadow" : "bg-white/5 text-white/75 hover:bg-white/10"
                   }`}
                 >
-                  <Icon className="w-3 h-3" /> {t.label}
+                  <Icon className="w-3 h-3 shrink-0" />
+                  <span className="truncate">{t.label}</span>
                 </button>
               );
             })}
@@ -580,6 +614,7 @@ export default function OrbitPage() {
             )}
           </div>
         </div>
+        )}
       </div>
 
       {toast && (
