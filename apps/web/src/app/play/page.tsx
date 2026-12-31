@@ -2193,9 +2193,16 @@ export default function PlayPage() {
         </div>
       </div>
 
-      {/* COMPACT SEQUENTIAL CHALLENGE TRACKER (manual travel only — does not overlap mobile joystick!) */}
+      {/* COMPACT SEQUENTIAL CHALLENGE TRACKER (responsive: avoids touch joystick & action buttons on mobile/tablet landscape) */}
       {activeChallenge100 && (
-        <div className="pointer-events-auto fixed top-[172px] left-2 sm:top-auto sm:bottom-3 sm:left-3 z-20 max-w-[168px] sm:max-w-[230px] rounded-xl bg-[#060B16]/90 border border-[#FACC15]/45 px-2 py-1.5 sm:px-2.5 sm:py-2 backdrop-blur-md shadow-lg">
+        <div
+          data-testid="moon-challenge-tracker"
+          className={`pointer-events-auto fixed z-20 max-w-[164px] sm:max-w-[196px] lg:max-w-[230px] rounded-xl bg-[#060B16]/90 border border-[#FACC15]/45 px-2 py-1.5 sm:px-2.5 sm:py-1.5 backdrop-blur-md shadow-lg ${
+            showTouchControls
+              ? "top-[136px] left-3"
+              : "top-[172px] left-2 lg:top-auto lg:bottom-3 lg:left-3"
+          }`}
+        >
           <div className="flex items-center justify-between gap-1.5">
             <span className="text-[8px] sm:text-[9px] font-extrabold uppercase tracking-wider text-[#FACC15] truncate">
               CH {activeChallenge100.number}/{LUNAR_100_CHALLENGES.length} • {activeChallenge100.type}

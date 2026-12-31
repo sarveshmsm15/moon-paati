@@ -63,6 +63,16 @@ import {
   INDIA_STATE_BORDER_PATHS,
   INITIAL_CHENNAI_JOURNAL,
   INITIAL_CITY_ACTIVITIES,
+  DYNAMIC_WORLD_EVENTS_19,
+  createInitialLivingWorldState,
+  startLivingWorldEvent,
+  completeLivingWorldEvent,
+  migrateLivingWorldState,
+  isDynamicEventAvailable,
+  getLoshContextualDialogue,
+  getMituContextualBriefing,
+  getGauthamLogisticsUpdate,
+  type LivingWorldSaveState,
   INITIAL_EXPEDITION_STATE,
   INITIAL_SCHOOL_STORY_FLAGS,
   INITIAL_WEATHER_STATE,
@@ -321,6 +331,10 @@ export default function EarthStoryPage() {
 
   // Phase 13N/13O: 36-Region Indian Expedition, 500-Component Manifest, Gautham PA & 7-Stage Spacecraft Assembly
   const [showExpedition, setShowExpedition] = useState(false);
+  const LIVING_WORLD_STORAGE_KEY = "moonpaati_living_world_v1";
+  const [livingWorld, setLivingWorld] = useState<LivingWorldSaveState>(createInitialLivingWorldState);
+  const [livingWorldHydrated, setLivingWorldHydrated] = useState(false);
+  const [showLivingWorldModal, setShowLivingWorldModal] = useState(false);
   const [expTab, setExpTab] = useState<"manifest" | "regions" | "hq" | "gautham" | "hangar">("manifest");
   const [expedition, setExpedition] = useState<PersistedExpeditionState>(INITIAL_EXPEDITION_STATE);
   const [expNotice, setExpNotice] = useState<string | null>(null);
@@ -579,7 +593,24 @@ export default function EarthStoryPage() {
     } finally {
       cityActLoadedRef.current = true;
     }
+    try {
+      const lwRaw = JSON.parse(localStorage.getItem(LIVING_WORLD_STORAGE_KEY) ?? "null");
+      if (lwRaw) setLivingWorld(migrateLivingWorldState(lwRaw));
+    } catch {
+      // ignore
+    } finally {
+      setLivingWorldHydrated(true);
+    }
   }, []);
+
+  useEffect(() => {
+    if (!livingWorldHydrated) return;
+    try {
+      localStorage.setItem(LIVING_WORLD_STORAGE_KEY, JSON.stringify(livingWorld));
+    } catch {
+      // ignore quota
+    }
+  }, [livingWorld, livingWorldHydrated]);
 
   useEffect(() => {
     if (!cityActLoadedRef.current) return;
@@ -1327,6 +1358,7 @@ export default function EarthStoryPage() {
                   { label: "Civic & Fest", color: "from-[#db2777] to-[#f43f5e]", onClick: () => setShowCivicModal(true) },
                   { label: "India Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowIndiaMap(true) },
                   { label: "500 Parts", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => { setShowExpedition(true); setExpNotice(null); } },
+                  { label: "Living World", color: "from-[#14b8a6] to-[#0ea5e9]", onClick: () => setShowLivingWorldModal(true) },
                   { label: "Chai & Food", color: "from-[#ca8a04] to-[#facc15]", onClick: () => { setShowFoodModal(true); setFoodNotice(null); } },
                   { label: "City Bus", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => { setShowBusModal(true); setBusNotice(null); } },
                   { label: "Journal", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowJournal(true) },
@@ -2536,6 +2568,161 @@ export default function EarthStoryPage() {
                 })}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Phase 19: Living World Events & Campaign-Aware Character Check-ins */}
+      {showLivingWorldModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-3">
+          <div
+            data-testid="living-world-modal"
+            className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl border border-teal-400/45 bg-[#070e1d] p-4 sm:p-5 text-white shadow-2xl space-y-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-extrabold text-teal-300">Living World & Character Bonds</h2>
+                <p className="text-[11px] text-white/70 font-mono">
+                  EVENTS COMPLETED: {livingWorld.completedEventIds.length} / {DYNAMIC_WORLD_EVENTS_19.filter((e) => e.world === "earth").length} • TRUST — LOSH {livingWorld.loshTrust} • MITU {livingWorld.mituTrust} • GAUTHAM {livingWorld.gauthamTrust}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close living world modal"
+                onClick={() => setShowLivingWorldModal(false)}
+                className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {[
+                {
+                  label: "Check in with LOSH",
+                  color: "border-pink-400/40 bg-pink-500/15 text-pink-200",
+                  onClick: () => {
+                    const resp = getLoshContextualDialogue({
+                      loshMet: schoolFlags.loshFirstMeetingCompleted,
+                      collected: totalCollected500,
+                      deposited: sumCounts(expedition.deposited) + sumCounts(expedition.consumed),
+                      assembledStages: expedition.completedAssemblyStages.length,
+                      districtId: resolveFuturisticDistrict(pos.x, pos.z).id,
+                      insideBuilding: insideBuilding?.id ?? null,
+                      hour: simClock.hour,
+                    });
+                    setDialogue({ speaker: resp.speaker, title: resp.activityHint, text: resp.line, stepNum: step, mood: "normal" });
+                  },
+                },
+                {
+                  label: "Briefing: Dr. Mitu",
+                  color: "border-sky-400/40 bg-sky-500/15 text-sky-200",
+                  onClick: () => {
+                    const resp = getMituContextualBriefing({
+                      loshMet: schoolFlags.loshFirstMeetingCompleted,
+                      collected: totalCollected500,
+                      deposited: sumCounts(expedition.deposited) + sumCounts(expedition.consumed),
+                      assembledStages: expedition.completedAssemblyStages.length,
+                      districtId: resolveFuturisticDistrict(pos.x, pos.z).id,
+                      insideBuilding: insideBuilding?.id ?? null,
+                      hour: simClock.hour,
+                    });
+                    setDialogue({ speaker: resp.speaker, title: resp.activityHint, text: resp.line, stepNum: step, mood: "normal" });
+                  },
+                },
+                {
+                  label: "Logistics: Gautham",
+                  color: "border-amber-400/40 bg-amber-500/15 text-amber-200",
+                  onClick: () => {
+                    const resp = getGauthamLogisticsUpdate({
+                      loshMet: schoolFlags.loshFirstMeetingCompleted,
+                      collected: totalCollected500,
+                      deposited: sumCounts(expedition.deposited) + sumCounts(expedition.consumed),
+                      assembledStages: expedition.completedAssemblyStages.length,
+                      districtId: resolveFuturisticDistrict(pos.x, pos.z).id,
+                      insideBuilding: insideBuilding?.id ?? null,
+                      hour: simClock.hour,
+                    });
+                    setDialogue({ speaker: resp.speaker, title: resp.activityHint, text: resp.line, stepNum: step, mood: "normal" });
+                  },
+                },
+              ].map((btn) => (
+                <button
+                  key={btn.label}
+                  type="button"
+                  onClick={() => {
+                    playSfx("click");
+                    btn.onClick();
+                  }}
+                  className={`px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer hover:brightness-110 transition ${btn.color}`}
+                >
+                  {btn.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-teal-300">
+                Optional Earth Dynamic Events (500-Component Campaign Safe)
+              </div>
+              {DYNAMIC_WORLD_EVENTS_19.filter((e) => e.world === "earth").map((evt) => {
+                const done = livingWorld.completedEventIds.includes(evt.id);
+                const active = livingWorld.activeEventId === evt.id;
+                const avail = isDynamicEventAvailable(evt, simClock.hour, livingWorld.completedEventIds);
+                return (
+                  <div
+                    key={evt.id}
+                    data-testid={`living-event-${evt.id}`}
+                    className="rounded-xl border border-white/15 bg-white/5 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  >
+                    <div>
+                      <div className="text-xs font-bold text-white flex items-center gap-2">
+                        <span>{evt.title}</span>
+                        <span className="text-[10px] font-mono text-teal-300">{evt.districtOrSector}</span>
+                      </div>
+                      <div className="text-[11px] text-white/70 mt-0.5">{evt.description}</div>
+                      <div className="text-[10px] font-mono text-amber-300 mt-1">
+                        +{evt.rewardCoins} Coins • +{evt.rewardXp} XP • +{evt.trustGain} Trust
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {done ? (
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-[10px] font-bold text-emerald-200">
+                          Completed
+                        </span>
+                      ) : active ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const res = completeLivingWorldEvent(livingWorld, evt.id);
+                            setLivingWorld(res.next);
+                            playSfx("collect");
+                          }}
+                          className="px-3 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#050811] text-[10px] font-extrabold uppercase cursor-pointer"
+                        >
+                          Complete Event
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLivingWorld((prev) => startLivingWorldEvent(prev, evt.id));
+                            playSfx("click");
+                          }}
+                          className={`px-3 py-1.5 rounded-full text-[10px] font-extrabold uppercase cursor-pointer ${
+                            avail
+                              ? "bg-teal-400 hover:bg-teal-300 text-[#050811]"
+                              : "bg-white/15 hover:bg-white/25 text-white"
+                          }`}
+                        >
+                          {avail ? "Start Event" : "Track Event"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

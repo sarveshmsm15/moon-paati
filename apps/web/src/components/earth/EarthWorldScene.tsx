@@ -83,6 +83,9 @@ import {
   getSmoothingRate,
   getTrafficSignalState,
   hashString13Y,
+  stepLivingNpcAgent,
+  shouldUpdateNpcFrame,
+  type NpcBehaviorState,
   resolveAxisSeparatedCollision,
   resolveCameraCollision,
   resolveEarthLightingPreset,
@@ -1242,8 +1245,22 @@ function CitySchoolInteriorScene({
   const [animMoving, setAnimMoving] = React.useState(false);
   const isMovingRef = useRef(false);
   const metTriggeredRef = useRef(loshMet);
-  const loshGltf = useGLTF(getAssetPath("/models/ec_losh_girl.glb"));
-  const loshClone = useMemo(() => loshGltf.scene.clone(true), [loshGltf.scene]);
+  const loshGltf = useGLTF(getAssetPath("/models/ec4_losh_walk.glb"));
+  const { loshClone, loshNorm, loshLimbs } = useMemo(() => {
+    const c = cloneSkinned(loshGltf.scene) as THREE.Object3D;
+    let tempMix: THREE.AnimationMixer | null = null;
+    if (loshGltf.animations && loshGltf.animations.length > 0) {
+      tempMix = new THREE.AnimationMixer(c);
+      const act = tempMix.clipAction(loshGltf.animations[0]);
+      act.play();
+      tempMix.update(0.05);
+    }
+    const n = computeHumanRigNormalization(c, 1.64);
+    const l = collectProceduralHumanLimbs(c);
+    tempMix?.stopAllAction();
+    return { loshClone: c, loshNorm: n, loshLimbs: l };
+  }, [loshGltf.scene, loshGltf.animations]);
+  const loshGroupRef = useRef<THREE.Group>(null);
 
   const densityTier: DensityTier = useMemo(() => {
     if (typeof window !== "undefined" && window.innerWidth < 768) return "low";
@@ -1314,6 +1331,25 @@ function CitySchoolInteriorScene({
       1 - Math.exp(-(schoolCam.obstructed ? 14 : 8) * dt)
     );
     camera.lookAt(posRef.current.x, posRef.current.y + 1.2, posRef.current.z);
+
+    if (loshGroupRef.current) {
+      const dxL = posRef.current.x - SCHOOL_LOSH_MEETING_POS[0];
+      const dzL = posRef.current.z - SCHOOL_LOSH_MEETING_POS[2];
+      const distL = Math.hypot(dxL, dzL);
+      const targetYaw = distL < 14 ? Math.atan2(dxL, dzL) : Math.PI * 0.5;
+      let diff = targetYaw - loshGroupRef.current.rotation.y;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      loshGroupRef.current.rotation.y += diff * (1 - Math.exp(-6 * dt));
+      if (loshLimbs.head && loshLimbs.baseRotations.has(loshLimbs.head)) {
+        loshLimbs.head.rotation.y =
+          loshLimbs.baseRotations.get(loshLimbs.head)!.y + Math.sin(performance.now() * 0.0014) * 0.14;
+      }
+      if (loshLimbs.spine && loshLimbs.baseRotations.has(loshLimbs.spine)) {
+        loshLimbs.spine.rotation.x =
+          loshLimbs.baseRotations.get(loshLimbs.spine)!.x + Math.sin(performance.now() * 0.002) * 0.02;
+      }
+    }
 
     if (
       !metTriggeredRef.current &&
@@ -1387,9 +1423,15 @@ function CitySchoolInteriorScene({
         <meshBasicMaterial color="#22c55e" />
       </mesh>
 
-      {/* LOSH at School Library Meeting Point */}
-      <group position={SCHOOL_LOSH_MEETING_POS} rotation={[0, Math.PI * 0.5, 0]}>
-        <primitive object={loshClone} />
+      {/* LOSH at School Library Meeting Point (normalized ec4_losh_walk.glb) */}
+      <group ref={loshGroupRef} position={SCHOOL_LOSH_MEETING_POS} rotation={[0, Math.PI * 0.5, 0]}>
+        <group
+          position={[0, loshNorm.groundOffsetY, 0]}
+          rotation={[loshNorm.rotX, 0, loshNorm.rotZ]}
+          scale={loshNorm.scale}
+        >
+          <primitive object={loshClone} />
+        </group>
       </group>
 
       {/* Phase 13D: Licensed 3D Furniture & Living School NPCs */}
@@ -2526,12 +2568,14 @@ function OutdoorPedestrianRunner({
   hour,
   rainIntensity,
   playerPosRef,
+  peerPositionsRef,
   onGreet,
 }: {
   def: OutdoorPedestrianDef;
   hour: number;
   rainIntensity: number;
   playerPosRef?: React.MutableRefObject<THREE.Vector3>;
+  peerPositionsRef?: React.MutableRefObject<Array<{ id: string; x: number; z: number }>>;
   onGreet?: (speaker: string, greeting: string) => void;
 }) {
   const gltf = useGLTF(getAssetPath(def.modelPath));
@@ -2578,7 +2622,11 @@ function OutdoorPedestrianRunner({
   const groupRef = useRef<THREE.Group>(null);
   const wpRef = useRef(0);
   const posRef = useRef(new THREE.Vector3(def.waypoints[0].x, 0, def.waypoints[0].z));
+  const yawRef = useRef(0);
   const dwellRef = useRef(0);
+  const stuckRef = useRef(0);
+  const stateRef = useRef<NpcBehaviorState>("walking");
+  const frameCountRef = useRef(0);
   const lastGreetRef = useRef(-999);
 
   const visible = useMemo(() => {
@@ -2588,10 +2636,18 @@ function OutdoorPedestrianRunner({
 
   useFrame(({ clock }, delta) => {
     if (!visible || !groupRef.current || def.waypoints.length < 2) return;
+    frameCountRef.current += 1;
     const dt = Math.min(delta, 0.05);
     const t = clock.getElapsedTime();
 
-    // Check daily routine dwell, crosswalk safety & player greeting
+    const distToPlayer = playerPosRef
+      ? Math.hypot(playerPosRef.current.x - posRef.current.x, playerPosRef.current.z - posRef.current.z)
+      : 0;
+    if (!shouldUpdateNpcFrame(distToPlayer, frameCountRef.current, 45)) {
+      return;
+    }
+
+    // Check crosswalk safety
     let stoppedForSignal = false;
     if (def.crossingIntersectionId && def.crossingAxis) {
       const intr = CHENNAI_TRAFFIC_INTERSECTIONS.find((i) => i.id === def.crossingIntersectionId);
@@ -2601,59 +2657,66 @@ function OutdoorPedestrianRunner({
       }
     }
 
-    let greetingRex = false;
-    if (playerPosRef) {
-      const dxR = playerPosRef.current.x - posRef.current.x;
-      const dzR = playerPosRef.current.z - posRef.current.z;
-      const dR = Math.hypot(dxR, dzR);
-      if (dR < 2.8) {
-        greetingRex = true;
-        groupRef.current.rotation.y = Math.atan2(dxR, dzR);
-        if (onGreet && t - lastGreetRef.current > 22) {
-          lastGreetRef.current = t;
-          onGreet(def.name, def.greeting);
-        }
+    const ai = stepLivingNpcAgent({
+      id: def.id,
+      x: posRef.current.x,
+      z: posRef.current.z,
+      yaw: yawRef.current,
+      wpIndex: wpRef.current,
+      dwellTimer: dwellRef.current,
+      stuckTimer: stuckRef.current,
+      state: stateRef.current,
+      waypoints: def.waypoints,
+      baseSpeed: def.speed,
+      locationType: def.locationType,
+      hour,
+      rainIntensity,
+      dt,
+      elapsedSec: t,
+      playerPos: playerPosRef ? { x: playerPosRef.current.x, z: playerPosRef.current.z } : null,
+      peerPositions: peerPositionsRef?.current,
+      obstacles: CHENNAI_STATIC_COLLIDERS,
+      stoppedForSignal,
+    });
+
+    posRef.current.x = ai.x;
+    posRef.current.z = ai.z;
+    yawRef.current = ai.yaw;
+    wpRef.current = ai.wpIndex;
+    dwellRef.current = ai.dwellTimer;
+    stuckRef.current = ai.stuckTimer;
+    stateRef.current = ai.state;
+    groupRef.current.rotation.y = ai.yaw;
+
+    if (peerPositionsRef) {
+      const existing = peerPositionsRef.current.find((p) => p.id === def.id);
+      if (existing) {
+        existing.x = ai.x;
+        existing.z = ai.z;
+      } else {
+        peerPositionsRef.current.push({ id: def.id, x: ai.x, z: ai.z });
       }
     }
 
-    if (dwellRef.current > 0) {
-      dwellRef.current = Math.max(0, dwellRef.current - dt);
+    if (ai.isGreetingPlayer && onGreet && t - lastGreetRef.current > 22) {
+      lastGreetRef.current = t;
+      onGreet(def.name, def.greeting);
     }
 
-    const isWalking = !stoppedForSignal && !greetingRex && dwellRef.current <= 0;
     if (actionRef.current) {
-      actionRef.current.timeScale = isWalking ? THREE.MathUtils.clamp(def.speed / 1.15, 0.75, 1.4) : 0;
+      actionRef.current.timeScale = ai.isMoving ? THREE.MathUtils.clamp(ai.speedNow / 1.15, 0.75, 1.55) : 0;
     }
     if (mixerRef.current) mixerRef.current.update(dt);
 
-    if (isWalking) {
-      const target = def.waypoints[wpRef.current];
-      const dx = target.x - posRef.current.x;
-      const dz = target.z - posRef.current.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist < 0.28) {
-        wpRef.current = (wpRef.current + 1) % def.waypoints.length;
-        dwellRef.current = 1.4; // natural pause at corner / bus stop / destination
-      } else {
-        const step = Math.min(dist, def.speed * dt);
-        posRef.current.x += (dx / dist) * step;
-        posRef.current.z += (dz / dist) * step;
-        const targetYaw = Math.atan2(dx, dz);
-        let diff = targetYaw - groupRef.current.rotation.y;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
-        groupRef.current.rotation.y += diff * (1 - Math.exp(-8 * dt));
-      }
-    }
-
-    // Procedural walking & breathing fallback for non-animated pedestrian GLBs
+    // Procedural walking, talking, sitting & breathing fallback for non-animated pedestrian GLBs
     if (!gltf.animations || gltf.animations.length === 0) {
-      const swing = isWalking ? Math.sin(t * 6.2 * def.speed) * 0.4 : 0;
+      const swing = ai.isMoving ? Math.sin(t * 6.2 * Math.max(0.8, ai.speedNow)) * 0.4 : 0;
+      const talkArm = ai.state === "talking" || ai.state === "interacting" ? Math.sin(t * 4.5) * 0.22 : 0;
       if (limbs.leftArm && limbs.baseRotations.has(limbs.leftArm)) {
-        limbs.leftArm.rotation.x = limbs.baseRotations.get(limbs.leftArm)!.x + swing;
+        limbs.leftArm.rotation.x = limbs.baseRotations.get(limbs.leftArm)!.x + swing + talkArm;
       }
       if (limbs.rightArm && limbs.baseRotations.has(limbs.rightArm)) {
-        limbs.rightArm.rotation.x = limbs.baseRotations.get(limbs.rightArm)!.x - swing;
+        limbs.rightArm.rotation.x = limbs.baseRotations.get(limbs.rightArm)!.x - swing - talkArm * 0.7;
       }
       if (limbs.leftLeg && limbs.baseRotations.has(limbs.leftLeg)) {
         limbs.leftLeg.rotation.x = limbs.baseRotations.get(limbs.leftLeg)!.x - swing * 0.9;
@@ -2663,7 +2726,8 @@ function OutdoorPedestrianRunner({
       }
       if (limbs.head && limbs.baseRotations.has(limbs.head)) {
         limbs.head.rotation.y =
-          limbs.baseRotations.get(limbs.head)!.y + Math.sin(t * 1.8) * (greetingRex ? 0.22 : 0.08);
+          limbs.baseRotations.get(limbs.head)!.y +
+          Math.sin(t * 1.8) * (ai.isGreetingPlayer || ai.state === "talking" ? 0.24 : 0.08);
       }
       if (limbs.spine && limbs.baseRotations.has(limbs.spine)) {
         limbs.spine.rotation.x =
@@ -2878,6 +2942,7 @@ function EarthCityWorld({
   onStreamUpdate: (districts: string[]) => void;
   onReachObjective: (step: number) => void;
 }) {
+  const peerPositionsRef = useRef<Array<{ id: string; x: number; z: number }>>([]);
   const lighting = useMemo(
     () => computeDayNightLighting(simHour, rainIntensity, cloudCover, lightningFlash),
     [simHour, rainIntensity, cloudCover, lightningFlash]
@@ -3736,6 +3801,7 @@ function EarthCityWorld({
             hour={simHour}
             rainIntensity={rainIntensity}
             playerPosRef={posRef}
+            peerPositionsRef={peerPositionsRef}
             onGreet={onPedestrianGreet}
           />
         </Suspense>
