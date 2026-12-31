@@ -132,10 +132,12 @@ export const EARTH_VOICE_CONFIGS: Record<EarthCharacterVoiceId, CharacterVoiceCo
   },
 };
 
+const NOVELTY_VOICE_RE =
+  /(zarvox|bells|boing|bubbles|cellos|bad news|good news|jester|organ|trinoids|whisper|wobble|albert|fred|kathy|princess|ralph|junior|bahh|deranged|hysterical)/i;
 const FEMALE_HINT_RE =
   /(samantha|lekha|neerja|veena|victoria|karen|tessa|moira|aria|jenny|sonia|natasha|libby|serena|kate|ava|zoe|allison|susan|zira|hazel|heera|kalpana|priya|ananya|swara|female|woman|girl|shelley|sandy)/i;
 const MALE_HINT_RE =
-  /(daniel|rishi|prabhat|alex|ryan|guy|arthur|oliver|david|mark|thomas|fred|aaron|jorge|diego|reed|eddy|grandpa|male|man\b|boy)/i;
+  /(daniel|rishi|prabhat|alex|ryan|guy|arthur|oliver|david|mark|thomas|aaron|jorge|diego|reed|eddy|male|man\b|boy)/i;
 
 export function resolveCharacterIdFromSpeaker(speaker: string): EarthCharacterVoiceId {
   const up = speaker.toUpperCase();
@@ -160,6 +162,7 @@ export function selectBestVoiceForCharacter<T extends VoiceLike>(
     const vLang = (v.lang || "").toLowerCase();
     let score = 0;
 
+    if (NOVELTY_VOICE_RE.test(lower)) score -= 500;
     if (vLang.includes("en-in")) score += 28;
     else if (vLang.startsWith("en")) score += 22;
     else score -= 80;
@@ -307,6 +310,7 @@ class EarthVoiceEngine {
   private watchdogTimer: ReturnType<typeof setTimeout> | null = null;
   private startVerifyTimer: ReturnType<typeof setTimeout> | null = null;
   private commsAudioCtx: AudioContext | null = null;
+  private hasUserGesture = false;
 
   private playCommsRadioCue(charId: EarthCharacterVoiceId, volume: number) {
     if (typeof window === "undefined") return;
@@ -475,6 +479,7 @@ class EarthVoiceEngine {
   }
 
   public unlock() {
+    this.hasUserGesture = true;
     this.ensureInitialized();
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
@@ -546,6 +551,13 @@ class EarthVoiceEngine {
       this.notify();
       return;
     }
+    if (!this.hasUserGesture) {
+      // Do not poison Chrome's SpeechSynthesis queue before first user gesture
+      this.lastSpeechStatus = "idle";
+      this.queue.finishCurrent();
+      this.notify();
+      return;
+    }
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
       this.voiceAvailability = "unavailable";
       this.lastSpeechStatus = "fallback";
@@ -562,8 +574,7 @@ class EarthVoiceEngine {
         clearTimeout(this.pendingSpeakTimer);
         this.pendingSpeakTimer = null;
       }
-      const needsCancel = synth.speaking || synth.pending;
-      if (needsCancel) {
+      if (item.priority === "critical" && (synth.speaking || synth.pending)) {
         synth.cancel();
       }
       const voices = synth.getVoices();
@@ -678,6 +689,7 @@ class EarthVoiceEngine {
     ctx: VoiceCommandContext = {},
     opts?: { muted?: boolean; volume?: number; showSubtitle?: boolean }
   ): ResolvedVoiceCommand | null {
+    this.hasUserGesture = true;
     this.ensureInitialized();
     this.clearStaleQueueIfIdle();
     const resolved = resolveVoiceCommandResponse(commandId, {
@@ -700,6 +712,7 @@ class EarthVoiceEngine {
   }
 
   public repeatLastImportant(): ResolvedVoiceCommand | null {
+    this.hasUserGesture = true;
     this.ensureInitialized();
     const last = this.queue.getLastImportantAnnouncement();
     if (!last) return null;
@@ -708,6 +721,7 @@ class EarthVoiceEngine {
   }
 
   public previewCharacterVoice(charId: EarthCharacterVoiceId) {
+    this.hasUserGesture = true;
     this.ensureInitialized();
     const samples: Record<EarthCharacterVoiceId, { en: string; mood: VoiceMood }> = {
       rex: { en: "Rex reporting in. Ready for the Earth-to-Moon expedition.", mood: "normal" },
