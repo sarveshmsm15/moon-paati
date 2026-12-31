@@ -248,8 +248,13 @@
 | 233 | Legendary Spacecraft Project | VERIFIED | Optional Asteria flagship drydock preserving 7-stage craft (`advanceLegendaryCraftStage`) |
 | 234 | Post-Campaign Expeditions | VERIFIED | Optional deep-lava & far-side post-campaign ops (`launchPostExpedition`) |
 | 235 | New Game Plus | VERIFIED | Replayable NG+ difficulty modes with protected original saves (`startNewGamePlusRun`) |
+| 236 | Survival Expedition Mode | VERIFIED | Optional O2/energy/storm survival planning & 3D beacon (`toggleSurvivalExpeditionMode`) |
+| 237 | Optional Permadeath Challenge | VERIFIED | Separate opt-in Ironman slot protecting standard campaign (`togglePermadeathOptIn`) |
+| 238 | Weekly Rotating Challenges | VERIFIED | Exploration/research/driving/survival rotating pool (`claimRotatingChallenge`) |
+| 239 | Monthly Story Chapters | VERIFIED | Expandable chapter dialogue & discovery structure (`unlockMonthlyChapter`) |
+| 240 | Quarterly Major Expansions | VERIFIED | Lava Tube & Far-Side quarterly expansion gates (`activateQuarterlyExpansion`) |
 
-## PARTS J–K (PHASES 236–260)
+## PARTS J–K (PHASES 241–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

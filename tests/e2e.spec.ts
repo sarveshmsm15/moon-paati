@@ -532,6 +532,16 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await archModal.getByRole("button", { name: "NG+", exact: true }).click();
     await archModal.getByRole("button", { name: "Veteran", exact: true }).click();
     await archModal.getByRole("button", { name: "Close Archive & Flagship", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Survival & Qtr", exact: true }).click();
+    const survExpModal = page.getByTestId("moon-survival-expansions-modal");
+    await expect(survExpModal).toBeVisible();
+    await survExpModal.getByRole("button", { name: "Enable", exact: true }).click();
+    await survExpModal.getByRole("button", { name: "Rotating", exact: true }).click();
+    await survExpModal.getByRole("button", { name: "Complete", exact: true }).first().click();
+    await expect(survExpModal.getByText("Claimed ✓").first()).toBeVisible();
+    await survExpModal.getByRole("button", { name: "Close Survival & Expansions", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

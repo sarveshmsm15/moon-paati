@@ -137,6 +137,7 @@ import { MoonExpansionBatch44_3D } from "./MoonExpansionBatch44_3D";
 import { MoonExpansionBatch45_3D } from "./MoonExpansionBatch45_3D";
 import { MoonExpansionBatch46_3D } from "./MoonExpansionBatch46_3D";
 import { MoonExpansionBatch47_3D } from "./MoonExpansionBatch47_3D";
+import { MoonExpansionBatch48_3D } from "./MoonExpansionBatch48_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -417,6 +418,9 @@ interface LunarSettlementSceneProps {
   alienTechCount36?: number;
   decodedArchiveCount?: number;
   legendaryCraftStage?: number;
+  survivalModeActive?: boolean;
+  permadeathOptIn?: boolean;
+  activeQuarterlyCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -673,6 +677,9 @@ function LunarSettlementSceneInner({
   alienTechCount36 = 0,
   decodedArchiveCount = 0,
   legendaryCraftStage = 0,
+  survivalModeActive = false,
+  permadeathOptIn = false,
+  activeQuarterlyCount = 1,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1515,6 +1522,12 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch47_3D
         decodedArchiveCount={decodedArchiveCount}
         legendaryCraftStage={legendaryCraftStage}
+      />
+      {/* Phases 236–240: Survival Expedition Beacon & Quarterly Expansion Arch */}
+      <MoonExpansionBatch48_3D
+        survivalModeActive={survivalModeActive}
+        permadeathOptIn={permadeathOptIn}
+        activeQuarterlyCount={activeQuarterlyCount}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

@@ -170,6 +170,9 @@ interface PlayCanvasWrapperProps {
   alienTechCount36?: number;
   decodedArchiveCount?: number;
   legendaryCraftStage?: number;
+  survivalModeActive?: boolean;
+  permadeathOptIn?: boolean;
+  activeQuarterlyCount?: number;
 }
 
 function AdaptiveQualityMonitor({
