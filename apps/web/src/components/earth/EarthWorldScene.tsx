@@ -1276,7 +1276,13 @@ function CitySchoolInteriorScene({
   }, []);
 
   useEffect(() => {
-    const down = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = true; };
+    const down = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      keys.current[key] = true;
+      if (key === "f") {
+        onRoomEvent("Classroom Bench", "Rex & LOSH are seated at the study bench.");
+      }
+    };
     const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -1487,7 +1493,13 @@ function TNagarMallInteriorScene({
   }, []);
 
   useEffect(() => {
-    const down = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = true; };
+    const down = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      keys.current[key] = true;
+      if (key === "f") {
+        onShopInteract("Mall Food Court", "Rex & LOSH are seated at the Food Court table.");
+      }
+    };
     const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -1676,18 +1688,14 @@ function WalkableInteriorScene({
       keys.current[key] = true;
       if (key === "f") {
         setIsSeated((prev) => {
-          const nearTable = Math.hypot(posRef.current.x, posRef.current.z + 1.8) < 2.8 && posRef.current.y < 0.6;
-          if (!prev && nearTable) {
+          if (!prev) {
             posRef.current.set(0, 0, -0.85);
             rotYRef.current = Math.PI;
             onTriggerActivity(`Seated at ${building.name} table${loshFollowing ? " with LOSH" : ""}`);
             return true;
           }
-          if (prev) {
-            onTriggerActivity(`Stood up from ${building.name} table`);
-            return false;
-          }
-          return prev;
+          onTriggerActivity(`Stood up from ${building.name} table`);
+          return false;
         });
       }
     };
@@ -2021,18 +2029,20 @@ function CityBusRunner({
   aboardLocal,
   driveLocal,
   touchMove,
+  onBusPosUpdate,
 }: {
   gridRef: React.MutableRefObject<SpatialColliderGrid>;
   syncedBus?: { z: number; dir: 1 | -1; speed: number; currentStopName?: string | null } | null;
   aboardLocal?: boolean;
   driveLocal?: boolean;
   touchMove?: { x: number; z: number };
+  onBusPosUpdate?: (x: number, z: number, rotY?: number) => void;
 }) {
   const { camera } = useThree();
   const ref = useRef<THREE.Group>(null);
   const wheelSpinRef = useRef(0);
   const keysRef = useRef<Record<string, boolean>>({});
-  const driverXRef = useRef(-5.8);
+  const driverPosRef = useRef({ x: -5.8, z: ANNA_SALAI_BUS_STOPS[0].z, yaw: Math.PI, speed: 0 });
   const [stoppedAtStop, setStoppedAtStop] = React.useState(false);
   const stateRef = useRef<BusRouteState>({
     z: ANNA_SALAI_BUS_STOPS[0].z,
@@ -2055,59 +2065,84 @@ function CityBusRunner({
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
+    let busX = -5.8;
+    let busZ = stateRef.current.z;
+    let busYaw = stateRef.current.dir === -1 ? Math.PI : 0;
+    let busSpeed = stateRef.current.speed;
+
     if (driveLocal) {
       const k = keysRef.current;
       let fwd = -(touchMove?.z ?? 0);
       let steer = touchMove?.x ?? 0;
       if (k["w"] || k["arrowup"]) fwd += 1;
       if (k["s"] || k["arrowdown"]) fwd -= 1;
-      if (k["a"] || k["arrowleft"]) steer -= 1;
-      if (k["d"] || k["arrowright"]) steer += 1;
-      const spd = Math.abs(fwd) > 0.05 ? fwd * 18.0 : 0;
-      stateRef.current = {
-        ...stateRef.current,
-        z: THREE.MathUtils.clamp(stateRef.current.z - spd * dt, -325, 118),
-        speed: Math.abs(spd),
-        dir: spd >= 0 ? -1 : 1,
-      };
-      driverXRef.current = THREE.MathUtils.clamp(driverXRef.current + steer * 7.0 * dt, -7.8, 7.8);
+      if (k["a"] || k["arrowleft"]) steer += 1;
+      if (k["d"] || k["arrowright"]) steer -= 1;
+
+      const d = driverPosRef.current;
+      const targetSpd = Math.abs(fwd) > 0.05 ? fwd * 22.0 : 0;
+      d.speed = THREE.MathUtils.lerp(d.speed, targetSpd, 1 - Math.exp(-4.5 * dt));
+      if (Math.abs(d.speed) > 0.4 && Math.abs(steer) > 0.05) {
+        d.yaw += steer * (d.speed >= 0 ? 1 : -1) * 1.45 * dt;
+      }
+      const nextX = THREE.MathUtils.clamp(d.x + Math.sin(d.yaw) * d.speed * dt, -260, 260);
+      const nextZ = THREE.MathUtils.clamp(d.z + Math.cos(d.yaw) * d.speed * dt, -340, 140);
+      const col = resolveAxisSeparatedCollision(d.x, d.z, nextX, nextZ, 1.85, gridRef.current);
+      d.x = col.x;
+      d.z = col.z;
+      busX = d.x;
+      busZ = d.z;
+      busYaw = d.yaw;
+      busSpeed = Math.abs(d.speed);
+      stateRef.current = { ...stateRef.current, z: busZ, speed: busSpeed };
     } else if (syncedBus) {
       stateRef.current.z = syncedBus.z;
       stateRef.current.dir = syncedBus.dir;
       stateRef.current.speed = syncedBus.speed;
       stateRef.current.currentStopName = syncedBus.currentStopName ?? null;
+      busX = syncedBus.dir === -1 ? -5.8 : 5.8;
+      busZ = syncedBus.z;
+      busYaw = syncedBus.dir === -1 ? Math.PI : 0;
+      busSpeed = syncedBus.speed;
     } else {
       stateRef.current = stepBusRoute(stateRef.current, delta, 9.2);
+      busX = stateRef.current.dir === -1 ? -5.8 : 5.8;
+      busZ = stateRef.current.z;
+      busYaw = stateRef.current.dir === -1 ? Math.PI : 0;
+      busSpeed = stateRef.current.speed;
+      driverPosRef.current = { x: busX, z: busZ, yaw: busYaw, speed: 0 };
     }
-    const next = stateRef.current;
-    wheelSpinRef.current += ((next.speed || 0) / 0.52) * dt;
-    const isStopped = next.speed < 0.5;
+
+    wheelSpinRef.current += (busSpeed / 0.52) * dt;
+    const isStopped = busSpeed < 0.5;
     if (isStopped !== stoppedAtStop) setStoppedAtStop(isStopped);
 
-    const laneX = driveLocal ? driverXRef.current : next.dir === -1 ? -5.8 : 5.8;
     if (ref.current) {
-      ref.current.position.set(laneX, 0, next.z);
-      ref.current.rotation.y = next.dir === -1 ? Math.PI : 0;
+      ref.current.position.set(busX, 0, busZ);
+      ref.current.rotation.y = busYaw;
     }
     if (aboardLocal || driveLocal) {
-      const targetCam = new THREE.Vector3(laneX + 6.5, 4.6, next.z - next.dir * 9.5);
-      camera.position.lerp(targetCam, 1 - Math.exp(-6 * dt));
-      camera.lookAt(laneX, 1.5, next.z + next.dir * 4.0);
+      onBusPosUpdate?.(busX, busZ, busYaw);
+      const backX = busX - Math.sin(busYaw) * 11.5;
+      const backZ = busZ - Math.cos(busYaw) * 11.5;
+      const targetCam = new THREE.Vector3(backX, 5.2, backZ);
+      camera.position.lerp(targetCam, 1 - Math.exp(-6.5 * dt));
+      camera.lookAt(busX + Math.sin(busYaw) * 4.5, 1.6, busZ + Math.cos(busYaw) * 4.5);
     }
     gridRef.current.updateDynamic({
       id: "dyn_city_bus",
       districtId: "_dynamic",
       category: "dynamic",
       shape: "circle",
-      minX: laneX - 2.0,
-      maxX: laneX + 2.0,
-      minZ: next.z - 4.0,
-      maxZ: next.z + 4.0,
-      centerX: laneX,
-      centerZ: next.z,
+      minX: busX - 2.0,
+      maxX: busX + 2.0,
+      minZ: busZ - 4.0,
+      maxZ: busZ + 4.0,
+      centerX: busX,
+      centerZ: busZ,
       radius: 2.0,
       height: 3.1,
-      label: next.currentStopName ? `City Bus (${next.currentStopName})` : "City Bus",
+      label: stateRef.current.currentStopName ? `City Bus (${stateRef.current.currentStopName})` : "City Bus",
     });
   });
 
@@ -3420,7 +3455,7 @@ function EarthCityWorld({
       playerRef.current.rotation.y = rotYRef.current;
     }
 
-    if (!aboardBus && taxiState?.status !== "en_route") {
+    if (!aboardBus && !drivingBus && taxiState?.status !== "en_route") {
       const cp = camPrefsRef.current;
       const driveZoomBoost = rideActive ? 2.4 : 0;
       currentZoom.current += (targetZoom.current + driveZoomBoost - currentZoom.current) * (1 - Math.exp(-7 * dt));
@@ -3643,25 +3678,29 @@ function EarthCityWorld({
         <meshStandardMaterial color="#334155" roughness={0.85} />
       </mesh>
 
-      {/* Main Playable Protagonist: REX (Walk, Crawl, Ride Auto-Rickshaw & Climb Shops) */}
-      <group ref={playerRef} position={[16, 0, 108]}>
-        <Suspense fallback={null}>
-          <RexHumanController
-            isMoving={animMoving}
-            isSprinting={animSprinting}
-            isJumping={animJumping}
-            isCrawling={crawlActive}
-            isRiding={rideActive}
-            loshInCar={activeStep >= 3 && loshFollowing}
-            steerRef={steerRef}
-            driveSpeedRef={driveSpeedRef}
-            surfaceRef={rexSurfaceRef}
-          />
-        </Suspense>
-      </group>
+      {/* Main Playable Protagonist: REX (hidden when aboard/driving City Bus) */}
+      {!(aboardBus || drivingBus) && (
+        <group ref={playerRef} position={[16, 0, 108]}>
+          <Suspense fallback={null}>
+            <RexHumanController
+              isMoving={animMoving}
+              isSprinting={animSprinting}
+              isJumping={animJumping}
+              isCrawling={crawlActive}
+              isRiding={rideActive}
+              loshInCar={activeStep >= 3 && loshFollowing}
+              steerRef={steerRef}
+              driveSpeedRef={driveSpeedRef}
+              surfaceRef={rexSurfaceRef}
+            />
+          </Suspense>
+        </group>
+      )}
 
       {/* LOSH waits at City School until Rex meets & talks to her (Step >= 3), then follows or rides with Rex! */}
-      <LoshPartnerNpc hasJoinedRex={activeStep >= 3 && loshFollowing} isRiding={rideActive} rexPosRef={posRef} rexRotYRef={rotYRef} />
+      {!(aboardBus || drivingBus) && (
+        <LoshPartnerNpc hasJoinedRex={activeStep >= 3 && loshFollowing} isRiding={rideActive} rexPosRef={posRef} rexRotYRef={rotYRef} />
+      )}
 
       {/* STREAMED CHENNAI DISTRICTS (Distance-based loading/unloading with hysteresis) */}
       {streamedSet.has("adyar") && (
@@ -3870,7 +3909,17 @@ function EarthCityWorld({
       <MovingElectricBike laneCoord={-6.4} startPos={45} dir={-1} speed={14.5} playerPosRef={posRef} />
       <MovingElectricBike laneCoord={6.4} startPos={-95} dir={1} speed={15.2} playerPosRef={posRef} />
       {/* Active Phase 13E/13G Anna Salai City Bus Route + Shared Passenger Camera */}
-      <CityBusRunner gridRef={gridRef} syncedBus={syncedBus} aboardLocal={aboardBus} driveLocal={drivingBus} touchMove={touchMove} />
+      <CityBusRunner
+        gridRef={gridRef}
+        syncedBus={syncedBus}
+        aboardLocal={aboardBus}
+        driveLocal={drivingBus}
+        touchMove={touchMove}
+        onBusPosUpdate={(bx, bz, byaw) => {
+          posRef.current.set(bx, 0, bz);
+          onPosUpdate(bx, bz, byaw);
+        }}
+      />
       {/* Futuristic Anna Salai Holographic Highway Signage Gantries */}
       {[20, -88, -240].map((gz, gi) => (
         <group key={`gantry_${gi}`} position={[0, 0, gz]}>

@@ -15,6 +15,7 @@ export interface VoiceLike {
   name: string;
   lang: string;
   default?: boolean;
+  localService?: boolean;
 }
 
 export interface CharacterVoiceConfig {
@@ -163,7 +164,10 @@ export function selectBestVoiceForCharacter<T extends VoiceLike>(
     else if (vLang.startsWith("en")) score += 22;
     else score -= 80;
 
-    if (/natural|neural|online|enhanced|premium|google/i.test(lower)) score += 16;
+    if (v.localService === false || /^google\s/i.test(lower)) score -= 35;
+    else score += 45;
+
+    if (/natural|neural|enhanced|premium/i.test(lower)) score += 12;
 
     const prefIdx = cfg.preferredNames.findIndex((p) => lower.includes(p));
     if (prefIdx >= 0) {
@@ -570,42 +574,24 @@ class EarthVoiceEngine {
         }
       };
 
-      const startSpeak = () => {
-        try {
-          if (synth.paused) synth.resume();
-          synth.speak(utter);
-          this.lastSpeechStatus = "speaking";
-          this.notify();
-          if (this.watchdogTimer) clearTimeout(this.watchdogTimer);
-          this.watchdogTimer = setTimeout(() => {
-            this.watchdogTimer = null;
-            if (this.activeUtterance === utter) {
-              this.activeUtterance = null;
-              const next = this.queue.finishCurrent();
-              if (next) {
-                this.speakResolved(next, { muted: opts?.muted, lang });
-              } else {
-                this.lastSpeechStatus = "idle";
-                this.notify();
-              }
-            }
-          }, 9000);
-        } catch {
+      if (synth.paused) synth.resume();
+      synth.speak(utter);
+      this.lastSpeechStatus = "speaking";
+      this.notify();
+      if (this.watchdogTimer) clearTimeout(this.watchdogTimer);
+      this.watchdogTimer = setTimeout(() => {
+        this.watchdogTimer = null;
+        if (this.activeUtterance === utter) {
           this.activeUtterance = null;
-          this.queue.finishCurrent();
-          this.lastSpeechStatus = "fallback";
-          this.notify();
+          const next = this.queue.finishCurrent();
+          if (next) {
+            this.speakResolved(next, { muted: opts?.muted, lang });
+          } else {
+            this.lastSpeechStatus = "idle";
+            this.notify();
+          }
         }
-      };
-
-      if (needsCancel) {
-        this.pendingSpeakTimer = setTimeout(() => {
-          this.pendingSpeakTimer = null;
-          startSpeak();
-        }, 25);
-      } else {
-        startSpeak();
-      }
+      }, 9000);
     } catch {
       this.lastSpeechStatus = "fallback";
       this.notify();

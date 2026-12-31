@@ -1918,38 +1918,35 @@ export default function EarthStoryPage() {
             🪑 Sit / Stand (F)
           </button>
         )}
-        {!insideBuilding &&
-          (drivingBus ||
-            isLocalAboardBus ||
-            ANNA_SALAI_BUS_STOPS.some((s) => Math.hypot(pos.x, pos.z - s.z) < 18)) && (
-            <>
-              <button
-                type="button"
-                data-testid="hud-bus-sit-btn"
-                onClick={() => setShowBusModal(true)}
-                className="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-cyan-400 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer"
-              >
-                🚌 {isLocalAboardBus ? "Bus Seat" : "Board / Sit Bus"}
-              </button>
-              <button
-                type="button"
-                data-testid="hud-bus-drive-btn"
-                onClick={() => {
-                  const next = !drivingBus;
-                  setDrivingBus(next);
-                  EARTH_VOICE_ENGINE.dispatchCommand(next ? "earth.drive_vehicle" : "earth.exit_vehicle", {
-                    vehicleName: "Anna Salai City Bus",
-                    loshMet: step >= 3 && loshFollowing,
-                  });
-                }}
-                className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer ${
-                  drivingBus ? "bg-rose-500 text-white" : "bg-sky-400 text-black"
-                }`}
-              >
-                {drivingBus ? "Exit Bus Wheel" : "🚌 Drive Bus"}
-              </button>
-            </>
-          )}
+        {!insideBuilding && activeRegionId === "tn" && (
+          <>
+            <button
+              type="button"
+              data-testid="hud-bus-sit-btn"
+              onClick={() => setShowBusModal(true)}
+              className="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-cyan-400 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer"
+            >
+              🚌 {isLocalAboardBus ? "Bus Seat" : "Board / Sit Bus"}
+            </button>
+            <button
+              type="button"
+              data-testid="hud-bus-drive-btn"
+              onClick={() => {
+                const next = !drivingBus;
+                setDrivingBus(next);
+                EARTH_VOICE_ENGINE.dispatchCommand(next ? "earth.drive_vehicle" : "earth.exit_vehicle", {
+                  vehicleName: "Anna Salai City Bus",
+                  loshMet: step >= 3 && loshFollowing,
+                });
+              }}
+              className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer ${
+                drivingBus ? "bg-rose-500 text-white" : "bg-sky-400 text-black"
+              }`}
+            >
+              {drivingBus ? "Exit Bus Wheel" : "🚌 Drive Bus"}
+            </button>
+          </>
+        )}
         {nearBuilding && !insideBuilding && (
           <>
             <button
