@@ -3,12 +3,15 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAssetPath } from "@/lib/assetPath";
+import { EARTH_VOICE_ENGINE } from "@/lib/earthVoiceSystem";
 import {
   ACHIEVEMENTS,
   CHARACTER_ABILITIES,
   DEFAULT_CUSTOMIZATION,
+  EXPEDITION_STORAGE_KEY,
   INGREDIENT_CATALOG,
   LIVING_NPCS,
   LUNAR_EVENTS,
@@ -225,14 +228,19 @@ import {
   setLightingRigQuality,
   setDaylightPhase,
   createInitialMoonBatch42State,
+  TOTAL_REQUIRED_COMPONENTS,
+  getTotalAccountedComponents,
+  migratePersistedExpedition,
   setSuspensionProfile,
   toggleFootprintsEnabled,
   recordFootprintStep,
   setTerrainSlopeAngle,
   setSpatialAudioEnv,
   triggerWaterRipple,
+  setWaterQuality,
   createInitialMoonBatch43State,
   setVegetationWind,
+  setVegetationLod,
   setCrowdMode,
   fractureWorldProp,
   applyObjectImpulse,
@@ -472,6 +480,7 @@ const PlayCanvasWrapper = dynamic(() => import("@/components/game/PlayCanvasWrap
 });
 
 export default function PlayPage() {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { data: meData, isLoading: meLoading } = useQuery({
     queryKey: ["auth-me"],
@@ -628,6 +637,25 @@ export default function PlayPage() {
   const [moonBatch51, setMoonBatch51] = useState<MoonBatch51State>(() => createInitialMoonBatch51State());
   const [moonBatch52, setMoonBatch52] = useState<MoonBatch52State>(() => createInitialMoonBatch52State());
   const [showHudMenu, setShowHudMenu] = useState(false);
+  const [earthExpSummary, setEarthExpSummary] = useState({
+    collected: 0,
+    stages: 0,
+    complete: false,
+  });
+
+  useEffect(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(EXPEDITION_STORAGE_KEY) ?? "null");
+      const st = migratePersistedExpedition(raw);
+      setEarthExpSummary({
+        collected: getTotalAccountedComponents(st),
+        stages: st.completedAssemblyStages.length,
+        complete: st.spacecraftCompleted,
+      });
+    } catch {
+      // ignore storage issues
+    }
+  }, []);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
   const [discoveredSectors, setDiscoveredSectors] = useState<string[]>(["S55"]);
@@ -2425,7 +2453,9 @@ export default function PlayPage() {
                   { label: "World Hub", color: "from-[#0284c7] to-[#38bdf8]", onClick: () => { setWorldHubTab("missions"); setShowWorldHub(true); } },
                   { label: activeDelivery ? `Deliver ${deliveryTimeLeft}s` : "Delivery", color: "from-[#b45309] to-[#f59e0b]", onClick: () => setShowDeliveryModal(true) },
                   { label: "Party Games", color: "from-[#7c3aed] to-[#a855f7]", onClick: () => setShowPartyModal(true) },
-                  { label: "Earth Campaign", color: "from-[#d4af37] to-[#f59e0b]", onClick: () => { window.location.href = getAssetPath("/campaign"); } },
+                  { label: "Earth World", color: "from-[#0284c7] to-[#22c55e]", onClick: () => router.push("/earth") },
+                  { label: "Launch Pad", color: "from-[#d4af37] to-[#f59e0b]", onClick: () => router.push("/campaign") },
+                  { label: "Orbit Shuttle", color: "from-[#4f46e5] to-[#06b6d4]", onClick: () => router.push("/orbit") },
                 ].map((item) => (
                   <button
                     key={item.label}
@@ -3929,20 +3959,13 @@ export default function PlayPage() {
           if (res.ok) {
             setMoonBatch21(res.next);
             showToast(`🎙️ ${line.speakerName}: "${line.text}"`);
-            try {
-              if (!moonBatch21.voiceMuted && typeof window !== "undefined" && "speechSynthesis" in window) {
-                window.speechSynthesis.cancel();
-                const utt = new SpeechSynthesisUtterance(line.text);
-                if (line.speakerId !== "npc") {
-                  const prof = VOICE_IDENTITY_PROFILES[line.speakerId];
-                  utt.pitch = prof.pitch;
-                  utt.rate = prof.rate;
-                }
-                window.speechSynthesis.speak(utt);
-              }
-            } catch {
-              // ignore speech synthesis restrictions in headless browsers
-            }
+            EARTH_VOICE_ENGINE.speak({
+              speaker: line.speakerName,
+              text: line.text,
+              mood: "normal",
+              lang: moonBatch22.language === "ta" ? "ta" : "en",
+              muted: moonBatch21.voiceMuted,
+            });
           }
         }}
         onToggleMute={() => setMoonBatch21((s) => toggleVoiceMute(s))}
@@ -4328,6 +4351,7 @@ export default function PlayPage() {
         onSetSlope={(deg) => setMoonBatch42((prev) => setTerrainSlopeAngle(prev, deg))}
         onSetSpatialAudio={(id) => setMoonBatch42((prev) => setSpatialAudioEnv(prev, id))}
         onTriggerRipple={() => setMoonBatch42((prev) => triggerWaterRipple(prev))}
+        onSetWaterQuality={(q) => setMoonBatch42((prev) => setWaterQuality(prev, q))}
         onClose={() => setShowPhysicsAudioModal(false)}
       />
 
@@ -4335,6 +4359,7 @@ export default function PlayPage() {
         open={showEnvPhysicsModal}
         state={moonBatch43}
         onSetWind={(w) => setMoonBatch43((prev) => setVegetationWind(prev, w))}
+        onSetVegLod={(distM) => setMoonBatch43((prev) => setVegetationLod(prev, distM))}
         onSetCrowd={(m) => setMoonBatch43((prev) => setCrowdMode(prev, m))}
         onFractureProp={(id) => setMoonBatch43((prev) => fractureWorldProp(prev, id))}
         onPushObject={(id, f) => setMoonBatch43((prev) => applyObjectImpulse(prev, id, f))}
@@ -4756,14 +4781,29 @@ export default function PlayPage() {
           <div className="bg-[#111726] border border-[#DE8435] max-w-sm w-full p-6 text-center space-y-4">
             <h2 className="font-display text-2xl font-bold text-[#F4EFE6]">Game Paused</h2>
             <p className="text-xs text-[#BDD6E6]">WASD: Move | Space: Jump | E: Interact | M: Map | Q: Inventory</p>
+            <div className="text-[10px] font-mono px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/10 text-sky-200">
+              Earth Expedition: {earthExpSummary.collected}/{TOTAL_REQUIRED_COMPONENTS} Parts • Assembly {earthExpSummary.stages}/7{" "}
+              {earthExpSummary.complete ? "✓" : ""}
+            </div>
             <div className="flex flex-col gap-2">
               <button
                 type="button"
                 onClick={() => setPaused(false)}
-                className="py-2 bg-[#DE8435] text-[#070B14] font-condensed uppercase font-bold text-sm"
+                className="py-2 bg-[#DE8435] text-[#070B14] font-condensed uppercase font-bold text-sm cursor-pointer"
               >
                 Resume
               </button>
+              <div className="grid grid-cols-3 gap-1.5">
+                <Link href="/earth" className="py-2 border border-sky-400/40 bg-sky-500/15 text-[10px] font-condensed uppercase font-bold text-sky-200">
+                  Earth World
+                </Link>
+                <Link href="/campaign" className="py-2 border border-amber-400/40 bg-amber-500/15 text-[10px] font-condensed uppercase font-bold text-amber-200">
+                  Launch Pad
+                </Link>
+                <Link href="/orbit" className="py-2 border border-purple-400/40 bg-purple-500/15 text-[10px] font-condensed uppercase font-bold text-purple-200">
+                  Orbit
+                </Link>
+              </div>
               <Link href="/profile" className="py-2 border border-[#BDD6E6]/30 text-xs font-condensed uppercase text-[#F4EFE6]">
                 Exit to Profile
               </Link>

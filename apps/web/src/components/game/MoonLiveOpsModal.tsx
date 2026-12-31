@@ -5,6 +5,7 @@ import { Activity, CheckCircle2, Database, GitBranch, ShieldCheck, X } from "luc
 import {
   CI_PIPELINE_GATES,
   DB_MIGRATIONS,
+  sanitizeTelemetryPayload,
   type MoonBatch52State,
 } from "@moon-paati/game-core";
 
@@ -149,7 +150,16 @@ export function MoonLiveOpsModal({
                 <div>Asset Errors: {state.perfSnapshot.assetFailures}</div>
                 <div>API Errors: {state.perfSnapshot.apiErrors}</div>
               </div>
-              <div className="text-[10px] text-emerald-300">PII, Passwords &amp; Tokens Redacted</div>
+              <div className="text-[10px] text-emerald-300 font-mono">
+                Sanitized Log:{" "}
+                {JSON.stringify(
+                  sanitizeTelemetryPayload({
+                    fps: state.perfSnapshot.avgFps,
+                    token: "secret_token",
+                    email: "rex@wildarion.space",
+                  })
+                )}
+              </div>
             </div>
           )}
 

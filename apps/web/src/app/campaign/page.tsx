@@ -332,6 +332,12 @@ export default function WildarionCampaignPage() {
               Enter Wildarion Facility <ArrowRight className="w-4 h-4" />
             </button>
             <Link
+              href="/earth"
+              className="px-6 py-3.5 rounded-full border border-sky-400/45 bg-sky-500/15 hover:bg-sky-500/25 text-xs sm:text-sm font-semibold uppercase tracking-[0.1em] text-sky-200 transition"
+            >
+              ← Earth World
+            </Link>
+            <Link
               href="/play?mode=solo"
               className="px-7 py-3.5 rounded-full border border-white/25 bg-white/5 hover:bg-white/15 text-xs sm:text-sm font-semibold uppercase tracking-[0.1em] transition"
             >
@@ -432,6 +438,12 @@ export default function WildarionCampaignPage() {
           >
             {panelOpen ? "Hide Panel" : "Show Panel"}
           </button>
+          <Link
+            href="/earth"
+            className="px-3 py-1.5 rounded-full bg-sky-500/20 hover:bg-sky-500/35 backdrop-blur-md border border-sky-400/50 text-[10px] font-bold uppercase tracking-wider text-sky-200"
+          >
+            ← Earth HQ
+          </Link>
           <Link
             href="/orbit"
             className="px-3 py-1.5 rounded-full bg-[#facc15]/20 hover:bg-[#facc15]/35 backdrop-blur-md border border-[#facc15]/60 text-[10px] font-bold uppercase tracking-wider text-[#fde68a]"

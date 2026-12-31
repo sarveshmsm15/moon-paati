@@ -1,11 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Flame, ShieldAlert, Wind, X } from "lucide-react";
 import {
+  LOW_G_TUNING,
   LUNAR_DUST_STORM_PRESETS,
   LUNAR_LAVA_TUBES,
   OXYGEN_REFILL_STATIONS,
+  computeLunarMomentumVector,
   type LunarDustStormLevel,
   type MoonSurvivalBatch7State,
 } from "@moon-paati/game-core";
@@ -29,6 +31,7 @@ export function MoonSurvivalModal({
   onEquipShield,
   onClose,
 }: MoonSurvivalModalProps) {
+  const [momentum, setMomentum] = useState({ vx: 0, vz: 0 });
   if (!open) return null;
 
   return (
@@ -90,6 +93,23 @@ export function MoonSurvivalModal({
                 {state.shieldUpgraded ? "Shielded ✓" : "Equip Rad-Shield"}
               </button>
             </div>
+          </div>
+
+          {/* Low-G Physics Impulse (Phase 033) */}
+          <div className="p-3 rounded-xl bg-[#111726] border border-purple-400/30 flex items-center justify-between gap-2">
+            <div>
+              <div className="font-bold text-purple-300">Low-Gravity Momentum ({LOW_G_TUNING.gravityMps2} m/s²)</div>
+              <div className="text-[10px] font-mono text-[#BDD6E6]/80">
+                EVA Drift: vx={momentum.vx} vz={momentum.vz} • Preserve {Math.round(LOW_G_TUNING.momentumPreserve * 100)}%
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMomentum((m) => computeLunarMomentumVector(m.vx, m.vz, 0.8, -0.6, 0.05))}
+              className="px-2.5 py-1.5 rounded-lg bg-purple-400 text-black text-[10px] font-extrabold uppercase shrink-0 cursor-pointer"
+            >
+              Test Thruster
+            </button>
           </div>
 
           {/* Dust Storm */}

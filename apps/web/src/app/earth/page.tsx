@@ -70,6 +70,7 @@ import {
   JOURNAL_STORAGE_KEY,
   LOSH_STAGE_LABELS,
   MISSION_TARGET_COORDS,
+  OPTIONAL_AI_NPC_RESPONSES,
   PHASE13O_STORY_CHAPTERS,
   REGIONAL_EXPEDITIONS_36,
   REGIONAL_FACILITIES_36,
@@ -1305,7 +1306,7 @@ export default function EarthStoryPage() {
             </button>
 
             {showHudMenu && (
-              <div className="absolute right-0 top-full mt-2 w-60 sm:w-72 rounded-2xl bg-[#070b18]/95 border border-white/20 backdrop-blur-xl shadow-2xl p-2.5 grid grid-cols-2 gap-1.5 z-50">
+              <div className="absolute right-0 top-full mt-2 w-60 sm:w-72 max-h-[72svh] overflow-y-auto rounded-2xl bg-[#070b18]/95 border border-white/20 backdrop-blur-xl shadow-2xl p-2.5 grid grid-cols-2 gap-1.5 z-50">
                 {[
                   { label: "Transit Hub", color: "from-[#22c55e] to-[#0ea5e9]", onClick: () => setShowTransitModal(true) },
                   { label: "City Ops", color: "from-[#0284c7] to-[#38bdf8]", onClick: () => setShowCityOpsModal(true) },
@@ -1321,8 +1322,10 @@ export default function EarthStoryPage() {
                   ...(schoolFlags.loshFirstMeetingCompleted
                     ? [{ label: `LOSH (${relationship.trust}♥)`, color: "from-[#db2777] to-[#f472b6]", onClick: () => setShowLoshMenu((s) => !s) }]
                     : []),
-                  { label: "Multiplayer", color: "from-[#4f46e5] to-[#818cf8]", onClick: () => setShowMpModal(true) },
+                  { label: "Launch Pad", color: "from-[#ca8a04] to-[#eab308]", onClick: () => { router.push("/campaign"); } },
+                  { label: "Orbit Shuttle", color: "from-[#6366f1] to-[#0ea5e9]", onClick: () => { router.push("/orbit"); } },
                   { label: "Moon World", color: "from-[#d4af37] to-[#f59e0b]", onClick: () => { router.push("/play?mode=solo"); } },
+                  { label: "Multiplayer", color: "from-[#4f46e5] to-[#818cf8]", onClick: () => setShowMpModal(true) },
                 ].map((item) => (
                   <button
                     key={item.label}
@@ -1588,6 +1591,85 @@ export default function EarthStoryPage() {
           <div className="text-sm font-black uppercase">{insideBuilding.name}</div>
           <p className="text-[11px] text-white/75">Walk to the green doorway mat or press Exit to return outside.</p>
           <div className="grid grid-cols-1 gap-1.5">
+            {insideBuilding.id === "research" && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInsideBuilding(null);
+                    setExpTab("hq");
+                    setShowExpedition(true);
+                  }}
+                  className="py-1.5 px-3 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/45 text-sky-200 text-[11px] font-bold text-left cursor-pointer"
+                >
+                  🚀 Open Dr. Mitu HQ &amp; 7-Stage Hangar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => router.push("/campaign")}
+                  className="py-1.5 px-3 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/45 text-amber-200 text-[11px] font-bold text-left cursor-pointer"
+                >
+                  🛰️ Go to Wildarion Launch Pad
+                </button>
+              </>
+            )}
+            {insideBuilding.id === "hospital" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setInsideBuilding(null);
+                  setShowCityOpsModal(true);
+                }}
+                className="py-1.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold text-left cursor-pointer"
+              >
+                🏥 Open Hospital &amp; Emergency Ops
+              </button>
+            )}
+            {insideBuilding.id === "mall" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setInsideBuilding(null);
+                  setShowScienceModal(true);
+                }}
+                className="py-1.5 px-3 rounded-xl bg-fuchsia-500/20 hover:bg-fuchsia-500/35 border border-fuchsia-400/40 text-fuchsia-200 text-[11px] font-bold text-left cursor-pointer"
+              >
+                🛍️ Open T. Nagar Mall &amp; Science Labs
+              </button>
+            )}
+            {insideBuilding.id === "chai" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setInsideBuilding(null);
+                  setShowFoodModal(true);
+                }}
+                className="py-1.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[11px] font-bold text-left cursor-pointer"
+              >
+                ☕ Order Masala Chai &amp; Snacks
+              </button>
+            )}
+            {insideBuilding.id === "school" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setInsideBuilding(null);
+                  if (schoolFlags.loshFirstMeetingCompleted) {
+                    setShowLoshMenu(true);
+                  } else {
+                    setDialogue({
+                      speaker: "LOSH",
+                      title: "City School Library",
+                      text: OPTIONAL_AI_NPC_RESPONSES.canon,
+                      stepNum: step,
+                    });
+                  }
+                }}
+                className="py-1.5 px-3 rounded-xl bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/40 text-pink-200 text-[11px] font-bold text-left cursor-pointer"
+              >
+                🎓 {schoolFlags.loshFirstMeetingCompleted ? "Talk with LOSH" : "Ask School Archivist"}
+              </button>
+            )}
             {insideBuilding.activities.map((act) => (
               <button
                 key={act}

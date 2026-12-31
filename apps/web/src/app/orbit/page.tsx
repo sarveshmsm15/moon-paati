@@ -191,7 +191,21 @@ export default function OrbitPage() {
             </Link>
           ))}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex lg:hidden items-center gap-1">
+            <Link
+              href="/earth"
+              className="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[9px] font-bold uppercase text-sky-200"
+            >
+              Earth
+            </Link>
+            <Link
+              href="/campaign"
+              className="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[9px] font-bold uppercase text-amber-200"
+            >
+              Launch
+            </Link>
+          </div>
           <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-[10px] font-bold text-sky-200">
             REX • 210 km Orbit • O2 98%{camMode === "eva" ? " • Tether Locked" : ""}
           </span>

@@ -16,6 +16,7 @@ interface MoonEnvPhysicsModalProps {
   open: boolean;
   state: MoonBatch43State;
   onSetWind: (wind: WindPresetId) => void;
+  onSetVegLod?: (distM: number) => void;
   onSetCrowd: (mode: CrowdModeId) => void;
   onFractureProp: (id: string) => void;
   onPushObject: (id: string, forceN: number) => void;
@@ -29,6 +30,7 @@ export function MoonEnvPhysicsModal({
   open,
   state,
   onSetWind,
+  onSetVegLod,
   onSetCrowd,
   onFractureProp,
   onPushObject,
@@ -109,6 +111,27 @@ export function MoonEnvPhysicsModal({
                   </button>
                 ))}
               </div>
+              {onSetVegLod && (
+                <div className="pt-1 space-y-1">
+                  <div className="text-[10px] font-mono text-[#BDD6E6]/75">
+                    Vegetation LOD Cutoff: {state.vegetationLodDistM}m
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[50, 80, 120].map((d) => (
+                      <button
+                        key={d}
+                        type="button"
+                        onClick={() => onSetVegLod(d)}
+                        className={`py-1 rounded-lg text-[10px] font-bold cursor-pointer ${
+                          state.vegetationLodDistM === d ? "bg-emerald-400 text-black" : "bg-black/30 text-[#BDD6E6]"
+                        }`}
+                      >
+                        {d}m LOD
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

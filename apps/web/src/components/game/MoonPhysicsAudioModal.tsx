@@ -20,6 +20,7 @@ interface MoonPhysicsAudioModalProps {
   onSetSlope: (deg: number) => void;
   onSetSpatialAudio: (id: SpatialAudioEnvId) => void;
   onTriggerRipple: () => void;
+  onSetWaterQuality?: (q: "medium" | "high") => void;
   onClose: () => void;
 }
 
@@ -34,6 +35,7 @@ export function MoonPhysicsAudioModal({
   onSetSlope,
   onSetSpatialAudio,
   onTriggerRipple,
+  onSetWaterQuality,
   onClose,
 }: MoonPhysicsAudioModalProps) {
   const [tab, setTab] = useState<Batch42Tab>("suspension");
@@ -203,22 +205,40 @@ export function MoonPhysicsAudioModal({
             })}
 
           {tab === "water" && (
-            <div className="p-3 rounded-xl bg-[#111726] border border-cyan-400/25 flex items-center justify-between">
-              <div>
-                <div className="font-bold text-white flex items-center gap-1.5">
-                  <Waves className="w-3.5 h-3.5 text-cyan-400" /> Water Ripples &amp; Splash Physics
+            <div className="space-y-2.5">
+              <div className="p-3 rounded-xl bg-[#111726] border border-cyan-400/25 flex items-center justify-between">
+                <div>
+                  <div className="font-bold text-white flex items-center gap-1.5">
+                    <Waves className="w-3.5 h-3.5 text-cyan-400" /> Water Ripples &amp; Splash Physics
+                  </div>
+                  <div className="text-[10px] text-[#BDD6E6]/75">
+                    Ripples Triggered: {state.waterRippleCount} • Quality: {state.waterQuality.toUpperCase()}
+                  </div>
                 </div>
-                <div className="text-[10px] text-[#BDD6E6]/75">
-                  Ripples Triggered: {state.waterRippleCount}
-                </div>
+                <button
+                  type="button"
+                  onClick={onTriggerRipple}
+                  className="px-3 py-1.5 rounded-lg bg-cyan-400 text-black text-[10px] font-bold uppercase cursor-pointer"
+                >
+                  Splash Ripple
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={onTriggerRipple}
-                className="px-3 py-1.5 rounded-lg bg-cyan-400 text-black text-[10px] font-bold uppercase cursor-pointer"
-              >
-                Splash Ripple
-              </button>
+              {onSetWaterQuality && (
+                <div className="grid grid-cols-2 gap-1.5">
+                  {(["medium", "high"] as const).map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => onSetWaterQuality(q)}
+                      className={`py-1.5 rounded-lg text-[10px] font-bold uppercase cursor-pointer ${
+                        state.waterQuality === q ? "bg-cyan-400 text-black" : "bg-[#111726] text-[#BDD6E6]"
+                      }`}
+                    >
+                      Water Shader: {q}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
