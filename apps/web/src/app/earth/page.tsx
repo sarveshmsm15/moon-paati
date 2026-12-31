@@ -274,6 +274,7 @@ export default function EarthStoryPage() {
   const [foodNotice, setFoodNotice] = useState<string | null>(null);
   const [showBusModal, setShowBusModal] = useState(false);
   const [soloBus, setSoloBus] = useState<SyncedBusState>(() => createInitialSyncedBus());
+  const [drivingBus, setDrivingBus] = useState(false);
   const [busNotice, setBusNotice] = useState<string | null>(null);
   const [cityActivities, setCityActivities] = useState<PersistedCityActivities>(INITIAL_CITY_ACTIVITIES);
   const processedReqRef = React.useRef<Set<string>>(new Set());
@@ -1130,6 +1131,7 @@ export default function EarthStoryPage() {
         remotePlayers={mpPlayers}
         syncedBus={mpState === "in_room" ? soloBus : null}
         aboardBus={isLocalAboardBus}
+        drivingBus={drivingBus}
         taxiState={taxiState}
         teleportTarget={teleportTarget}
         constructionStages={civicState.constructionStages}
@@ -1142,7 +1144,10 @@ export default function EarthStoryPage() {
         insideBuilding={insideBuilding}
         collectedSiteIds={expedition.collectedSiteIds}
         siteCollectedCounts={expedition.siteCollectedCounts}
-        onExitInterior={() => setInsideBuilding(null)}
+        onExitInterior={() => {
+          setInsideBuilding(null);
+          EARTH_VOICE_ENGINE.dispatchCommand("earth.exit_building");
+        }}
         onNearResourceSite={(site) => {
           setNearResourceSite(site);
           if (site) {
@@ -1908,6 +1913,9 @@ export default function EarthStoryPage() {
               onClick={() => {
                 setSavedOutdoorPos([pos.x, pos.z]);
                 setInsideBuilding(nearBuilding);
+                EARTH_VOICE_ENGINE.dispatchCommand("earth.enter_building", {
+                  buildingName: nearBuilding.name,
+                });
                 setDialogue({
                   speaker: step >= 3 && loshFollowing ? "REX & LOSH" : "REX",
                   title: nearBuilding.name,
@@ -1964,6 +1972,10 @@ export default function EarthStoryPage() {
           onClick={() => {
             setRideActive((r) => {
               const next = !r;
+              EARTH_VOICE_ENGINE.dispatchCommand(next ? "earth.drive_vehicle" : "earth.exit_vehicle", {
+                vehicleName: "Wildarion EV Car",
+                loshMet: step >= 3 && loshFollowing,
+              });
               if (next) {
                 const withLosh = step >= 3 && loshFollowing;
                 setDialogue({
@@ -2280,28 +2292,55 @@ export default function EarthStoryPage() {
                 })}
               </div>
             </div>
-            <div className="flex items-center justify-between pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <span className="text-[10px] text-white/60">Completed Bus Trips: {cityActivities.busTripsCompleted}</span>
-              {soloBus.passengers.some((p) => p.playerId === SOLO_PLAYER_ID) && (
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  data-testid="drive-city-bus-btn"
                   onClick={() => {
-                    const copy: SyncedBusState = { ...soloBus, passengers: soloBus.passengers.map((p) => ({ ...p })) };
-                    const res = exitCityBus(copy, SOLO_PLAYER_ID);
-                    setSoloBus(copy);
-                    setPos({ x: res.exitPos[0], z: res.exitPos[1] });
-                    setCityActivities((a) => {
-                      const nextTrips = a.busTripsCompleted + 1;
-                      dispatchMissionEvent({ type: "PLAYER_COMPLETED_BUS_JOURNEY" }, { busTripsCompleted: nextTrips });
-                      return { ...a, busTripsCompleted: nextTrips };
-                    });
-                    setBusNotice(`Safely exited at ${res.stopName}.`);
+                    const next = !drivingBus;
+                    setDrivingBus(next);
+                    if (next) {
+                      setShowBusModal(false);
+                      EARTH_VOICE_ENGINE.dispatchCommand("earth.drive_vehicle", {
+                        vehicleName: "Anna Salai City Bus",
+                        loshMet: step >= 3 && loshFollowing,
+                      });
+                    } else {
+                      EARTH_VOICE_ENGINE.dispatchCommand("earth.exit_vehicle");
+                    }
                   }}
-                  className="px-4 py-1.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold cursor-pointer"
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer ${
+                    drivingBus
+                      ? "bg-amber-400 text-black"
+                      : "bg-sky-400 hover:bg-sky-300 text-black"
+                  }`}
                 >
-                  Exit Bus Safely
+                  {drivingBus ? "Exit Bus Driver Seat" : "Drive City Bus"}
                 </button>
-              )}
+                {soloBus.passengers.some((p) => p.playerId === SOLO_PLAYER_ID) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const copy: SyncedBusState = { ...soloBus, passengers: soloBus.passengers.map((p) => ({ ...p })) };
+                      const res = exitCityBus(copy, SOLO_PLAYER_ID);
+                      setSoloBus(copy);
+                      setPos({ x: res.exitPos[0], z: res.exitPos[1] });
+                      EARTH_VOICE_ENGINE.dispatchCommand("earth.exit_vehicle");
+                      setCityActivities((a) => {
+                        const nextTrips = a.busTripsCompleted + 1;
+                        dispatchMissionEvent({ type: "PLAYER_COMPLETED_BUS_JOURNEY" }, { busTripsCompleted: nextTrips });
+                        return { ...a, busTripsCompleted: nextTrips };
+                      });
+                      setBusNotice(`Safely exited at ${res.stopName}.`);
+                    }}
+                    className="px-4 py-1.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold cursor-pointer"
+                  >
+                    Exit Bus Safely
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

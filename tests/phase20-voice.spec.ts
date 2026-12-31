@@ -54,9 +54,18 @@ test.describe("Phase 20.1 — English-Only Voice Command Registry, Global Subtit
 
     await voiceSec.getByRole("button", { name: /▶ losh/i }).click();
     await expect(subtitle).toContainText(/LOSH/i);
+    await expect(voiceSec).not.toContainText(/Status: FALLBACK/i);
     await voiceSec.getByRole("button", { name: /Ambient:/i }).click();
     await page.screenshot({ path: `${SCRATCH}/phase20_voice_settings.png` });
     await page.getByTestId("save-earth-settings-btn").click();
+
+    // Verify City Bus modal includes Drive City Bus & triggers voice
+    await page.getByRole("button", { name: /menu/i }).click();
+    await page.getByRole("button", { name: /city bus/i }).click();
+    const driveBusBtn = page.getByTestId("drive-city-bus-btn");
+    await expect(driveBusBtn).toBeVisible();
+    await driveBusBtn.click();
+    await expect(subtitle).toContainText(/Anna Salai City Bus/i);
 
     await enterEarthWorld(page);
     await page.getByTestId("earth-settings-btn").click();

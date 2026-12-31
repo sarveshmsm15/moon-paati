@@ -298,6 +298,8 @@ class EarthVoiceEngine {
   private voicesBound = false;
   private voiceAvailability: VoiceEngineHUDState["voiceAvailability"] = "loading";
   private lastSpeechStatus: VoiceEngineHUDState["lastSpeechStatus"] = "idle";
+  private activeUtterance: SpeechSynthesisUtterance | null = null;
+  private pendingSpeakTimer: ReturnType<typeof setTimeout> | null = null;
 
   private ensureInitialized() {
     if (typeof window === "undefined") return;
@@ -431,10 +433,29 @@ class EarthVoiceEngine {
     this.notify();
   }
 
-  private stopSpeechOnly() {
+  public unlock() {
+    this.ensureInitialized();
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
-        window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
+        window.speechSynthesis.getVoices();
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  private stopSpeechOnly() {
+    if (this.pendingSpeakTimer) {
+      clearTimeout(this.pendingSpeakTimer);
+      this.pendingSpeakTimer = null;
+    }
+    this.activeUtterance = null;
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
       } catch {
         /* ignore */
       }
@@ -475,7 +496,14 @@ class EarthVoiceEngine {
 
     try {
       const synth = window.speechSynthesis;
-      synth.cancel();
+      if (this.pendingSpeakTimer) {
+        clearTimeout(this.pendingSpeakTimer);
+        this.pendingSpeakTimer = null;
+      }
+      const needsCancel = synth.speaking || synth.pending;
+      if (needsCancel) {
+        synth.cancel();
+      }
       const voices = synth.getVoices();
       const { voice, matchedGender } = this.getStableVoice(voices, charId, lang);
       const params = resolveVoiceMoodParams(charId, item.mood, matchedGender);
@@ -496,16 +524,24 @@ class EarthVoiceEngine {
       const baseVol = opts?.volumeOverride ?? 1;
       utter.volume = Math.max(0, Math.min(1, baseVol * this.settings.masterVoiceVolume * catVol));
 
+      this.activeUtterance = utter;
+
       utter.onstart = () => {
         this.lastSpeechStatus = "speaking";
         this.notify();
       };
-      utter.onerror = () => {
+      utter.onerror = (ev) => {
+        const errCode = (ev as SpeechSynthesisErrorEvent | undefined)?.error ?? "";
+        if (errCode === "interrupted" || errCode === "canceled") {
+          return;
+        }
+        this.activeUtterance = null;
         this.lastSpeechStatus = "fallback";
         this.queue.finishCurrent();
         this.notify();
       };
       utter.onend = () => {
+        this.activeUtterance = null;
         const next = this.queue.finishCurrent();
         opts?.onEnd?.();
         if (next) {
@@ -515,7 +551,27 @@ class EarthVoiceEngine {
           this.notify();
         }
       };
-      synth.speak(utter);
+
+      const startSpeak = () => {
+        try {
+          if (synth.paused) synth.resume();
+          synth.speak(utter);
+          this.lastSpeechStatus = "speaking";
+          this.notify();
+        } catch {
+          this.lastSpeechStatus = "fallback";
+          this.notify();
+        }
+      };
+
+      if (needsCancel) {
+        this.pendingSpeakTimer = setTimeout(() => {
+          this.pendingSpeakTimer = null;
+          startSpeak();
+        }, 25);
+      } else {
+        startSpeak();
+      }
     } catch {
       this.lastSpeechStatus = "fallback";
       this.notify();

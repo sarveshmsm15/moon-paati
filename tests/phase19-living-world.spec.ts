@@ -27,16 +27,16 @@ async function enterEarthWorld(page: Page) {
 }
 
 test.describe("Phase 19 — Living Open World, LOSH GLB Replacement & Moon Landscape HUD", () => {
-  test("Earth loads ec4_losh_walk.glb (never ec_losh_girl.glb) and persists Living World events", async ({
+  test("Earth uses restored ec_losh_girl.glb and persists Living World events", async ({
     page,
   }) => {
     test.setTimeout(90000);
     const errors: string[] = [];
-    const oldLoshRequests: string[] = [];
+    const newLoshRequests: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("request", (req) => {
-      if (req.url().includes("ec_losh_girl.glb")) {
-        oldLoshRequests.push(req.url());
+      if (req.url().includes("ec4_losh_walk.glb")) {
+        newLoshRequests.push(req.url());
       }
     });
 
@@ -74,7 +74,7 @@ test.describe("Phase 19 — Living Open World, LOSH GLB Replacement & Moon Lands
       page.getByTestId("living-event-evt_earth_hq_telemetry").getByText("Completed")
     ).toBeVisible();
 
-    expect(oldLoshRequests).toEqual([]);
+    expect(newLoshRequests).toEqual([]);
     expect(errors).toEqual([]);
   });
 

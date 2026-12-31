@@ -462,7 +462,7 @@ function RexHumanController({
   const carChassisRef = useRef<THREE.Group>(null);
   const activeSteerRef = steerRef ?? internalSteerRef;
 
-  const { scene: loshWalkScene, animations: loshWalkAnims } = useGLTF(getAssetPath("/models/ec4_losh_walk.glb"));
+  const { scene: loshWalkScene, animations: loshWalkAnims } = useGLTF(getAssetPath("/models/ec_losh_girl.glb"));
   const { loshCarRig, loshNorm } = useMemo(() => {
     const c = cloneSkinned(loshWalkScene) as THREE.Object3D;
     let m: THREE.AnimationMixer | null = null;
@@ -630,7 +630,7 @@ function LoshPartnerNpc({
   rexPosRef: React.MutableRefObject<THREE.Vector3>;
   rexRotYRef: React.MutableRefObject<number>;
 }) {
-  const { scene, animations } = useGLTF(getAssetPath("/models/ec4_losh_walk.glb"));
+  const { scene, animations } = useGLTF(getAssetPath("/models/ec_losh_girl.glb"));
   const { cloned, norm, limbs } = useMemo(() => {
     const c = cloneSkinned(scene) as THREE.Object3D;
     let tempMix: THREE.AnimationMixer | null = null;
@@ -1245,7 +1245,7 @@ function CitySchoolInteriorScene({
   const [animMoving, setAnimMoving] = React.useState(false);
   const isMovingRef = useRef(false);
   const metTriggeredRef = useRef(loshMet);
-  const loshGltf = useGLTF(getAssetPath("/models/ec4_losh_walk.glb"));
+  const loshGltf = useGLTF(getAssetPath("/models/ec_losh_girl.glb"));
   const { loshClone, loshNorm, loshLimbs } = useMemo(() => {
     const c = cloneSkinned(loshGltf.scene) as THREE.Object3D;
     let tempMix: THREE.AnimationMixer | null = null;
@@ -1627,12 +1627,14 @@ function WalkableInteriorScene({
   building,
   touchMove,
   touchJump,
+  loshFollowing = false,
   onExitInterior,
   onTriggerActivity,
 }: {
   building: EarthBuildingDef;
   touchMove: { x: number; z: number };
   touchJump: boolean;
+  loshFollowing?: boolean;
   onExitInterior: () => void;
   onTriggerActivity: (act: string) => void;
 }) {
@@ -1642,21 +1644,53 @@ function WalkableInteriorScene({
   const posRef = useRef(new THREE.Vector3(0, 0, 3.6));
   const rotYRef = useRef(Math.PI);
   const [animMoving, setAnimMoving] = React.useState(false);
+  const [isSeated, setIsSeated] = React.useState(false);
   const isMovingRef = useRef(false);
+  const loshGltf = useGLTF(getAssetPath("/models/ec_losh_girl.glb"));
+  const { loshClone, loshNorm } = useMemo(() => {
+    const c = cloneSkinned(loshGltf.scene) as THREE.Object3D;
+    const n = computeHumanRigNormalization(c, 1.64);
+    return { loshClone: c, loshNorm: n };
+  }, [loshGltf.scene]);
+
+  const mituGltf = useGLTF(getAssetPath("/models/ec5_dr_mitu_sci.glb"));
+  const { mituClone, mituNorm } = useMemo(() => {
+    const c = cloneSkinned(mituGltf.scene) as THREE.Object3D;
+    const n = computeHumanRigNormalization(c, 1.66);
+    return { mituClone: c, mituNorm: n };
+  }, [mituGltf.scene]);
+
   const interiorGrid = useMemo(() => {
     const g = new SpatialColliderGrid(8);
-    // Room bounds: 14m x 12m (inner walkable -6.2..6.2, -5.2..5.2)
-    g.register({ id: "int_w", districtId: "int", category: "solid", shape: "aabb", minX: -7.5, maxX: -6.3, minZ: -6.5, maxZ: 6.5, height: 3.5 });
-    g.register({ id: "int_e", districtId: "int", category: "solid", shape: "aabb", minX: 6.3, maxX: 7.5, minZ: -6.5, maxZ: 6.5, height: 3.5 });
-    g.register({ id: "int_n", districtId: "int", category: "solid", shape: "aabb", minX: -7.5, maxX: 7.5, minZ: -6.5, maxZ: -5.3, height: 3.5 });
-    g.register({ id: "int_s", districtId: "int", category: "solid", shape: "aabb", minX: -7.5, maxX: 7.5, minZ: 5.5, maxZ: 6.5, height: 3.5 });
-    // Center study/activity table
-    g.register({ id: "int_desk", districtId: "int", category: "solid", shape: "aabb", minX: -1.6, maxX: 1.6, minZ: -2.6, maxZ: -1.0, height: 1.0 });
+    g.register({ id: "int_w", districtId: "int", category: "solid", shape: "aabb", minX: -7.5, maxX: -6.3, minZ: -6.5, maxZ: 6.5, height: 4.5 });
+    g.register({ id: "int_e", districtId: "int", category: "solid", shape: "aabb", minX: 6.3, maxX: 7.5, minZ: -6.5, maxZ: 6.5, height: 4.5 });
+    g.register({ id: "int_n", districtId: "int", category: "solid", shape: "aabb", minX: -7.5, maxX: 7.5, minZ: -6.5, maxZ: -5.3, height: 4.5 });
+    g.register({ id: "int_s", districtId: "int", category: "solid", shape: "aabb", minX: -7.5, maxX: 7.5, minZ: 5.5, maxZ: 6.5, height: 4.5 });
+    g.register({ id: "int_desk", districtId: "int", category: "solid", shape: "aabb", minX: -1.5, maxX: 1.5, minZ: -2.4, maxZ: -1.2, height: 1.0 });
     return g;
   }, []);
 
   useEffect(() => {
-    const down = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = true; };
+    const down = (e: KeyboardEvent) => {
+      const key = e.key.toLowerCase();
+      keys.current[key] = true;
+      if (key === "f") {
+        setIsSeated((prev) => {
+          const nearTable = Math.hypot(posRef.current.x, posRef.current.z + 1.8) < 2.8 && posRef.current.y < 0.6;
+          if (!prev && nearTable) {
+            posRef.current.set(0, 0, -0.85);
+            rotYRef.current = Math.PI;
+            onTriggerActivity(`Seated at ${building.name} table${loshFollowing ? " with LOSH" : ""}`);
+            return true;
+          }
+          if (prev) {
+            onTriggerActivity(`Stood up from ${building.name} table`);
+            return false;
+          }
+          return prev;
+        });
+      }
+    };
     const up = (e: KeyboardEvent) => { keys.current[e.key.toLowerCase()] = false; };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
@@ -1664,7 +1698,7 @@ function WalkableInteriorScene({
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
     };
-  }, []);
+  }, [building.name, loshFollowing, onTriggerActivity]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -1677,6 +1711,7 @@ function WalkableInteriorScene({
     if (k["d"] || k["arrowright"]) mx += 1;
 
     const moving = Math.abs(mx) > 0.05 || Math.abs(mz) > 0.05;
+    if (moving && isSeated) setIsSeated(false);
     if (moving !== isMovingRef.current) {
       isMovingRef.current = moving;
       setAnimMoving(moving);
@@ -1690,17 +1725,35 @@ function WalkableInteriorScene({
       posRef.current.z = res.z;
       rotYRef.current = Math.atan2(v.x, v.z);
     }
+
+    let floorY = 0;
+    if (posRef.current.x >= 3.5 && posRef.current.x <= 5.9 && posRef.current.z <= 3.0 && posRef.current.z >= -2.8) {
+      const tStair = THREE.MathUtils.clamp((3.0 - posRef.current.z) / 5.8, 0, 1);
+      floorY = tStair * 2.6;
+    } else if (posRef.current.y > 1.3 && posRef.current.z < -2.8) {
+      floorY = 2.6;
+    }
+    posRef.current.y = THREE.MathUtils.lerp(posRef.current.y, floorY, 1 - Math.exp(-12 * dt));
+
     if (playerRef.current) {
-      playerRef.current.position.copy(posRef.current);
+      playerRef.current.position.set(
+        posRef.current.x,
+        isSeated ? Math.max(0, posRef.current.y - 0.35) : posRef.current.y,
+        posRef.current.z
+      );
       playerRef.current.rotation.y = rotYRef.current;
     }
-    camera.position.lerp(new THREE.Vector3(posRef.current.x, 4.2, posRef.current.z + 6.2), 1 - Math.exp(-8 * dt));
-    camera.lookAt(posRef.current.x, 1.3, posRef.current.z);
+    camera.position.lerp(
+      new THREE.Vector3(posRef.current.x, posRef.current.y + 4.2, posRef.current.z + 6.2),
+      1 - Math.exp(-8 * dt)
+    );
+    camera.lookAt(posRef.current.x, posRef.current.y + 1.3, posRef.current.z);
 
-    if (Math.hypot(posRef.current.x, posRef.current.z - 4.9) < 1.0) {
+    if (posRef.current.y < 0.6 && Math.hypot(posRef.current.x, posRef.current.z - 4.9) < 1.0) {
       onExitInterior();
     }
-    if ((k["e"] || touchJump) && Math.hypot(posRef.current.x, posRef.current.z + 1.8) < 2.4 && building.activities[0]) {
+    if ((k["e"] || touchJump) && Math.hypot(posRef.current.x, posRef.current.z + 1.8) < 2.6 && building.activities[0]) {
+      k["e"] = false;
       onTriggerActivity(building.activities[0]);
     }
   });
@@ -1709,19 +1762,61 @@ function WalkableInteriorScene({
     <group>
       <color attach="background" args={["#0f172a"]} />
       <ambientLight intensity={0.9} color="#fef3c7" />
-      <pointLight position={[0, 3.4, 0]} intensity={1.8} color="#fde68a" />
-      {/* Walkable Interior Floor */}
+      <pointLight position={[0, 4.6, 0]} intensity={2.0} color="#fde68a" />
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[14, 12]} />
         <meshStandardMaterial color="#e2e8f0" roughness={0.8} />
       </mesh>
-      {/* Walls */}
-      <mesh position={[0, 1.8, -5.8]}><boxGeometry args={[14, 3.6, 0.4]} /><meshStandardMaterial color="#cbd5e1" /></mesh>
-      <mesh position={[-6.8, 1.8, 0]}><boxGeometry args={[0.4, 3.6, 12]} /><meshStandardMaterial color="#cbd5e1" /></mesh>
-      <mesh position={[6.8, 1.8, 0]}><boxGeometry args={[0.4, 3.6, 12]} /><meshStandardMaterial color="#cbd5e1" /></mesh>
-      {/* Interactive Desk */}
-      <mesh position={[0, 0.5, -1.8]}><boxGeometry args={[3.0, 1.0, 1.4]} /><meshStandardMaterial color="#92400e" /></mesh>
-      {/* Exit Doorway Mat */}
+      <mesh position={[0, 2.5, -5.8]}><boxGeometry args={[14, 5.0, 0.4]} /><meshStandardMaterial color="#cbd5e1" /></mesh>
+      <mesh position={[-6.8, 2.5, 0]}><boxGeometry args={[0.4, 5.0, 12]} /><meshStandardMaterial color="#cbd5e1" /></mesh>
+      <mesh position={[6.8, 2.5, 0]}><boxGeometry args={[0.4, 5.0, 12]} /><meshStandardMaterial color="#cbd5e1" /></mesh>
+
+      <mesh position={[0, 2.5, -4.2]} receiveShadow>
+        <boxGeometry args={[12.8, 0.2, 2.8]} />
+        <meshStandardMaterial color="#94a3b8" roughness={0.7} />
+      </mesh>
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((si) => {
+        const sy = ((si + 1) / 10) * 2.6;
+        const sz = 2.7 - si * 0.56;
+        return (
+          <mesh key={`step_${si}`} position={[4.7, sy * 0.5, sz]} receiveShadow>
+            <boxGeometry args={[2.0, sy, 0.56]} />
+            <meshStandardMaterial color="#64748b" roughness={0.75} />
+          </mesh>
+        );
+      })}
+
+      <mesh position={[0, 0.42, -1.8]}><boxGeometry args={[2.8, 0.84, 1.3]} /><meshStandardMaterial color="#92400e" /></mesh>
+      <mesh position={[0, 0.26, -0.85]}><boxGeometry args={[0.9, 0.52, 0.6]} /><meshStandardMaterial color="#475569" /></mesh>
+      <mesh position={[0, 0.26, -2.75]}><boxGeometry args={[0.9, 0.52, 0.6]} /><meshStandardMaterial color="#475569" /></mesh>
+
+      {loshFollowing && (
+        <group
+          position={[0, isSeated ? -0.35 : 0, isSeated ? -2.75 : 2.6]}
+          rotation={[0, isSeated ? 0 : Math.PI, 0]}
+        >
+          <group
+            position={[0, loshNorm.groundOffsetY, 0]}
+            rotation={[loshNorm.rotX, 0, loshNorm.rotZ]}
+            scale={loshNorm.scale}
+          >
+            <primitive object={loshClone} />
+          </group>
+        </group>
+      )}
+
+      {building.id === "research" && (
+        <group position={[-3.4, 0, -2.8]} rotation={[0, 0.45, 0]}>
+          <group
+            position={[0, mituNorm.groundOffsetY, 0]}
+            rotation={[mituNorm.rotX, 0, mituNorm.rotZ]}
+            scale={mituNorm.scale}
+          >
+            <primitive object={mituClone} />
+          </group>
+        </group>
+      )}
+
       <mesh position={[0, 0.02, 4.9]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[2.2, 1.2]} />
         <meshBasicMaterial color="#22c55e" />
@@ -1924,14 +2019,20 @@ function CityBusRunner({
   gridRef,
   syncedBus,
   aboardLocal,
+  driveLocal,
+  touchMove,
 }: {
   gridRef: React.MutableRefObject<SpatialColliderGrid>;
   syncedBus?: { z: number; dir: 1 | -1; speed: number; currentStopName?: string | null } | null;
   aboardLocal?: boolean;
+  driveLocal?: boolean;
+  touchMove?: { x: number; z: number };
 }) {
   const { camera } = useThree();
   const ref = useRef<THREE.Group>(null);
   const wheelSpinRef = useRef(0);
+  const keysRef = useRef<Record<string, boolean>>({});
+  const driverXRef = useRef(-5.8);
   const [stoppedAtStop, setStoppedAtStop] = React.useState(false);
   const stateRef = useRef<BusRouteState>({
     z: ANNA_SALAI_BUS_STOPS[0].z,
@@ -1941,9 +2042,36 @@ function CityBusRunner({
     currentStopName: null,
   });
 
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => { keysRef.current[e.key.toLowerCase()] = true; };
+    const up = (e: KeyboardEvent) => { keysRef.current[e.key.toLowerCase()] = false; };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+  }, []);
+
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
-    if (syncedBus) {
+    if (driveLocal) {
+      const k = keysRef.current;
+      let fwd = -(touchMove?.z ?? 0);
+      let steer = touchMove?.x ?? 0;
+      if (k["w"] || k["arrowup"]) fwd += 1;
+      if (k["s"] || k["arrowdown"]) fwd -= 1;
+      if (k["a"] || k["arrowleft"]) steer -= 1;
+      if (k["d"] || k["arrowright"]) steer += 1;
+      const spd = Math.abs(fwd) > 0.05 ? fwd * 18.0 : 0;
+      stateRef.current = {
+        ...stateRef.current,
+        z: THREE.MathUtils.clamp(stateRef.current.z - spd * dt, -325, 118),
+        speed: Math.abs(spd),
+        dir: spd >= 0 ? -1 : 1,
+      };
+      driverXRef.current = THREE.MathUtils.clamp(driverXRef.current + steer * 7.0 * dt, -7.8, 7.8);
+    } else if (syncedBus) {
       stateRef.current.z = syncedBus.z;
       stateRef.current.dir = syncedBus.dir;
       stateRef.current.speed = syncedBus.speed;
@@ -1956,13 +2084,13 @@ function CityBusRunner({
     const isStopped = next.speed < 0.5;
     if (isStopped !== stoppedAtStop) setStoppedAtStop(isStopped);
 
-    const laneX = next.dir === -1 ? -5.8 : 5.8;
+    const laneX = driveLocal ? driverXRef.current : next.dir === -1 ? -5.8 : 5.8;
     if (ref.current) {
       ref.current.position.set(laneX, 0, next.z);
       ref.current.rotation.y = next.dir === -1 ? Math.PI : 0;
     }
-    if (aboardLocal) {
-      const targetCam = new THREE.Vector3(laneX + 6.5, 4.2, next.z - next.dir * 8.5);
+    if (aboardLocal || driveLocal) {
+      const targetCam = new THREE.Vector3(laneX + 6.5, 4.6, next.z - next.dir * 9.5);
       camera.position.lerp(targetCam, 1 - Math.exp(-6 * dt));
       camera.lookAt(laneX, 1.5, next.z + next.dir * 4.0);
     }
@@ -2887,6 +3015,7 @@ function EarthCityWorld({
   remotePlayers = [],
   syncedBus = null,
   aboardBus = false,
+  drivingBus = false,
   taxiState = null,
   teleportTarget = null,
   constructionStages,
@@ -2924,6 +3053,7 @@ function EarthCityWorld({
   remotePlayers?: RemotePlayerState[];
   syncedBus?: { z: number; dir: 1 | -1; speed: number; currentStopName?: string | null } | null;
   aboardBus?: boolean;
+  drivingBus?: boolean;
   taxiState?: AutonomousTaxiState | null;
   teleportTarget?: { pos: [number, number]; seq: number } | null;
   constructionStages?: Record<string, ConstructionStage>;
@@ -3740,7 +3870,7 @@ function EarthCityWorld({
       <MovingElectricBike laneCoord={-6.4} startPos={45} dir={-1} speed={14.5} playerPosRef={posRef} />
       <MovingElectricBike laneCoord={6.4} startPos={-95} dir={1} speed={15.2} playerPosRef={posRef} />
       {/* Active Phase 13E/13G Anna Salai City Bus Route + Shared Passenger Camera */}
-      <CityBusRunner gridRef={gridRef} syncedBus={syncedBus} aboardLocal={aboardBus} />
+      <CityBusRunner gridRef={gridRef} syncedBus={syncedBus} aboardLocal={aboardBus} driveLocal={drivingBus} touchMove={touchMove} />
       {/* Futuristic Anna Salai Holographic Highway Signage Gantries */}
       {[20, -88, -240].map((gz, gi) => (
         <group key={`gantry_${gi}`} position={[0, 0, gz]}>
@@ -3816,6 +3946,8 @@ function EarthCityWorld({
       <PartyPup pos={[12, 0, 96]} speed={1.3} />
       <PartyPup pos={[-98, 0, -48]} speed={1.2} />
 
+      {/* Dedicated Dr. Mitu at Wildarion Spaceport HQ */}
+      <WalkingGlbNpc file="ec5_dr_mitu_sci.glb" startPos={[4, 0, -312]} patrolRadius={2.2} speed={0.85} rotY={-0.35} playerPosRef={posRef} />
       {/* Active Golden Story Objective Beacon */}
       {objective && (
         <group position={objective.pos}>
@@ -4403,6 +4535,7 @@ export default function EarthWorldScene(props: {
   remotePlayers?: RemotePlayerState[];
   syncedBus?: { z: number; dir: 1 | -1; speed: number; currentStopName?: string | null } | null;
   aboardBus?: boolean;
+  drivingBus?: boolean;
   taxiState?: AutonomousTaxiState | null;
   teleportTarget?: { pos: [number, number]; seq: number } | null;
   constructionStages?: Record<string, ConstructionStage>;
@@ -4475,6 +4608,7 @@ export default function EarthWorldScene(props: {
           building={props.insideBuilding}
           touchMove={props.touchMove}
           touchJump={props.touchJump}
+          loshFollowing={props.loshFollowing}
           onExitInterior={props.onExitInterior ?? (() => { })}
           onTriggerActivity={props.onTriggerInteriorActivity ?? (() => { })}
         />
@@ -4499,6 +4633,7 @@ export default function EarthWorldScene(props: {
           remotePlayers={props.remotePlayers}
           syncedBus={props.syncedBus}
           aboardBus={props.aboardBus}
+          drivingBus={props.drivingBus}
           taxiState={props.taxiState}
           teleportTarget={props.teleportTarget}
           constructionStages={props.constructionStages}

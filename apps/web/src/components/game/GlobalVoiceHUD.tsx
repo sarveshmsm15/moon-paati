@@ -12,9 +12,17 @@ export function GlobalVoiceHUD() {
   const [hud, setHud] = useState<VoiceEngineHUDState | null>(null);
 
   useEffect(() => {
-    return EARTH_VOICE_ENGINE.subscribe((state) => {
+    const unlockOnGesture = () => EARTH_VOICE_ENGINE.unlock();
+    window.addEventListener("pointerdown", unlockOnGesture, { once: true, passive: true });
+    window.addEventListener("keydown", unlockOnGesture, { once: true, passive: true });
+    const unsub = EARTH_VOICE_ENGINE.subscribe((state) => {
       setHud(state);
     });
+    return () => {
+      window.removeEventListener("pointerdown", unlockOnGesture);
+      window.removeEventListener("keydown", unlockOnGesture);
+      unsub();
+    };
   }, []);
 
   if (!hud || !hud.settings.subtitlesEnabled || !hud.activeSubtitle) {
