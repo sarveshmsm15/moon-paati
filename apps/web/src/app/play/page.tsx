@@ -286,6 +286,12 @@ import {
   validateApiRequestCount,
   setAccountPrivacyMode,
   resolveSaveConflictSafe,
+  createInitialMoonBatch52State,
+  applyDbMigration,
+  runMpSecurityAudit,
+  verifyCiGate,
+  executeRestoreDrill,
+  publishLiveAnnouncement,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -333,6 +339,7 @@ import {
   type MoonBatch49State,
   type MoonBatch50State,
   type MoonBatch51State,
+  type MoonBatch52State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -401,6 +408,7 @@ import { MoonSurvivalExpansionsModal } from "@/components/game/MoonSurvivalExpan
 import { MoonJournalMuseumModal } from "@/components/game/MoonJournalMuseumModal";
 import { MoonMasteryUniverseModal } from "@/components/game/MoonMasteryUniverseModal";
 import { MoonHostingOpsModal } from "@/components/game/MoonHostingOpsModal";
+import { MoonLiveOpsModal } from "@/components/game/MoonLiveOpsModal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -571,6 +579,7 @@ export default function PlayPage() {
   const [showJournalMuseumModal, setShowJournalMuseumModal] = useState(false);
   const [showMasteryUniverseModal, setShowMasteryUniverseModal] = useState(false);
   const [showHostingOpsModal, setShowHostingOpsModal] = useState(false);
+  const [showLiveOpsModal, setShowLiveOpsModal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -617,6 +626,7 @@ export default function PlayPage() {
   const [moonBatch49, setMoonBatch49] = useState<MoonBatch49State>(() => createInitialMoonBatch49State());
   const [moonBatch50, setMoonBatch50] = useState<MoonBatch50State>(() => createInitialMoonBatch50State());
   const [moonBatch51, setMoonBatch51] = useState<MoonBatch51State>(() => createInitialMoonBatch51State());
+  const [moonBatch52, setMoonBatch52] = useState<MoonBatch52State>(() => createInitialMoonBatch52State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -2156,6 +2166,8 @@ export default function PlayPage() {
         universeSectorCount={moonBatch50.universeSectors.length}
         hostingEnv={moonBatch51.activeEnv}
         bundleCacheGeneration={moonBatch51.bundleCacheGeneration}
+        ciGatesPassedCount={moonBatch52.passedCiGateIds.length}
+        restoreDrillVerified={moonBatch52.restoreDrillVerified}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2402,6 +2414,7 @@ export default function PlayPage() {
                   { label: "Journal & Hall", color: "from-[#22d3ee] to-[#0891b2]", onClick: () => setShowJournalMuseumModal(true) },
                   { label: "Mastery & Gate", color: "from-[#facc15] to-[#ca8a04]", onClick: () => setShowMasteryUniverseModal(true) },
                   { label: "Host & Cloud", color: "from-[#10b981] to-[#047857]", onClick: () => setShowHostingOpsModal(true) },
+                  { label: "Live Ops 260", color: "from-[#34d399] to-[#0d9488]", onClick: () => setShowLiveOpsModal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -4416,6 +4429,17 @@ export default function PlayPage() {
         onSetPrivacy={(m) => setMoonBatch51((prev) => setAccountPrivacyMode(prev, m))}
         onResolveSaveConflict={() => setMoonBatch51((prev) => resolveSaveConflictSafe(prev))}
         onClose={() => setShowHostingOpsModal(false)}
+      />
+
+      <MoonLiveOpsModal
+        open={showLiveOpsModal}
+        state={moonBatch52}
+        onMigrateDb={() => setMoonBatch52((prev) => applyDbMigration(prev))}
+        onRunMpAudit={() => setMoonBatch52((prev) => runMpSecurityAudit(prev))}
+        onVerifyCiGate={(id) => setMoonBatch52((prev) => verifyCiGate(prev, id))}
+        onExecuteRestoreDrill={() => setMoonBatch52((prev) => executeRestoreDrill(prev))}
+        onPublishAnnouncement={(m) => setMoonBatch52((prev) => publishLiveAnnouncement(prev, m))}
+        onClose={() => setShowLiveOpsModal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

@@ -141,6 +141,7 @@ import { MoonExpansionBatch48_3D } from "./MoonExpansionBatch48_3D";
 import { MoonExpansionBatch49_3D } from "./MoonExpansionBatch49_3D";
 import { MoonExpansionBatch50_3D } from "./MoonExpansionBatch50_3D";
 import { MoonExpansionBatch51_3D } from "./MoonExpansionBatch51_3D";
+import { MoonExpansionBatch52_3D } from "./MoonExpansionBatch52_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -430,6 +431,8 @@ interface LunarSettlementSceneProps {
   universeSectorCount?: number;
   hostingEnv?: "development" | "testing" | "production";
   bundleCacheGeneration?: number;
+  ciGatesPassedCount?: number;
+  restoreDrillVerified?: boolean;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -695,6 +698,8 @@ function LunarSettlementSceneInner({
   universeSectorCount = 2,
   hostingEnv = "production",
   bundleCacheGeneration = 1,
+  ciGatesPassedCount = 2,
+  restoreDrillVerified = false,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1558,6 +1563,11 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch51_3D
         activeEnv={hostingEnv}
         bundleCacheGeneration={bundleCacheGeneration}
+      />
+      {/* Phases 256–260: Wildarion 260-Phase Command Spire & Live-Ops Core */}
+      <MoonExpansionBatch52_3D
+        ciGatesPassedCount={ciGatesPassedCount}
+        restoreDrillVerified={restoreDrillVerified}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

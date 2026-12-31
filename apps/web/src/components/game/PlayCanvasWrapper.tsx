@@ -179,6 +179,8 @@ interface PlayCanvasWrapperProps {
   universeSectorCount?: number;
   hostingEnv?: "development" | "testing" | "production";
   bundleCacheGeneration?: number;
+  ciGatesPassedCount?: number;
+  restoreDrillVerified?: boolean;
 }
 
 function AdaptiveQualityMonitor({

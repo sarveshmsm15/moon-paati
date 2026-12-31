@@ -573,6 +573,19 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await hostModal.getByRole("button", { name: "Backup", exact: true }).click();
     await hostModal.getByRole("button", { name: "Sync (Keep Newer Local)", exact: true }).click();
     await hostModal.getByRole("button", { name: "Close Hosting & Cloud", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Live Ops 260", exact: true }).click();
+    const opsModal = page.getByTestId("moon-liveops-modal");
+    await expect(opsModal).toBeVisible();
+    await opsModal.getByRole("button", { name: "Apply Migration", exact: true }).click();
+    await opsModal.getByRole("button", { name: "MP Sec", exact: true }).click();
+    await opsModal.getByRole("button", { name: "Run Audit", exact: true }).click();
+    await expect(opsModal.getByText("Audited ✓")).toBeVisible();
+    await opsModal.getByRole("button", { name: "Live Ops", exact: true }).click();
+    await opsModal.getByRole("button", { name: "Run Drill", exact: true }).click();
+    await expect(opsModal.getByText("Verified ✓")).toBeVisible();
+    await opsModal.getByRole("button", { name: "Close Live Ops & DR", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {
