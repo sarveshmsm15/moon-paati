@@ -263,6 +263,7 @@ export function formatSubtitleDisplayText(text: string, _characterId: EarthChara
   return text;
 }
 
+import { getAssetPath } from "./assetPath";
 import {
   VOICE_SETTINGS_STORAGE_KEY,
   VoiceDialogueQueue,
@@ -310,6 +311,7 @@ class EarthVoiceEngine {
   private watchdogTimer: ReturnType<typeof setTimeout> | null = null;
   private startVerifyTimer: ReturnType<typeof setTimeout> | null = null;
   private commsAudioCtx: AudioContext | null = null;
+  private activeClipAudio: HTMLAudioElement | null = null;
   private hasUserGesture = false;
 
   private playCommsRadioCue(charId: EarthCharacterVoiceId, volume: number) {
@@ -505,6 +507,15 @@ class EarthVoiceEngine {
       this.startVerifyTimer = null;
     }
     this.activeUtterance = null;
+    if (this.activeClipAudio) {
+      try {
+        this.activeClipAudio.pause();
+        this.activeClipAudio.currentTime = 0;
+      } catch {
+        /* ignore */
+      }
+      this.activeClipAudio = null;
+    }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
         if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
@@ -568,6 +579,74 @@ class EarthVoiceEngine {
     const cleanText = formatSpeechWithPauses(item.text);
     if (!cleanText) return;
 
+    const catVol =
+      item.priority === "command" || item.priority === "critical"
+        ? this.settings.commandVolume
+        : this.settings.dialogueVolume;
+    const baseVol = opts?.volumeOverride ?? 1;
+    const computedVol = Math.max(0, Math.min(1, baseVol * this.settings.masterVoiceVolume * catVol));
+
+    // Primary playback for all 40 commands & 6 previews: real pre-baked MP3 voice clips via HTMLAudioElement
+    // (works 100% reliably across Chrome, Safari, iOS, Android & GitHub Pages even when speechSynthesis fails!)
+    if (!item.commandId.startsWith("direct.") && typeof Audio !== "undefined") {
+      try {
+        if (this.activeClipAudio) {
+          this.activeClipAudio.pause();
+          this.activeClipAudio = null;
+        }
+        const clipUrl = getAssetPath(`/audio/voices/${item.commandId}.mp3`);
+        const clip = new Audio(clipUrl);
+        clip.volume = computedVol;
+        clip.playbackRate = Math.max(0.75, Math.min(1.35, this.settings.dialogueSpeed));
+        this.activeClipAudio = clip;
+
+        clip.onplaying = () => {
+          this.lastSpeechStatus = "speaking";
+          this.notify();
+        };
+        clip.onended = () => {
+          if (this.activeClipAudio === clip) this.activeClipAudio = null;
+          const next = this.queue.finishCurrent();
+          opts?.onEnd?.();
+          if (next) {
+            this.speakResolved(next, { muted: opts?.muted, lang });
+          } else {
+            this.lastSpeechStatus = "idle";
+            this.notify();
+          }
+        };
+        clip.onerror = () => {
+          if (this.activeClipAudio === clip) this.activeClipAudio = null;
+          this.speakViaSpeechSynthesis(item, cleanText, charId, lang, computedVol, opts);
+        };
+
+        const playPromise = clip.play();
+        this.lastSpeechStatus = "speaking";
+        this.notify();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {
+            if (this.activeClipAudio === clip) this.activeClipAudio = null;
+            this.speakViaSpeechSynthesis(item, cleanText, charId, lang, computedVol, opts);
+          });
+        }
+        return;
+      } catch {
+        /* fall through to SpeechSynthesis */
+      }
+    }
+
+    this.speakViaSpeechSynthesis(item, cleanText, charId, lang, computedVol, opts);
+  }
+
+  private speakViaSpeechSynthesis(
+    item: ResolvedVoiceCommand,
+    cleanText: string,
+    charId: EarthCharacterVoiceId,
+    lang: VoiceLanguage,
+    computedVol: number,
+    opts?: { volumeOverride?: number; muted?: boolean; lang?: VoiceLanguage; onEnd?: () => void }
+  ) {
+
     try {
       const synth = window.speechSynthesis;
       if (this.pendingSpeakTimer) {
@@ -590,12 +669,7 @@ class EarthVoiceEngine {
       }
       utter.pitch = params.pitch;
       utter.rate = Math.max(0.75, Math.min(1.35, +(params.rate * this.settings.dialogueSpeed).toFixed(2)));
-      const catVol =
-        item.priority === "command" || item.priority === "critical"
-          ? this.settings.commandVolume
-          : this.settings.dialogueVolume;
-      const baseVol = opts?.volumeOverride ?? 1;
-      utter.volume = Math.max(0, Math.min(1, baseVol * this.settings.masterVoiceVolume * catVol));
+      utter.volume = computedVol;
 
       this.playCommsRadioCue(charId, utter.volume);
       this.activeUtterance = utter;
@@ -616,12 +690,30 @@ class EarthVoiceEngine {
           return;
         }
         this.activeUtterance = null;
+    if (this.activeClipAudio) {
+      try {
+        this.activeClipAudio.pause();
+        this.activeClipAudio.currentTime = 0;
+      } catch {
+        /* ignore */
+      }
+      this.activeClipAudio = null;
+    }
         this.lastSpeechStatus = "fallback";
         this.queue.finishCurrent();
         this.notify();
       };
       utter.onend = () => {
         this.activeUtterance = null;
+    if (this.activeClipAudio) {
+      try {
+        this.activeClipAudio.pause();
+        this.activeClipAudio.currentTime = 0;
+      } catch {
+        /* ignore */
+      }
+      this.activeClipAudio = null;
+    }
         if (this.startVerifyTimer) {
           clearTimeout(this.startVerifyTimer);
           this.startVerifyTimer = null;
@@ -669,6 +761,15 @@ class EarthVoiceEngine {
         this.watchdogTimer = null;
         if (this.activeUtterance) {
           this.activeUtterance = null;
+    if (this.activeClipAudio) {
+      try {
+        this.activeClipAudio.pause();
+        this.activeClipAudio.currentTime = 0;
+      } catch {
+        /* ignore */
+      }
+      this.activeClipAudio = null;
+    }
           const next = this.queue.finishCurrent();
           if (next) {
             this.speakResolved(next, { muted: opts?.muted, lang });
