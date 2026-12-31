@@ -599,6 +599,11 @@ export class VoiceDialogueQueue {
       this.lastImportant = cmd;
     }
 
+    // Expire stale active utterance if browser dropped onend (> 8s)
+    if (this.current && nowMs - this.current.enqueuedAtMs > 8000) {
+      this.current = null;
+    }
+
     const incomingWeight = VOICE_PRIORITY_WEIGHT[cmd.priority];
 
     if (!this.current) {
@@ -608,7 +613,11 @@ export class VoiceDialogueQueue {
     }
 
     const currentWeight = VOICE_PRIORITY_WEIGHT[this.current.priority];
-    if (cmd.priority === "critical" || incomingWeight > currentWeight) {
+    if (
+      cmd.priority === "critical" ||
+      incomingWeight > currentWeight ||
+      (cmd.priority === "command" && currentWeight <= VOICE_PRIORITY_WEIGHT.command)
+    ) {
       this.current = item;
       this.recentPlayed.set(cmd.dedupeKey, nowMs);
       return { action: "speak_now", interruptCurrent: true, item };

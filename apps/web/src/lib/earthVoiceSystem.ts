@@ -300,6 +300,7 @@ class EarthVoiceEngine {
   private lastSpeechStatus: VoiceEngineHUDState["lastSpeechStatus"] = "idle";
   private activeUtterance: SpeechSynthesisUtterance | null = null;
   private pendingSpeakTimer: ReturnType<typeof setTimeout> | null = null;
+  private watchdogTimer: ReturnType<typeof setTimeout> | null = null;
 
   private ensureInitialized() {
     if (typeof window === "undefined") return;
@@ -450,6 +451,10 @@ class EarthVoiceEngine {
       clearTimeout(this.pendingSpeakTimer);
       this.pendingSpeakTimer = null;
     }
+    if (this.watchdogTimer) {
+      clearTimeout(this.watchdogTimer);
+      this.watchdogTimer = null;
+    }
     this.activeUtterance = null;
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
@@ -459,6 +464,19 @@ class EarthVoiceEngine {
       } catch {
         /* ignore */
       }
+    }
+  }
+
+  private clearStaleQueueIfIdle() {
+    if (
+      typeof window !== "undefined" &&
+      "speechSynthesis" in window &&
+      !window.speechSynthesis.speaking &&
+      !window.speechSynthesis.pending &&
+      !this.pendingSpeakTimer &&
+      this.queue.getCurrent()
+    ) {
+      this.queue.clear();
     }
   }
 
@@ -558,7 +576,23 @@ class EarthVoiceEngine {
           synth.speak(utter);
           this.lastSpeechStatus = "speaking";
           this.notify();
+          if (this.watchdogTimer) clearTimeout(this.watchdogTimer);
+          this.watchdogTimer = setTimeout(() => {
+            this.watchdogTimer = null;
+            if (this.activeUtterance === utter) {
+              this.activeUtterance = null;
+              const next = this.queue.finishCurrent();
+              if (next) {
+                this.speakResolved(next, { muted: opts?.muted, lang });
+              } else {
+                this.lastSpeechStatus = "idle";
+                this.notify();
+              }
+            }
+          }, 9000);
         } catch {
+          this.activeUtterance = null;
+          this.queue.finishCurrent();
           this.lastSpeechStatus = "fallback";
           this.notify();
         }
@@ -584,6 +618,7 @@ class EarthVoiceEngine {
     opts?: { muted?: boolean; volume?: number; showSubtitle?: boolean }
   ): ResolvedVoiceCommand | null {
     this.ensureInitialized();
+    this.clearStaleQueueIfIdle();
     const resolved = resolveVoiceCommandResponse(commandId, {
       ...ctx,
       language: ctx.language ?? this.settings.language,
@@ -648,6 +683,7 @@ class EarthVoiceEngine {
     onEnd?: () => void;
   }) {
     this.ensureInitialized();
+    this.clearStaleQueueIfIdle();
     const cleanText = formatSpeechWithPauses(opts.text);
     if (!cleanText) return;
 
