@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Camera, Gamepad2, Monitor, Settings, Volume2, VolumeX, X } from "lucide-react";
 import {
   DEFAULT_EXTENDED_CAMERA_PREFS,
@@ -12,6 +12,7 @@ import {
   type WeatherType,
 } from "@moon-paati/game-core";
 import { DEFAULT_EARTH_HUD_SETTINGS, type EarthHudSettings } from "./earthSettings";
+import { EARTH_VOICE_ENGINE, type EarthCharacterVoiceId, type VoiceEngineHUDState } from "@/lib/earthVoiceSystem";
 
 interface EarthSettingsModalProps {
   open: boolean;
@@ -40,6 +41,11 @@ export function EarthSettingsModal({
 }: EarthSettingsModalProps) {
   const [tab, setTab] = useState<"controls" | "camera" | "graphics" | "audio">(initialTab);
   const [draftHud, setDraftHud] = useState<EarthHudSettings>(hudSettings);
+  const [voiceHud, setVoiceHud] = useState<VoiceEngineHUDState | null>(null);
+
+  useEffect(() => {
+    return EARTH_VOICE_ENGINE.subscribe((s) => setVoiceHud(s));
+  }, []);
 
   if (!open) return null;
 
@@ -496,6 +502,161 @@ export function EarthSettingsModal({
                   className="w-full accent-[#facc15]"
                 />
               </label>
+
+              {voiceHud && (
+                <div
+                  data-testid="voice-communication-settings"
+                  className="rounded-xl bg-[#071122] border border-sky-400/30 p-3 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div className="font-bold text-xs text-sky-300">Voice &amp; Communication</div>
+                      <div className="text-[10px] text-white/60">
+                        Speech API: {voiceHud.voiceAvailability.toUpperCase()} • Status: {voiceHud.lastSpeechStatus.toUpperCase()}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => EARTH_VOICE_ENGINE.repeatLastImportant()}
+                      className="px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-[10px] font-bold text-sky-200 cursor-pointer"
+                    >
+                      Repeat Last
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = !voiceHud.settings.voiceFeedbackEnabled;
+                        EARTH_VOICE_ENGINE.updateSettings({ voiceFeedbackEnabled: next });
+                        EARTH_VOICE_ENGINE.dispatchCommand("system.toggle_voice", {
+                          settingLabel: next ? "enabled" : "muted",
+                        });
+                      }}
+                      className={`py-1.5 px-2 rounded-lg text-[10px] font-bold border cursor-pointer ${
+                        voiceHud.settings.voiceFeedbackEnabled
+                          ? "bg-emerald-500/20 border-emerald-400/60 text-emerald-200"
+                          : "bg-red-500/20 border-red-400/50 text-red-200"
+                      }`}
+                    >
+                      Voice: {voiceHud.settings.voiceFeedbackEnabled ? "ON" : "OFF"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        EARTH_VOICE_ENGINE.updateSettings({
+                          subtitlesEnabled: !voiceHud.settings.subtitlesEnabled,
+                        })
+                      }
+                      className={`py-1.5 px-2 rounded-lg text-[10px] font-bold border cursor-pointer ${
+                        voiceHud.settings.subtitlesEnabled
+                          ? "bg-sky-500/20 border-sky-400/60 text-sky-200"
+                          : "bg-white/5 border-white/15 text-white/60"
+                      }`}
+                    >
+                      Subtitles: {voiceHud.settings.subtitlesEnabled ? "ON" : "OFF"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        EARTH_VOICE_ENGINE.updateSettings({
+                          ambientMuted: !voiceHud.settings.ambientMuted,
+                        })
+                      }
+                      className={`py-1.5 px-2 rounded-lg text-[10px] font-bold border cursor-pointer ${
+                        voiceHud.settings.ambientMuted
+                          ? "bg-amber-500/20 border-amber-400/60 text-amber-200"
+                          : "bg-white/5 border-white/15 text-white/80"
+                      }`}
+                    >
+                      Ambient: {voiceHud.settings.ambientMuted ? "MUTED" : "ON"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        EARTH_VOICE_ENGINE.updateSettings({
+                          language: voiceHud.settings.language === "en" ? "ta" : "en",
+                        })
+                      }
+                      className="py-1.5 px-2 rounded-lg text-[10px] font-bold border bg-indigo-500/20 border-indigo-400/60 text-indigo-200 cursor-pointer"
+                    >
+                      Lang: {voiceHud.settings.language.toUpperCase()}
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <label className="block rounded-lg bg-white/5 p-2 space-y-1">
+                      <div className="flex justify-between text-[10px] text-white/80">
+                        <span>Master Voice</span>
+                        <span className="font-mono">{Math.round(voiceHud.settings.masterVoiceVolume * 100)}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={voiceHud.settings.masterVoiceVolume}
+                        onChange={(e) => EARTH_VOICE_ENGINE.updateSettings({ masterVoiceVolume: Number(e.target.value) })}
+                        className="w-full accent-sky-400"
+                      />
+                    </label>
+                    <label className="block rounded-lg bg-white/5 p-2 space-y-1">
+                      <div className="flex justify-between text-[10px] text-white/80">
+                        <span>Dialogue / Command Vol</span>
+                        <span className="font-mono">{Math.round(voiceHud.settings.commandVolume * 100)}%</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={1}
+                        step={0.05}
+                        value={voiceHud.settings.commandVolume}
+                        onChange={(e) =>
+                          EARTH_VOICE_ENGINE.updateSettings({
+                            commandVolume: Number(e.target.value),
+                            dialogueVolume: Number(e.target.value),
+                          })
+                        }
+                        className="w-full accent-sky-400"
+                      />
+                    </label>
+                    <label className="block rounded-lg bg-white/5 p-2 space-y-1 sm:col-span-2">
+                      <div className="flex justify-between text-[10px] text-white/80">
+                        <span>Dialogue Speed</span>
+                        <span className="font-mono">{voiceHud.settings.dialogueSpeed.toFixed(2)}x</span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0.8}
+                        max={1.25}
+                        step={0.05}
+                        value={voiceHud.settings.dialogueSpeed}
+                        onChange={(e) => EARTH_VOICE_ENGINE.updateSettings({ dialogueSpeed: Number(e.target.value) })}
+                        className="w-full accent-sky-400"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-white/70">
+                      Preview Character Voices
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(["rex", "losh", "mitu", "gautham", "command"] as EarthCharacterVoiceId[]).map((cid) => (
+                        <button
+                          key={cid}
+                          type="button"
+                          onClick={() => EARTH_VOICE_ENGINE.previewCharacterVoice(cid)}
+                          className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-bold uppercase text-white cursor-pointer"
+                        >
+                          ▶ {cid}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
             </>
           )}
         </div>

@@ -4,6 +4,7 @@ import { Providers } from "@/components/Providers";
 import { Header } from "@/components/Header";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
+import { GlobalVoiceHUD } from "@/components/game/GlobalVoiceHUD";
 
 export const metadata: Metadata = {
   title: "MOON PAATI • To the Moon | 2400m 3D Lunar Adventure",
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           {children}
           <SiteFooter />
+          <GlobalVoiceHUD />
           <CookieConsentBanner />
         </Providers>
       </body>

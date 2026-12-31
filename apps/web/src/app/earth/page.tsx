@@ -1322,14 +1322,25 @@ export default function EarthStoryPage() {
         <div className="relative z-40 pointer-events-auto flex items-center gap-1 lg:gap-2 bg-[#000015]/90 border border-white/15 px-1.5 lg:px-2.5 py-1 lg:py-1.5 rounded-full backdrop-blur-md shadow-xl">
           <button
             type="button"
-            onClick={() => { setShowExpedition(true); setExpNotice(null); }}
+            onClick={() => {
+              setShowExpedition(true);
+              setExpNotice(null);
+              EARTH_VOICE_ENGINE.dispatchCommand("expedition.view_inventory", {
+                collected: totalCollected500,
+                deposited: sumCounts(expedition.deposited) + sumCounts(expedition.consumed),
+                language: voiceLang,
+              });
+            }}
             className="px-1.5 lg:px-2 py-0.5 rounded-full text-[9px] lg:text-xs font-orbitron font-bold text-[#FCD052] cursor-pointer hover:bg-white/10"
           >
             🚀 {totalCollected500}/{TOTAL_REQUIRED_COMPONENTS}
           </button>
           <button
             type="button"
-            onClick={() => setShowIndiaMap(true)}
+            onClick={() => {
+              setShowIndiaMap(true);
+              EARTH_VOICE_ENGINE.dispatchCommand("earth.open_atlas", { language: voiceLang });
+            }}
             className="px-1.5 lg:px-2.5 py-0.5 rounded-full text-[9px] lg:text-xs font-orbitron font-bold text-[#38BDF8] hover:bg-white/10 flex items-center gap-1 cursor-pointer"
           >
             <Globe2 className="w-3 h-3 lg:w-3.5 lg:h-3.5" />
@@ -1341,7 +1352,10 @@ export default function EarthStoryPage() {
               data-testid="earth-hud-menu-btn"
               onClick={() => {
                 playSfx("click");
-                setShowHudMenu((o) => !o);
+                setShowHudMenu((o) => {
+                  if (!o) EARTH_VOICE_ENGINE.dispatchCommand("system.open_menu", { language: voiceLang });
+                  return !o;
+                });
               }}
               className="px-2.5 lg:px-3.5 py-1 bg-gradient-to-r from-[#3b82f6] to-[#a855f7] hover:brightness-110 rounded-full text-[10px] lg:text-xs font-orbitron font-bold uppercase text-white flex items-center gap-1 shadow-lg cursor-pointer"
             >
@@ -1358,7 +1372,7 @@ export default function EarthStoryPage() {
                   { label: "Civic & Fest", color: "from-[#db2777] to-[#f43f5e]", onClick: () => setShowCivicModal(true) },
                   { label: "India Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowIndiaMap(true) },
                   { label: "500 Parts", color: "from-[#f59e0b] to-[#ea580c]", onClick: () => { setShowExpedition(true); setExpNotice(null); } },
-                  { label: "Living World", color: "from-[#14b8a6] to-[#0ea5e9]", onClick: () => setShowLivingWorldModal(true) },
+                  { label: "Living World", color: "from-[#14b8a6] to-[#0ea5e9]", onClick: () => { setShowLivingWorldModal(true); EARTH_VOICE_ENGINE.dispatchCommand("earth.living_world_open", { language: voiceLang }); } },
                   { label: "Chai & Food", color: "from-[#ca8a04] to-[#facc15]", onClick: () => { setShowFoodModal(true); setFoodNotice(null); } },
                   { label: "City Bus", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => { setShowBusModal(true); setBusNotice(null); } },
                   { label: "Journal", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowJournal(true) },
@@ -1391,7 +1405,10 @@ export default function EarthStoryPage() {
             type="button"
             data-testid="earth-pause-btn"
             aria-label="Pause Game"
-            onClick={() => setShowPauseModal(true)}
+            onClick={() => {
+              setShowPauseModal(true);
+              EARTH_VOICE_ENGINE.dispatchCommand("system.pause", { language: voiceLang });
+            }}
             className="p-1 lg:px-2 lg:py-1 bg-white/10 hover:bg-white/20 rounded-full text-white flex items-center justify-center transition-colors cursor-pointer"
           >
             <Pause className="w-3.5 h-3.5" />
@@ -2697,6 +2714,10 @@ export default function EarthStoryPage() {
                             const res = completeLivingWorldEvent(livingWorld, evt.id);
                             setLivingWorld(res.next);
                             playSfx("collect");
+                            EARTH_VOICE_ENGINE.dispatchCommand("earth.event_complete", {
+                              eventName: evt.title,
+                              language: voiceLang,
+                            });
                           }}
                           className="px-3 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#050811] text-[10px] font-extrabold uppercase cursor-pointer"
                         >
@@ -2952,6 +2973,10 @@ export default function EarthStoryPage() {
                       expeditionRef.current = res.next;
                       setExpedition(res.next);
                       playSfx("success");
+                      EARTH_VOICE_ENGINE.dispatchCommand("expedition.deposit_components", {
+                        deposited: sumCounts(res.next.deposited) + sumCounts(res.next.consumed),
+                        language: voiceLang,
+                      });
                       setExpNotice(`Deposited ${res.depositedCount} components to Dr. Mitu at Wildarion HQ!`);
                       setDialogue({
                         speaker: "DR. MITU",
@@ -3074,6 +3099,10 @@ export default function EarthStoryPage() {
                                 setExpedition(res.next);
                                 playSfx("success");
                                 setExpNotice(`Stage ${st.stage} Complete: ${st.drMituLine}`);
+                                EARTH_VOICE_ENGINE.dispatchCommand("expedition.complete_assembly", {
+                                  assembledStages: res.next.completedAssemblyStages.length,
+                                  language: voiceLang,
+                                });
                               } else {
                                 setExpNotice(res.error ?? "Requirements missing.");
                               }

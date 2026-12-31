@@ -1919,6 +1919,7 @@ export default function PlayPage() {
                     onClick={() => {
                       setMode("solo");
                       setGameStarted(true);
+                      EARTH_VOICE_ENGINE.dispatchCommand("moon.enter_world");
                     }}
                     className="dxm-btn-primary w-full h-12 text-sm uppercase tracking-[0.08em] cursor-pointer"
                   >

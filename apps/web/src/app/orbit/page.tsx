@@ -22,6 +22,7 @@ import {
 } from "@moon-paati/game-core";
 import type { CockpitCamMode } from "@/components/campaign/CockpitScene";
 import { playSfx } from "@/lib/audio";
+import { EARTH_VOICE_ENGINE } from "@/lib/earthVoiceSystem";
 import { ArrowRight, CheckCircle2, Compass, Eye, Gauge, Rocket, ShieldAlert, Sparkles, Users } from "lucide-react";
 
 const CockpitScene = dynamic(() => import("@/components/campaign/CockpitScene"), {
@@ -131,6 +132,11 @@ export default function OrbitPage() {
     const curStep = state.missionStepProgress[missionId] ?? 0;
     const nextStep = curStep + 1;
     const done = nextStep >= mission.steps.length;
+    if (done) {
+      EARTH_VOICE_ENGINE.dispatchCommand("orbit.complete_objective", { locationName: mission.title });
+    } else {
+      EARTH_VOICE_ENGINE.dispatchCommand("orbit.flight_control", { settingLabel: mission.title });
+    }
     const completed = done && !state.completedOrbitalMissionIds.includes(missionId)
       ? [...state.completedOrbitalMissionIds, missionId]
       : state.completedOrbitalMissionIds;

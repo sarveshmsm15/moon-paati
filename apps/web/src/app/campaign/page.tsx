@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import type { LaunchCamMode } from "@/components/campaign/LaunchVfxScene";
 import AssetStreamHud from "@/components/game/AssetStreamHud";
+import { EARTH_VOICE_ENGINE } from "@/lib/earthVoiceSystem";
 
 const LaunchVfxScene = dynamic(
   () => import("@/components/campaign/LaunchVfxScene").then((m) => m.LaunchVfxScene),
@@ -216,6 +217,11 @@ export default function WildarionCampaignPage() {
     if (!def) return;
     const passed = simulatedScore >= def.minScore;
     playSfx(passed ? "success" : "error");
+    if (passed) {
+      EARTH_VOICE_ENGINE.dispatchCommand("launch.complete_qualification", { locationName: def.title });
+    } else {
+      EARTH_VOICE_ENGINE.dispatchCommand("launch.start_training", { locationName: def.title });
+    }
     persistCareer((prev) => ({
       ...prev,
       totalAttempts: prev.totalAttempts + 1,
@@ -244,6 +250,7 @@ export default function WildarionCampaignPage() {
     const def = FAULT_SCENARIOS_15.find((f) => f.id === faultId);
     if (!def) return;
     playSfx("success");
+    EARTH_VOICE_ENGINE.dispatchCommand("launch.fault_repaired", { faultName: def.title });
     persistCareer((prev) => ({
       ...prev,
       activeFaultIds: prev.activeFaultIds.filter((id) => id !== faultId),
@@ -263,6 +270,7 @@ export default function WildarionCampaignPage() {
     const def = FAULT_SCENARIOS_15.find((f) => f.id === faultId);
     if (!def) return;
     playSfx("error");
+    EARTH_VOICE_ENGINE.dispatchCommand("launch.fault_detected", { faultName: def.title });
     persistCareer((prev) => ({
       ...prev,
       activeFaultIds: prev.activeFaultIds.includes(faultId)
@@ -284,6 +292,7 @@ export default function WildarionCampaignPage() {
     }
     playSfx("click");
     if (launchStepIdx >= LAUNCH_STAGES_20.length - 1) {
+      EARTH_VOICE_ENGINE.dispatchCommand("launch.start_countdown");
       persistCareer((prev) => ({
         ...prev,
         launchCount: prev.launchCount + 1,
@@ -300,6 +309,7 @@ export default function WildarionCampaignPage() {
       router.push("/orbit");
       return;
     }
+    EARTH_VOICE_ENGINE.dispatchCommand("launch.complete_stage", { launchStage: launchStepIdx + 1 });
     setLaunchStepIdx((i) => i + 1);
   };
 
