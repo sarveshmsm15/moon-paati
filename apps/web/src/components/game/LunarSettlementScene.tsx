@@ -139,6 +139,7 @@ import { MoonExpansionBatch46_3D } from "./MoonExpansionBatch46_3D";
 import { MoonExpansionBatch47_3D } from "./MoonExpansionBatch47_3D";
 import { MoonExpansionBatch48_3D } from "./MoonExpansionBatch48_3D";
 import { MoonExpansionBatch49_3D } from "./MoonExpansionBatch49_3D";
+import { MoonExpansionBatch50_3D } from "./MoonExpansionBatch50_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -424,6 +425,8 @@ interface LunarSettlementSceneProps {
   activeQuarterlyCount?: number;
   catalogedAlienCount?: number;
   curatedHallCount?: number;
+  interplanetaryCount?: number;
+  universeSectorCount?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -685,6 +688,8 @@ function LunarSettlementSceneInner({
   activeQuarterlyCount = 1,
   catalogedAlienCount = 0,
   curatedHallCount = 1,
+  interplanetaryCount = 0,
+  universeSectorCount = 2,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1538,6 +1543,11 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch49_3D
         catalogedAlienCount={catalogedAlienCount}
         curatedHallCount={curatedHallCount}
+      />
+      {/* Phases 246–250: Interplanetary Endgame Gate & Evolving Universe Orrery */}
+      <MoonExpansionBatch50_3D
+        interplanetaryCount={interplanetaryCount}
+        universeSectorCount={universeSectorCount}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

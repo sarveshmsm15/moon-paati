@@ -552,6 +552,17 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await jourModal.getByRole("button", { name: "Scan", exact: true }).first().click();
     await expect(jourModal.getByText("Cataloged ✓").first()).toBeVisible();
     await jourModal.getByRole("button", { name: "Close Journal & Museum", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "Mastery & Gate", exact: true }).click();
+    const mastModal = page.getByTestId("moon-mastery-universe-modal");
+    await expect(mastModal).toBeVisible();
+    await mastModal.getByRole("button", { name: "Complete", exact: true }).first().click();
+    await expect(mastModal.getByText("Mastered ✓").first()).toBeVisible();
+    await mastModal.getByRole("button", { name: "Deep Space", exact: true }).click();
+    await mastModal.getByRole("button", { name: "Launch", exact: true }).first().click();
+    await expect(mastModal.getByText("Charted ✓").first()).toBeVisible();
+    await mastModal.getByRole("button", { name: "Close Mastery & Universe", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {

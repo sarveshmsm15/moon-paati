@@ -175,6 +175,8 @@ interface PlayCanvasWrapperProps {
   activeQuarterlyCount?: number;
   catalogedAlienCount?: number;
   curatedHallCount?: number;
+  interplanetaryCount?: number;
+  universeSectorCount?: number;
 }
 
 function AdaptiveQualityMonitor({

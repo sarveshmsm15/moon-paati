@@ -258,8 +258,13 @@
 | 243 | Rare Alien Encounters | VERIFIED | Bioluminescent Selenite & Strider 3D hologram (`catalogRareAlien`) |
 | 244 | Planetary Discovery Journal | VERIFIED | Regions/landmarks/species/resources/tech journal (`recordJournalEntry`) |
 | 245 | Complete Discovery Museum | VERIFIED | Grand 4-hall museum & 3D glass pavilion (`curateMuseumHall`) |
+| 246 | Vehicle Mastery | VERIFIED | 6-class vehicle mastery challenges (`completeVehicleMastery`) |
+| 247 | Character Skill Mastery | VERIFIED | 6-discipline skill progression tracks (`levelUpSkillTrack`) |
+| 248 | Secret Mission Chains | VERIFIED | Multi-step hidden discovery chains & outcomes (`advanceSecretChain`) |
+| 249 | Interplanetary Endgame Expedition | VERIFIED | Mars/Europa deep-space gate & expeditions (`launchInterplanetaryExpedition`) |
+| 250 | Evolving Universe System | VERIFIED | Scalable planet/story/community expansion registry (`registerUniverseExpansion`) |
 
-## PARTS J–K (PHASES 246–260)
+## PART K — HOSTING & LIVE-OPERATIONS (PHASES 251–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).
