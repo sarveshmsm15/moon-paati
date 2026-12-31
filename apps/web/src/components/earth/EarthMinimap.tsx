@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { List, LocateFixed, Maximize2, Minimize2, Minus, Navigation, Plus, Search, X } from "lucide-react";
+import { List, LocateFixed, MapPin, Maximize2, Minimize2, Minus, Navigation, Plus, Search, X } from "lucide-react";
 import {
   CHENNAI_METRO_STATIONS,
   INDIA_BORDER_PROVENANCE,
@@ -68,12 +68,33 @@ function EarthMinimapInner({
   onSelectLocalWaypoint,
 }: EarthMinimapProps) {
   const [zoom, setZoom] = useState(1);
-  const [atlasMode, setAtlasMode] = useState<AtlasViewMode>("india");
+  const [atlasMode, setAtlasMode] = useState<AtlasViewMode>("local");
   const [fullZoom, setFullZoom] = useState(1.0);
   const [pan, setPan] = useState({ x: 50, y: 50 }); // in india mode: 0..100; in local mode: world meters
   const [zoneFilter, setZoneFilter] = useState<"All" | IndiaZone>("All");
   const [localFilter, setLocalFilter] = useState<LocalFilter>("all");
   const [selectedRegion, setSelectedRegion] = useState<IndiaRegionDef>(activeRegion);
+  const [pinnedIds, setPinnedIds] = useState<string[]>(() => {
+    if (typeof window === "undefined") return ["tn", "bldg_spaceport"];
+    try {
+      const raw = localStorage.getItem("moonpaati_earth_pins_v1");
+      return raw ? (JSON.parse(raw) as string[]) : ["tn", "bldg_spaceport"];
+    } catch {
+      return ["tn", "bldg_spaceport"];
+    }
+  });
+  const [trackedRegionId, setTrackedRegionId] = useState<string | null>(null);
+  const togglePin = (id: string) => {
+    setPinnedIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem("moonpaati_earth_pins_v1", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [isMobile, setIsMobile] = useState(false);
@@ -304,32 +325,68 @@ function EarthMinimapInner({
         <svg width={mapW} height={mapH} className="absolute inset-0 pointer-events-none">
           {isIndia ? (
             <g transform={`translate(${indiaSvgOrigin.x}, ${indiaSvgOrigin.y}) scale(${indiaSvgSize / 100})`}>
+              {/* Custom Wildarion Tactical Place Grid & Orbit Rings (Replaces generic India border map) */}
+              {[20, 35, 50, 65, 80].map((g) => (
+                <g key={`ig_${g}`} opacity="0.16">
+                  <line x1={g} y1="6" x2={g} y2="94" stroke="#38BDF8" strokeWidth="0.18" />
+                  <line x1="12" y1={g} x2="88" y2={g} stroke="#38BDF8" strokeWidth="0.18" />
+                </g>
+              ))}
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#38BDF8" strokeWidth="0.22" strokeDasharray="1.5 1.5" opacity="0.32" />
+              <circle cx="50" cy="50" r="22" fill="none" stroke="#FACC15" strokeWidth="0.2" strokeDasharray="1.2 1.2" opacity="0.25" />
               {INDIA_REGIONS_36.map((reg) => {
-                const d = INDIA_STATE_BORDER_PATHS[reg.id];
-                if (!d) return null;
+                const c = INDIA_NE10M_CENTROIDS[reg.id];
+                const rx = c ? c[0] : reg.mapX;
+                const ry = c ? c[1] : reg.mapY;
                 const isSel = selectedRegion.id === reg.id;
                 const isAct = activeRegionId === reg.id;
                 const isComp = completedRegionIds.includes(reg.id);
+                const isPinned = pinnedIds.includes(reg.id);
+                const isTracked = trackedRegionId === reg.id;
                 return (
-                  <path
-                    key={`brd_${reg.id}`}
-                    d={d}
-                    fill={
-                      isAct
-                        ? "rgba(52,211,153,0.36)"
-                        : isSel
-                          ? "rgba(250,204,21,0.36)"
-                          : isComp
-                            ? "rgba(34,197,94,0.24)"
-                            : "rgba(14,165,233,0.16)"
-                    }
-                    stroke={isSel ? "#FACC15" : isAct ? "#34D399" : "#38BDF8"}
-                    strokeWidth={isSel || isAct ? 0.55 : 0.28}
-                  />
+                  <g key={`node_${reg.id}`}>
+                    <circle
+                      cx={rx}
+                      cy={ry}
+                      r={isSel || isAct || isTracked ? 2.4 : 1.5}
+                      fill={
+                        isAct
+                          ? "#34D399"
+                          : isTracked
+                            ? "#FACC15"
+                            : isPinned
+                              ? "#F43F5E"
+                              : isComp
+                                ? "#22C55E"
+                                : "#38BDF8"
+                      }
+                      fillOpacity={0.28}
+                      stroke={isPinned ? "#F43F5E" : isTracked ? "#FACC15" : isAct ? "#34D399" : "#38BDF8"}
+                      strokeWidth={isSel || isTracked ? 0.5 : 0.25}
+                    />
+                    {isPinned && (
+                      <circle cx={rx} cy={ry - 2.3} r="0.8" fill="#F43F5E" stroke="#FFFFFF" strokeWidth="0.2" />
+                    )}
+                  </g>
                 );
               })}
-              <line x1="38" y1="28" x2="44" y2="84" stroke="#FACC15" strokeWidth="0.32" strokeDasharray="1.2 1.2" opacity="0.65" />
-              <line x1="20" y1="47" x2="68" y2="45" stroke="#94A3B8" strokeWidth="0.32" strokeDasharray="1.2 1.2" opacity="0.6" />
+              {/* Live Tracking Vector from Active Place to Tracked Indian Place */}
+              {trackedRegionId && (() => {
+                const src = INDIA_NE10M_CENTROIDS[activeRegionId];
+                const dst = INDIA_NE10M_CENTROIDS[trackedRegionId];
+                if (!src || !dst) return null;
+                return (
+                  <line
+                    x1={src[0]}
+                    y1={src[1]}
+                    x2={dst[0]}
+                    y2={dst[1]}
+                    stroke="#FACC15"
+                    strokeWidth="0.55"
+                    strokeDasharray="1.4 1.0"
+                  />
+                );
+              })()}
             </g>
           ) : (
             <g>
@@ -387,10 +444,10 @@ function EarthMinimapInner({
               {activeRegionId === "tn" && (
                 <>
                   <line
-                    x1={toLocalPt(-26, -320).x}
-                    y1={toLocalPt(-26, -320).y}
-                    x2={toLocalPt(-26, 85).x}
-                    y2={toLocalPt(-26, 85).y}
+                    x1={toLocalPt(56, -320).x}
+                    y1={toLocalPt(56, -320).y}
+                    x2={toLocalPt(56, 85).x}
+                    y2={toLocalPt(56, 85).y}
                     stroke="#38BDF8"
                     strokeWidth="2.4"
                     strokeDasharray="5 3"
@@ -515,10 +572,10 @@ function EarthMinimapInner({
               {activeRegionId === "tn" && (
                 <>
                   <line
-                    x1={toLocalPt(-26, -320).x}
-                    y1={toLocalPt(-26, -320).y}
-                    x2={toLocalPt(-26, 85).x}
-                    y2={toLocalPt(-26, 85).y}
+                    x1={toLocalPt(56, -320).x}
+                    y1={toLocalPt(56, -320).y}
+                    x2={toLocalPt(56, 85).x}
+                    y2={toLocalPt(56, 85).y}
                     stroke="#38BDF8"
                     strokeWidth="2.4"
                     strokeDasharray="5 3"
@@ -589,7 +646,7 @@ function EarthMinimapInner({
                 isIndia ? "bg-[#FFE71C] text-black" : "text-white/75 hover:bg-white/10"
               }`}
             >
-              India (36)
+              India Places (36)
             </button>
             <button
               type="button"
@@ -598,7 +655,7 @@ function EarthMinimapInner({
                 !isIndia ? "bg-[#FFE71C] text-black" : "text-white/75 hover:bg-white/10"
               }`}
             >
-              Local Radar
+              Place Radar
             </button>
             {!isIndia && (
               <>
@@ -690,18 +747,44 @@ function EarthMinimapInner({
                 <div className="text-[10px] text-white/75">
                   {selectedRegion.capital} • {selectedRegion.biome}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSelectRegionTravel(selectedRegion);
-                    onToggleExpand();
-                  }}
-                  className="w-full py-1.5 rounded-lg bg-gradient-to-r from-[#38BDF8] to-[#22C55E] text-black text-[10px] font-extrabold uppercase tracking-wider cursor-pointer hover:brightness-110"
-                >
-                  {selectedRegion.id === activeRegionId
-                    ? `Exploring ${selectedRegion.capital} ✓`
-                    : `Travel to ${selectedRegion.capital} →`}
-                </button>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => togglePin(selectedRegion.id)}
+                    className={`px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider cursor-pointer flex items-center gap-1 ${
+                      pinnedIds.includes(selectedRegion.id)
+                        ? "bg-rose-500 text-white"
+                        : "bg-white/10 text-white/80 hover:bg-white/20"
+                    }`}
+                  >
+                    <MapPin className="w-3 h-3" />
+                    {pinnedIds.includes(selectedRegion.id) ? "Pinned" : "Pin"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTrackedRegionId((prev) => (prev === selectedRegion.id ? null : selectedRegion.id))}
+                    className={`px-2.5 py-1.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider cursor-pointer flex items-center gap-1 ${
+                      trackedRegionId === selectedRegion.id
+                        ? "bg-amber-400 text-black"
+                        : "bg-white/10 text-amber-300 hover:bg-white/20"
+                    }`}
+                  >
+                    <Navigation className="w-3 h-3" />
+                    {trackedRegionId === selectedRegion.id ? "Tracking" : "Track"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSelectRegionTravel(selectedRegion);
+                      onToggleExpand();
+                    }}
+                    className="flex-1 py-1.5 rounded-lg bg-gradient-to-r from-[#38BDF8] to-[#22C55E] text-black text-[10px] font-extrabold uppercase tracking-wider cursor-pointer hover:brightness-110"
+                  >
+                    {selectedRegion.id === activeRegionId
+                      ? `Exploring ${selectedRegion.capital} ✓`
+                      : `Travel →`}
+                  </button>
+                </div>
               </div>
             )}
 
@@ -741,12 +824,25 @@ function EarthMinimapInner({
                         </button>
                         <button
                           type="button"
-                          aria-label={`Travel to ${reg.name}`}
-                          onClick={() => {
-                            onSelectRegionTravel(reg);
-                            onToggleExpand();
-                          }}
-                          className="p-1.5 rounded-md bg-white/5 text-[#FFE71C] hover:bg-[#FFE71C] hover:text-black transition-colors shrink-0 cursor-pointer"
+                          aria-label={`Pin ${reg.name}`}
+                          onClick={() => togglePin(reg.id)}
+                          className={`p-1.5 rounded-md transition-colors shrink-0 cursor-pointer ${
+                            pinnedIds.includes(reg.id)
+                              ? "bg-rose-500 text-white"
+                              : "bg-white/5 text-white/60 hover:bg-white/15"
+                          }`}
+                        >
+                          <MapPin className="w-3 h-3" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Track ${reg.name}`}
+                          onClick={() => setTrackedRegionId((prev) => (prev === reg.id ? null : reg.id))}
+                          className={`p-1.5 rounded-md transition-colors shrink-0 cursor-pointer ${
+                            trackedRegionId === reg.id
+                              ? "bg-amber-400 text-black"
+                              : "bg-white/5 text-[#FFE71C] hover:bg-[#FFE71C] hover:text-black"
+                          }`}
                         >
                           <Navigation className="w-3 h-3" />
                         </button>
@@ -773,7 +869,19 @@ function EarthMinimapInner({
                       </button>
                       <button
                         type="button"
-                        aria-label={`Set waypoint to ${item.name}`}
+                        aria-label={`Pin ${item.name}`}
+                        onClick={() => togglePin(item.id)}
+                        className={`p-1.5 rounded-md transition-colors shrink-0 cursor-pointer ${
+                          pinnedIds.includes(item.id)
+                            ? "bg-rose-500 text-white"
+                            : "bg-white/5 text-white/60 hover:bg-white/15"
+                        }`}
+                      >
+                        <MapPin className="w-3 h-3" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Track ${item.name}`}
                         onClick={() => {
                           onSelectLocalWaypoint?.(item.pos, item.name);
                           onToggleExpand();
@@ -961,10 +1069,10 @@ function EarthMinimapInner({
                 />
               ))}
               <line
-                x1={toMap(-26, -320).x}
-                y1={toMap(-26, -320).y}
-                x2={toMap(-26, 85).x}
-                y2={toMap(-26, 85).y}
+                x1={toMap(56, -320).x}
+                y1={toMap(56, -320).y}
+                x2={toMap(56, 85).x}
+                y2={toMap(56, 85).y}
                 stroke="rgba(56,189,248,0.65)"
                 strokeWidth="1.6"
                 strokeDasharray="3 2"
@@ -985,18 +1093,23 @@ function EarthMinimapInner({
               })}
               {buildings.map((b) => {
                 const pt = toMap(b.pos[0], b.pos[2]);
+                const isPinned = pinnedIds.includes(b.id);
                 return (
-                  <rect
-                    key={b.id}
-                    x={pt.x - 3}
-                    y={pt.y - 3}
-                    width="6"
-                    height="6"
-                    rx="1.5"
-                    fill={b.color}
-                    stroke="#050914"
-                    strokeWidth="0.9"
-                  />
+                  <g key={b.id}>
+                    <rect
+                      x={pt.x - 3}
+                      y={pt.y - 3}
+                      width="6"
+                      height="6"
+                      rx="1.5"
+                      fill={b.color}
+                      stroke={isPinned ? "#F43F5E" : "#050914"}
+                      strokeWidth={isPinned ? "1.6" : "0.9"}
+                    />
+                    {isPinned && (
+                      <circle cx={pt.x} cy={pt.y - 5} r="2.2" fill="#F43F5E" stroke="#FFFFFF" strokeWidth="0.6" />
+                    )}
+                  </g>
                 );
               })}
             </>
@@ -1056,9 +1169,11 @@ function EarthMinimapInner({
         </svg>
 
         <div className="absolute bottom-0 left-0 right-0 bg-[#050914]/90 px-2 py-0.5 text-[8px] sm:text-[9px] font-condensed uppercase tracking-wider text-[#BDD6E6] text-center border-t border-[#BDD6E6]/20 truncate">
-          {wpDist !== null && wpDir
-            ? `${activeRegionId.toUpperCase()} • ${districtLabel} • ${wpDist}m ${wpDir}`
-            : `${activeRegionId.toUpperCase()} • ${districtLabel}`}
+          {trackedRegionId
+            ? `TRACKING: ${INDIA_REGIONS_36.find((r) => r.id === trackedRegionId)?.name.toUpperCase() ?? trackedRegionId} • ${pinnedIds.length} PINS`
+            : wpDist !== null && wpDir
+              ? `${activeRegionId.toUpperCase()} • ${districtLabel} • ${wpDist}m ${wpDir}`
+              : `${activeRegionId.toUpperCase()} • ${districtLabel} • ${pinnedIds.length} PINS`}
         </div>
       </div>
     </div>

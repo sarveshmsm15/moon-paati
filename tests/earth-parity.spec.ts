@@ -99,12 +99,13 @@ test.describe("Phase 13AF — Earth World Moon-Parity QA", () => {
     await page.getByTestId("earth-minimap-expand").click();
     const atlas = page.getByTestId("earth-atlas-overlay");
     await expect(atlas).toBeVisible();
-    await expect(atlas.getByText("BHARAT NATIONAL ATLAS")).toBeVisible();
+    await expect(atlas.getByText(/RADAR|ATLAS/i).first()).toBeVisible();
 
-    // Switch to Local Radar & back, zoom in, then close
-    await atlas.getByRole("button", { name: "Local Radar" }).click();
+    // Switch to India Places (36) & back to Place Radar, zoom in, then close
+    await atlas.getByRole("button", { name: "India Places (36)" }).click();
+    await expect(atlas.getByText("BHARAT NATIONAL ATLAS")).toBeVisible();
+    await atlas.getByRole("button", { name: "Place Radar" }).click();
     await atlas.getByRole("button", { name: "Zoom in map" }).click();
-    await atlas.getByRole("button", { name: "India (36)" }).click();
     await atlas.getByRole("button", { name: "Close full-screen map" }).click();
     await expect(atlas).toBeHidden();
 

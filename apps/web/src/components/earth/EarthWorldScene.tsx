@@ -245,6 +245,7 @@ function RexHumanController({
   isJumping,
   isCrawling,
   isRiding,
+  loshInCar = false,
   surfaceRef,
 }: {
   isMoving: boolean;
@@ -252,6 +253,7 @@ function RexHumanController({
   isJumping: boolean;
   isCrawling: boolean;
   isRiding: boolean;
+  loshInCar?: boolean;
   surfaceRef?: React.MutableRefObject<SurfaceMaterial13AB>;
 }) {
   const wasFootDownRef = useRef(true);
@@ -408,20 +410,29 @@ function RexHumanController({
     }
   });
 
+  const loshCarModel = useGLTF(getAssetPath("/models/ec_losh_girl.glb"));
+  const loshCarClone = useMemo(() => loshCarModel.scene.clone(true), [loshCarModel.scene]);
+
   return (
     <group>
       {/* Visual wrapper intentionally omits JSX `position` prop so R3F never resets the live foot-ground offset */}
       <group
         ref={wrapperRef}
-        scale={isCrawling ? [1.55, 0.85, 1.55] : 1.55}
+        position={isRiding ? [-0.42, 0.24, 0.05] : undefined}
+        scale={isRiding ? 1.15 : isCrawling ? [1.55, 0.85, 1.55] : 1.55}
       >
         <primitive object={cloned} />
       </group>
       {isRiding && (
         <group position={[0, 0, 0]}>
           <Suspense fallback={null}>
-            <GlbModel file="in_auto_rickshaw.glb" scale={1.15} />
+            <GlbModel file="ec5_convertible.glb" scale={1.1} groundToZero />
           </Suspense>
+          {loshInCar && (
+            <group position={[0.42, 0.24, 0.05]} scale={1.05}>
+              <primitive object={loshCarClone} />
+            </group>
+          )}
         </group>
       )}
     </group>
@@ -432,10 +443,12 @@ const SCHOOL_LOSH_POS: [number, number, number] = [-112, 0, -54];
 
 function LoshPartnerNpc({
   hasJoinedRex,
+  isRiding = false,
   rexPosRef,
   rexRotYRef,
 }: {
   hasJoinedRex: boolean;
+  isRiding?: boolean;
   rexPosRef: React.MutableRefObject<THREE.Vector3>;
   rexRotYRef: React.MutableRefObject<number>;
 }) {
@@ -521,6 +534,10 @@ function LoshPartnerNpc({
     }
   });
 
+  if (isRiding && hasJoinedRex) {
+    return null;
+  }
+
   return (
     <group ref={rootRef} position={SCHOOL_LOSH_POS} rotation={[0, 0.35, 0]}>
       <group ref={bodyRef}>
@@ -545,7 +562,23 @@ function WalkingGlbNpc({
 }) {
   const ref = useRef<THREE.Group>(null);
   const { scene, animations } = useGLTF(getAssetPath(`/models/${file}`));
-  const cloned = useMemo(() => cloneSkinned(scene) as THREE.Object3D, [scene]);
+  const cloned = useMemo(() => {
+    const copy = cloneSkinned(scene) as THREE.Object3D;
+    copy.traverse((obj) => {
+      if (/armature/i.test(obj.name)) {
+        obj.rotation.x = 0;
+      }
+      if ((obj as THREE.Mesh).isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      }
+    });
+    const box = new THREE.Box3().setFromObject(copy);
+    if (Number.isFinite(box.min.y)) {
+      copy.position.y -= box.min.y;
+    }
+    return copy;
+  }, [scene]);
   const mixerRef = useRef<THREE.AnimationMixer | null>(null);
 
   useEffect(() => {
@@ -691,8 +724,91 @@ function MovingTrafficCar({
   return (
     <group ref={ref}>
       <Suspense fallback={null}>
-        <GlbModel file={file} scale={1} />
+        <GlbModel file={file} scale={1} groundToZero />
       </Suspense>
+      <mesh position={[-0.65, 0.65, 2.05]}>
+        <sphereGeometry args={[0.11, 8, 8]} />
+        <meshBasicMaterial color="#fef08a" />
+      </mesh>
+      <mesh position={[0.65, 0.65, 2.05]}>
+        <sphereGeometry args={[0.11, 8, 8]} />
+        <meshBasicMaterial color="#fef08a" />
+      </mesh>
+    </group>
+  );
+}
+
+function MovingElectricBike({
+  laneCoord,
+  startPos,
+  dir = 1,
+  minBound = -320,
+  maxBound = 150,
+  speed = 14.5,
+}: {
+  laneCoord: number;
+  startPos: number;
+  dir?: 1 | -1;
+  minBound?: number;
+  maxBound?: number;
+  speed?: number;
+}) {
+  const ref = useRef<THREE.Group>(null);
+  const frontWheelRef = useRef<THREE.Mesh>(null);
+  const rearWheelRef = useRef<THREE.Mesh>(null);
+  const zRef = useRef(startPos);
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    zRef.current += dir * speed * dt;
+    if (dir > 0 && zRef.current > maxBound) zRef.current = minBound;
+    if (dir < 0 && zRef.current < minBound) zRef.current = maxBound;
+    if (ref.current) {
+      ref.current.position.set(laneCoord, 0, zRef.current);
+      ref.current.rotation.y = dir > 0 ? 0 : Math.PI;
+    }
+    if (frontWheelRef.current) frontWheelRef.current.rotation.x += speed * dt * 2.4;
+    if (rearWheelRef.current) rearWheelRef.current.rotation.x += speed * dt * 2.4;
+  });
+
+  return (
+    <group ref={ref} position={[laneCoord, 0, startPos]}>
+      {/* Rear & Front Wheels */}
+      <mesh ref={rearWheelRef} position={[0, 0.34, -0.68]} rotation={[0, 0, Math.PI / 2]} castShadow>
+        <cylinderGeometry args={[0.34, 0.34, 0.16, 16]} />
+        <meshStandardMaterial color="#0f172a" roughness={0.75} />
+      </mesh>
+      <mesh ref={frontWheelRef} position={[0, 0.34, 0.72]} rotation={[0, 0, Math.PI / 2]} castShadow>
+        <cylinderGeometry args={[0.34, 0.34, 0.14, 16]} />
+        <meshStandardMaterial color="#0f172a" roughness={0.75} />
+      </mesh>
+      {/* Sleek Aero Frame & Tank */}
+      <mesh position={[0, 0.62, 0.02]} castShadow>
+        <boxGeometry args={[0.34, 0.34, 1.35]} />
+        <meshStandardMaterial color="#0284c7" metalness={0.7} roughness={0.25} />
+      </mesh>
+      <mesh position={[0, 0.84, 0.48]} rotation={[-0.45, 0, 0]} castShadow>
+        <boxGeometry args={[0.32, 0.28, 0.56]} />
+        <meshStandardMaterial color="#38bdf8" metalness={0.65} roughness={0.2} />
+      </mesh>
+      {/* Headlight & Taillight */}
+      <mesh position={[0, 0.82, 0.82]}>
+        <sphereGeometry args={[0.1, 10, 10]} />
+        <meshBasicMaterial color="#fef9c3" />
+      </mesh>
+      <mesh position={[0, 0.72, -0.78]}>
+        <boxGeometry args={[0.22, 0.08, 0.06]} />
+        <meshBasicMaterial color="#ef4444" />
+      </mesh>
+      {/* Rider Torso & Helmet */}
+      <mesh position={[0, 1.15, -0.05]} rotation={[0.25, 0, 0]} castShadow>
+        <capsuleGeometry args={[0.18, 0.45, 6, 10]} />
+        <meshStandardMaterial color="#1e293b" roughness={0.6} />
+      </mesh>
+      <mesh position={[0, 1.56, 0.08]} castShadow>
+        <sphereGeometry args={[0.17, 12, 12]} />
+        <meshStandardMaterial color="#f8fafc" metalness={0.5} roughness={0.2} />
+      </mesh>
     </group>
   );
 }
@@ -1522,12 +1638,13 @@ function CityBusRunner({
 function ChennaiMetroSystem3D() {
   const trainRef = useRef<THREE.Group>(null);
   const trainStateRef = useRef(createInitialChennaiMetroTrain());
+  const metroCorridorX = 56;
 
   useFrame((_, delta) => {
     const next = stepChennaiMetroTrain(trainStateRef.current, Math.min(delta, 0.05), 24);
     trainStateRef.current = next;
     if (trainRef.current) {
-      trainRef.current.position.set(-26, 6.65, next.z);
+      trainRef.current.position.set(metroCorridorX, 6.65, next.z);
       trainRef.current.rotation.y = next.dir === 1 ? 0 : Math.PI;
     }
   });
@@ -1536,61 +1653,112 @@ function ChennaiMetroSystem3D() {
 
   return (
     <group>
-      {/* Elevated Concrete & Cyan-Lit Metro Viaduct */}
-      <mesh position={[-26, 5.7, -118]} receiveShadow>
-        <boxGeometry args={[4.4, 0.65, 420]} />
+      {/* Elevated Concrete & Cyan-Lit Metro Viaduct (East-Central Avenue X=56, clear of Mylapore Temple) */}
+      <mesh position={[metroCorridorX, 5.7, -118]} receiveShadow>
+        <boxGeometry args={[4.6, 0.7, 420]} />
         <meshStandardMaterial color="#1e293b" roughness={0.65} metalness={0.35} />
       </mesh>
-      <mesh position={[-23.75, 5.85, -118]}>
-        <boxGeometry args={[0.14, 0.16, 420]} />
+      <mesh position={[metroCorridorX - 2.35, 5.9, -118]}>
+        <boxGeometry args={[0.14, 0.22, 420]} />
         <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1.6} />
       </mesh>
-      <mesh position={[-28.25, 5.85, -118]}>
-        <boxGeometry args={[0.14, 0.16, 420]} />
+      <mesh position={[metroCorridorX + 2.35, 5.9, -118]}>
+        <boxGeometry args={[0.14, 0.22, 420]} />
         <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1.6} />
       </mesh>
       {pillarZs.map((pz) => (
-        <mesh key={`mp_${pz}`} position={[-26, 2.85, pz]} castShadow>
-          <cylinderGeometry args={[0.75, 0.95, 5.7, 10]} />
-          <meshStandardMaterial color="#334155" roughness={0.75} metalness={0.25} />
-        </mesh>
+        <group key={`mp_${pz}`} position={[metroCorridorX, 0, pz]}>
+          <mesh position={[0, 2.85, 0]} castShadow>
+            <cylinderGeometry args={[0.72, 0.95, 5.7, 12]} />
+            <meshStandardMaterial color="#334155" roughness={0.75} metalness={0.25} />
+          </mesh>
+          <mesh position={[0, 5.35, 0]} castShadow>
+            <boxGeometry args={[4.2, 0.45, 1.4]} />
+            <meshStandardMaterial color="#475569" roughness={0.6} metalness={0.35} />
+          </mesh>
+        </group>
       ))}
 
       {/* 4 Futuristic Sky-Stations */}
       {CHENNAI_METRO_STATIONS.map((st) => (
-        <group key={st.id} position={[-26, 0, st.trackZ]}>
-          <mesh position={[3.4, 5.7, 0]}>
+        <group key={st.id} position={[metroCorridorX, 0, st.trackZ]}>
+          <mesh position={[3.6, 5.7, 0]}>
             <boxGeometry args={[3.4, 0.45, 16]} />
             <meshStandardMaterial color="#0f172a" roughness={0.45} metalness={0.5} />
           </mesh>
-          <mesh position={[3.4, 8.6, 0]}>
+          <mesh position={[3.6, 8.6, 0]}>
             <boxGeometry args={[4.0, 0.25, 17]} />
             <meshStandardMaterial color="#38bdf8" transparent opacity={0.45} roughness={0.15} metalness={0.7} />
           </mesh>
-          <mesh position={[5.2, 0.12, 0]}>
+          <mesh position={[5.4, 0.12, 0]}>
             <cylinderGeometry args={[2.2, 2.4, 0.24, 16]} />
             <meshStandardMaterial color="#0f172a" emissive={st.lineColor} emissiveIntensity={0.45} />
           </mesh>
-          <mesh position={[5.2, 2.4, -3.5]}>
+          <mesh position={[5.4, 2.4, -3.5]}>
             <boxGeometry args={[0.35, 4.8, 0.35]} />
             <meshStandardMaterial color="#1e293b" emissive={st.lineColor} emissiveIntensity={0.9} />
           </mesh>
         </group>
       ))}
 
-      {/* Animated 2-Car Futuristic Metro Train */}
-      <group ref={trainRef} position={[-26, 6.65, 72]}>
-        <mesh castShadow>
-          <boxGeometry args={[2.6, 1.85, 13.5]} />
-          <meshStandardMaterial color="#e2e8f0" roughness={0.25} metalness={0.75} />
+      {/* Animated 2-Car Aerodynamic Futuristic Metro Train */}
+      <group ref={trainRef} position={[metroCorridorX, 6.65, 72]}>
+        {[-7.2, 7.2].map((carZ, ci) => (
+          <group key={`mcar_${ci}`} position={[0, 0, carZ]}>
+            {/* Main Coach Body */}
+            <mesh castShadow>
+              <boxGeometry args={[2.65, 1.95, 12.6]} />
+              <meshStandardMaterial color="#f1f5f9" roughness={0.22} metalness={0.78} />
+            </mesh>
+            {/* Cyan Livery Stripe */}
+            <mesh position={[0, -0.35, 0]}>
+              <boxGeometry args={[2.69, 0.28, 12.4]} />
+              <meshStandardMaterial color="#0284c7" emissive="#38bdf8" emissiveIntensity={1.2} />
+            </mesh>
+            {/* Panoramic Tinted Windows */}
+            <mesh position={[0, 0.28, 0]}>
+              <boxGeometry args={[2.68, 0.72, 11.4]} />
+              <meshStandardMaterial color="#0f172a" roughness={0.1} metalness={0.9} />
+            </mesh>
+            {/* Roof HVAC Pods */}
+            <mesh position={[0, 1.08, -2.5]}>
+              <boxGeometry args={[1.6, 0.22, 3.2]} />
+              <meshStandardMaterial color="#94a3b8" metalness={0.5} roughness={0.4} />
+            </mesh>
+            <mesh position={[0, 1.08, 2.5]}>
+              <boxGeometry args={[1.6, 0.22, 3.2]} />
+              <meshStandardMaterial color="#94a3b8" metalness={0.5} roughness={0.4} />
+            </mesh>
+            {/* Bogies / Wheels */}
+            {[-4.2, 4.2].map((bz) => (
+              <mesh key={`bogie_${bz}`} position={[0, -0.82, bz]}>
+                <boxGeometry args={[2.1, 0.35, 2.0]} />
+                <meshStandardMaterial color="#0f172a" roughness={0.8} />
+              </mesh>
+            ))}
+          </group>
+        ))}
+        {/* Articulated Bellows Connector */}
+        <mesh position={[0, 0, 0]}>
+          <boxGeometry args={[2.25, 1.7, 1.8]} />
+          <meshStandardMaterial color="#334155" roughness={0.85} />
         </mesh>
-        <mesh position={[0, 0.18, 0]}>
-          <boxGeometry args={[2.66, 0.55, 12.2]} />
-          <meshStandardMaterial color="#0ea5e9" emissive="#38bdf8" emissiveIntensity={1.4} />
+        {/* Sloped Front & Rear Nose Cones + Headlights */}
+        <mesh position={[0, -0.1, 14.1]} rotation={[0.38, 0, 0]} castShadow>
+          <boxGeometry args={[2.5, 1.75, 1.6]} />
+          <meshStandardMaterial color="#e2e8f0" roughness={0.2} metalness={0.8} />
         </mesh>
-        <mesh position={[0, -0.45, 6.76]}>
-          <boxGeometry args={[1.8, 0.22, 0.1]} />
-          <meshStandardMaterial color="#fef08a" emissive="#fef08a" emissiveIntensity={2.2} />
+        <mesh position={[0, -0.45, 14.9]}>
+          <boxGeometry args={[1.8, 0.22, 0.12]} />
+          <meshBasicMaterial color="#fef08a" />
+        </mesh>
+        <mesh position={[0, -0.1, -14.1]} rotation={[-0.38, 0, 0]} castShadow>
+          <boxGeometry args={[2.5, 1.75, 1.6]} />
+          <meshStandardMaterial color="#e2e8f0" roughness={0.2} metalness={0.8} />
+        </mesh>
+        <mesh position={[0, -0.45, -14.9]}>
+          <boxGeometry args={[1.8, 0.22, 0.12]} />
+          <meshBasicMaterial color="#ef4444" />
         </mesh>
       </group>
     </group>
@@ -2027,12 +2195,36 @@ function OutdoorPedestrianRunner({
   const clone = useMemo(() => {
     const c = cloneSkinned(gltf.scene);
     c.traverse((obj) => {
+      if (/armature/i.test(obj.name)) {
+        obj.rotation.x = 0;
+      }
       if ((obj as THREE.Mesh).isMesh) {
         (obj as THREE.Mesh).castShadow = false;
       }
     });
+    const box = new THREE.Box3().setFromObject(c);
+    if (Number.isFinite(box.min.y)) {
+      c.position.y -= box.min.y;
+    }
     return c;
   }, [gltf.scene]);
+  const mixerRef = useRef<THREE.AnimationMixer | null>(null);
+
+  useEffect(() => {
+    if (!gltf.animations || gltf.animations.length === 0) return;
+    const mixer = new THREE.AnimationMixer(clone);
+    mixerRef.current = mixer;
+    const walkClip =
+      gltf.animations.find((a) => /walk|run|stride|move/i.test(a.name)) ?? gltf.animations[0];
+    if (walkClip) {
+      mixer.clipAction(walkClip).play();
+    }
+    return () => {
+      mixer.stopAllAction();
+      mixerRef.current = null;
+    };
+  }, [clone, gltf.animations]);
+
   const groupRef = useRef<THREE.Group>(null);
   const wpRef = useRef(0);
   const posRef = useRef(new THREE.Vector3(def.waypoints[0].x, 0, def.waypoints[0].z));
@@ -2046,12 +2238,14 @@ function OutdoorPedestrianRunner({
   useFrame(({ clock }, delta) => {
     if (!visible || !groupRef.current || def.waypoints.length < 2) return;
     const dt = Math.min(delta, 0.05);
+    if (mixerRef.current) mixerRef.current.update(dt);
 
     // Signal-safe crossing check before entering Anna Salai zebra crossing
     if (def.crossingIntersectionId && def.crossingAxis) {
       const intr = CHENNAI_TRAFFIC_INTERSECTIONS.find((i) => i.id === def.crossingIntersectionId);
       const nearCenter = Math.abs(posRef.current.x) > 7.5 && Math.abs(posRef.current.x) < 10.5;
       if (intr && nearCenter && !canPedestrianCrossSafely(intr, def.crossingAxis, clock.getElapsedTime())) {
+        groupRef.current.position.set(posRef.current.x, 0.06, posRef.current.z);
         return; // safely wait on sidewalk curb!
       }
     }
@@ -2069,13 +2263,13 @@ function OutdoorPedestrianRunner({
       groupRef.current.rotation.y = Math.atan2(dx, dz);
     }
     phaseRef.current += dt * 7.8;
-    const bob = Math.abs(Math.sin(phaseRef.current)) * 0.035;
-    groupRef.current.position.set(posRef.current.x, 0.15 + bob, posRef.current.z);
+    const bob = mixerRef.current ? 0 : Math.abs(Math.sin(phaseRef.current)) * 0.035;
+    groupRef.current.position.set(posRef.current.x, 0.06 + bob, posRef.current.z);
   });
 
   if (!visible) return null;
   return (
-    <group ref={groupRef} position={[def.waypoints[0].x, 0.15, def.waypoints[0].z]}>
+    <group ref={groupRef} position={[def.waypoints[0].x, 0.06, def.waypoints[0].z]}>
       <primitive object={clone} />
     </group>
   );
@@ -2728,13 +2922,14 @@ function EarthCityWorld({
             isJumping={animJumping}
             isCrawling={crawlActive}
             isRiding={rideActive}
+            loshInCar={activeStep >= 3 && loshFollowing}
             surfaceRef={rexSurfaceRef}
           />
         </Suspense>
       </group>
 
-      {/* LOSH waits at City School until Rex meets & talks to her (Step >= 3), then follows when invited! */}
-      <LoshPartnerNpc hasJoinedRex={activeStep >= 3 && loshFollowing} rexPosRef={posRef} rexRotYRef={rotYRef} />
+      {/* LOSH waits at City School until Rex meets & talks to her (Step >= 3), then follows or rides with Rex! */}
+      <LoshPartnerNpc hasJoinedRex={activeStep >= 3 && loshFollowing} isRiding={rideActive} rexPosRef={posRef} rexRotYRef={rotYRef} />
 
       {/* STREAMED CHENNAI DISTRICTS (Distance-based loading/unloading with hysteresis) */}
       {streamedSet.has("adyar") && (
@@ -2749,7 +2944,7 @@ function EarthCityWorld({
           <group position={[28, 0, 42]}><Suspense fallback={null}><GlbModel file="ec3_apartments.glb" scale={1} /></Suspense></group>
           <group position={[17.35, 0, 95]} rotation={[0, Math.PI / 2, 0]}><Suspense fallback={null}><GlbModel file="ec4_tesla.glb" scale={1} groundToZero /></Suspense></group>
           <group position={[-12, 0, -20]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="optimized/in_bus_stop.glb" scale={1} /></Suspense></group>
-          <Phase13YAssetCluster environment="earth" zoneId="chennai_adyar" maxItems={12} />
+          <Phase13YAssetCluster environment="earth" zoneId="chennai_adyar" position={[-38, 0, 88]} maxItems={10} />
         </group>
       )}
 
@@ -2759,37 +2954,37 @@ function EarthCityWorld({
           <group position={[-118, 0, -34]}><Suspense fallback={null}><GlbModel file="ec5_school.glb" scale={1} /></Suspense></group>
           <mesh position={[-124, 0.9, -44]}><boxGeometry args={[12, 1.8, 0.45]} /><meshStandardMaterial color="#fef3c7" roughness={0.9} /></mesh>
           <group position={[-86, 0, -36]}><Suspense fallback={null}><GlbModel file="ec3_playground.glb" scale={1} /></Suspense></group>
-          <group position={[-68, 0, -32]}><Suspense fallback={null}><GlbModel file="optimized/in_banyan_tree_lod.glb" scale={1} /></Suspense></group>
+          <group position={[-76, 0, -28]}><Suspense fallback={null}><GlbModel file="optimized/in_banyan_tree_lod.glb" scale={1} /></Suspense></group>
           <group position={[-90, 0, -50]}><Suspense fallback={null}><GlbModel file="optimized/in_bus_stop.glb" scale={1} /></Suspense></group>
           <group position={[-104, 0, -82]}><Suspense fallback={null}><GlbModel file="ec2_treadmill.glb" scale={1} /></Suspense></group>
           <WalkingGlbNpc file="ec4_jane_walk.glb" startPos={[-104, 0, -48]} patrolRadius={5} speed={0.95} />
           <WalkingGlbNpc file="ec3_chibi_walk.glb" startPos={[-96, 0, -68]} patrolRadius={4.5} speed={1.1} />
-          <Phase13YAssetCluster environment="earth" zoneId="chennai_school" maxItems={10} />
+          <Phase13YAssetCluster environment="earth" zoneId="chennai_school" position={[-128, 0, -68]} maxItems={10} />
         </group>
       )}
 
       {streamedSet.has("mylapore") && (
         <group>
-          {/* DISTRICT 3: MYLAPORE & LOVE FOUNTAIN PLAZA (Z=-120, X=0 — South Indian Temple & Banyan) */}
-          <group position={[0, 0, -120]}>
+          {/* DISTRICT 3: MYLAPORE & LOVE FOUNTAIN PLAZA (Z=-120 — Temple cleanly set back on West Plaza, Fountain on East Plaza) */}
+          <group position={[18, 0, -120]}>
             <Suspense fallback={null}><GlbModel file="ec_fountain.glb" scale={1} /></Suspense>
             <mesh position={[0, 3.8, 0]}>
               <torusGeometry args={[1.05, 0.14, 12, 24]} />
               <meshStandardMaterial color="#f43f5e" emissive="#f43f5e" emissiveIntensity={1.2} />
             </mesh>
           </group>
-          <group position={[-28, 0, -122]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="in_temple.glb" scale={1} /></Suspense></group>
-          <group position={[28, 0, -135]} rotation={[0, -1.57, 0]}><Suspense fallback={null}><GlbModel file="in_house_old.glb" scale={1} /></Suspense></group>
-          <group position={[26, 0, -102]}><Suspense fallback={null}><GlbModel file="optimized/in_banyan_tree_lod.glb" scale={1} /></Suspense></group>
-          {[[-16, -112], [16, -112], [-16, -128], [16, -128]].map(([x, z], i) => (
+          <group position={[-46, 0, -122]} rotation={[0, 1.57, 0]}><Suspense fallback={null}><GlbModel file="in_temple.glb" scale={1} /></Suspense></group>
+          <group position={[36, 0, -138]} rotation={[0, -1.57, 0]}><Suspense fallback={null}><GlbModel file="in_house_old.glb" scale={1} /></Suspense></group>
+          <group position={[32, 0, -98]}><Suspense fallback={null}><GlbModel file="optimized/in_banyan_tree_lod.glb" scale={1} /></Suspense></group>
+          {[[10, -112], [26, -112], [10, -128], [26, -128]].map(([x, z], i) => (
             <group key={`fb_${i}`} position={[x, 0, z]}><Suspense fallback={null}><GlbModel file="ec3_flower_bed.glb" scale={1} /></Suspense></group>
           ))}
-          {[[-13, -120], [13, -120]].map(([x, z], i) => (
+          {[[11, -120], [25, -120]].map(([x, z], i) => (
             <group key={`bn_${i}`} position={[x, 0, z]} rotation={[0, i === 0 ? 1.57 : -1.57, 0]}>
               <Suspense fallback={null}><GlbModel file="ec_bench.glb" scale={1} /></Suspense>
             </group>
           ))}
-          <Phase13YAssetCluster environment="earth" zoneId="chennai_mylapore" maxItems={10} />
+          <Phase13YAssetCluster environment="earth" zoneId="chennai_mylapore" position={[36, 0, -114]} maxItems={8} />
         </group>
       )}
 
@@ -2803,7 +2998,7 @@ function EarthCityWorld({
           <group position={[104, 0, -80]}><Suspense fallback={null}><GlbModel file="ec3_ice_cream.glb" scale={1} /></Suspense></group>
           <group position={[164, 0, 24]}><Suspense fallback={null}><GlbModel file="ec4_gas_station.glb" scale={1} /></Suspense></group>
           <group position={[110, 0, -28]}><Suspense fallback={null}><GlbModel file="ec3_city_bldgs.glb" scale={1} /></Suspense></group>
-          <Phase13YAssetCluster environment="earth" zoneId="chennai_tnagar" maxItems={12} />
+          <Phase13YAssetCluster environment="earth" zoneId="chennai_tnagar" position={[136, 0, -58]} maxItems={12} />
         </group>
       )}
 
@@ -2815,7 +3010,7 @@ function EarthCityWorld({
           <group position={[-100, 0, -210]}><Suspense fallback={null}><GlbModel file="ec5_museum.glb" scale={1} /></Suspense></group>
           <group position={[-104, 0, -150]}><Suspense fallback={null}><GlbModel file="ec5_clock_tower.glb" scale={1} /></Suspense></group>
           <group position={[-142, 0, -168]}><Suspense fallback={null}><GlbModel file="ec5_ambulance.glb" scale={1} /></Suspense></group>
-          <Phase13YAssetCluster environment="earth" zoneId="chennai_egmore" maxItems={10} />
+          <Phase13YAssetCluster environment="earth" zoneId="chennai_egmore" position={[-132, 0, -182]} maxItems={10} />
         </group>
       )}
 
@@ -2828,7 +3023,7 @@ function EarthCityWorld({
           <group position={[154, 0, -222]}><Suspense fallback={null}><GlbModel file="ec5_waterfall.glb" scale={1} /></Suspense></group>
           <group position={[104, 0.04, -162]}><Suspense fallback={null}><GlbModel file="ec5_tram.glb" scale={1} /></Suspense></group>
           <group position={[104, 0, -206]}><Suspense fallback={null}><GlbModel file="ec2_city_bus.glb" scale={1} /></Suspense></group>
-          <Phase13YAssetCluster environment="earth" zoneId="chennai_central" maxItems={12} />
+          <Phase13YAssetCluster environment="earth" zoneId="chennai_central" position={[132, 0, -182]} maxItems={12} />
         </group>
       )}
 
@@ -2931,6 +3126,8 @@ function EarthCityWorld({
       <MovingTrafficCar id="dyn_scifi" file="ec_scifi_car.glb" axis="z" laneCoord={4.2} startPos={-140} dir={1} minBound={-360} maxBound={160} maxSpeed={13.0} gridRef={gridRef} />
       <MovingTrafficCar id="dyn_tesla" file="ec4_tesla.glb" axis="x" laneCoord={-63.5} startPos={-140} dir={1} minBound={-240} maxBound={200} maxSpeed={11.5} gridRef={gridRef} />
       <MovingTrafficCar id="dyn_conv" file="ec5_convertible.glb" axis="x" laneCoord={-176.5} startPos={120} dir={-1} minBound={-240} maxBound={200} maxSpeed={11.0} gridRef={gridRef} />
+      <MovingElectricBike laneCoord={-6.4} startPos={45} dir={-1} speed={14.5} />
+      <MovingElectricBike laneCoord={6.4} startPos={-95} dir={1} speed={15.2} />
       {/* Active Phase 13E/13G Anna Salai City Bus Route + Shared Passenger Camera */}
       <CityBusRunner gridRef={gridRef} syncedBus={syncedBus} aboardLocal={aboardBus} />
       {/* Phase 001 / 003 / 005 / 006 / 007 / 009 / 010: Districts, Metro, EV Taxi, Airport, Port, Holograms & Robots */}

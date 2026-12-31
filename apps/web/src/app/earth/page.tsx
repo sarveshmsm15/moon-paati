@@ -171,6 +171,36 @@ import {
 } from "@moon-paati/game-core";
 import { playSfx } from "@/lib/audio";
 import { PHASE13Z_AUDIO } from "@/components/graphics/phase13zAudio";
+
+function speakCharacterLine(speaker: string, text: string, muted: boolean) {
+  if (muted || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  try {
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    const upper = speaker.toUpperCase();
+    if (upper.includes("LOSH") && !upper.includes("REX")) {
+      utter.pitch = 1.24;
+      utter.rate = 1.02;
+    } else if (upper.includes("MITU")) {
+      utter.pitch = 1.14;
+      utter.rate = 0.98;
+    } else if (upper.includes("GAUTHAM")) {
+      utter.pitch = 0.94;
+      utter.rate = 1.04;
+    } else if (upper.includes("COMMAND") || upper.includes("WILDARION")) {
+      utter.pitch = 0.85;
+      utter.rate = 0.96;
+    } else {
+      utter.pitch = 1.0;
+      utter.rate = 1.02;
+    }
+    utter.volume = 0.88;
+    synth.speak(utter);
+  } catch {
+    // ignore speech synthesis restrictions before user gesture
+  }
+}
 import { CinematicIntro } from "@/components/intro/CinematicIntro";
 import { cityAmbience } from "@/lib/cityAmbience";
 import { CityMultiplayerClient, type MpConnectionState } from "@/lib/cityMultiplayerClient";
@@ -736,11 +766,16 @@ export default function EarthStoryPage() {
     text: string;
     stepNum: number;
   } | null>({
-    speaker: "REX",
-    title: "Chapter 1 • A New Morning in Chennai",
-    text: "I'm Rex. Check my phone & eat breakfast at home, then head out to City School to meet LOSH!",
+    speaker: "DR. MITU • SPACEPORT",
+    title: "Mission: Spaceport & 500 Components",
+    text: "Rex! Report to Wildarion Spaceport HQ to collect the 500 spacecraft components across 72 Indian sites — and meet LOSH at City School on the way!",
     stepNum: 0,
   });
+
+  useEffect(() => {
+    if (!dialogue) return;
+    speakCharacterLine(dialogue.speaker, dialogue.text, audioPrefs.muted);
+  }, [dialogue, audioPrefs.muted]);
 
   useEffect(() => {
     setHudSettings(loadEarthHudSettings());
@@ -1290,36 +1325,31 @@ export default function EarthStoryPage() {
         </div>
       )}
 
-      {/* Integrated In-Game Cinematic Chapter & Story Overlay (Non-blocking, keeps 3D world & Rex visible) */}
+      {/* Centered Bottom Content-Text & Character Voice Overlay */}
       {dialogue && (
         <div
           data-testid="earth-story-overlay"
-          className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+11rem)] [@media(max-height:540px)]:bottom-16 sm:bottom-5 z-40 flex justify-center px-3 sm:px-6 animate-in fade-in slide-in-from-bottom-3 duration-300"
+          className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+11rem)] [@media(max-height:540px)]:bottom-14 sm:bottom-14 z-40 flex justify-center px-3 sm:px-6 animate-in fade-in slide-in-from-bottom-2 duration-300"
         >
-          <div className="pointer-events-auto w-full max-w-2xl rounded-2xl border border-[#38BDF8]/45 bg-gradient-to-r from-[#040812]/90 via-[#070b14]/88 to-[#040812]/90 backdrop-blur-md px-4 py-3 sm:px-5 sm:py-3.5 text-white shadow-[0_12px_40px_rgba(0,0,0,0.65)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/45 text-[9px] font-display font-bold uppercase tracking-widest text-[#7DD3FC]">
-                  {dialogue.speaker} {dialogue.stepNum > 0 ? `• Chapter ${dialogue.stepNum}/${EARTH_STORY_OBJECTIVES.length}` : "• Chennai Opening"}
-                </span>
-                <span className="text-[10px] font-mono text-[#FBBF24] truncate">
-                  {activeRegionId === "tn" ? `Objective: ${currentObj.title}` : activeRegion.name}
-                </span>
-              </div>
-              <h2 className="font-display text-sm sm:text-base font-extrabold uppercase tracking-wide text-[#F4EFE6] truncate">
-                {dialogue.title}
-              </h2>
-              <p className="text-[11px] sm:text-xs text-[#BDD6E6]/90 leading-snug">
-                &ldquo;{dialogue.text}&rdquo;
-              </p>
-            </div>
+          <div className="pointer-events-auto max-w-2xl rounded-full border border-[#38BDF8]/35 bg-[#040812]/80 backdrop-blur-md px-4 py-1.5 sm:px-5 sm:py-2 text-center text-white shadow-[0_8px_30px_rgba(0,0,0,0.65)] flex items-center justify-center gap-3">
+            <span className="shrink-0 px-2 py-0.5 rounded-full bg-[#38BDF8]/20 border border-[#38BDF8]/40 text-[9px] font-display font-bold uppercase tracking-widest text-[#7DD3FC]">
+              🔊 {dialogue.speaker}
+            </span>
+            <p className="text-[11px] sm:text-xs text-[#F4EFE6] font-medium leading-snug line-clamp-2">
+              {dialogue.text}
+            </p>
             <button
               type="button"
               data-testid="earth-story-continue"
-              onClick={() => setDialogue(null)}
-              className="shrink-0 self-end sm:self-center px-5 py-2 rounded-full bg-gradient-to-r from-[#38BDF8] to-[#22C55E] text-[#040812] text-[10px] font-display font-extrabold uppercase tracking-widest cursor-pointer hover:brightness-110 transition shadow-lg"
+              onClick={() => {
+                if (typeof window !== "undefined" && "speechSynthesis" in window) {
+                  window.speechSynthesis.cancel();
+                }
+                setDialogue(null);
+              }}
+              className="shrink-0 px-3 py-1 rounded-full bg-[#38BDF8]/25 hover:bg-[#38BDF8]/45 border border-[#38BDF8]/50 text-[#7DD3FC] text-[9px] font-display font-extrabold uppercase tracking-wider cursor-pointer transition"
             >
-              Continue
+              OK
             </button>
           </div>
         </div>
@@ -1492,9 +1522,9 @@ export default function EarthStoryPage() {
       )}
 
       {/* Action Controls Strip: bottom-center in landscape, lifted above thumb controls on portrait, bottom-right on desktop */}
+      {/* Centered Bottom Action Commands with Character Voice */}
       <div
-        className="fixed z-20 left-3 right-3 [@media(max-height:540px)]:left-32 [@media(max-height:540px)]:right-36 [@media(max-height:540px)]:bottom-3 [@media(max-height:540px)]:justify-center sm:left-auto sm:right-4 bottom-[calc(env(safe-area-inset-bottom)+7.6rem)] sm:bottom-4 flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible items-center justify-start sm:justify-end gap-2 pb-1 sm:pb-0 [scrollbar-width:none]"
-        style={{ paddingRight: "env(safe-area-inset-right)" }}
+        className="fixed z-20 left-3 right-3 [@media(max-height:540px)]:left-32 [@media(max-height:540px)]:right-36 [@media(max-height:540px)]:bottom-2 sm:left-1/2 sm:-translate-x-1/2 sm:right-auto bottom-[calc(env(safe-area-inset-bottom)+7.6rem)] sm:bottom-3 flex flex-nowrap sm:flex-wrap overflow-x-auto sm:overflow-visible items-center justify-start sm:justify-center gap-2 pb-1 sm:pb-0 [scrollbar-width:none]"
       >
         {nearBuilding && !insideBuilding && (
           <>
@@ -1503,15 +1533,24 @@ export default function EarthStoryPage() {
               onClick={() => {
                 setSavedOutdoorPos([pos.x, pos.z]);
                 setInsideBuilding(nearBuilding);
+                setDialogue({
+                  speaker: step >= 3 && loshFollowing ? "REX & LOSH" : "REX",
+                  title: nearBuilding.name,
+                  text: `Entering ${nearBuilding.name}. Let's inspect the facility.`,
+                  stepNum: step,
+                });
               }}
-              className="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full bg-amber-400 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer"
+              className="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full bg-amber-400 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer"
             >
               Enter {nearBuilding.name}
             </button>
             <button
               type="button"
-              onClick={() => setClimbTrigger((c) => c + 1)}
-              className="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full bg-emerald-500 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer"
+              onClick={() => {
+                setClimbTrigger((c) => c + 1);
+                speakCharacterLine("REX", "Climbing up to the rooftop vantage point!", audioPrefs.muted);
+              }}
+              className="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full bg-emerald-500 text-black text-[10px] font-extrabold uppercase shadow-xl cursor-pointer"
             >
               Climb Roof (E)
             </button>
@@ -1519,27 +1558,57 @@ export default function EarthStoryPage() {
         )}
         <button
           type="button"
-          onClick={() => setDebugColliders((d) => !d)}
-          className={`shrink-0 whitespace-nowrap px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${debugColliders ? "bg-cyan-400 text-black border-cyan-300" : "bg-black/80 text-white border-white/25"
+          onClick={() => {
+            setDebugColliders((d) => {
+              const next = !d;
+              speakCharacterLine("REX", next ? "Collider scanner online." : "Collider scanner off.", audioPrefs.muted);
+              return next;
+            });
+          }}
+          className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${debugColliders ? "bg-cyan-400 text-black border-cyan-300" : "bg-black/80 text-white border-white/25"
             }`}
         >
           Colliders (B)
         </button>
         <button
           type="button"
-          onClick={() => setCrawlActive((c) => !c)}
-          className={`shrink-0 whitespace-nowrap px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${crawlActive ? "bg-amber-400 text-black border-amber-300" : "bg-black/80 text-white border-white/25"
+          onClick={() => {
+            setCrawlActive((c) => {
+              const next = !c;
+              speakCharacterLine("REX", next ? "Stealth crawl mode active." : "Standing upright.", audioPrefs.muted);
+              return next;
+            });
+          }}
+          className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${crawlActive ? "bg-amber-400 text-black border-amber-300" : "bg-black/80 text-white border-white/25"
             }`}
         >
           {crawlActive ? "Crawling (C)" : "Crawl (C)"}
         </button>
         <button
           type="button"
-          onClick={() => setRideActive((r) => !r)}
-          className={`shrink-0 whitespace-nowrap px-3 py-2 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${rideActive ? "bg-emerald-400 text-black border-emerald-300" : "bg-black/80 text-white border-white/25"
+          onClick={() => {
+            setRideActive((r) => {
+              const next = !r;
+              if (next) {
+                const withLosh = step >= 3 && loshFollowing;
+                setDialogue({
+                  speaker: withLosh ? "LOSH" : "REX",
+                  title: withLosh ? "Driving With LOSH" : "Wildarion EV Car",
+                  text: withLosh
+                    ? "Buckle up, Rex! Let's drive across Chennai together to the Wildarion Spaceport!"
+                    : "EV Convertible engaged! Heading to Wildarion Spaceport for the 500-component mission.",
+                  stepNum: step,
+                });
+              } else {
+                speakCharacterLine("REX", "Parked the car. Continuing on foot.", audioPrefs.muted);
+              }
+              return next;
+            });
+          }}
+          className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-[10px] font-extrabold uppercase shadow-xl cursor-pointer border ${rideActive ? "bg-emerald-400 text-black border-emerald-300" : "bg-black/80 text-white border-white/25"
             }`}
         >
-          {rideActive ? "Riding Auto (V)" : "Ride Auto (V)"}
+          {rideActive ? (step >= 3 && loshFollowing ? "Driving w/ LOSH (V)" : "Driving Car (V)") : (step >= 3 && loshFollowing ? "Drive w/ LOSH (V)" : "Drive Car (V)")}
         </button>
       </div>
 
