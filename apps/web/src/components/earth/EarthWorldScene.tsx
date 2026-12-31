@@ -2082,8 +2082,9 @@ function CityBusRunner({
       const d = driverPosRef.current;
       const targetSpd = Math.abs(fwd) > 0.05 ? fwd * 22.0 : 0;
       d.speed = THREE.MathUtils.lerp(d.speed, targetSpd, 1 - Math.exp(-4.5 * dt));
-      if (Math.abs(d.speed) > 0.4 && Math.abs(steer) > 0.05) {
-        d.yaw += steer * (d.speed >= 0 ? 1 : -1) * 1.45 * dt;
+      if (Math.abs(steer) > 0.05) {
+        const turnDir = d.speed < -0.5 ? -1 : 1;
+        d.yaw += steer * turnDir * 1.45 * dt;
       }
       const nextX = THREE.MathUtils.clamp(d.x + Math.sin(d.yaw) * d.speed * dt, -260, 260);
       const nextZ = THREE.MathUtils.clamp(d.z + Math.cos(d.yaw) * d.speed * dt, -340, 140);
@@ -3345,7 +3346,7 @@ function EarthCityWorld({
     );
     const speed = rideActive ? driveSpeedRef.current : desiredSpeed;
 
-    if (moving || (rideActive && driveSpeedRef.current > 0.4)) {
+    if (!aboardBus && !drivingBus && (moving || (rideActive && driveSpeedRef.current > 0.4))) {
       if (moving) {
         _earthMoveVec.set(mx, 0, mz).normalize().applyAxisAngle(_earthUpAxis, camYaw.current);
       } else {

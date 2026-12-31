@@ -305,6 +305,42 @@ class EarthVoiceEngine {
   private activeUtterance: SpeechSynthesisUtterance | null = null;
   private pendingSpeakTimer: ReturnType<typeof setTimeout> | null = null;
   private watchdogTimer: ReturnType<typeof setTimeout> | null = null;
+  private startVerifyTimer: ReturnType<typeof setTimeout> | null = null;
+  private commsAudioCtx: AudioContext | null = null;
+
+  private playCommsRadioCue(charId: EarthCharacterVoiceId, volume: number) {
+    if (typeof window === "undefined") return;
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!this.commsAudioCtx) this.commsAudioCtx = new AudioCtx();
+      const ctx = this.commsAudioCtx;
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const freqs: Record<EarthCharacterVoiceId, number> = {
+        rex: 520,
+        losh: 660,
+        mitu: 580,
+        gautham: 480,
+        command: 740,
+        npc: 500,
+      };
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freqs[charId] ?? 540, now);
+      osc.frequency.exponentialRampToValueAtTime((freqs[charId] ?? 540) * 1.18, now + 0.08);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(Math.max(0.01, Math.min(0.12, volume * 0.08)), now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    } catch {
+      /* ignore WebAudio errors */
+    }
+  }
 
   private ensureInitialized() {
     if (typeof window === "undefined") return;
@@ -459,6 +495,10 @@ class EarthVoiceEngine {
       clearTimeout(this.watchdogTimer);
       this.watchdogTimer = null;
     }
+    if (this.startVerifyTimer) {
+      clearTimeout(this.startVerifyTimer);
+      this.startVerifyTimer = null;
+    }
     this.activeUtterance = null;
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
@@ -533,9 +573,9 @@ class EarthVoiceEngine {
       const utter = new SpeechSynthesisUtterance(cleanText);
       if (voice) {
         utter.voice = voice;
-        utter.lang = voice.lang || "en-IN";
+        utter.lang = voice.lang || "en-US";
       } else {
-        utter.lang = "en-IN";
+        utter.lang = "en-US";
       }
       utter.pitch = params.pitch;
       utter.rate = Math.max(0.75, Math.min(1.35, +(params.rate * this.settings.dialogueSpeed).toFixed(2)));
@@ -546,9 +586,16 @@ class EarthVoiceEngine {
       const baseVol = opts?.volumeOverride ?? 1;
       utter.volume = Math.max(0, Math.min(1, baseVol * this.settings.masterVoiceVolume * catVol));
 
+      this.playCommsRadioCue(charId, utter.volume);
       this.activeUtterance = utter;
+      let didStart = false;
 
       utter.onstart = () => {
+        didStart = true;
+        if (this.startVerifyTimer) {
+          clearTimeout(this.startVerifyTimer);
+          this.startVerifyTimer = null;
+        }
         this.lastSpeechStatus = "speaking";
         this.notify();
       };
@@ -564,6 +611,10 @@ class EarthVoiceEngine {
       };
       utter.onend = () => {
         this.activeUtterance = null;
+        if (this.startVerifyTimer) {
+          clearTimeout(this.startVerifyTimer);
+          this.startVerifyTimer = null;
+        }
         const next = this.queue.finishCurrent();
         opts?.onEnd?.();
         if (next) {
@@ -578,10 +629,34 @@ class EarthVoiceEngine {
       synth.speak(utter);
       this.lastSpeechStatus = "speaking";
       this.notify();
+
+      // If OS voice failed to start within 350ms (common Chrome macOS voice-selection bug),
+      // retry once with default system voice (no explicit utter.voice).
+      if (this.startVerifyTimer) clearTimeout(this.startVerifyTimer);
+      this.startVerifyTimer = setTimeout(() => {
+        this.startVerifyTimer = null;
+        if (!didStart && this.activeUtterance === utter) {
+          try {
+            if (synth.paused) synth.resume();
+            const fallbackUtter = new SpeechSynthesisUtterance(cleanText);
+            fallbackUtter.lang = "en-US";
+            fallbackUtter.pitch = params.pitch;
+            fallbackUtter.rate = utter.rate;
+            fallbackUtter.volume = utter.volume;
+            fallbackUtter.onend = utter.onend;
+            fallbackUtter.onerror = utter.onerror;
+            this.activeUtterance = fallbackUtter;
+            synth.speak(fallbackUtter);
+          } catch {
+            /* ignore */
+          }
+        }
+      }, 350);
+
       if (this.watchdogTimer) clearTimeout(this.watchdogTimer);
       this.watchdogTimer = setTimeout(() => {
         this.watchdogTimer = null;
-        if (this.activeUtterance === utter) {
+        if (this.activeUtterance) {
           this.activeUtterance = null;
           const next = this.queue.finishCurrent();
           if (next) {
