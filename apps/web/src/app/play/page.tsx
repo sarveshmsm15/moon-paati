@@ -250,6 +250,12 @@ import {
   generateControlledMission,
   updateVrReadinessConfig,
   emitImmersionEvent,
+  createInitialMoonBatch46State,
+  completeJourneyMonth,
+  advanceMasteryRank,
+  collectRegionalDiscovery,
+  collectLegendaryItem,
+  unlockAlienTechItem,
   type HuntProgressState,
   type MoonExplorationBatch6State,
   type MoonSurvivalBatch7State,
@@ -291,6 +297,7 @@ import {
   type MoonBatch43State,
   type MoonBatch44State,
   type MoonBatch45State,
+  type MoonBatch46State,
   PET_CATALOG,
   type BusinessState,
   type CharacterAbility,
@@ -353,6 +360,7 @@ import { MoonPhysicsAudioModal } from "@/components/game/MoonPhysicsAudioModal";
 import { MoonEnvPhysicsModal } from "@/components/game/MoonEnvPhysicsModal";
 import { MoonVisorCockpitModal } from "@/components/game/MoonVisorCockpitModal";
 import { MoonHoloImmersionModal } from "@/components/game/MoonHoloImmersionModal";
+import { MoonEndgame36Modal } from "@/components/game/MoonEndgame36Modal";
 import type { QualityTier, TimeOfDayMode, WeatherMode } from "@/components/game/AtmosphereAndSkyline3D";
 import type {
   AlienEnemyState,
@@ -517,6 +525,7 @@ export default function PlayPage() {
   const [showEnvPhysicsModal, setShowEnvPhysicsModal] = useState(false);
   const [showVisorCockpitModal, setShowVisorCockpitModal] = useState(false);
   const [showHoloImmersionModal, setShowHoloImmersionModal] = useState(false);
+  const [showEndgame36Modal, setShowEndgame36Modal] = useState(false);
   const [moonBatch6, setMoonBatch6] = useState<MoonExplorationBatch6State>(() => createInitialMoonBatch6State());
   const [moonBatch7, setMoonBatch7] = useState<MoonSurvivalBatch7State>(() => createInitialMoonBatch7State());
   const [moonBatch8, setMoonBatch8] = useState<MoonBatch8State>(() => createInitialMoonBatch8State());
@@ -557,6 +566,7 @@ export default function PlayPage() {
   const [moonBatch43, setMoonBatch43] = useState<MoonBatch43State>(() => createInitialMoonBatch43State());
   const [moonBatch44, setMoonBatch44] = useState<MoonBatch44State>(() => createInitialMoonBatch44State());
   const [moonBatch45, setMoonBatch45] = useState<MoonBatch45State>(() => createInitialMoonBatch45State());
+  const [moonBatch46, setMoonBatch46] = useState<MoonBatch46State>(() => createInitialMoonBatch46State());
   const [showHudMenu, setShowHudMenu] = useState(false);
   const [claimedExpAchievements, setClaimedExpAchievements] = useState<string[]>([]);
   const [bestLapSec, setBestLapSec] = useState<number | null>(null);
@@ -2083,6 +2093,8 @@ export default function PlayPage() {
         suitIntegrityPct={moonBatch44.suitIntegrityPct}
         activeHoloScreen={moonBatch45.activeHoloScreen}
         holoStoryClueCount={moonBatch45.discoveredClueIds.length}
+        masteryRank36={moonBatch46.unlockedMasteryRank}
+        alienTechCount36={moonBatch46.unlockedAlienTechIds.length}
       />
 
       {/* ACTIVE VEHICLE EXIT & LIVE SPEEDOMETER PILL */}
@@ -2323,6 +2335,7 @@ export default function PlayPage() {
                   { label: "Flora & Shadows", color: "from-[#10b981] to-[#047857]", onClick: () => setShowEnvPhysicsModal(true) },
                   { label: "Visor & Gauges", color: "from-[#06b6d4] to-[#2563eb]", onClick: () => setShowVisorCockpitModal(true) },
                   { label: "Holo & VR", color: "from-[#22d3ee] to-[#0284c7]", onClick: () => setShowHoloImmersionModal(true) },
+                  { label: "36M Journey", color: "from-[#f59e0b] to-[#b45309]", onClick: () => setShowEndgame36Modal(true) },
                   { label: "100km Atlas", color: "from-[#0ea5e9] to-[#6366f1]", onClick: () => setShowWorld100kModal(true) },
                   { label: "Hunt Quests", color: "from-[#a855f7] to-[#ec4899]", onClick: () => setShowHuntModal(true) },
                   { label: "Bot Vipe", color: "from-[#0369a1] to-[#38bdf8]", onClick: () => setShowBotModal(true) },
@@ -4271,6 +4284,17 @@ export default function PlayPage() {
         onUpdateVr={(c, deg) => setMoonBatch45((prev) => updateVrReadinessConfig(prev, c, deg))}
         onEmitEvent={(ev) => setMoonBatch45((prev) => emitImmersionEvent(prev, ev))}
         onClose={() => setShowHoloImmersionModal(false)}
+      />
+
+      <MoonEndgame36Modal
+        open={showEndgame36Modal}
+        state={moonBatch46}
+        onCompleteMonth={(m) => setMoonBatch46((prev) => completeJourneyMonth(prev, m))}
+        onAdvanceRank={() => setMoonBatch46((prev) => advanceMasteryRank(prev))}
+        onCollectRegional={(id) => setMoonBatch46((prev) => collectRegionalDiscovery(prev, id))}
+        onCollectLegendary={(id) => setMoonBatch46((prev) => collectLegendaryItem(prev, id))}
+        onUnlockAlienTech={(id) => setMoonBatch46((prev) => unlockAlienTechItem(prev, id))}
+        onClose={() => setShowEndgame36Modal(false)}
       />
 
       {/* PHASE 9: AAA GRAPHICS, DAY/NIGHT, WEATHER & VEHICLE CUSTOMIZER */}

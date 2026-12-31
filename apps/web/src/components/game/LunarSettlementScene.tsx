@@ -135,6 +135,7 @@ import { MoonExpansionBatch42_3D } from "./MoonExpansionBatch42_3D";
 import { MoonExpansionBatch43_3D } from "./MoonExpansionBatch43_3D";
 import { MoonExpansionBatch44_3D } from "./MoonExpansionBatch44_3D";
 import { MoonExpansionBatch45_3D } from "./MoonExpansionBatch45_3D";
+import { MoonExpansionBatch46_3D } from "./MoonExpansionBatch46_3D";
 import {
   ActivePetFollower3D,
   ExpeditionCaves3D,
@@ -411,6 +412,8 @@ interface LunarSettlementSceneProps {
   suitIntegrityPct?: number;
   activeHoloScreen?: "research-telemetry" | "bharat-36-map" | "mission-ops-feed";
   holoStoryClueCount?: number;
+  masteryRank36?: number;
+  alienTechCount36?: number;
   onAliensUpdate: (aliens: AlienEnemyState[]) => void;
   onPlayerDamage: (amount: number) => void;
   onNearTargetChange: (target: InteractableTarget | null) => void;
@@ -663,6 +666,8 @@ function LunarSettlementSceneInner({
   suitIntegrityPct = 86,
   activeHoloScreen = "research-telemetry",
   holoStoryClueCount = 0,
+  masteryRank36 = 1,
+  alienTechCount36 = 0,
   onAliensUpdate,
   onPlayerDamage,
   onNearTargetChange,
@@ -1495,6 +1500,11 @@ function LunarSettlementSceneInner({
       <MoonExpansionBatch45_3D
         activeHoloScreen={activeHoloScreen}
         holoStoryClueCount={holoStoryClueCount}
+      />
+      {/* Phases 226–230: 36-Month Expedition Chronology Obelisk & Alien Tech Vault */}
+      <MoonExpansionBatch46_3D
+        masteryRank={masteryRank36}
+        alienTechCount={alienTechCount36}
       />
 
       {/* Colossal Spaced-Out Cities, Jungle w/ Animals, Golf Club, Arena & Observatory (Distance-streamed for zero lag!) */}

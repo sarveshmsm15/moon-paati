@@ -238,8 +238,13 @@
 | 223 | Procedural Mission Variations | VERIFIED | Authored template-based mission variation generator (`generateControlledMission`) |
 | 224 | Future VR Architecture | VERIFIED | Modular VR comfort/snap-turn decoupling (`updateVrReadinessConfig`) |
 | 225 | Unified Immersion Framework | VERIFIED | Central immersion event bus for audio/lighting/weather (`emitImmersionEvent`) |
+| 226 | 36-Month Astronaut Journey | VERIFIED | 36 monthly progression milestones with zero forced timers (`completeJourneyMonth`) |
+| 227 | 36-Rank Astronaut Mastery | VERIFIED | 36 skill/discovery mastery ranks & 3D obelisk ring (`advanceMasteryRank`) |
+| 228 | Regional Discovery Collections | VERIFIED | All 36 Indian State/UT regional landmarks & stories (`collectRegionalDiscovery`) |
+| 229 | Legendary Exploration Collections | VERIFIED | Multi-stage rare exploration relics (`collectLegendaryItem`) |
+| 230 | Alien Technology Collections | VERIFIED | Alien tech sets, story unlocks & 3D vault prism (`unlockAlienTechItem`) |
 
-## PARTS J–K (PHASES 226–260)
+## PARTS J–K (PHASES 231–260)
 - **Phases 051–075 (Aliens, Combat & Survival):** `NOT STARTED` (Baseline alien enemies & stun combat live in `/play`).
 - **Phases 076–100 (Story, Missions & Progression):** `NOT STARTED` (Baseline 8-chapter Chennai story + 500-part 36-region campaign live).
 - **Phases 101–125 (Voices, Characters & AI):** `NOT STARTED` (Web Audio SFX, ambience & MASS intro score live).

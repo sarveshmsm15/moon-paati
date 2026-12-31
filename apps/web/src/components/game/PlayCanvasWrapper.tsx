@@ -166,6 +166,8 @@ interface PlayCanvasWrapperProps {
   suitIntegrityPct?: number;
   activeHoloScreen?: "research-telemetry" | "bharat-36-map" | "mission-ops-feed";
   holoStoryClueCount?: number;
+  masteryRank36?: number;
+  alienTechCount36?: number;
 }
 
 function AdaptiveQualityMonitor({

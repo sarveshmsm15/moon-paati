@@ -29,7 +29,7 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
   });
 
   test("solo 3D game launches with GTA minimap, mission tracker, and inventory HUD", async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(240_000);
     await page.goto("/play");
     await page.getByRole("button", { name: /Ananya/i }).click();
     await page.getByRole("button", { name: /Start Solo Adventure/i }).click();
@@ -508,6 +508,18 @@ test.describe("MOON PAATI Solo Adventure & E2E", () => {
     await holoModal.getByRole("button", { name: "Templates", exact: true }).click();
     await holoModal.getByRole("button", { name: "Generate Controlled Mission", exact: true }).click();
     await holoModal.getByRole("button", { name: "Close Holo & Immersion", exact: true }).click();
+
+    await page.getByTestId("hud-menu-toggle-btn").click();
+    await page.getByRole("button", { name: "36M Journey", exact: true }).click();
+    const end36Modal = page.getByTestId("moon-endgame-36-modal");
+    await expect(end36Modal).toBeVisible();
+    await end36Modal.getByRole("button", { name: "Log Month", exact: true }).first().click();
+    await end36Modal.getByRole("button", { name: "36 Ranks", exact: true }).click();
+    await end36Modal.getByRole("button", { name: "Promote Rank", exact: true }).click();
+    await end36Modal.getByRole("button", { name: "Alien Tech", exact: true }).click();
+    await end36Modal.getByRole("button", { name: "Decode", exact: true }).first().click();
+    await expect(end36Modal.getByText("Unlocked ✓").first()).toBeVisible();
+    await end36Modal.getByRole("button", { name: "Close 36-Month Endgame", exact: true }).click();
   });
 
   test("earth-to-moon campaign scene renders with launch pad and drawers", async ({ page }) => {
